@@ -103,7 +103,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     cardsDone: isCount,
     bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), recalled: maybe(isCount), told: maybe(shapeOf({ year: isCount, who: listOf(isText) })), said: maybe(recordOf(listOf(isText))), made: maybe(shapeOf({ year: isCount, item: isText })) })),
     lantern: value => typeof value === 'string' && /^(?:[0-3]{100})?$/.test(value),
-    plans: recordOf(shapeOf({ money: isAmount, prints: isCount, made: maybe(recordOf(isCount)), choice: maybe(isText), day: maybe(isCount) })),
+    plans: recordOf(shapeOf({ money: isAmount, prints: isCount, made: maybe(recordOf(isCount)), choice: maybe(isText), turn: maybe(isText), day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     posted: listOf(shapeOf({ card: isText, day: isCount })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),

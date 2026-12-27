@@ -24,14 +24,23 @@ function post(brush: Brush, x: number, from: number, to: number) {
   box(brush, LIGHT, x + 1, from + 1, 1, to - from - 2)
 }
 
-function roof(brush: Brush) {
+/** How the panels are: pale and blue until you say, and then a deckchair, or the night. */
+const PANELS: Record<string, readonly [pale: string, dark: string]> = { stripes: [CREAM, '#E8604E'], stars: ['#33459E', '#2A3676'] }
+const STARS = [[13, 17], [21, 11], [26, 18], [33, 12], [40, 17]] as const
+
+function roof(brush: Brush, turn = '') {
+  const [pale, dark] = PANELS[turn] ?? [LIGHT, MAIN]
   for (let row = 0; row < 16; row++) {
     const half = 3 + Math.round(24 * Math.sqrt(row / 15))
     box(brush, PLUM, 27 - half - 1, 7 + row, half * 2 + 2, 1)
-    box(brush, MAIN, 27 - half, 7 + row, half * 2, 1)
+    box(brush, dark, 27 - half, 7 + row, half * 2, 1)
     // Every other panel is paler.
     for (const [from, to] of [[-0.62, -0.2], [0.2, 0.62]] as const)
-      box(brush, LIGHT, 27 + Math.round(half * from), 7 + row, Math.round(half * (to - from)), 1)
+      box(brush, pale, 27 + Math.round(half * from), 7 + row, Math.round(half * (to - from)), 1)
+  }
+  for (const [x, y] of turn === 'stars' ? STARS : []) {
+    box(brush, YELLOW, x - 1, y, 3, 1)
+    box(brush, YELLOW, x, y - 1, 1, 3)
   }
   box(brush, PLUM, 1, 23, 53, 1)
   for (let point = 0; point < 9; point++) {
@@ -58,9 +67,10 @@ function band(brush: Brush, beat: number) {
   oval(brush, '#E8604E', 24, FLOOR, 6, 5)
 }
 
-/** `playing/0` and `playing/1` have the band in. */
+/** `playing/0` and `playing/1` have the band in, and `done` or either of them can have what is on the roof after it: `done/stars`. */
 export function paintBandstand(look: string) {
-  const [stage, beat] = look.split('/')
+  const [stage, ...rest] = look.split('/')
+  const turn = rest.find(one => one in PANELS)
   return picture(BANDSTAND.wide, BANDSTAND.tall, (brush) => {
     if (stage === 'pegs') {
       pegsRound(brush, 2, 31, 50, 24)
@@ -71,13 +81,13 @@ export function paintBandstand(look: string) {
     for (const x of [9, 41])
       post(brush, x, top, FLOOR - 4)
     if (stage === 'playing')
-      band(brush, Number(beat))
+      band(brush, Number(rest[0]))
     for (const x of stage === 'half' ? [1] : [1, 49])
       post(brush, x, top, FLOOR + 5)
     if (stage === 'half')
       pile(brush, 24, FLOOR - 6, PLASTICS.ASA)
     else
-      roof(brush)
+      roof(brush, turn)
   })
 }
 

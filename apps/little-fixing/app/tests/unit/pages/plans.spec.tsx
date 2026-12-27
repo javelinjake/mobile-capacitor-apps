@@ -101,3 +101,30 @@ describe('at the place where one is going up', () => {
     expect(shown().save.cash).toBe(400)
   })
 })
+
+describe('somebody with a question, half way', () => {
+  it('asks on the page once it is half built, and lets you think again after it is done', () => {
+    // 1. Set up: a bandstand with only pegs in, half built, and done
+    const { money, pieces } = plans.find(({ id }) => id === 'bandstand')!
+    const all = Object.values(pieces).reduce((sum, count) => sum + count, 0)
+    const page = (soFar: Save['plans'][string]) => {
+      cleanup()
+      const { shown } = openPage({ kind: 'plans', plan: 'bandstand' }, { save: winterSave([], { cash: 400, plans: { bandstand: soFar } }), here: AT_THE_BOARD })
+      return shown
+    }
+    page({ money: 0, prints: 0 })
+    const before = screen.queryByText('What’s to go on the roof?')
+    page({ money, prints: 0 })
+
+    // 2. Do one thing: say stars, and then, when it is up, stripes
+    const isEitherPicked = screen.getAllByRole('radio', { name: /Stars|Stripes/ }).some(radio => (radio as HTMLInputElement).checked)
+    choose(/Stars/)
+    const picked = (screen.getByRole('radio', { name: /Stars/ }) as HTMLInputElement).checked
+    const shown = page({ money, prints: all, day: 50, turn: 'stars' })
+    choose(/Stripes/)
+
+    // 3. Check: nobody asked too early, nothing was picked for you, and both answers were taken
+    expect([before, isEitherPicked, picked]).toEqual([null, false, true])
+    expect(soFarOn(shown().save, 'bandstand').turn).toBe('stripes')
+  })
+})

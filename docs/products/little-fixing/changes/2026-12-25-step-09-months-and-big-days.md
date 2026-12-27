@@ -169,7 +169,7 @@ On Sunday, dinner is in the café: three tables in one cloth, and everybody ther
 
 - **Five crackers, each with somebody different on the other end.** Three pulls and it goes off. There is a thing of no use in it, and a joke.
 - **You finish the joke.** There are three answers: one that makes sense, one that is a bit odd, and one that is so bad it has to be the one. What you are after is the groan. Wren will tell you which it is, as often as you ask.
-- Ten jokes, all of them bad, and each is about whoever you pull that cracker with. Five one year and the other five the next.
+- Twenty jokes, all of them bad, and each is about whoever you pull that cracker with. Two for each person, and none comes round until four years have gone by, whoever is at the table.
 - Five groans is the best there is. Hardly any is its own ending: you answered them so sensibly that Mrs Lall took notes.
 - Then the lights go out, and the pudding is carried in on fire, all the way from the counter.
 - What you print is the hats: paper hats that are not made of paper. Everybody has one on from when you sit down. If you do not print them, Kit's are made of chip paper.
@@ -250,7 +250,7 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 - A lantern is the same after closing the app.
 - Bonfire Night always has an order with all five things in it that people asked for.
 - On the Longest Night every person has a line, for a player who did everything and one who did almost nothing, and it is only ever about something they did.
-- Christmas dinner has five crackers with five people who are really there, and all ten jokes in two years.
+- Christmas dinner has five crackers with five people who are really there, and none of last year's jokes this year.
 - Two big days in one weekend are both news, and both have something to print.
 - Day 85 is May, and nothing in the save is undone.
 

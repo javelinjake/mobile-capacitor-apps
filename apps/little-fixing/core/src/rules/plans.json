@@ -2,7 +2,9 @@
   "halfWay": 0.5,
   "handfuls": [20, 50, 100, 500],
   "band": { "days": ["Wednesday", "Sunday"], "from": 1140, "until": 1260 },
-  "sitting": { "from": 540, "until": 1140 },
+  "sitting": [{ "from": 540, "until": 720 }, { "from": 810, "until": 960 }, { "from": 1050, "until": 1140 }],
+  "yourSit": { "from": 420, "until": 1320, "minutes": 15 },
+  "waiting": [{ "from": 450, "until": 720 }, { "from": 780, "until": 1110 }],
   "sliding": { "from": 900, "until": 1080 },
   "pieces": [
     { "id": "plan-peg", "name": "Peg", "block": [1, 1, 1] },
@@ -33,9 +35,9 @@
     { "id": "coat", "money": 1300, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-clip": 8, "plan-number": 2 } },
     { "id": "slide", "money": 1450, "plastic": "TPU", "pieces": { "plan-step": 6, "plan-tile": 6, "plan-bracket": 6 } },
     { "id": "stones", "money": 1600, "plastic": "ASA", "pieces": { "plan-stone": 9, "plan-peg": 9 } },
-    { "id": "bandstand", "money": 1750, "plastic": "ASA", "pieces": { "plan-foot": 8, "plan-slat": 8, "plan-bracket": 8, "plan-knob": 1 } },
-    { "id": "path", "money": 1900, "plastic": "PETG", "pieces": { "plan-peg": 10, "plan-clip": 10, "plan-slat": 6, "plan-fingerpost": 2 } },
-    { "id": "small-village", "money": 2100, "plastic": "PLA", "pieces": { "plan-small-house": 10, "plan-peg": 8, "plan-tile": 6, "plan-small-tram": 1 } },
+    { "id": "bandstand", "money": 1750, "plastic": "ASA", "pieces": { "plan-foot": 8, "plan-slat": 8, "plan-bracket": 8, "plan-knob": 1 }, "turns": ["stripes", "stars"] },
+    { "id": "path", "money": 1900, "plastic": "PETG", "pieces": { "plan-peg": 10, "plan-clip": 10, "plan-slat": 6, "plan-fingerpost": 2 }, "turns": ["seat", "bell"] },
+    { "id": "small-village", "money": 2100, "plastic": "PLA", "pieces": { "plan-small-house": 10, "plan-peg": 8, "plan-tile": 6, "plan-small-tram": 1 }, "turns": ["step", "sea"] },
     { "id": "plinth", "money": 2300, "plastic": "Nylon", "pieces": { "plan-tile": 10, "plan-bracket": 10, "plan-foot": 9, "plan-plaque": 1 }, "choices": ["gate-handle", "tram", "cat"] }
   ]
 }

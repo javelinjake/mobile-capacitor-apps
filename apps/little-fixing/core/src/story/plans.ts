@@ -239,7 +239,6 @@ export const plinthWords: Record<PlinthId, { name: string, about: string, done: 
 export const EMPTY_PLINTH = 'A plinth, with nothing on it. It was under the nets all this time. “IN MEMORY OF”, it says, and stops.'
 /** The slide with somebody on it, and the bandstand with the band in. */
 export const SLIDE_BUSY = 'There’s somebody on the slide. There’s somebody behind them, too, and somebody behind that.'
-export const BENCH_TAKEN = 'Somebody’s on the bench, looking at the sea. They’ve moved up, in case.'
 export const BAND_PLAYING = 'The band’s playing. It’s a slow one. Two people are dancing, and one of them’s holding the chips.'
 /** The stepping stones and the way to somewhere Mags has not asked you to yet. */
 export const NOT_ASKED_YET = 'The stepping stones go out to Mags’s sandbank. It’s polite to wait until you’re asked.'
@@ -255,4 +254,5 @@ export const takeThemTo = (short: string, prints: number): string => `Take ${pri
 export const planLabels = {
   building: (short: string) => `See to ${short}`,
   done: (short: string) => `Look at ${short}`,
+  sit: 'Sit on the bench',
 }

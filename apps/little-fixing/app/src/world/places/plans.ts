@@ -1,7 +1,7 @@
 import type { PlanId, RoomId, Save, Weather } from '@ld/little-fixing-core'
 import type { VaneWay } from '../art/plans/vane'
 import type { Moment, Place, Sprite } from './types'
-import { arePlansOut, isBandPlaying, isBenchTaken, isBuilt, isSlideBusy, soFarOn, stageOfPlan, tallyOfPlans, tinyOnes, village, weatherOn } from '@ld/little-fixing-core'
+import { arePlansOut, benchSitter, isBandPlaying, isBuilt, isSlideBusy, roofWaiter, soFarOn, stageOfPlan, tallyOfPlans, tinyOnes, village, weatherOn } from '@ld/little-fixing-core'
 import { paintBandstand, paintBandstandLit } from '../art/plans/bandstand'
 import { paintRaisedBeds } from '../art/plans/beds'
 import { paintSeaBench } from '../art/plans/bench'
@@ -33,6 +33,21 @@ function whileBuilding(plan: PlanId) {
   return ({ save }: Seen) => {
     const stage = stageOfPlan(save, plan)
     return stage === 'done' ? null : stage
+  }
+}
+
+/** What you said when somebody asked, once it is up: `done/stars`. */
+function withTurn(plan: PlanId, look: string | null, mark = '/') {
+  return ({ save }: Seen) => {
+    const { turn } = soFarOn(save, plan)
+    return look && turn && isBuilt(save, plan) ? `${look}${mark}${turn}` : look
+  }
+}
+/** Which of the crowd is there, if any of them are: `taken/3`. */
+function withSomebody(plan: PlanId, look: string, who: (save: Save) => { looks: number } | null) {
+  return (moment: Seen) => {
+    const somebody = who(moment.save)
+    return somebody ? `${look}/${somebody.looks}` : stageOf(plan)(moment)
   }
 }
 
@@ -96,7 +111,7 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
     { name: 'plan-vane-ladder', x: 82, feet: 128, looks: { plain: paintVaneLadder }, now: moment => whileBuilding('vane')(moment) && 'plain' },
     growing('lights', 335, 160, paintSwitchBox),
     ...lights,
-    growing('roof', 577, 207, paintStopRoof, { alpha: seeThrough(35, 39, [10, 11]) }),
+    growing('roof', 577, 207, paintStopRoof, { now: withSomebody('roof', 'done', roofWaiter), alpha: seeThrough(35, 39, [10, 11]) }),
     growing('coat', 476, 303, paintTins, { now: whileBuilding('coat') }),
     growing('slide', slideAt.x, slideAt.feet, paintSlide, { alpha: seeThrough(30, 32, [10, 11]) }),
     slider,
@@ -105,12 +120,12 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
       ...growing('small-village', 367, 321, paintSmallVillage),
       now: ({ save }) => {
         const stage = stageOfPlan(save, 'small-village')
-        return stage === 'done' ? ['done', ...tinyOnes(village, save)].join('/') : stage
+        return stage === 'done' ? [withTurn('small-village', 'done', ':')({ save }), ...tinyOnes(village, save)].join('/') : stage
       },
     },
   ],
   'harbour': [
-    growing('bench', 524, 127, paintSeaBench, { now: moment => isBenchTaken(moment.save) ? 'taken' : stageOf('bench')(moment) }),
+    growing('bench', 524, 127, paintSeaBench, { now: withSomebody('bench', 'taken', benchSitter) }),
     { ...growing('stones', 530, 33, paintStonesOut), now: moment => stageOf('stones')(moment) && `${stageOf('stones')(moment)}/${takeTurns(moment, 2, 1.1)}` },
     {
       ...growing('plinth', 31, 176, paintPlinth),
@@ -130,11 +145,11 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
   ],
   'observatory': [
     { name: 'plan-trodden', x: 302, feet: 358, layer: 'floor', looks: { half: () => paintTrodden(92, 44), done: () => paintTrodden(160, 48) }, now: moment => stageOf('path')(moment) === 'pegs' ? null : stageOf('path')(moment) },
-    growing('path', 391, 337, paintPathPost),
+    growing('path', 391, 337, paintPathPost, { now: moment => withTurn('path', stageOf('path')(moment))(moment) }),
     { ...still('plan-stile', 412, 354, paintStile), now: whenBuilt('path') },
   ],
   'pier': [
-    { ...growing('bandstand', 797, 208, paintBandstand, { alpha: seeThrough(49, 53, [9, 10]) }), now: moment => isBandPlaying(moment.save) ? `playing/${takeTurns(moment, 2, 0.5)}` : stageOf('bandstand')(moment) },
+    { ...growing('bandstand', 797, 208, paintBandstand, { alpha: seeThrough(49, 53, [9, 10]) }), now: moment => withTurn('bandstand', isBandPlaying(moment.save) ? `playing/${takeTurns(moment, 2, 0.5)}` : stageOf('bandstand')(moment))(moment) },
     { name: 'plan-bandstand-lit', x: 797, feet: 208, isLit: true, looks: { plain: paintBandstandLit }, now: whenBuilt('bandstand') },
     { name: 'plan-band-notes', x: 836, feet: 152, layer: 'over', looks: frame => paintNotes(Number(frame)), now: moment => isBandPlaying(moment.save) ? String(takeTurns(moment, 3, 0.6)) : null },
   ],

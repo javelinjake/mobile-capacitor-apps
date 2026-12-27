@@ -1,12 +1,14 @@
-import { PLASTICS } from '../kit/colours'
+import type { Brush } from '../paint'
+import { PLASTICS, tones } from '../kit/colours'
 import { gravel, lanePath } from '../kit/ground'
 import { writeMiddle } from '../kit/letters'
 import { within } from '../kit/shapes'
-import { box, outlined, picture, scatter, shade } from '../paint'
+import { box, outlined, picture, PLUM, scatter, shade, YELLOW } from '../paint'
 import { pegsRound, stringTo } from './pegs'
 
 /** The footpath over the hill: a post and a stile at Ida’s end, and the same stile in the hedge at the allotments. */
 const [LIGHT, MAIN] = PLASTICS.PETG
+const IRON = tones('navy')
 
 /** The far end of a path, going back to grass a bit at a time: whether this bit of it is still path. */
 const isPath = (x: number, y: number, left: number, fades: number) => left >= fades || scatter(x, y, 881) < left / fades
@@ -26,10 +28,28 @@ export function paintTrodden(width: number, fades: number) {
   })
 }
 
-/** Which way, on two arms, 34 by 36. */
-export function paintPathPost(look: 'pegs' | 'half' | 'done') {
+/** What there is to stop at: a flat stone with a cushion of moss, or a bell on a bracket. */
+function stopAt(brush: Brush, what: string | undefined) {
+  if (what === 'seat') {
+    shade(brush, 0, 34, 16, 4)
+    outlined(brush, '#C9CED8', 0, 28, 14, 8)
+    box(brush, '#E6E9F0', 1, 29, 12, 2)
+    box(brush, '#7FBB55', 2, 33, 5, 2)
+  }
+  else if (what === 'bell') {
+    outlined(brush, IRON.main, 2, 18, 12, 3)
+    outlined(brush, YELLOW, 2, 21, 7, 7)
+    outlined(brush, YELLOW, 0, 26, 11, 4)
+    box(brush, '#FFF3DC', 4, 22, 1, 4)
+    box(brush, PLUM, 5, 30, 1, 3)
+  }
+}
+
+/** Which way, on two arms, 34 by 36. `done/seat` and `done/bell` have something to stop at. */
+export function paintPathPost(look: string) {
+  const [stage, what] = look.split('/')
   return picture(46, 38, (brush) => {
-    if (look === 'pegs') {
+    if (stage === 'pegs') {
       pegsRound(brush, 0, 18, 18, 7)
       stringTo(brush, 16, 28, 40, 24)
       // The bit of wool.
@@ -37,13 +57,14 @@ export function paintPathPost(look: 'pegs' | 'half' | 'done') {
       return
     }
     shade(brush, 10, 34, 12, 4)
-    outlined(brush, '#A2683A', 13, look === 'half' ? 16 : 3, 5, look === 'half' ? 21 : 34)
-    box(brush, '#D69A5E', 14, look === 'half' ? 17 : 4, 1, look === 'half' ? 19 : 32)
-    if (look === 'done') {
+    outlined(brush, '#A2683A', 13, stage === 'half' ? 16 : 3, 5, stage === 'half' ? 21 : 34)
+    box(brush, '#D69A5E', 14, stage === 'half' ? 17 : 4, 1, stage === 'half' ? 19 : 32)
+    if (stage === 'done') {
       outlined(brush, MAIN, 9, 6, 32, 11)
       box(brush, LIGHT, 10, 7, 30, 1)
       box(brush, MAIN, 40, 9, 3, 5)
       writeMiddle(brush, 'Fitz', 9, 9, 31, '#FFFBEF')
+      stopAt(brush, what)
     }
   })
 }

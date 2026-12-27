@@ -11,6 +11,7 @@ import { newSave } from '../rules/save'
 import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import * as kerb from '../story/kerb'
 import * as plans from '../story/plans'
+import * as after from '../story/plans-after'
 import { given } from '../story/quests/gifts'
 import { cocoaWords } from '../story/villages/great-wobbling/cocoa'
 import { sightWords } from '../story/villages/nether-creak/on-the-water'
@@ -129,7 +130,11 @@ function onTheBoard(): Said[] {
   return [
     ...Object.entries(plans.planWords).flatMap(([id, { looks, thanks, ...others }]) => each(id, [...Object.values(others), ...Object.values(looks), ...Object.values(thanks)])),
     ...Object.entries(plans.plinthWords).flatMap(([id, says]) => each(id, Object.values(says))),
-    ...each('plans', [plans.EMPTY_PLINTH, plans.SLIDE_BUSY, plans.BENCH_TAKEN, plans.BAND_PLAYING, plans.NOT_ASKED_YET, plans.boardIsUp]),
+    ...each('the bench', [...after.onTheBench.map(({ says }) => says), ...after.youSit]),
+    ...each('the bus stop roof', after.underTheRoof.map(({ says }) => says)),
+    ...each('the raised beds', Object.values(after.inTheBeds)),
+    ...Object.entries(after.turnWords).flatMap(([id, { asks, question, options }]) => each(id, [asks.words, question, ...Object.values(options).flatMap(option => Object.values(option))])),
+    ...each('plans', [plans.EMPTY_PLINTH, plans.SLIDE_BUSY, plans.BAND_PLAYING, plans.NOT_ASKED_YET, plans.boardIsUp]),
   ]
 }
 

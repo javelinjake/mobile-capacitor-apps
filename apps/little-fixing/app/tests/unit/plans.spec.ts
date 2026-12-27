@@ -76,6 +76,39 @@ describe('how the village plans are drawn', () => {
   })
 })
 
+describe('what goes on at them once they are up', () => {
+  /** The looks of one of them over a whole year, at ten and at half past two. */
+  const looksOf = (room: RoomId, name: string, plan: PlanId) => new Set(Array.from({ length: 168 }, (_, half) => {
+    const save = saveOf({ day: 60 + Math.floor(half / 2), minute: half % 2 ? 870 : 600, plans: only(plan, 'done') })
+    return places[room].sprites.find(sprite => sprite.name === name)!.now!(at(save))
+  }))
+
+  it('has all six of the crowd on the bench and under the roof by turns, and nobody at all some of the time', () => {
+    // 1. Set up: the two of them, built
+
+    // 2. Do one thing: look at each of them twice a day for a year
+    const [bench, roof] = [looksOf('harbour', 'plan-bench', 'bench'), looksOf('street', 'plan-roof', 'roof')]
+
+    // 3. Check: empty, and with each of the six
+    expect([...bench].toSorted()).toEqual(['done', ...[0, 1, 2, 3, 4, 5].map(who => `taken/${who}`)])
+    expect([...roof].toSorted()).toEqual(['done', ...[0, 1, 2, 3, 4, 5].map(who => `done/${who}`)])
+  })
+
+  it.each([['bandstand', 'pier', 'stars'], ['path', 'observatory', 'bell'], ['small-village', 'street', 'sea']] as const)('draws what you said about it: %s', (id, room, turn) => {
+    // 1. Set up: it is done, with an answer and without
+    const plan = only(id, 'done')
+    const saves = [saveOf({ plans: plan }), saveOf({ plans: { [id]: { ...plan[id]!, turn } } })]
+    const sprite = places[room].sprites.find(({ name }) => name === `plan-${id}`)!
+
+    // 2. Do one thing: see how it is drawn in the village and on the board
+    const looks = saves.map(save => sprite.now!(at(save)))
+
+    // 3. Check: your answer is in the one, and not in the other
+    expect(looks[1]).toContain(turn)
+    expect(looks[0]).not.toContain(turn)
+  })
+})
+
 describe('the village, very small', () => {
   it('has a drawing of its own for every place that can be finished', () => {
     // 1. Set up: everywhere there is a tiny one of
