@@ -188,7 +188,7 @@ export function guide(village: Village, save: Save, following: string | null = n
   const jobs = repairsIn(village, save).filter(id => !isStuck(village, save, id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
   const nearJob = jobs.map(id => nextFor(village, save, id)).find(({ to }) => isOnThisSide(village, save, here, to))
   if (nearJob)
-    return nearJob
+    return onTheWayOut(village, save, jobs, here) ?? nearJob
   // Before anybody who is after a word: Bex wants the lighthouse handle while Ida is knocking at Pat’s, and "Shall we?" is
   // no good to anybody a day later. And before going home from a village, or the clock would strike with nobody there.
   const ahead = sceneAhead(village, save, here)
@@ -223,6 +223,14 @@ export function guide(village: Village, save: Save, following: string | null = n
   // One that is ready, with no hand free for it, is nowhere to send you. Nor is anywhere the railcar has stopped going for today.
   const stuck = save.asked.filter(id => jobState(save, id) !== 'ready').map(id => nextFor(village, save, id)).map(next => canGetTo(village, save, here, next.to) ? next : untilItGoes(save))
   return whileYouWait(village, save, stuck, isLate, here)
+}
+
+/** You have one in your hand and there is another finished in the same room, so it is picked up as well: it may be a long way back for it. */
+function onTheWayOut(village: Village, save: Save, jobs: string[], here: RoomId | null): Next | null {
+  if (here !== WORK_ROOM[save.place] || !jobs.some(id => jobState(save, id) === 'held'))
+    return null
+  const another = jobs.filter(id => jobState(save, id) === 'ready').map(id => nextFor(village, save, id)).find(({ to }) => to && 'room' in to && to.room === here)
+  return another ?? null
 }
 
 /** Something can be done about it now. */

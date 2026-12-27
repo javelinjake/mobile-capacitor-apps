@@ -177,6 +177,17 @@ describe('the line at the bottom, with a railway in it', () => {
     expect(dayOut(village, saves[2]!)).toBeNull()
   })
 
+  it('does not send you off for the day when the last railcar will have gone by the time you have walked there', () => {
+    // 1. Set up: the same empty day, at noon, at a quarter past five and at half past seven
+    const saves = [12 * 60, 17 * 60 + 15, 19 * 60 + 30].map(minute => later([], { minute }))
+
+    // 2. Do one thing: ask for a day out
+    const out = saves.map(save => dayOut(village, save)?.words ?? null)
+
+    // 3. Check: only while there is time to walk to the station and catch it
+    expect(out).toEqual(['The railcar goes to Much Rattling', null, null])
+  })
+
   it('takes you to a scene that is waiting in the village before it takes you home, and back there if you went without it', () => {
     // 1. Set up: the last of the eleven is in and the last scene has not been seen, by day and when the railcar has stopped for the night
     const waiting = later(partsOf(RATTLING), { seen: scenes.map(({ id }) => id).filter(id => id !== 'much-rattling-mended').concat('been-plans-board') })

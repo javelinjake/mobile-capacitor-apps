@@ -71,6 +71,7 @@ const tries: Record<string, () => Line[][]> = {
   stepEarlyForIt: () => [told.stepEarlyForIt(1439, 1439)],
   stepEarly: () => [told.stepEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
+  gaveWay: () => [told.gaveWay([longest(everyJob.map(({ name }) => name))], true), told.gaveWay([longest(everyJob.map(({ name }) => name))], false), told.gaveWay([longest(everyJob.map(({ name }) => name)), ...Array.from({ length: 12 }, () => 'Gate handle')], true)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }

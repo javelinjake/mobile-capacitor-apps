@@ -32,7 +32,7 @@ export const allotmentParts: Record<string, PartWords> = {
     ],
     waiting: 'Approach from the left. It’s her good side. And warm your hands.',
     measured: 'Long, deep, and a rail to hang it on. It has to bend round her and not leave a mark.',
-    fitted: [fitz('First prize. Look at it. Look at Pat. Oh, now I feel dreadful.')],
+    fitted: [fitz('She’s in. We’re off to the county show. We’re back. Hush.'), fitz('First prize. Look at it. Look at Pat. Oh, now I feel dreadful.')],
     mended: 'She’s lying in it like a cat on a radiator.',
     cracked: 'She’s resting on a cushion. My cushion. I’m standing. Another cradle, if you’d be so kind.',
     watching: ['Pat'],
