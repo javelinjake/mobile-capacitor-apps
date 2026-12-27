@@ -403,9 +403,9 @@ describe('the tram, the stall and the boxes', () => {
   })
 
   it('never send the same customer twice, or tell somebody it was made for them', () => {
-    // 1. Set up: a hundred Saturdays with a full box, before Ines has come
+    // 1. Set up: a hundred Saturdays with a full box, before you have been any further than the high street
     const stock = Object.fromEntries([...village.parts.filter(({ pieces }) => !pieces), ...village.everyday].map(({ id }) => [id, 1]))
-    const saturdays = Array.from({ length: 100 }, (_, seed) => saveWith({ seed, day: 13, stock }))
+    const saturdays = Array.from({ length: 100 }, (_, seed) => saveWith({ seed, day: 13, open: ['home', 'street'], stock }))
 
     // 2. Do one thing: see who stops each time
     const evenings = saturdays.map((save) => {

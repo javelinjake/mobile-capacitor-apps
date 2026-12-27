@@ -51,7 +51,7 @@ describe('word getting round', () => {
 
   it('is what anybody has to sleep, sit, clean, copy or queue for', () => {
     // 1. Set up: the things that somebody else has to have been at
-    const somebodys = ['flats devs-bed', 'flats wrens-bed', 'cafe window-seat', 'cafe tea-table', 'cafe corner-table', 'cottage jigsaw', 'cottage armchair', 'post-office postcards', 'post-office pile', 'works dominoes', 'works mug-rings', 'works coat-hooks', 'works drawing-board', 'works old-gear', 'works truck', 'lighthouse table', 'bathroom laundry', 'street noticeboard', 'street bus-stop', 'street telescope', 'street signpost', 'harbour notice', 'harbour sign', 'allotments onions', 'station ticket-office', 'station truck', 'observatory seat', 'observatory plate', 'dome cups']
+    const somebodys = ['flats devs-bed', 'flats wrens-bed', 'cafe window-seat', 'cafe tea-table', 'cafe corner-table', 'cottage jigsaw', 'cottage armchair', 'post-office postcards', 'post-office pile', 'works dominoes', 'works mug-rings', 'works coat-hooks', 'works drawing-board', 'works old-gear', 'works truck', 'lighthouse table', 'bathroom laundry', 'street bus-stop', 'street telescope', 'street signpost', 'harbour notice', 'harbour sign', 'allotments onions', 'station ticket-office', 'station truck', 'observatory seat', 'observatory plate', 'dome cups']
 
     // 2. Do one thing: list what waits for the morning
     const waits = waiting.map(({ room, id }) => `${room} ${id}`)

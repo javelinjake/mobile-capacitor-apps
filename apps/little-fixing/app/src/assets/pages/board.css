@@ -379,7 +379,7 @@
     }
     .lf-pictured-stall .lf-pictured-words {
       flex: none;
-      height: max(23.75rem, 15 * var(--text-lg));
+      height: max(25.25rem, 15 * var(--text-lg));
       max-height: 62%;
     }
     .lf-pictured-stall .lf-more {

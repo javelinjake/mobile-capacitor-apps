@@ -108,7 +108,7 @@ describe('what a day holds', () => {
   })
 
   it('has the stall every Saturday once it is up, and the market every Friday once it is lit', () => {
-    // 1. Set up: Monday in September, without either and then with both
+    // 1. Set up: Monday in September, with only Pat’s step and then with both
     const plain = everythingSoFar({ day: 29 })
     const both = everythingSoFar({ day: 29, fitted: fitted('gate-handle', 'tram-lever', 'stall-pegs', 'lantern-clips'), stock: { 'vent-clips': 2, 'cable-clips': 1 } })
     const weekly = (save: Save) => daysOnThePage(save).filter(day => kindsOn(save, day).some(kind => kind === 'stall' || kind === 'market'))
@@ -116,8 +116,9 @@ describe('what a day holds', () => {
     // 2. Do one thing: read the page of each, and once more on the Sunday, with that week over and no stall opened in it
     const days = [weekly(plain), weekly(both), weekly({ ...both, day: 35 })]
 
-    // 3. Check: none, and then two Fridays and two Saturdays, with what is in the box. Nothing is still down for a day that is over
-    expect(days).toEqual([[], [33, 34, 40, 41], [40, 41]])
+    // 3. Check: two Saturdays, and then two Fridays as well, with what is in the box. Nothing is still down for a day that is over
+    expect(days).toEqual([[34, 41], [33, 34, 40, 41], [40, 41]])
+    expect([plain, both].map(save => on(save, 34, 'stall')!.pitch.area)).toEqual(['street', 'pier'])
     expect(on(both, 33, 'market')).toBeDefined()
     expect(on(both, 34, 'stall')).toEqual({ kind: 'stall', pitch: { area: 'pier', opens: 1020, closes: 1320 }, isOver: false, inTheBox: 3 })
   })
@@ -252,7 +253,7 @@ describe('the next thing on the calendar', () => {
 
     // 3. Check: something, always in the seven days after it, and never the day itself
     expect(next.every(({ day, last }) => day > last && day <= last + 7)).toBe(true)
-    expect(next.every(({ first }) => first.kind === 'big-day')).toBe(true)
+    expect(next.every(({ first }) => first.kind === 'big-day' || first.kind === 'stall')).toBe(true)
   })
 })
 

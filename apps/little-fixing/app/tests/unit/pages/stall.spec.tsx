@@ -1,4 +1,4 @@
-import type { Save, Talker } from '@ld/little-fixing-core'
+import type { CustomerKind, Save, Talker } from '@ld/little-fixing-core'
 import { customers, isStallEarly, rooms, stallDay, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,16 +24,18 @@ const SATURDAY = { day: 6, minute: 19 * 60 + 30, cash: 100, fitted: { 'stall-peg
 const openStall = (stock: Save['stock'], save: Partial<Save> = {}) => openPage({ kind: 'stall' }, { save: { ...SATURDAY, stock, ...save } })
 
 const EGGS = village.everyday.find(({ id }) => id === 'dragon-eggs')!.sells
-/** The first Saturday with the stall out in the evening when the only person at it, with a box of dragon eggs, is somebody like this. */
-function saturdayWhen(isRight: (talker: Talker) => boolean): number {
-  const { save } = gameWith({ ...SATURDAY, stock: { 'dragon-eggs': 1 } }).getShown()
+/** The first Saturday with the stall out in the evening when the first person at it, with this in the box, is somebody like this. */
+function saturdayWhen(isRight: (talker: Talker) => boolean, stock: Save['stock'] = { 'dragon-eggs': 1 }): number {
+  const { save } = gameWith({ ...SATURDAY, stock }).getShown()
   return Array.from({ length: 50 }, (_, week) => 6 + week * 7).find(day => !isStallEarly(day) && isRight(stallDay(village, { ...save, day }).talkers[0]!))!
 }
 
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name })
 const press = (name: string | RegExp) => fireEvent.click(button(name))
 const KEEP = /^Keep to/
-const WHOSE = 'Tell them whose it was'
+const WHOSE = 'Whose it was'
+/** What each kind of customer came to hear. */
+const ANSWER: Record<CustomerKind, string | RegExp> = { neighbour: WHOSE, bargain: /^Call it/, collector: KEEP, unsure: 'How it works' }
 const NEXT = /^(?:Who’s next\?|Add it all up)$/
 const heading = () => screen.getByRole('heading').textContent
 /** How many people stop this evening, from "1 of 4". */
@@ -50,40 +52,43 @@ function answerEverybody(how: string | RegExp) {
 
 describe('the stall', () => {
   it('puts everybody’s money in your pocket once, when the last person has their answer', () => {
-    // 1. Set up: ten sets of vent clips, and everybody told whose the first ones were, which always works
+    // 1. Set up: ten sets of vent clips, and everybody but the last told what each of them came to hear
     const { shown } = openStall({ 'vent-clips': 10 })
-    const people = howMany()
-    for (let person = 1; person < people; person++) {
-      press(WHOSE)
+    const { talkers } = stallDay(village, shown().save)
+    for (const { kind } of talkers.slice(0, -1)) {
+      press(ANSWER[kind])
       press(NEXT)
     }
-    const before = shown().save.cash
+    const before = shown().save
 
     // 2. Do one thing: answer the last one
-    press(WHOSE)
+    press(ANSWER[talkers.at(-1)!.kind])
 
-    // 3. Check: nobody is next; nothing until then, then all ten paid for and out of the box, and a friend each for Monday
+    // 3. Check: nothing until then, and then all ten paid for, with a fifth off for anybody who asked the price, and a friend for whoever asked whose they were
     button('Add it all up')
-    expect(before).toBe(100)
-    expect(shown().save.cash).toBe(100 + 10 * PRICE)
+    const cheap = talkers.filter(({ kind }) => kind === 'bargain').reduce((sum, { others }) => sum + 1 + others.length, 0)
+    expect([before.cash, inTheBox(before)]).toEqual([100, 10])
+    expect(shown().save.cash).toBe(100 + (10 - cheap) * PRICE + cheap * Math.round(PRICE * 0.8))
     expect(inTheBox(shown().save)).toBe(0)
-    expect(shown().save.friends).toHaveLength(people)
+    expect(shown().save.friends).toHaveLength(talkers.filter(({ kind }) => kind === 'neighbour').length)
   })
 
   it('adds the evening up, a line for each person and one for the rest', () => {
-    // 1. Set up: ten sets of vent clips, and everybody told whose they were
-    const { shown } = openStall({ 'vent-clips': 10 })
+    // 1. Set up: fourteen sets of vent clips, which is more than anybody could talk their way through
+    const { shown } = openStall({ 'vent-clips': 14 })
     const people = howMany()
 
     // 2. Do one thing: see the evening through
     answerEverybody(WHOSE)
 
-    // 3. Check: the total is what you were paid, and packing up does not pay you again
-    expect(heading()).toBe(`£${10 * PRICE} in the tin.`)
-    expect(lines()).toEqual([...Array.from({ length: people }, () => `Vent clips£${PRICE}`), `${10 - people} more, while you talked£${(10 - people) * PRICE}`])
+    // 3. Check: the total is what you were paid, there is a line for everybody and one for the rest, and packing up does not pay you again
+    const { cash } = shown().save
+    expect(heading()).toBe(`£${cash - 100} in the tin.`)
+    expect(lines()).toHaveLength(people + 1)
+    expect(lines().at(-1)).toMatch(/^\d+ more, while you talked£\d+$/)
     press('Pack up')
     expect(shown().page).toBeNull()
-    expect(shown().save.cash).toBe(100 + 10 * PRICE)
+    expect(shown().save.cash).toBe(cash)
   })
 
   it('carries on where you stopped if you leave half way, with nothing sold in between', () => {
@@ -120,23 +125,23 @@ describe('the stall', () => {
   })
 
   it('lets Bex finish, who tells everybody what is on the ticket', () => {
-    // 1. Set up: ten sets of vent clips, and nobody answered yet
-    const { shown } = openStall({ 'vent-clips': 10 })
+    // 1. Set up: fourteen sets of vent clips, and nobody answered yet
+    const { shown } = openStall({ 'vent-clips': 14 })
     const openedWith = shown().save
 
     // 2. Do one thing: leave it to Bex
     press('Leave it to Bex')
 
-    // 3. Check: the evening is over, and every line that sold is at the ticket price
-    const limits = stallDay(village, openedWith).talkers.map(({ limit }) => limit)
-    expect(lines().slice(0, -1)).toEqual(limits.map(limit => `Vent clips${limit >= PRICE ? `£${PRICE}` : 'not sold'}`))
+    // 3. Check: the evening is over, everything that sold is at the ticket price, and whoever wanted something off has put it back
+    const { talkers } = stallDay(village, openedWith)
+    expect(lines().slice(0, -1)).toEqual(talkers.map(({ kind }) => `Vent clips${kind === 'bargain' ? 'not sold' : `£${PRICE}`}`))
     expect(heading()).toBe(`£${shown().save.cash - 100} in the tin.`)
     expect(shown().save.lastStall).toBe(6)
   })
 
   it('lets them put it back, and it is still yours', () => {
-    // 1. Set up: a Saturday when the only person will not pay the ticket for a box of dragon eggs
-    const { shown } = openStall({ 'dragon-eggs': 1 }, { day: saturdayWhen(({ price, limit }) => limit < price) })
+    // 1. Set up: a Saturday when the only person wants something off a box of dragon eggs
+    const { shown } = openStall({ 'dragon-eggs': 1 }, { day: saturdayWhen(({ kind }) => kind === 'bargain') })
 
     // 2. Do one thing: keep to the ticket
     press(`Keep to £${EGGS}`)
@@ -148,16 +153,65 @@ describe('the stall', () => {
     expect([shown().save.cash, shown().save.stock]).toEqual([100, { 'dragon-eggs': 1 }])
   })
 
-  it('lets you knock a fifth off for somebody who would not have paid the ticket', () => {
-    // 1. Set up: a Saturday when the only person has nearly enough for a box of dragon eggs
-    const { shown } = openStall({ 'dragon-eggs': 1 }, { day: saturdayWhen(({ price, limit }) => limit < price && limit > price * 0.85) })
+  it('sells two at a fifth off to somebody who was after a bargain', () => {
+    // 1. Set up: a Saturday when the first person has looked at the ticket before the dragon eggs, and there are two boxes
+    const stock = { 'dragon-eggs': 2 }
+    const { shown } = openStall(stock, { day: saturdayWhen(({ kind }) => kind === 'bargain', stock) })
 
     // 2. Do one thing: call it £19, which is a fifth off £24 in whole pounds
-    press(`Call it £${Math.round(EGGS * 0.8)}`)
+    press('Call it £19')
 
-    // 3. Check: sold, for exactly that
-    screen.getByText(`Sold, for £${Math.round(EGGS * 0.8)}.`)
-    expect([shown().save.cash, shown().save.stock]).toEqual([100 + Math.round(EGGS * 0.8), {}])
+    // 3. Check: both of them sold, for twice that
+    screen.getByText('Two sold, for £38.')
+    expect(EGGS).toBe(24)
+    expect([shown().save.cash, shown().save.stock]).toEqual([138, {}])
+  })
+
+  it('has one answer that brings in whoever was watching, for somebody who is not sure what it is', () => {
+    // 1. Set up: a Saturday when the first of them is holding a box of dragon eggs the wrong way up, with three to sell
+    const stock = { 'dragon-eggs': 3 }
+    const { shown } = openStall(stock, { day: saturdayWhen(({ kind }) => kind === 'unsure', stock) })
+
+    // 2. Do one thing: show how they work
+    press('How it works')
+
+    // 3. Check: all three gone, at the ticket price
+    screen.getByText('Three sold, for £72. There was nearly a queue.')
+    expect(shown().save.cash).toBe(172)
+  })
+
+  it('lets you choose what goes on the table, and remembers what you kept back', () => {
+    // 1. Set up: two sorts of thing in the box, and the page that asks
+    const { session, shown } = openStall({ 'vent-clips': 2, 'dragon-eggs': 1 })
+    const asked = heading()
+    const before = screen.getByRole('img').getAttribute('aria-label')
+
+    // 2. Do one thing: keep the dragon eggs
+    press(/^Dragon eggs/)
+
+    // 3. Check: they are off the table in the picture, nobody picks them up, and next time they are still kept
+    const after = screen.getByRole('img').getAttribute('aria-label')
+    expect(asked).toBe('What’s going out?')
+    expect(before).toMatch(/Dragon eggs, Vent clips \(2\)$/)
+    expect(after).toMatch(/On the table: Vent clips \(2\)$/)
+    press('Open up')
+    answerEverybody(KEEP)
+    expect(shown().save.stock['dragon-eggs']).toBe(1)
+    act(() => session.closePage())
+    expect(shown().save.keptBack).toEqual(['dragon-eggs'])
+  })
+
+  it('will not open with nothing on the table', () => {
+    // 1. Set up: two sorts of thing in the box
+    openStall({ 'vent-clips': 2, 'dragon-eggs': 1 })
+
+    // 2. Do one thing: keep both of them
+    press(/^Dragon eggs/)
+    press(/^Vent clips/)
+
+    // 3. Check: it says so, and there is no opening up until something is out
+    screen.getByText(/^One thing, at least/)
+    expect(button('Open up').disabled).toBe(true)
   })
 
   it('cannot tell a story about something that was never anybody’s', () => {
@@ -165,33 +219,30 @@ describe('the stall', () => {
     // 2. Do one thing: open the stall
     openStall({ 'cable-clips': 1 })
 
-    // 3. Check: the third answer is where it always is, and says why not
-    expect(button('This was never anybody’s').disabled).toBe(true)
+    // 3. Check: the answer is where it always is, and says why not
+    expect(button('Nobody’s yet').disabled).toBe(true)
     expect(screen.queryByRole('button', { name: WHOSE })).toBeNull()
   })
 
   it('says what is on the table, and takes things off it as they go', () => {
     // 1. Set up: nine sets of vent clips on the table and one in somebody’s hand
-    openStall({ 'vent-clips': 10 })
+    const { shown } = openStall({ 'vent-clips': 10 })
     const before = screen.getByRole('img').getAttribute('aria-label')
 
     // 2. Do one thing: see the evening through
     answerEverybody(WHOSE)
 
-    // 3. Check: nine to begin with, and none at the end
+    // 3. Check: nine to begin with, and at the end only what is still in the box
+    const left = inTheBox(shown().save)
+    const words = left === 0 ? 'nothing left' : `Vent clips${left > 1 ? ` (${left})` : ''}`
     expect(before).toBe('Your stall on the pier with the lights on. On the table: Vent clips (9)')
-    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Your stall on the pier with the lights on. On the table: nothing left')
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(`Your stall on the pier with the lights on. On the table: ${words}`)
   })
 
   it('names the finish a thing is in, while they hold it up and when it has sold', () => {
     // 1. Set up: one box of dragon eggs in silk, on a Saturday when whoever stops will pay what is on the ticket
     const stock = { 'dragon-eggs in silk': 1 }
-    const { save } = gameWith({ ...SATURDAY, stock }).getShown()
-    const day = Array.from({ length: 50 }, (_, week) => 6 + week * 7).find((saturday) => {
-      const [talker] = stallDay(village, { ...save, day: saturday }).talkers
-      return talker!.limit >= talker!.price
-    })!
-    openStall(stock, { day })
+    openStall(stock, { day: saturdayWhen(({ kind }) => kind === 'collector', stock) })
     const asked = screen.getByRole('dialog').textContent
 
     // 2. Do one thing: keep to the ticket
@@ -210,7 +261,7 @@ describe('the stall', () => {
     const copies = [{ item: 'dragon-eggs' }, { item: 'dragon-eggs', finish: 'silk' as const }]
 
     // 2. Do one thing: ask about each, and look along the table
-    const said = copies.map(copy => asking(customer, { ...copy, price: 24, limit: 24, index: 0, roll: 0 }).says)
+    const said = copies.map(copy => asking(customer, copy).says)
     openStall({ 'dragon-eggs in silk': 9 })
     const table = screen.getByRole('img').getAttribute('aria-label')
 
@@ -283,13 +334,14 @@ describe('the table in the lane', () => {
     screen.getByRole('img', { name: /^Your table in the lane at Much Rattling, outside the tea room\./ })
     const before = shown().save.cash
 
-    // 2. Do one thing: tell everybody whose they were
+    // 2. Do one thing: see everybody
     answerEverybody(WHOSE)
 
-    // 3. Check: ten sold at the pier’s prices, and a friend each for Monday
-    expect(shown().save.cash - before).toBe(10 * PRICE)
-    expect(inTheBox(shown().save)).toBe(0)
-    expect(shown().save.friends).toHaveLength(people)
+    // 3. Check: something sold, out of the same box, and it is seen to for the day
+    expect(people).toBeGreaterThan(2)
+    expect(shown().save.cash).toBeGreaterThan(before)
+    expect(inTheBox(shown().save)).toBeLessThan(10)
+    expect(shown().save.lastStall).toBe(31)
   })
 
   it('can be left to Hilda, who lives there', () => {

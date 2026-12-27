@@ -25,7 +25,7 @@ export function howItSuits(village: Village, who: Who, key: string): Suits {
 }
 
 /** What to remember about something handed back: the thing itself, or only what it was in. */
-const refused = (village: Village, who: Who, key: string): string => howItSuits(village, who, key) === 'wrong-look' ? key : readCopy(key).item
+const refused = (village: Village, who: Who, key: string): string => howItSuits(village, who, key) === 'not-theirs' ? readCopy(key).item : key
 
 /** They have had this one from you, and gave it back. */
 export function hasHandedBack(village: Village, save: Save, who: Who, key: string): boolean {

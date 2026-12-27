@@ -3,9 +3,11 @@ import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
 import { ApartPanel } from './ApartPanel'
 import { BedtimePanel } from './BedtimePanel'
 import { BenchPanel } from './BenchPanel'
+import { BoardPanel } from './BoardPanel'
 import { ClawPanel } from './ClawPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
+import { DrawingsPanel } from './DrawingsPanel'
 import { EndingPanel } from './EndingPanel'
 import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
@@ -42,6 +44,8 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'counter': { room: 'side', Page: CounterPanel },
   'place': { room: 'side', Page: PlacePanel },
   'notebook': { room: 'side', Page: NotebookPanel },
+  'drawings': { room: 'side', Page: DrawingsPanel },
+  'board': { room: 'side', Page: BoardPanel },
   'finds': { room: 'whole', Page: FindsPanel },
   'set': { room: 'side', Page: SetPanel },
   'ordering': { room: 'side', Page: OrderingPanel },

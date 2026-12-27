@@ -33,10 +33,12 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'ordering' })
   }
 
-  const lookAtTheFinds = () => {
+  // And so does shutting either of the pages that are kept at the back of it.
+  const turnTo = (kind: 'finds' | 'drawings') => {
     play.open({ kind: 'notebook', tab })
-    play.open({ kind: 'finds' })
+    play.open({ kind })
   }
+  const lookAtTheFinds = () => turnTo('finds')
 
   // And shutting a place’s page comes back to the map.
   const lookAt = (set: MapSet) => {
@@ -53,7 +55,8 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
       footer={(
         <>
           {hasBeenToTheBeach(shown.save) ? <button type="button" className="btn btn-outline px-3" onClick={lookAtTheFinds}>Finds</button> : null}
-          <button type="button" className="btn btn-primary flex-1 px-1" onClick={play.closePage}>Close the notebook</button>
+          {shown.save.designs.length > 0 ? <button type="button" className="btn btn-outline px-3" onClick={() => turnTo('drawings')}>Drawings</button> : null}
+          <button type="button" className="btn btn-primary flex-1 px-1" onClick={play.closePage}>{shown.save.designs.length > 0 ? 'Close' : 'Close the notebook'}</button>
         </>
       )}
     >

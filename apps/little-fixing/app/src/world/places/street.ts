@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound, isMusicOut, rooms, village } from '@ld/little-fixing-core'
+import { hasGotRound, isMusicOut, openPitch, pitchToday, rooms, village } from '@ld/little-fixing-core'
 import { paintFence } from '../art/kit/fences'
 import { paintSmoke } from '../art/kit/signs'
 import { paintBin, paintSignpost, paintStreetLamp, paintTramStop, streetLampGlow, streetLampLit } from '../art/kit/street-things'
@@ -12,9 +12,11 @@ import { BEACH_STEPS, STREET_PICTURE, STRIPS } from '../art/street/layout'
 import { OLD_NAME, paintRow, paintShop, paintShopLit, paintWorksDoorLit, paintWorksDoorOpen, paintWornName, rowLit, SHOP } from '../art/street/row'
 import { paintStreetSea } from '../art/street/sea'
 import { paintLadder, paintVillageSign, paintVillageSignLit } from '../art/street/sign'
+import { paintStepTable } from '../art/street/step-stall'
 import { laneArch, paintBarrier, paintBrokenPath, paintBusStop, paintCafeTable, paintCone, paintFlowerTub, paintGloveLamp, paintLaneGate, paintLensBench, paintLetterbox, paintNotes, paintRing, paintSeaTelescope, paintSleepyBicycle, paintTeaBoard, paintTomatoes } from '../art/street/things'
 import { paintTram, paintTramLit } from '../art/street/tram'
 import { alongTheSand } from './beach-ways'
+import { onShow } from './pier-stall'
 import { beach, HUTS_AT } from './street-beach'
 import { birds } from './street-birds'
 import { litPuddles } from './street-puddles'
@@ -156,7 +158,25 @@ const roadShut: Sprite[] = [
   ...[226, 274].map((feet, index) => still(`cone-${index}`, 708, feet, paintCone, { sheet: 'cone', now: whileIt(isPathShut) })),
 ]
 
+/** Outside the post office on a Saturday, until there is a pier. Pat takes it in as soon as it is over. It stands on the tiles the map has it on. */
+const stepStall: Sprite = {
+  name: 'step-stall',
+  x: 15,
+  feet: 193,
+  looks: (look) => {
+    const [is, ...goods] = look.split('/')
+    return paintStepTable(is === 'open', goods)
+  },
+  now: ({ save }) => {
+    const pitch = pitchToday(save)
+    if (pitch?.area !== 'street' || save.lastStall === save.day || save.minute >= pitch.closes)
+      return null
+    return openPitch(save) ? ['open', ...onShow(save)].join('/') : 'later'
+  },
+}
+
 const puttingOut: Sprite[] = [
+  stepStall,
   still('tea-board', 192, 174, paintTeaBoard),
   still('cafe-table', 209, 175, paintCafeTable),
   still('bicycle', 416, 174, paintSleepyBicycle),

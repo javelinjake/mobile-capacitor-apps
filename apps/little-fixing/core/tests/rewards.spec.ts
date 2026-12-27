@@ -69,7 +69,10 @@ describe('the sign for your stall', () => {
     const signed = (save: Save): Save => ({ ...save, rewards: ['painted-sign'] })
 
     // 2. Do one thing: count what sells, and what is in the box by the evening, after filling an empty plate twelve times over for Bex to put on
-    const sold = [saturday, signed(saturday)].map(save => stallDay(village, save).talkers.length + stallDay(village, save).quietly.length)
+    const sold = [saturday, signed(saturday)].map((save) => {
+      const { talkers, quietly } = stallDay(village, save)
+      return quietly.length + talkers.reduce((sum, { others }) => sum + 1 + others.length, 0)
+    })
     const made = [shop, signed(shop)].map((save) => {
       let after = save
       for (let plate = 0; plate < 12; plate++)

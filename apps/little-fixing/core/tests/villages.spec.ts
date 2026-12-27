@@ -163,13 +163,13 @@ describe('the stall in the lane', () => {
     const week = Array.from({ length: 7 }, (_, index) => withBoth({ day: WEDNESDAY - 2 + index }))
     const over = [withBoth({ minute: at(17) }), withBoth({ day: WEDNESDAY + 3, minute: at(18), lastStall: WEDNESDAY + 3 })]
 
-    // 2. Do one thing: ask what day the next one is, with both of them, with the one in the lane, and with none
+    // 2. Do one thing: ask what day the next one is, with both of them, with the lane and no awning, and in your first week with neither
     const days = [...week, ...over].map(nextStallDay)
     const onlyOne = nextStallDay({ ...over[0]!, fitted: fitted(...ALL) })
 
-    // 3. Check: whichever comes first, not one that is over, and a week on when there is only the one
+    // 3. Check: whichever comes first, not one that is over. Without an awning it is Pat’s step on the Saturday, and nothing at all in the first week
     expect(days).toEqual(['Wednesday', 'Wednesday', 'Wednesday', 'Saturday', 'Saturday', 'Saturday', 'Wednesday', 'Saturday', 'Wednesday'])
-    expect([onlyOne, nextStallDay(downThere([]))]).toEqual(['Wednesday', null])
+    expect([onlyOne, nextStallDay({ ...downThere([]), day: 4, fitted: {} })]).toEqual(['Saturday', null])
   })
 
   it('has visitors at it, and Cyril and Bea, and nobody who lives at home', () => {

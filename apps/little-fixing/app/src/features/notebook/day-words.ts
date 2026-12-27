@@ -29,8 +29,12 @@ const REGULARS: Partial<Record<Regular['reward'], { words: string, inShort: stri
   'night-boats': { words: 'A night boat puts in, and leaves you a spool in a finish. Nobody ever knows which.', inShort: 'the night boat' },
 }
 
-/** There is one on the pier, and one in a village that has taken to you. */
-const yourStall = (area: Pitch['area']) => area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
+/** There is one on the pier, or on Pat’s step until then, and one in a village that has taken to you. */
+function yourStall(area: Pitch['area']): string {
+  if (area === 'street')
+    return 'your table on Pat’s step'
+  return area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
+}
 
 /** One thing on a day, in a line or two. */
 function lineFor(thing: OnADay, save: Save, day: number): string {
@@ -54,7 +58,7 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'stall': {
       const { area, opens, closes } = thing.pitch
       if (thing.isOver)
-        return day < save.day ? `You and ${whoIsAt(area)} did ${area === 'pier' ? 'the stall' : `the table at ${areaName(village, area)}`}.` : `${area === 'pier' ? 'The stall' : 'The table'}’s done for this week.`
+        return day < save.day ? `You and ${whoIsAt(area)} did ${yourStall(area).replace('your', 'the')}.` : `${area === 'pier' ? 'The stall' : 'The table'}’s done for this week.`
       return `${capital(yourStall(area))}, ${clockWords(opens)} to ${clockWords(closes)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
     }
     case 'to-mend':

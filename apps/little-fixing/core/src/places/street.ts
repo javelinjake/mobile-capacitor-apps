@@ -50,8 +50,8 @@ const main: Thing[] = [
   { id: 'tram-lever', at: tiles(21, 14, 3, 2), tap: tiles(21, 13, 3), use: { kind: 'part', part: 'tram-lever' }, clearedBy: 'tram-lever' },
   { id: 'tram-window', at: tiles(24, 14, 6, 2), tap: tiles(24, 13, 6), use: look('Look in at the window', 'Rows of seats, all still facing the harbour. The driver’s end is the left one.'), when: isStopped },
   { id: 'tram-stop', at: tiles(31, 17), tap: [...tiles(30, 15, 3), ...tiles(31, 16)], use: { kind: 'tram-stop' } },
-  // Outside the post office, on the Saturdays before the pier has one. Pat is behind it, by the wall.
-  { id: 'step-stall', at: tiles(1, 11, 2), tap: tiles(1, 9, 2, 2), use: { kind: 'stall', village: 'street' }, when: isStepStallOut },
+  // Outside the post office, on the Saturdays before the pier has one. Pat is beside it, so that you can see who is minding it.
+  { id: 'step-stall', at: tiles(1, 11, 2), tap: tiles(1, 10, 2), use: { kind: 'stall', village: 'street' }, when: isStepStallOut },
   // In somebody else's deckchair.
   { id: 'cat', at: tiles(12, 21), use: cat.cat! },
 ]
@@ -184,7 +184,7 @@ export const street: Room = {
     'bench': { at: { x: 18, y: 18 }, facing: 'down' },
     'tram': { at: { x: 29, y: 17 }, facing: 'left' },
     'sign': { at: { x: 25, y: 10 }, facing: 'up' },
-    'stall-pat': { at: { x: 1, y: 10 }, facing: 'down' },
+    'stall-pat': { at: { x: 3, y: 11 }, facing: 'down' },
     'marta': { at: { x: 22, y: 11 }, facing: 'right' },
     'by-letterbox-flap': { at: { x: 5, y: 10 }, facing: 'left' },
     // Holding the ladder.

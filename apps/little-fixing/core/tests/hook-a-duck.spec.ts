@@ -1,7 +1,7 @@
 import type { Pond } from '../src/games'
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { beginPond, canPlay, chooseDuck, DUCKS, fromTheHook, holdWater, HOOK_A_DUCK, hookDepth, isComing, letWaterGo, lowerHook, moveWater, nearestDuck, NUMBERS, triesLeft, underTheHook, yourDucks } from '../src/games'
+import { beginPond, canPlay, chooseDuck, DUCKS, fromTheHook, holdWater, HOOK_A_DUCK, hookDepth, isComing, letWaterGo, lowerHook, moveWater, nearestDuck, NUMBERS, prizesToday, triesLeft, underTheHook, yourDucks } from '../src/games'
 import { hookedOut } from '../src/play/games'
 import { village } from '../src/rules/village'
 import { fitted, saveWith } from './save-with'
@@ -145,12 +145,13 @@ describe('hook a duck', () => {
   it('has a prize under every duck, and only ones with somewhere to go', () => {
     // 1. Set up: an ordinary day, a day when all nine are on your bath, a day with room on a notice board, and one before there is a stall
     const save = onThePier()
-    const noStall = onThePier({ fitted: fitted('hook-a-duck-rings') })
+    const noStall = onThePier({ day: 5, fitted: fitted('hook-a-duck-rings') })
     const allNine = onThePier({ finds: Object.fromEntries(DUCKS.map(({ id }) => [id, 1])) })
+    const noBoard = (at: Save) => beginPond(village, at, false, prizesToday(village, at, 'hook-a-duck', false))
     const card = { id: 'card', who: 'Olwen', item: 'plant-pots', count: 2, day: 20, pays: 9, note: 0 } as const
 
     // 2. Do one thing: turn over every duck
-    const kinds = [beginPond(village, save), beginPond(village, allNine), beginPond(village, save, false, { ducks: ['duck-scarf'], finishes: ['silk'], card }), beginPond(village, noStall)]
+    const kinds = [noBoard(save), noBoard(allNine), beginPond(village, save, false, { ducks: ['duck-scarf'], finishes: ['silk'], card }), noBoard(noStall)]
       .map(({ ducks }) => ducks.map(({ number, prize }) => {
         expect(NUMBERS[number - 1]).toBe(prize.kind)
         return prize.kind

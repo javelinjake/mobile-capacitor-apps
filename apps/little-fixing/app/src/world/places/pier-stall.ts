@@ -1,7 +1,7 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Table } from '../art/pier/stall'
 import type { Sprite } from './types'
-import { stallIsOn } from '@ld/little-fixing-core'
+import { stallIsOn, toPutOut } from '@ld/little-fixing-core'
 import { ON_SHOW, paintAwningDown, paintAwningLit, paintAwningUp, paintTable } from '../art/pier/stall'
 import { isIn, seeThrough } from './harbour-helpers'
 import { visitor } from './pier-people'
@@ -14,10 +14,12 @@ const tableAt = { x: 160, feet: 208 }
 const awningAt = { x: 152, feet: 208.2 }
 const behind = seeThrough(9, 15, [7, 8, 9])
 
-/** One of everything in the box, then the second of everything, until the table is full. */
-export function onShow({ stock }: Save): string[] {
-  const most = Math.max(0, ...Object.values(stock))
-  return Array.from({ length: Math.min(most, ON_SHOW) }, (_, turn) => Object.keys(stock).filter(id => stock[id]! > turn)).flat().slice(0, ON_SHOW)
+/** What you are putting out: one of everything, then the second of everything, until the table is full. */
+export function onShow(save: Save): string[] {
+  const { stock } = save
+  const out = toPutOut(save)
+  const most = Math.max(0, ...out.map(key => stock[key]!))
+  return Array.from({ length: Math.min(most, ON_SHOW) }, (_, turn) => out.filter(id => stock[id]! > turn)).flat().slice(0, ON_SHOW)
 }
 
 export const stall: Sprite[] = [

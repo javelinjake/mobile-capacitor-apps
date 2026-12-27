@@ -49,14 +49,13 @@ function pointedAt<Id extends string>(points: Partial<Record<Id, string[]>>, wor
 export const hintsAt = (hint: string): { designs: string[], finishes: FinishId[] } => ({ designs: pointedAt(POINTS_AT, hint), finishes: pointedAt(LOOKS_LIKE, hint) })
 
 export function checkPresents(village: Village): string[] {
-  const { designs, presents, parts, quests } = village
+  const { designs, presents, parts } = village
   const known = designs.map(({ id }) => id)
   const wants = Object.entries(presents.wants)
   const given = [
     ...THINGS.map(({ design }) => design),
     ...houseSteps.flatMap(({ designs: inTheTin = [] }) => inTheTin),
     ...villages.flatMap(({ gives }) => gives.design ? [gives.design] : []),
-    ...quests.list.flatMap(({ gives }) => 'design' in gives ? [gives.design] : []),
   ]
   return [
     ...[...new Set(given)].filter(id => !known.includes(id)).map(id => `there is no drawing called “${id}” in designs.json, and something gives you one`),

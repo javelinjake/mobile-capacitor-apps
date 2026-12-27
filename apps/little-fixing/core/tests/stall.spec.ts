@@ -42,9 +42,9 @@ describe('the Saturday stall', () => {
   })
 
   it('is on Pat’s step from the second Saturday, for anybody who has no pegs yet, and Pat minds it', () => {
-    // 1. Set up: the first two Saturday evenings with no pegs, and the second with them
-    const saves = [6, 13].map(day => ({ ...saturday, day, fitted: {} }))
-    const withPegs = { ...saturday, day: 13 }
+    // 1. Set up: one o’clock on the first two Saturdays with no pegs, and on the second with them. There is something on that evening, so it is out early
+    const saves = [6, 13].map(day => ({ ...saturday, day, minute: 13 * 60, fitted: {} }))
+    const withPegs = { ...saturday, day: 13, minute: 13 * 60 }
 
     // 2. Do one thing: ask where the stall is, and where Pat is
     const places = [...saves, withPegs].map(save => [openPitch(save)?.area ?? null, whereIs(village, save, 'Pat')!.room])
@@ -54,15 +54,15 @@ describe('the Saturday stall', () => {
   })
 
   it('has a table outside the post office on those Saturdays only, that opens the same page', () => {
-    // 1. Set up: a Friday, a Saturday morning and a Saturday evening, with no pegs
+    // 1. Set up: a Friday, a Saturday at nine and the same one at one, with no pegs
     const table = rooms.street.things.find(({ id }) => id === 'step-stall')!
-    const [friday, morning, evening] = [[12, 9], [13, 9], [13, 18]].map(([day, hour]) => ({ ...saturday, day: day!, minute: hour! * 60, fitted: {} }))
+    const [friday, morning, later] = [[12, 9], [13, 9], [13, 13]].map(([day, hour]) => ({ ...saturday, day: day!, minute: hour! * 60, fitted: {} }))
 
     // 2. Do one thing: see when it is out, and press A at it
-    const isOut = [friday!, morning!, evening!].map(save => table.when!(save))
-    const pages = [morning!, evening!].map(save => press(village, save, { thing: table }, 0).then ?? null)
+    const isOut = [friday!, morning!, later!].map(save => table.when!(save))
+    const pages = [morning!, later!].map(save => press(village, save, { thing: table }, 0).then ?? null)
 
-    // 3. Check: not on a Friday, only to look at in the morning, and open at six
+    // 3. Check: not on a Friday, only to look at in the morning, and open at one
     expect(isOut).toEqual([false, true, true])
     expect(pages).toEqual([null, { kind: 'stall' }])
   })

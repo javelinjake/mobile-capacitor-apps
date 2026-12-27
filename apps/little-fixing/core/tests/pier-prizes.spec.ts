@@ -45,9 +45,9 @@ describe('what you win on the pier', () => {
   })
 
   it('is never a finish that nobody sells, nor any finish before you have a stall to use it for', () => {
-    // 1. Set up: a hundred days, with a stall and before there is one
+    // 1. Set up: a hundred days with a stall, and a hundred first weeks, when there is not even Pat’s step
     const days = Array.from({ length: 100 }, (_, index) => onThePier({ day: 20 + index }))
-    const before = days.map(save => ({ ...save, fitted: fitted('hook-a-duck-rings', 'claw-finger') }))
+    const before = days.map((save, seed) => ({ ...save, seed, day: 1 + seed % 7, fitted: fitted('hook-a-duck-rings', 'claw-finger') }))
 
     // 2. Do one thing: see which finishes there are to win on each
     const [finishes, none] = [days, before].map(saves => new Set(saves.flatMap(save => prizesToday(village, save, 'hook-a-duck').finishes)))
