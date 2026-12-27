@@ -98,6 +98,23 @@ describe('the cable car', () => {
     expect(quick).toBeLessThan(slow - 0.5)
   })
 
+  it('needs no stepping about with Steady hands on, and is no slower for it', () => {
+    // 1. Set up: the same ride, in the same wind, with the setting on and off
+    const [steady, usual] = [fromTheDeck(morning(), { hasSteadyHands: () => true }), fromTheDeck()]
+    getIn(steady)
+    getIn(usual)
+    steady.pass(3)
+    const { goal } = steady.shown()
+
+    // 2. Do one thing: stand still in both of them
+    const [quick, slow] = [rideOut(steady), rideOut(usual)]
+
+    // 3. Check: nothing to be done about it, at the top, and there first
+    expect(goal).not.toBe('Step to the high side')
+    expect(steady.shown().room).toBe('top-station')
+    expect(quick + 3).toBeLessThan(slow)
+  })
+
   it('has you step to the side that you tap, wherever it has got to', () => {
     // 1. Set up: some way up the mountain, where the car is further to the right than it was
     const game = fromTheDeck()

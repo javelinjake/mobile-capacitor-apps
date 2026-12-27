@@ -66,8 +66,6 @@ export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => v
     onMoment,
     onOver(came) {
       sound.play(came === 'neat' ? 'neat' : came === 'lost' ? 'nest' : 'layer-down')
-      if (came === 'neat')
-        haptics.buzz('success')
     },
     onLeave: leave,
   })

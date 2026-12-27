@@ -26,6 +26,7 @@
 @import "./pages/phone.css";
 @import "./pages/title.css";
 @import "./pages/ending.css";
+@import "./pages/larger-words.css";
 
 @source "../../../../../packages/ui/src";
 @source "../../../../../packages/mobile-ui/src";

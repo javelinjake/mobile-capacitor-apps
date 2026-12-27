@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
 import { haptics } from '@/lib/feedback'
+import { usePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
 import { createOrchardPainter, planOrchard } from '@/world/art/big-days/waking-the-trees/orchard'
 import { BigDayPicture } from '../BigDayPicture'
@@ -31,6 +32,7 @@ const TO_DO = ['again', 'knock'] as const
  * makes a noise at once. Nothing is lost by hearing it again, and a tree that stays asleep is only having a lie-in.
  */
 export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
+  const { hasSteadyHands } = usePrefs()
   const [trees] = useState(() => game.treesFor(save))
   const [crowd] = useState(() => whoIsIn(village, save, 'allotments').map(({ who }) => who))
   const [noises] = useState(() => game.noisesFor(save, NOISES.length))
@@ -51,7 +53,8 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
   const isSettled = states[index] !== 'asleep'
   const isLast = index === trees.length - 1
   const awake = states.filter(state => state === 'awake').length
-  const isPickingBeat = picked?.startsWith('beat') ?? false
+  /** With steady hands it is a matter of saying which beat it was, so nothing is lit until you say. Knocking is still there to choose. */
+  const isKnocking = hasSteadyHands ? picked === 'knock' : picked !== 'again' && !picked?.startsWith('beat')
 
   useKeptFocus()
   const springs = useSprings({ turn: index, fitz: 0, you: 0, bea: 0, all: 0 }, isCalm)
@@ -231,7 +234,7 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
         <button
           type="button"
           id="lf-way-knock"
-          className={`btn flex-1 touch-manipulation px-1 ${isPickingBeat || picked === 'again' ? 'btn-outline' : 'btn-primary'}`}
+          className={`btn flex-1 touch-manipulation px-1 ${isKnocking ? 'btn-primary' : 'btn-outline'}`}
           data-picked={picked === 'knock' || undefined}
           {...onKnock}
         >

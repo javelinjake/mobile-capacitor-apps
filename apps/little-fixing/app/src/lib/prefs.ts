@@ -44,7 +44,7 @@ export interface Prefs {
   namesPlastic: boolean
   /** No flicker or flashing, whatever the phone says about motion. */
   isSteady: boolean
-  /** The first layer opens on the way with nothing to be quick about. */
+  /** Everything that can be done without being quick, or in time, begins that way. */
   hasSteadyHands: boolean
   shell: Shell
 }

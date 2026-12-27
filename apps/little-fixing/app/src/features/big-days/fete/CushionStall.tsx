@@ -52,7 +52,6 @@ export function CushionStall({ save, style, isCalm, isYours, rosettes, settle, w
   }
   function finish() {
     setTape(cushion.long)
-    haptics.tick('medium')
     sound.play(isWon ? 'fete-won' : 'fete-lost')
   }
   useFrames(isGuessed && !isMeasured, (seconds) => {

@@ -7,7 +7,7 @@ type Mark = pancakeGame.Mark
 type Flip = pancakeGame.Flip
 
 export const TITLE = 'The Pancake Race'
-export const HOW = { run: 'Run it, and catch each one as it comes down. Walk it, and only say how high.', calm: 'Walk it, and say how high each one goes.' }
+export const HOW = { run: 'Run it, and catch each one as it comes down. Walk it, and only say how high.', steady: 'Walk it, and only say how high. Run it, if you want to catch each one yourself.', calm: 'Walk it, and say how high each one goes.' }
 
 export const START = `Arthur: ${raceWords.start}`
 export const WALKS = `Marta: ${raceWords.walk}`
@@ -36,7 +36,7 @@ export const LONGEST = [
   ...Object.values(obstacleWords).flatMap(({ ahead, well, dropped }) => [ahead, well, dropped]),
   ...LANDS_ON.map(([, says]) => says),
 ].reduce(longer)
-export const LONGEST_SMALL = [HOW.run, WALKS, raceWords.allWalk, ...Object.values(rivalWords).flat()].reduce(longer)
+export const LONGEST_SMALL = [HOW.run, HOW.steady, WALKS, raceWords.allWalk, ...Object.values(rivalWords).flat()].reduce(longer)
 
 /** What there is to see, for somebody who cannot. */
 export function pictureWords(race: { gone: number, flips: readonly Flip[] }, course: readonly Mark[], went: string): string {
