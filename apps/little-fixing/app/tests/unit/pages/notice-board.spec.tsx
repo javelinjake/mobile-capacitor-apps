@@ -32,7 +32,7 @@ describe('the page of the notice board', () => {
     const { shown } = openPage({ kind: 'board' }, { save: { day: 30, cash: 10, cards: two, stock: { 'dragon-eggs': 2 } } })
 
     // 2. Do one thing: hand them over
-    fireEvent.click(screen.getByRole('button', { name: 'Leave them with Wren' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hand over to Wren' }))
 
     // 3. Check: £50 more, the box is empty, one card is left, and it says what happened
     const { cash, stock, cards } = shown().save

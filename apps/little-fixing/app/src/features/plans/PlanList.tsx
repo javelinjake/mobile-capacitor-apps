@@ -19,7 +19,7 @@ export function PlanList({ save, choice, cameFrom, onPick }: { save: Save, choic
             <span className="lf-plan-drawing"><img src={planUrl(save, plan.id, choice, true)} alt="" /></span>
             <span className="min-w-0 flex-1 text-left">
               {planWords[plan.id].name}
-              <span className="block text-sm text-primary">{progressOf(save, plan)}</span>
+              <span className="block text-sm text-[color-mix(in_oklab,var(--color-primary)_65%,var(--color-base-content))]">{progressOf(save, plan)}</span>
             </span>
           </button>
         </li>

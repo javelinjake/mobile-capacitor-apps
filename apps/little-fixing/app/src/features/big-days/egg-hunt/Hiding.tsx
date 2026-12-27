@@ -22,6 +22,8 @@ type EggKind = eggGame.EggKind
 /** How near a finger has to come down to somewhere for it to be meant for there. */
 const NEAR = 17
 const ALL = game.PLACES.map(({ id }) => id)
+/** Stopping before all twelve are out, and having one back once they are. */
+type Way = 'enough' | 'back'
 
 /** The first half: twelve eggs, thirty places, and three people with their backs to you. */
 export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun, letThemLook }: BigDayPageProps & {
@@ -40,6 +42,8 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
   const [picked, setPicked] = useState<EggKind>(kinds[0]!)
   /** Said once, about whatever has just been done. Going anywhere puts the words for the place back. */
   const [said, setSaid] = useState<string | null>(null)
+  /** The arrows have come to one of the two small buttons past the eggs. Doing anything else is leaving it. */
+  const [way, setWay] = useState<Way | null>(null)
   const clock = useRef(0)
   const [, setFrame] = useState(0)
 
@@ -49,6 +53,12 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
   const egg = hidden.find(({ place }) => place === here)
   const isOlds = old?.place === here
   const free = ALL.filter(id => id !== old?.place && !hidden.some(({ place }) => place === id))
+
+  const isEnough = hidden.length > 0 && hidden.length < game.EGGS
+  // With all twelve out the big button is for letting them look, and somebody may still have thought of somewhere better.
+  const isBack = !inHand && Boolean(egg)
+  const ways: Way[] = [...isEnough ? ['enough' as const] : [], ...isBack ? ['back' as const] : []]
+  const wayTo = (id: Way) => ({ 'id': `lf-way-${id}`, 'data-main': way === id || undefined, 'data-picked': way === id || undefined })
 
   useKeptFocus()
   const { room } = game.placeOf(here)
@@ -66,6 +76,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
     }
     setHere(to)
     setSaid(null)
+    setWay(null)
     sound.play('egg-step')
     haptics.tick('light')
   }
@@ -75,6 +86,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
 
   function put(next: readonly HiddenEgg[]) {
     setHidden(next)
+    setWay(null)
     soFar(game.howItWent(game.hunt(save, next, old)), { bookmark: game.asBookmark(next, old) })
   }
 
@@ -98,6 +110,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
 
   function pick(kind: EggKind) {
     setPicked(kind)
+    setWay(null)
     setSaid(aboutEgg(kind))
     sound.play('egg-step')
     haptics.tick('light')
@@ -123,12 +136,23 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
     if (isListening || !event.key.startsWith('Arrow'))
       return
     event.preventDefault()
+    const focus = (id: Way | 'main') => event.currentTarget.querySelector<HTMLElement>(`#lf-way-${id}`)?.focus()
+    // Going on from a small button takes the keyboard off it, or Enter would still press it.
+    if (way)
+      focus('main')
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
       return step(event.key === 'ArrowLeft' ? -1 : 1)
-    const some = kinds.filter(kind => leftOf(kind) > 0)
-    const next = some.at((some.indexOf(inHand!) + (event.key === 'ArrowUp' ? -1 : 1)) % some.length)
-    if (next && next !== inHand)
-      pick(next)
+    // The eggs there are any of, and then whichever of the small buttons is there.
+    const some = [...kinds.filter(kind => leftOf(kind) > 0), ...ways]
+    const from = some.indexOf(way ?? inHand!)
+    const next = some.at(event.key === 'ArrowUp' ? Math.max(from, 0) - 1 : (from + 1) % some.length)
+    if (!next || next === (way ?? inHand))
+      return
+    if (next !== 'enough' && next !== 'back')
+      return pick(next)
+    setWay(next)
+    haptics.tick('light')
+    focus(next)
   }
 
   const painter = useRef<ReturnType<typeof createStreetPainter> | null>(null)
@@ -183,7 +207,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
               className="lf-way"
               aria-label={`${eggName(kind)}, ${leftOf(kind)} left`}
               aria-pressed={kind === inHand}
-              data-picked={kind === inHand || undefined}
+              data-picked={(kind === inHand && !way) || undefined}
               disabled={leftOf(kind) === 0}
               onClick={() => pick(kind)}
             >
@@ -191,9 +215,8 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
               {leftOf(kind)}
             </button>
           ))}
-          {hidden.length > 0 && hidden.length < game.EGGS && <button type="button" className="lf-way" onClick={() => letThemLook(hidden)}>That’ll do</button>}
-          {/* With all twelve out the big button is for letting them look, and somebody may still have thought of somewhere better. */}
-          {!inHand && egg && <button type="button" className="lf-way" onClick={takeBack}>Take it back</button>}
+          {isEnough && <button type="button" {...wayTo('enough')} className="lf-way" onClick={() => letThemLook(hidden)}>That’ll do</button>}
+          {isBack && <button type="button" {...wayTo('back')} className="lf-way" onClick={takeBack}>Take it back</button>}
         </div>
       )}
       {!isListening && <p className="text-center">{countWords(hidden.length)}</p>}
@@ -216,6 +239,6 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
     const [words, press] = !inHand
       ? ['Let them look', () => letThemLook(hidden)] as const
       : isPut || isOlds ? ['And another', goOn] as const : egg ? ['Take it back', takeBack] as const : ['Hide one here', hide] as const
-    return <button type="button" className="btn btn-primary flex-1 px-1" onClick={press}>{words}</button>
+    return <button type="button" id="lf-way-main" className={`btn flex-1 px-1 ${way ? 'btn-outline' : 'btn-primary'}`} onClick={press}>{words}</button>
   }
 }

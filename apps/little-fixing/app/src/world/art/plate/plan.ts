@@ -27,8 +27,8 @@ const BESIDE: readonly Scale[] = [
   { across: 8, along: 6, up: 4 },
   { across: 5, along: 4, up: 3 },
 ]
-/** A box of thirteen on the smallest phone there is. Everything is as small as a finger can still find. */
-const TIGHT: { scale: Scale, beside: Scale } = { scale: { across: 10, along: 8, up: 4 }, beside: { across: 4, along: 3, up: 2 } }
+/** A box of thirteen on the smallest phone there is: the things beside the plate are as small as a finger can still find, and the squares as big as that leaves room for. */
+const TIGHT: { scales: readonly Scale[], beside: Scale } = { scales: [{ across: 12, along: 10, up: 5 }, { across: 11, along: 9, up: 4 }, { across: 10, along: 8, up: 4 }], beside: { across: 4, along: 3, up: 2 } }
 
 /** Either side of the plate: the posts that the rail goes up and down, and as much of the time on the end of it as there is room for. */
 const GUTTER = 18
@@ -126,8 +126,9 @@ export function planPlate(width: number, height: number, size: number, things: r
   const squares = highestOf(things, hasMore, on)
   const across = (scale: Scale) => GUTTER + size * scale.across + RIGHT
   const fits = (scale: Scale, beside: Scale) => across(scale) <= width && heightOf(scale, size, squares) + GAP + trayFor(things, hasMore, beside, width).height <= height
-  const pairs = SCALES.flatMap(scale => BESIDE.map(beside => ({ scale, beside })))
-  const { scale, beside } = pairs.find(pair => fits(pair.scale, pair.beside)) ?? TIGHT
+  const tight = TIGHT.scales.map(scale => ({ scale, beside: TIGHT.beside }))
+  const pairs = [...SCALES.flatMap(scale => BESIDE.map(beside => ({ scale, beside }))), ...tight]
+  const { scale, beside } = pairs.find(pair => fits(pair.scale, pair.beside)) ?? tight.at(-1)!
 
   const tray = trayFor(things, hasMore, beside, width)
   const all = heightOf(scale, size, squares) + (tray.height > 0 ? GAP + tray.height : 0)

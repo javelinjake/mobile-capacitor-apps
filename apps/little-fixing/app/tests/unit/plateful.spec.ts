@@ -45,6 +45,19 @@ describe('the picture of a plate', () => {
     }
   })
 
+  it('has squares a finger can find with a box of thirteen on the smallest phone, and something to take hold of for each of them', () => {
+    // 1. Set up: thirteen things, and the mat as it is on that phone
+    const thirteen = [...SEVEN, ...SEVEN.slice(0, 6)].map(({ block }, id) => ({ id, block: [3, 2, 1].map((most, side) => Math.min(most, block[side]!)) as unknown as Block }))
+
+    // 2. Do one thing: fit it all in
+    const plan = planPlate(138, 144, 6, thirteen)
+
+    // 3. Check: no square is under 22 points by 18, two to a pixel, each has a place, and it is all inside
+    expect([plan.scale.across * 2 >= 22, plan.scale.along * 2 >= 18]).toEqual([true, true])
+    expect(plan.places.size).toBe(13)
+    expect(plan.tray!.y + plan.tray!.height).toBeLessThanOrEqual(144)
+  })
+
   it.each(MATS)('has room at the top for the tallest thing there is, on %s, when that could still be added', (_, width, height) => {
     // 1. Set up: everything anybody could want printed, stood on its end
     const tallest = Math.max(...[...village.parts, ...village.everyday].map(({ block }) => Math.max(...block ?? [1])))

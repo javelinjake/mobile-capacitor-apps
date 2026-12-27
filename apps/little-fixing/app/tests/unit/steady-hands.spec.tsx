@@ -28,7 +28,7 @@ const isLit = (name: string) => button(name).classList.contains('btn-primary')
 describe('steady hands', () => {
   it('holds the water still at the pond, and says who is under the hook', () => {
     // 1. Set up: a pond with today's go still to be had
-    const mended = { day: 1, plastic: 'pla' as const, pieces: 1 }
+    const mended = { day: 1, plastic: 'PLA' as const, pieces: 1 }
 
     // 2. Do one thing: open it, and let a second go by
     openPage({ kind: 'pond' }, { save: { day: 20, minute: 12 * 60, fitted: { 'hook-a-duck-rings': mended, 'stall-pegs': mended } } })
