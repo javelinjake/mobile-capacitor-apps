@@ -113,7 +113,7 @@
   }
 
   /* A letter. */
-  .lf-letter {
+  .lf-post-paper {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
