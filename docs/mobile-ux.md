@@ -111,16 +111,18 @@ three). `pnpm review` checks the ones marked **checked**.
 - **An app that is mostly words, rules and pictures downloads its first screen first, and the rest in one piece after it**
   (`useLatePiece` in `@ld/pwa/late-piece`). Little Fixing's first download had grown to 426 KB and was going to triple. Now
   it is the title page without its picture, and stays that size however much is added. One piece, not one a page: a page
-  opens the moment it is pressed, offline too. Anything else that is large (a game engine) is asked for the moment that
-  piece is here, not with it: together they share the signal, and Little Fixing's title came two seconds later on slow 4G
-  for a village a fifth of a second sooner. Hold it there with a small budget of the app's own and a test that follows the
+  opens the moment it is pressed, offline too. List that piece in `later` in `vite.config.ts`, and it is on its way
+  before React has started. Anything else that is large (a game engine) goes after it in the same list and waits for it:
+  together they share the signal, and Little Fixing's title came two seconds later on slow 4G for a village a fifth of a
+  second sooner. Hold it there with a small budget of the app's own and a test that follows the
   imports (`first-download.spec.tsx` in Little Fixing).
 - **A first screen is the screen that is coming, with the same things in the same places.** Draw what is known already, in
   the letters and colours the player chose, and have `index.html` hold the same markup, so nothing moves from the first
   paint to the finished page.
 - **A file that will not load gets words and a button, never an empty screen.** It happens to people with no signal on a
-  first visit, and to a page left open while a release took its files away. `useLatePiece` says nothing for 2.5 seconds,
-  then that it is slow, then that it is missing; `tryAgain` opens the page again, but only once it can be reached, or the
+  first visit, and to a page left open while a release took its files away. The very first file can be the one that is lost, before there is
+  any React to say so, so `index.html` has the same words and button (Little Fixing's does, and a test holds the two
+  together). `useLatePiece` says nothing for 2.5 seconds, then that it is slow, then that it is missing; `tryAgain` opens the page again, but only once it can be reached, or the
   player gets the browser's own error page instead of yours. Never put `aria-busy` round those words: a screen reader then
   keeps quiet about them.
 - **Nothing sits below content that has not arrived** unless that content's space is held: actions under a loading list

@@ -24,11 +24,12 @@
     <script>
       // The letters you chose, and the F if you have fitted it: the same as `Opening` and `FirstScreen` will say in a moment.
       try {
-        document.body.dataset.words = JSON.parse(localStorage.getItem('lf-prefs') ?? '{}').words ?? 'normal'
         if (localStorage.getItem('lf-has-f') === 'yes') {
           document.querySelector('.lf-title-socket').removeAttribute('class')
           document.querySelector('.lf-title-name').setAttribute('aria-label', 'Little Fixing')
         }
+        // Last, because settings that cannot be read stop it here.
+        document.body.dataset.words = JSON.parse(localStorage.getItem('lf-prefs') ?? '{}').words ?? 'normal'
       }
       catch {}
       // `FirstScreen` says how the rest is getting on. Until its own file is here, or if it never comes, this does, in the

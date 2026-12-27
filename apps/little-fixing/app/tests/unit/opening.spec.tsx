@@ -141,6 +141,19 @@ describe('what index.html draws before there is any JavaScript', () => {
     expect(document.body.dataset.words).toBe(letters)
   })
 
+  it('has the F you fitted even when your settings cannot be read', () => {
+    // 1. Set up: the F fitted, and settings that are spoiled
+    localStorage.setItem('lf-has-f', 'yes')
+    localStorage.setItem('lf-prefs', '{')
+
+    // 2. Do one thing: open the page
+    const drawn = open()
+
+    // 3. Check: the whole name, as the first screen will have it
+    expect(drawn).toBe(first())
+    expect(drawn).toContain('aria-label="Little Fixing"')
+  })
+
   it('has the same words and button when not even the first file comes, and the same again with still no signal', async () => {
     // 1. Set up: a first visit that loses its signal straight after the page itself
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
