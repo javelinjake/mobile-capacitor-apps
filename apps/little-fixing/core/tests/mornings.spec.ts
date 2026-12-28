@@ -70,6 +70,19 @@ describe('what is said over and over', () => {
     expect(new Set(said).size).toBe(3)
   })
 
+  it('is not the same for a fortnight, when somebody has another one off you every day', () => {
+    // 1. Set up: fourteen days, and nothing to do in them but another handle
+    const fortnight = Array.from({ length: 14 }, (_, index) => 60 + index)
+
+    // 2. Do one thing: hand one over on each of them, and be asked on each of the first eleven
+    const given = fortnight.map(told.anotherGiven)
+    const asked = fortnight.slice(0, 11).map(day => told.anotherPlease('the handle', day))
+
+    // 3. Check: no two of them the same
+    expect(new Set(given).size).toBe(14)
+    expect(new Set(asked).size).toBe(11)
+  })
+
   it('is something new for every piece of the light, all the way up the stairs', () => {
     // 1. Set up: seven still to come, down to the last one
     const left = [7, 6, 5, 4, 3, 2, 1]

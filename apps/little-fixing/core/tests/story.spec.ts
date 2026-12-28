@@ -26,7 +26,7 @@ function theEnd(...unseen: string[]) {
 
 const longest = (words: string[]) => words.reduce((best, word) => word.length > best.length ? word : best, '')
 const names = [...everyJob, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
-const TEN_DAYS = Array.from({ length: 10 }, (_, day) => day)
+const A_FEW_WEEKS = Array.from({ length: 21 }, (_, day) => day)
 const carries = Object.values(partWords).map(({ carry }) => carry).sort((a, b) => b.length - a.length)
 const things = [...everyJob, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
 const name = longest(names)
@@ -48,8 +48,8 @@ const tries: Record<string, () => Line[][]> = {
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),
   posted: () => [told.posted(9999)],
   mendedAgain: () => carries.map(told.mendedAgain),
-  anotherPlease: () => carries.flatMap(carry => TEN_DAYS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
-  anotherGiven: () => TEN_DAYS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
+  anotherPlease: () => carries.flatMap(carry => A_FEW_WEEKS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
+  anotherGiven: () => A_FEW_WEEKS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
   pieceIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],

@@ -190,6 +190,9 @@ const ANOTHERS = [
   (carry: string) => `My cousin’s seen ${carry}. She hasn’t said anything. She just keeps looking. One for her?`,
   (carry: string) => `Somebody I know has a birthday, and they’ve had their eye on ${carry}. Is there another?`,
   (carry: string) => `I’ve got so used to ${carry} that I’d feel better with a spare.`,
+  (carry: string) => `I’ve grown rather fond of ${carry}. Could there be two of it, do you think?`,
+  (carry: string) => `I lent somebody ${carry}, and I got it back so slowly that I think they’d like one.`,
+  (carry: string) => `I’ve been telling people about ${carry}. Now one of them wants to see it, and keep it.`,
 ]
 /** The mornings after the ending: somebody wants another of something that is as good as new. */
 export const anotherPlease = (carry: string, day: number): string => ANOTHERS[day % ANOTHERS.length]!(carry)
@@ -204,6 +207,13 @@ const GIVEN = [
   'You didn’t have to be that quick about it. I’m glad you were.',
   'I’ll wrap this one up. The first one can watch.',
   'There. Now I can lose one, and I needn’t tell you.',
+  'That’s the drawer sorted. It’s the only thing in there that isn’t string.',
+  'The same again, and I don’t mean that lightly. The first one was very good.',
+  'I’ll put them side by side for a bit, so that they can get to know each other.',
+  'I only wanted a spare. Now I shall have to decide which one it is.',
+  'Oh, good. I’d started being careful, and it doesn’t suit me.',
+  'You’d think you’d be sick of making those. Thank you for not being.',
+  'I shan’t need it for years, I hope. It’s just nice to know that it’s there.',
 ]
 export const anotherGiven = (day: number): string => GIVEN[day % GIVEN.length]!
 
