@@ -185,12 +185,18 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
       goTo(rooms.bedroom.things.find(({ id }) => id === 'puzzle-tin')!.at[0]!)
     },
   },
-  /** The robot is on its way there with the last of what it has printed, and the price of the rest. This puts the money in, and leaves the prints in the bag. */
+  /**
+   * The robot is on its way there with the last of what it has printed. This puts all the money in, and leaves the prints in
+   * the bag. The money is a present: whether the robot has it on that very walk goes by how the whole game went before.
+   */
   'half-a-slide': {
-    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && !isBuilt(save, 'slide') && printsInYourBag(save, findPlan('slide')) === printsToFind(save, findPlan('slide')) && save.cash >= moneyToFind(save, findPlan('slide')),
+    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && !isBuilt(save, 'slide') && printsToFind(save, findPlan('slide')) > 0 && printsInYourBag(save, findPlan('slide')) === printsToFind(save, findPlan('slide')),
     then: ({ session, goTo }) => {
       goTo(rooms.street.things.find(({ id }) => id === 'plan-slide')!.at[0]!)
-      session.act(before => putInto(before, 'slide', { money: findPlan('slide').money }))
+      session.act((before) => {
+        const money = moneyToFind(before, findPlan('slide'))
+        return putInto({ ...before, cash: before.cash + money }, 'slide', { money })
+      })
       session.closePage()
     },
   },
