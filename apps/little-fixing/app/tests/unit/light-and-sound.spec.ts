@@ -23,8 +23,8 @@ describe('the light', () => {
     const night = blankCanvas()
 
     // 2. Do one thing: paint noon and ten at night
-    paintLight(day.canvas, lightAt(12 * 60), [lamp])
-    paintLight(night.canvas, lightAt(22 * 60), [lamp])
+    paintLight(day.canvas, lightAt(12 * 60, 'May'), [lamp])
+    paintLight(night.canvas, lightAt(22 * 60, 'May'), [lamp])
 
     // 3. Check: noon is plain white and nothing else, and night has a pool in three steps
     expect(day.fills).toEqual(['rgb(255, 255, 255)'])

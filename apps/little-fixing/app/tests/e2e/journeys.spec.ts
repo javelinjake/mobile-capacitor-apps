@@ -2,6 +2,8 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { player } from './game'
 
+interface Box { x: number, y: number, width: number, height: number }
+
 test('turning the phone keeps the speech and lets go of a held arrow', async ({ page }) => {
   // 1. Set up: Bex is talking, upright, and still is when the phone is turned
   const { main, speech, listen, turn } = player(page)
@@ -46,7 +48,7 @@ test('each way up keeps its own way of walking', async ({ page }) => {
   await turn()
   await expect(page.getByRole('button', { name: 'Walk up' })).toBeVisible()
   await page.reload()
-  await page.getByRole('button', { name: 'Carry on: day 1' }).click()
+  await page.getByRole('button', { name: 'Carry on: Mon, May' }).click()
   await turn()
   await expect(page.getByTestId('joystick')).toBeVisible()
 })
@@ -115,7 +117,7 @@ test('closing the app loses nothing: same day, same tile, same job', async ({ pa
 
   // 2. Do one thing: close the app and open it again
   await page.reload()
-  await page.getByRole('button', { name: 'Carry on: day 1' }).click()
+  await page.getByRole('button', { name: 'Carry on: Mon, May' }).click()
 
   // 3. Check: at the gate, with the same thing to do
   await expect(main).toHaveAttribute('data-room', 'garden')
@@ -176,6 +178,34 @@ test('a thumb can start in the middle of the arrows, and slide out onto one', as
   expect(resting).toBe('5,5')
   await expect(main).toHaveAttribute('data-facing', 'left')
   await page.mouse.up()
+})
+
+test('sideways, a thumb that just misses the buttons never sends you off across the village', async ({ page }) => {
+  // 1. Set up: sideways in the middle of your room, and somewhere near each set of buttons
+  const { main, start, turn } = player(page)
+  await start()
+  await turn()
+  const [up, right, down, a, b] = await Promise.all(['Walk up', 'Walk right', 'Walk down', /^A(?::|$)/, /^B:/]
+    .map(async name => (await page.getByRole('button', { name }).boundingBox())!)) as [Box, Box, Box, Box, Box]
+  const near = [
+    [right.x + right.width + 28, right.y + right.height / 2],
+    [up.x + up.width / 2, up.y - 28],
+    [down.x - 100, down.y + down.height + 10],
+    [b.x - 28, b.y + b.height / 2],
+    [a.x + a.width / 2, a.y - 28],
+    [a.x - 28, a.y + a.height],
+  ] as const
+
+  // 2. Do one thing: tap each of them, and give a walk time to start
+  for (const [x, y] of near)
+    await page.mouse.click(x, y)
+  await page.waitForTimeout(500)
+  const after = await main.getAttribute('data-at')
+
+  // 3. Check: you have not moved, and one that lands nearer to an arrow counts as that arrow: one step
+  expect(after).toBe('5,5')
+  await page.mouse.click(right.x + right.width + 10, right.y + right.height / 2)
+  await expect(main).toHaveAttribute('data-at', '6,5')
 })
 
 /** Presses something with one finger while another is already down on the village. */

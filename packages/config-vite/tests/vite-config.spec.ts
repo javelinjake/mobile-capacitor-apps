@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import process from 'node:process'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import { createViteConfig, withBrandIcons } from '../src/index.ts'
 import { pwaOptions } from '../src/pwa.ts'
@@ -87,6 +88,32 @@ describe('createViteConfig', () => {
     assert.ok(names(createViteConfig({ root }).plugins).includes('ld-data-mode-guard'))
     const offline = names(createViteConfig({ root, offlineOnly: true }).plugins)
     assert.ok(!offline.includes('ld-data-mode-guard') && !offline.includes('ld-dev-only-guard'))
+  })
+
+  it('checks an app with no backend for test code in every build but a dev one for a phone', () => {
+    const before = process.env.APP_ENV
+    const leaks = (buildTarget: 'web' | 'native', appEnv: string) => {
+      // 1. Set up: an app with a page only testers should see, built for this
+      process.env.APP_ENV = appEnv
+      const guard = plugin(createViteConfig({ root, buildTarget, offlineOnly: true, devOnly: ['Playtest'] }), 'ld-dev-only-guard')
+      call(guard.configResolved, { env: {} })
+      const errors: string[] = []
+
+      // 2. Do one thing: look through what was built
+      ;(guard.generateBundle as Hook).call({ error: (message: string) => errors.push(message) }, {}, { a: { type: 'chunk', fileName: 'a.js', code: 'Playtest' } })
+      return errors.length
+    }
+
+    // 3. Check: only the test build may have it
+    try {
+      assert.deepEqual([leaks('web', 'dev'), leaks('native', 'prod'), leaks('native', 'staging'), leaks('native', ''), leaks('native', 'dev')], [1, 1, 1, 1, 0])
+    }
+    finally {
+      if (before === undefined)
+        delete process.env.APP_ENV
+      else
+        process.env.APP_ENV = before
+    }
   })
 
   it('refuses a build with no data mode, and lets live or an allowed mock build through', () => {

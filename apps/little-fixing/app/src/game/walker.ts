@@ -5,6 +5,8 @@ export interface WalkerRules {
   isFree: (tile: Tile) => boolean
   /** A door was walked into: the step stops here and the game takes over. True when there was one. */
   goThrough: (tile: Tile) => boolean
+  /** A door here goes back where you have just come from. */
+  isWayBack: (tile: Tile) => boolean
   /** You have set off for the next tile. */
   setOff: (from: Tile) => void
   /** You have come to a stop on a tile, or turned. */
@@ -24,13 +26,18 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
   let facingNow = start.facing
   let steps = 0
   let walk: Walk | null = null
+  /** What was held as you came through a door, until it is let go. It never takes you straight back through. */
+  let stillHeld: Direction | null = null
 
   /** Turns that way, and sets off if the tile is free. */
   function setOff(direction: Direction): boolean {
     const turned = facingNow !== direction
     facingNow = direction
     const next = ahead(at, direction)
+    if (stillHeld === direction && rules.isWayBack(next))
+      return false
     if (rules.goThrough(next)) {
+      stillHeld = walk ? null : direction
       walk = null
       return false
     }
@@ -120,9 +127,13 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
         const direction = held()
         if (direction)
           walk = null
+        if (direction !== stillHeld)
+          stillHeld = null
         if (!(direction ? setOff(direction) : followWalk()))
           return
       }
     },
   }
 }
+
+export type Walker = ReturnType<typeof createWalker>

@@ -1,14 +1,14 @@
-import type { Shell as ShellSoFar } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
+import type { ShellRow } from '@/features/phone/shell-words'
 import type { Shell } from '@/lib/prefs'
-import { keepShells, shells } from '@ld/little-fixing-core'
+import { keepBookShells, keepShells, village } from '@ld/little-fixing-core'
 import { useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { Choice } from '@/features/phone/Choice'
 import { LittleHandheld } from '@/features/phone/LittleHandheld'
-import { howFar, howToEarn, SHELL_NAMES } from '@/features/phone/shell-words'
+import { SHELL_NAMES, shellRows } from '@/features/phone/shell-words'
 import { useTryOn } from '@/features/phone/use-try-on'
-import { SHELLS, updatePrefs, usePrefs } from '@/lib/prefs'
+import { updatePrefs, usePrefs } from '@/lib/prefs'
 
 /** There is nothing to try them on sideways, nor on a phone too small to have a shell round the screen whichever way it is. */
 const noShellWords = () => window.innerHeight > window.innerWidth ? 'Only on a taller phone' : 'For holding it upright'
@@ -17,13 +17,12 @@ const noShellWords = () => window.innerHeight > window.innerWidth ? 'Only on a t
 export function ShellsPanel({ shown: { save }, shape, style, play }: PageProps<'shells'>) {
   const { shell: worn } = usePrefs()
   const [isTrying, setTrying] = useState(false)
-  // The one you are wearing is yours, even when it was another village that earned it.
-  const all = shells(save).map(shell => shell.id === worn ? { ...shell, isYours: true } : shell)
+  const all = shellRows(save, worn)
 
   if (isTrying && shape === 'upright') {
     const keep = (shell: Shell) => {
       // Written down first, so a shell you wear is yours for good.
-      play.act(before => ({ save: keepShells(before), says: [] }), true)
+      play.act(before => ({ save: keepBookShells(village, keepShells(before)), says: [] }), true)
       updatePrefs({ shell })
       setTrying(false)
     }
@@ -49,8 +48,8 @@ export function ShellsPanel({ shown: { save }, shape, style, play }: PageProps<'
             <LittleHandheld shell={shell.id} />
             <div className="flex min-w-0 flex-col gap-1">
               <h2 className="text-3xl leading-none">{SHELL_NAMES[shell.id]}</h2>
-              <p className="text-base-content/80">{howToEarn(shell)}</p>
-              <p className={shell.isYours ? 'text-primary' : 'text-error'}>{howFar(shell, shell.id === worn)}</p>
+              <p className="text-base-content/80">{shell.how}</p>
+              <p className={shell.isYours ? 'text-primary' : 'text-error'}>{shell.far}</p>
             </div>
           </li>
         ))}
@@ -61,7 +60,7 @@ export function ShellsPanel({ shown: { save }, shape, style, play }: PageProps<'
 
 /** Over the little screen, with the rest of the handheld in sight. Any of them can be looked at, and only yours kept. */
 function TryThemOn({ all, worn, style, onKeep, onBack }: {
-  all: ShellSoFar[]
+  all: ShellRow[]
   worn: Shell
   style: PageProps['style']
   onKeep: (shell: Shell) => void
@@ -70,7 +69,7 @@ function TryThemOn({ all, worn, style, onKeep, onBack }: {
   const [trying, setTrying] = useState(worn)
   const inside = useRef<HTMLDivElement>(null)
   useTryOn(inside, trying)
-  const { isYours, ...shell } = all.find(({ id }) => id === trying)!
+  const { isYours, how, far } = all.find(({ id }) => id === trying)!
   return (
     <Panel
       title="Try them on"
@@ -84,8 +83,8 @@ function TryThemOn({ all, worn, style, onKeep, onBack }: {
       )}
     >
       <div ref={inside} className="flex flex-col gap-3">
-        <Choice label="Shell" columns="grid-cols-3" options={SHELLS} words={SHELL_NAMES} value={trying} onChange={setTrying} />
-        <p role="status">{`${howToEarn({ ...shell, isYours })}. ${howFar({ ...shell, isYours }, trying === worn)}.`}</p>
+        <Choice label="Shell" columns="grid-cols-3" options={all.map(({ id }) => id)} words={SHELL_NAMES} value={trying} onChange={setTrying} />
+        <p role="status">{`${how}. ${far}.`}</p>
       </div>
     </Panel>
   )

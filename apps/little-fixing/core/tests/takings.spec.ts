@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { buyGear, buySpool } from '../src/rules/buying'
 import { fit } from '../src/rules/jobs'
-import { postParcels } from '../src/rules/orders'
+import { postParcels } from '../src/rules/parcels'
 import { village } from '../src/rules/village'
-import { saveWith } from './save-with'
+import { boxOf, saveWith } from './save-with'
 
 describe('the day’s takings', () => {
   it('have one line for each kind of thing, and add up to what is in your pocket', () => {
@@ -15,9 +15,9 @@ describe('the day’s takings', () => {
       carrying: [
         { part: 'gate-handle', plastic: 'ASA' },
         { part: 'radio-knob', plastic: 'ASA' },
-        { part: 'dragon-eggs', plastic: 'PLA', for: 'order-1' },
+        { part: 'dragon-eggs', plastic: 'PLA', for: 'box-1' },
       ],
-      orders: [{ id: 'order-1', item: 'dragon-eggs', price: 24, note: 0 }],
+      boxes: [boxOf('box-1', ['dragon-eggs'])],
     })
 
     // 2. Do one thing: have a busy day

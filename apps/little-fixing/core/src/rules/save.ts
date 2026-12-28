@@ -1,11 +1,15 @@
 import type { AreaId, Save, Village } from './types'
+import type { Stored, Upgrade } from './upgrades'
 import { DAY_STARTS } from './calendar'
+import { everyPart } from './items'
 import { checksFor, tidy } from './save-checks'
+import { noSmallThings } from './small-things'
+import { UPGRADES } from './upgrades'
 import { rules } from './village'
 
 /** A new game, and reading one back that was stored by this version of the game or an older one. */
 
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 
 /** The first morning: a little money, one small printer, and a little of every plastic but Nylon. */
 export function newSave(seed: number): Save {
@@ -31,25 +35,49 @@ export function newSave(seed: number): Save {
     carrying: [],
     canCarry,
     gear: [],
-    orders: [],
-    nextOrder: 1,
+    boxes: [],
+    nextBox: 1,
+    plates: [],
     stock: {},
+    keptBack: [],
     friends: [],
     lastStall: 0,
     today: [],
     seen: [],
+    heard: {},
+    skills: {},
+    settled: {},
+    deliveries: [],
+    finishes: { silk: 0, wood: 0, glow: 0, beach: 0 },
+    stamps: 0,
+    quests: {},
+    presents: {},
+    giving: { underArm: null, heard: [], tried: {} },
+    rewards: [],
+    designs: [],
+    finds: {},
+    beach: { day: 0, taken: [], bits: 0 },
+    apart: { taken: [], underArm: [], off: [], done: [], kerbDay: 0, skipDay: 0, jar: 0 },
+    homeShelf: [],
+    patsWindow: [],
+    cards: [],
+    cardsDone: 0,
+    odd: {},
+    bigDays: {},
+    lantern: '',
+    plans: {},
+    letters: [],
+    posted: [],
+    sent: [],
+    small: noSmallThings(),
+    flashes: { letters: '', said: {} },
+    daily: { count: 0, done: [] },
+    book: { counted: 0, day: 0 },
+    goes: {},
+    wire: null,
+    leans: 'level',
   }
 }
-
-type Stored = Record<string, unknown>
-/** Turns a save of one version into the next. The new number is written for it. */
-export type Upgrade = (old: Stored) => Stored
-
-/**
- * One for every time the shape has changed, by the version it starts from. When it changes: raise `SAVE_VERSION`, write
- * the step from the old number here, and keep every older step for good. Somebody's village depends on it.
- */
-export const UPGRADES: Readonly<Record<number, Upgrade>> = {}
 
 /** The same shape `@ld/offline` reads its snapshots with. */
 export type SaveRead = { ok: true, value: Save } | { ok: false, reason: 'future' | 'invalid', detail: string }
@@ -100,14 +128,14 @@ function check(village: Village, stored: Stored): SaveRead {
 
 /** What the missing fields must have been, going by the ones that are there. */
 function guess(village: Village, known: Partial<Save>): Save {
-  const { fitted = {}, gear = [], orders = [], asked = [], seed = 0 } = known
-  const opened = village.parts.flatMap(({ id, opens }): AreaId[] => fitted[id] && opens ? [opens] : [])
+  const { fitted = {}, gear = [], boxes = [], asked = [], seed = 0 } = known
+  const opened = everyPart(village).flatMap(({ id, opens }): AreaId[] => fitted[id] && opens ? [opens] : [])
   const first = newSave(seed)
   return {
     ...first,
     open: ['home', ...opened],
     measured: [...Object.keys(fitted), ...asked],
     canCarry: Math.max(first.canCarry, ...gear.map(id => village.rules.carrying[id] ?? 0)),
-    nextOrder: Math.max(0, ...orders.map(({ id }) => Number(id.replace('order-', '')) || 0)) + 1,
+    nextBox: Math.max(0, ...boxes.map(({ id }) => Number(id.replace('box-', '')) || 0)) + 1,
   }
 }

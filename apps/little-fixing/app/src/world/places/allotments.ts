@@ -1,6 +1,6 @@
 import type { Light, RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, weatherOn } from '@ld/little-fixing-core'
 import { paintHeap, paintLavender, paintSteam } from '../art/allotments/beds'
 import { paintDrill, paintRows } from '../art/allotments/drill'
 import { CLOCK, paintClockFace, paintClockLit, paintGatesOpen, paintGatesShut, paintHand } from '../art/allotments/gates'
@@ -16,9 +16,8 @@ import { paintFence } from '../art/kit/fences'
 import { paintFruitTree } from '../art/kit/nature'
 import { paintBenchBack, paintBicycle, paintNoticeboard, paintSignpost, paintWheelbarrow, signpostWide } from '../art/kit/street-things'
 import { benchSprite, catSprite } from './common'
+import { isInBy } from './helpers'
 import { takeTurns } from './types'
-
-const isIn = (part: string) => ({ save }: Pick<Moment, 'save'>) => save.fitted[part] !== undefined
 
 /** One look until the part is in, and then a few that take turns. `moves` is for a broken thing that will not keep still either. */
 function mending(part: string, paint: (look: 'broken' | 'mended', frame: number) => HTMLCanvasElement, { broken = 1, mended = 1, seconds = 0.4 }: { broken?: number, mended?: number, seconds?: number } = {}): Pick<Sprite, 'part' | 'looks' | 'now'> {
@@ -29,7 +28,7 @@ function mending(part: string, paint: (look: 'broken' | 'mended', frame: number)
       return paint(look, Number(frame))
     },
     now: (moment) => {
-      const look = isIn(part)(moment) ? 'mended' : 'broken'
+      const look = isInBy(part)(moment) ? 'mended' : 'broken'
       return `${look}/${takeTurns(moment, look === 'mended' ? mended : broken, seconds)}`
     },
   }
@@ -56,28 +55,28 @@ function hands(hand: 'hour' | 'minute', now: (moment: Moment) => string | null):
   const order = hand === 'hour' ? 0.02 : 0.03
   return [
     { name: `${hand}-hand`, sheet: hand, x: clock.x, feet: clock.feet + order, breaksWith: HAND, looks, now },
-    { name: `${hand}-hand-lit`, sheet: hand, x: clock.x, feet: clock.feet + order, isLit: true, breaksWith: HAND, looks, now: moment => isIn(HAND)(moment) ? now(moment) : null },
+    { name: `${hand}-hand-lit`, sheet: hand, x: clock.x, feet: clock.feet + order, isLit: true, breaksWith: HAND, looks, now: moment => isInBy(HAND)(moment) ? now(moment) : null },
   ]
 }
 
 const station: Sprite[] = [
-  { name: 'clock', x: clock.x, feet: clock.feet, part: HAND, looks: { broken: () => paintClockFace('broken'), mended: () => paintClockFace('mended') }, now: moment => isIn(HAND)(moment) ? 'mended' : 'broken' },
-  { name: 'clock-lit', x: clock.x, feet: clock.feet, isLit: true, breaksWith: HAND, ...plain(paintClockLit), now: moment => isIn(HAND)(moment) ? 'plain' : null },
+  { name: 'clock', x: clock.x, feet: clock.feet, part: HAND, looks: { broken: () => paintClockFace('broken'), mended: () => paintClockFace('mended') }, now: moment => isInBy(HAND)(moment) ? 'mended' : 'broken' },
+  { name: 'clock-lit', x: clock.x, feet: clock.feet, isLit: true, breaksWith: HAND, ...plain(paintClockLit), now: moment => isInBy(HAND)(moment) ? 'plain' : null },
   // Stuck at twenty to four, until you give it something to be stuck next to.
-  ...hands('hour', moment => String(isIn(HAND)(moment) ? Math.floor(moment.save.minute % 720 / 720 * HOURS) : 7)),
-  ...hands('minute', moment => isIn(HAND)(moment) ? String(Math.floor(moment.save.minute % 60 / 60 * MINUTES)) : null),
-  { name: 'gates', x: AT.arch.x + 24, feet: 80, part: HAND, looks: { shut: paintGatesShut, open: paintGatesOpen }, now: moment => isIn(HAND)(moment) ? 'open' : 'shut', cracked: () => 'open' },
+  ...hands('hour', moment => String(isInBy(HAND)(moment) ? Math.floor(moment.save.minute % 720 / 720 * HOURS) : 7)),
+  ...hands('minute', moment => isInBy(HAND)(moment) ? String(Math.floor(moment.save.minute % 60 / 60 * MINUTES)) : null),
+  { name: 'gates', x: AT.arch.x + 24, feet: 80, part: HAND, looks: { shut: paintGatesShut, open: paintGatesOpen }, now: moment => isInBy(HAND)(moment) ? 'open' : 'shut', cracked: () => 'open' },
 ]
 
 const seen = (scene: string) => ({ save }: Pick<Moment, 'save'>) => save.seen.includes(scene)
 const fitz: Sprite[] = [
   { name: 'marrow', x: 279, feet: 264, ...mending('marrow-cradle', paintMarrowIn, { mended: 4, seconds: 0.5 }) },
-  { name: 'rosette', x: 334, feet: 227, ...looping(paintRosette, 2, 0.6, isIn('marrow-cradle')) },
-  { name: 'cup', x: 311, feet: 271, ...plain(paintCup), now: moment => isIn('marrow-cradle')(moment) && !seen('fitz-cup')(moment) ? 'plain' : null },
+  { name: 'rosette', x: 334, feet: 227, ...looping(paintRosette, 2, 0.6, isInBy('marrow-cradle')) },
+  { name: 'cup', x: 311, feet: 271, ...plain(paintCup), now: moment => isInBy('marrow-cradle')(moment) && !seen('fitz-cup')(moment) ? 'plain' : null },
   { name: 'joint', x: 223, feet: 269, ...mending('hose-joint', paintJoint, { broken: 3, seconds: 0.14 }) },
-  { name: 'hose', x: 206, feet: 271, layer: 'floor', breaksWith: 'hose-joint', looks: { broken: () => paintHose('broken'), mended: () => paintHose('mended') }, now: moment => isIn('hose-joint')(moment) ? 'mended' : 'broken' },
+  { name: 'hose', x: 206, feet: 271, layer: 'floor', breaksWith: 'hose-joint', looks: { broken: () => paintHose('broken'), mended: () => paintHose('mended') }, now: moment => isInBy('hose-joint')(moment) ? 'mended' : 'broken' },
   { name: 'standpipe', x: 207, feet: 256, ...plain(paintStandpipe) },
-  { name: 'sprinkle', x: 264, feet: 255, breaksWith: 'hose-joint', ...looping(paintSprinkle, 3, 0.14, isIn('hose-joint')) },
+  { name: 'sprinkle', x: 264, feet: 255, breaksWith: 'hose-joint', ...looping(paintSprinkle, 3, 0.14, isInBy('hose-joint')) },
   { name: 'butt', x: 187, feet: 252, ...mending('water-butt-tap', paintButt, { broken: 4, mended: 2, seconds: 0.45 }) },
   benchSprite('allotments', 77, 254),
 ]
@@ -86,15 +85,15 @@ const pat: Sprite[] = [
   { name: 'drill', x: 230, feet: 161, ...mending('seed-drill-wheel', paintDrill) },
   { name: 'rows', x: 215, feet: 152, layer: 'floor', ...mending('seed-drill-wheel', paintRows, { mended: 2, seconds: 0.9 }) },
   { name: 'footprints', x: 66, feet: 322, layer: 'floor', ...plain(paintFootprints), now: ({ save }) => hasGotRound('seed-drill-wheel')(save) ? 'plain' : null },
-  { name: 'vents', x: 40, feet: 92, breaksWith: 'vent-clips', looks: { shut: () => paintVents(false), open: () => paintVents(true) }, now: moment => isIn('vent-clips')(moment) ? 'open' : 'shut' },
+  { name: 'vents', x: 40, feet: 92, breaksWith: 'vent-clips', looks: { shut: () => paintVents(false), open: () => paintVents(true) }, now: moment => isInBy('vent-clips')(moment) ? 'open' : 'shut' },
 ]
 
 const crows = { x: 520 - SCARECROW.middle, feet: 272 }
 const wren: Sprite[] = [
   { name: 'scarecrow', ...crows, ...mending('scarecrow-hand', paintScarecrow, { mended: 3, seconds: 0.35 }) },
   // One found his hand, and gives it back a wave at a time. One has always shaken the other.
-  { name: 'crow', x: 552, feet: 287, breaksWith: 'scarecrow-hand', ...looping(frame => paintCrow(frame === 1 ? 'waving' : 'standing'), 2, 0.7, isIn('scarecrow-hand')) },
-  { name: 'crow-with-hand', x: 552, feet: 287, breaksWith: 'scarecrow-hand', ...plain(() => paintCrow('holding')), now: moment => isIn('scarecrow-hand')(moment) ? null : 'plain' },
+  { name: 'crow', x: 552, feet: 287, breaksWith: 'scarecrow-hand', ...looping(frame => paintCrow(frame === 1 ? 'waving' : 'standing'), 2, 0.7, isInBy('scarecrow-hand')) },
+  { name: 'crow-with-hand', x: 552, feet: 287, breaksWith: 'scarecrow-hand', ...plain(() => paintCrow('holding')), now: moment => isInBy('scarecrow-hand')(moment) ? null : 'plain' },
   { name: 'crow-on-arm', x: 538, feet: 238, ...plain(() => paintCrow('standing')), at: ({ now, isCalm }) => ({ x: 0, y: isCalm || now % 3 > 0.8 ? 0 : -Math.round(Math.abs(Math.sin(now * 12))) }) },
 ]
 
@@ -112,7 +111,7 @@ const bees = Array.from({ length: 7 }, (_, bee): Sprite => ({
   x: hive(28) + 14,
   feet: 134,
   layer: 'over',
-  ...looping(paintBee, 2, 0.08, isIn('hive-spacers')),
+  ...looping(paintBee, 2, 0.08, isInBy('hive-spacers')),
   at: moment => errand(bee, moment),
 }))
 
@@ -120,7 +119,7 @@ const joyce: Sprite[] = [
   { name: 'spaced-hive', x: hive(28), feet: 144, ...mending('hive-spacers', paintSpacedHive, { mended: 2, seconds: 1.1 }) },
   { name: 'caught-hive', x: hive(31), feet: 160, ...mending('hive-roof-catch', paintCaughtHive, { broken: 2, mended: 2, seconds: 0.8 }) },
   { name: 'spare-hive', x: hive(34), feet: 144, ...plain(paintHive) },
-  { name: 'swarm', x: hive(28) - 10, feet: 138, layer: 'over', breaksWith: 'hive-spacers', ...looping(paintSwarm, 7, 0.16, moment => !isIn('hive-spacers')(moment)) },
+  { name: 'swarm', x: hive(28) - 10, feet: 138, layer: 'over', breaksWith: 'hive-spacers', ...looping(paintSwarm, 7, 0.16, moment => !isInBy('hive-spacers')(moment)) },
   ...bees,
   { name: 'lavender', x: 432, feet: 208, ...plain(paintLavender) },
   { name: 'deckchair', x: 556, feet: 174, ...plain(paintDeckchair) },
@@ -167,8 +166,11 @@ const everybody: Sprite[] = [
   { name: 'fence-right', x: 596, feet: 496, ...plain(() => paintFence('boards', 30)) },
 ]
 
-/** The sun never gets high up here: what would be plain daylight is gold, and everybody's shadow is long. */
-function lowSun(_: Save, { colour: [red, green, blue], lamps, shadows }: Light): Light {
+/** The sun never gets high up here: what would be plain daylight is gold, and everybody's shadow is long. When it is behind a cloud it is like anywhere else. */
+function lowSun(save: Save, light: Light): Light {
+  if (['rain', 'fog', 'snow'].includes(weatherOn(save)))
+    return light
+  const { colour: [red, green, blue], lamps, shadows } = light
   return { colour: [red, Math.min(green, 236), Math.min(blue, 192)], lamps, shadows: lamps === 0 ? 2 : shadows }
 }
 

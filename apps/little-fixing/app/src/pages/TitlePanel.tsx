@@ -1,13 +1,16 @@
 import type { PageProps } from '@/components/page-props'
 import type { Found } from '@/game/game'
-import { isDone, village } from '@ld/little-fixing-core'
+import { dayAndMonth, dayInWords, isDone, village } from '@ld/little-fixing-core'
 import { useDialogFocus } from '@ld/react-utils'
 import { ConfirmDialog } from '@ld/ui'
 import { useCallback, useId, useRef, useState } from 'react'
+import { GameName } from '@/components/GameName'
 import { Painting } from '@/features/phone/Painting'
 import { startOver } from '@/features/phone/start-over'
 import { useGame } from '@/game/game'
+import { wearing } from '@/world/art/kit/months'
 import { paintTitle } from '@/world/art/scenes/title'
+import { dressOf } from '@/world/dress'
 
 /** What went wrong with the village that was here, said once and plainly. */
 const NOTES: Partial<Record<Found, string>> = {
@@ -25,7 +28,8 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
   useDialogFocus(true, dialog, () => {})
 
   const isLit = isDone(village, save, 'lens-gear')
-  const paint = useCallback((width: number, height: number) => paintTitle(width, height, { isLit }), [isLit])
+  // It is the same month out there as it is in the village.
+  const paint = useCallback((width: number, height: number) => wearing(dressOf('street', save), () => paintTitle(width, height, { isLit })), [isLit, save])
   const isNewer = found === 'future'
   const isBegun = save.day > 1 || save.seen.length > 0
   const note = found && NOTES[found]
@@ -38,11 +42,18 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
         className="absolute inset-0"
       />
       <div className="lf-title-words">
-        <Name id={titleId} hasF={isDone(village, save, 'missing-f')} />
+        <GameName id={titleId} hasF={isDone(village, save, 'missing-f')} />
         {note ? <p className="lf-title-note">{note}</p> : null}
         <div className="lf-title-buttons">
           <button type="button" className="btn btn-accent lf-big" data-autofocus data-main onClick={play.begin}>
-            {isBegun ? `Carry on: day ${save.day}` : isNewer ? 'Look round' : 'Start'}
+            {isBegun
+              ? (
+                  <span>
+                    {'Carry on: '}
+                    <span className="whitespace-nowrap">{dayAndMonth(save.day)}</span>
+                  </span>
+                )
+              : isNewer ? 'Look round' : 'Start'}
           </button>
           {isBegun || isNewer ? <button type="button" className="btn btn-neutral lf-big" onClick={() => setAsking(true)}>New game</button> : null}
           <button type="button" className="btn btn-neutral lf-big" onClick={() => play.open({ kind: 'settings' })}>Settings</button>
@@ -51,7 +62,7 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
       <ConfirmDialog
         open={isAsking}
         title="Start a new game?"
-        body={`It goes back to the first morning, and ${isNewer ? 'the village from the newer version' : `your village as it is on day ${save.day}`} is gone for good.${save.hasTicket ? ' You keep your ticket.' : ''}`}
+        body={`It goes back to the first morning, and ${isNewer ? 'the village from the newer version' : `your village as it is, on ${dayInWords(save.day, save.day)},`} is gone for good.${save.hasTicket ? ' You keep your ticket.' : ''}`}
         confirmLabel="New game"
         onCancel={() => setAsking(false)}
         onConfirm={() => {
@@ -60,19 +71,5 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
         }}
       />
     </section>
-  )
-}
-
-/** "Little Fixing", with a hole the shape of an F until you have fitted it. */
-function Name({ id, hasF }: { id: string, hasF: boolean }) {
-  return (
-    <h1 id={id} aria-label={hasF ? 'Little Fixing' : 'Little Fixing, with the F missing'} className="lf-title-name">
-      <span>Little</span>
-      {' '}
-      <span>
-        <span className={hasF ? undefined : 'lf-title-socket'}>F</span>
-        ixing
-      </span>
-    </h1>
   )
 }

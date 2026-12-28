@@ -1,5 +1,6 @@
 import type { Brush } from '../paint'
 import { box, scatter } from '../paint'
+import { isWindyNow } from './lean'
 import { boards, pick, sprinkle, stones, within } from './shapes'
 
 /** What you walk on, by the sea and in the fields. Each fills a box: (brush, x, y, width, height), any size, and two boxes side by side meet with no seam. */
@@ -27,10 +28,11 @@ export const longGrass: Ground = (brush, x, y, width, height) => {
 
 /** 5 by 4: three blades and the dark at their feet. */
 function tuft(brush: Brush, x: number, y: number, roll: number) {
+  const blow = isWindyNow() ? 2 : 0
   box(brush, '#4F9A4A', x, y + 3, 5, 1)
   box(brush, '#5FA952', x + 1, y + 1, 1, 2)
-  box(brush, '#93D67D', x + (roll < 0.5 ? 0 : 1), y, 1, 2)
-  box(brush, '#93D67D', x + 3, y + 1, 1, 2)
+  box(brush, '#93D67D', x + (roll < 0.5 ? 0 : 1) + blow, y, 1, 2)
+  box(brush, '#93D67D', x + 3 + blow, y + 1, 1, 2)
   if (roll > 0.8)
     box(brush, '#B9E89F', x + 3, y, 1, 1)
 }

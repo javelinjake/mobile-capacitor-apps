@@ -1,0 +1,33 @@
+{
+  "hookADuck": {
+    "tries": 3,
+    "under": { "duck": 3, "egg": 2, "finish": 1, "card": 2 },
+    "insteadOf": ["egg", "finish"],
+    "roundTakes": 15000,
+    "hookTakes": 240,
+    "hookWaits": 240,
+    "reach": 0.03,
+    "soundsAt": 0.025,
+    "step": 20
+  },
+  "claw": {
+    "tries": 1,
+    "across": 11,
+    "back": 3,
+    "spots": [[4, 0], [7, 0], [2, 1], [5, 1], [8, 1], [3, 2], [6, 2]],
+    "bear": [9, 2],
+    "reach": 1,
+    "duckOneDayIn": 2,
+    "eggs": 2,
+    "finishes": 2,
+    "holds": { "neat": 95, "fine": 75, "poor": 40 },
+    "slips": { "duck": 0, "egg": 5, "finish": 10, "card": 5 },
+    "edgeSlips": 15
+  },
+  "prizes": {
+    "finishPrints": 2,
+    "cardWantsFrom": 2,
+    "cardWantsTo": 4,
+    "cardPaysMore": 50
+  }
+}

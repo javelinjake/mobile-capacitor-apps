@@ -1,15 +1,17 @@
 import type { SkyTime } from '../art/hill/dome-roof'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, isIn } from '@ld/little-fixing-core'
 import { DOME_PICTURE, FLOOR_LAMP, MAP_LAMP, paintDome, paintDomeLit, paintPlinth, SLIT, WALL_LAMP } from '../art/hill/dome'
 import { paintBigTelescope, paintShaft, paintSlit, paintSlitCloud, paintSlitStars, paintWheel } from '../art/hill/dome-roof'
 import { paintBook, paintClocks, paintCups, paintDrawerOut, paintPostcards, paintStarMap } from '../art/hill/dome-things'
 import { paintCooker, paintKettle, paintSteam, paintUnits } from '../art/kit/cookery'
 import { paintBed, paintSettee } from '../art/kit/furniture'
 import { paintFloorLamp } from '../art/kit/lamps'
+import { turnsWith } from './backwards'
 import { catSprite } from './common'
 import { seeThrough } from './harbour-helpers'
-import { isDusk, isGold, isIn, isNight, looping, still } from './hill-helpers'
+import { still } from './helpers'
+import { isDusk, isGold, isNight, looping } from './hill-helpers'
 import { takeTurns } from './types'
 
 /** Inside the dome. Once the wheel is in, the way through the roof comes round, and the telescope with it. */
@@ -62,7 +64,7 @@ const mending: Sprite[] = [
     if (!hasWheel(moment.save))
       return 'broken'
     // A push, and then it thinks about it.
-    return moment.now % 6 < 1.6 ? String(takeTurns(moment, 4, 0.2)) : '0'
+    return moment.now % 6 < 1.6 ? String(turnsWith('dome-wheel', moment, 4, 0.2)) : '0'
   } },
   { name: 'star-map', x: 198, feet: 12, layer: 'floor', part: 'star-map-pins', looks: paintStarMap, now: moment => hasPins(moment.save) ? String(takeTurns(moment, 4, 1.8)) : 'broken', at: () => ({ x: 0, y: 4 }) },
 ]

@@ -1,5 +1,5 @@
 import type { Direction, Neighbour, RoomId, Save, Tile, Village, Who } from '@ld/little-fixing-core'
-import { ahead, comesByTrain, doorTowards, facing, isFree, rooms, waysFrom, whereIs, whoIsIn } from '@ld/little-fixing-core'
+import { ahead, comesByTrain, doorTowards, facing, isFree, railcarRuns, rooms, waysFrom, whereIs, whoIsIn } from '@ld/little-fixing-core'
 
 /** Tiles a second. They are in no hurry. */
 const STROLL = 2.6
@@ -10,11 +10,11 @@ const isSame = (tile: Tile | undefined, other: Tile) => tile?.x === other.x && t
 
 const shortest = (paths: (Tile[] | null | undefined)[]): Tile[] | undefined => paths.filter(path => path != null).sort((a, b) => a.length - b.length)[0]
 
-/** Where people come in and go out of a room: just inside each door that is open, and off the tram once it runs. */
+/** Where people come in and go out of a room: just inside each door that is open, and off whatever runs from it. */
 function waysInAndOut(id: RoomId, save: Save): Tile[] {
   const { doors, entrances } = rooms[id]
   const open = doors.filter(({ shut }) => !shut?.(save)).map(({ to }) => `from-${to.room}`)
-  const names = save.fitted['tram-lever'] ? [...open, 'off-the-tram'] : open
+  const names = [...open, ...(save.fitted['tram-lever'] ? ['off-the-tram'] : []), ...(railcarRuns(save) ? ['off-the-railcar'] : [])]
   return names.flatMap(name => entrances[name]?.at ?? [])
 }
 
@@ -38,27 +38,31 @@ export interface Actor extends Neighbour {
 export function createCast(village: Village) {
   let room: RoomId = 'bedroom'
   let actors: Actor[] = []
-  let companion: Actor | null = null
-  /** Where you last stood, which is where somebody with you goes next. */
+  /** Whoever is going with you, in the order they walk behind you. */
+  let companions: Actor[] = []
+  /** Where you last stood, which is where the first of them goes next. */
   let trail: Tile | null = null
   /** Whoever you are on your way to talk to. They stand still for it. */
   let waiting: Who | null = null
+  /** Whoever is on the ferry at Nether Creak, and does not count as being anywhere for now. */
+  let aboard: Who | null = null
 
   const stand = ({ who, at, facing: way }: Neighbour & { facing: Direction }): Actor =>
     ({ who, at, from: at, along: 1, facing: way, settles: way, steps: 0, path: [], isLeaving: false })
 
   const others = (actor: Actor) => actors.filter(other => other !== actor)
 
-  function enter(id: RoomId, save: Save, you: Tile, withYou: Who | null, extras: (Neighbour & { facing: Direction })[] = []) {
+  function enter(id: RoomId, save: Save, you: Tile, withYou: readonly Who[], extras: (Neighbour & { facing: Direction })[] = []) {
     room = id
     const here = [...extras, ...whoIsIn(village, save, id)]
-    actors = here.filter(({ who }, index) => who !== withYou && here.findIndex(other => other.who === who) === index).map(stand)
+    actors = here.filter(({ who }, index) => !withYou.includes(who) && here.findIndex(other => other.who === who) === index).map(stand)
     // Somebody whose spot you are standing on stands beside you instead.
     for (const actor of actors.filter(({ at }) => at.x === you.x && at.y === you.y))
       actor.at = actor.from = besideYou(save, you, others(actor)) ?? actor.at
-    companion = withYou ? stand({ who: withYou, at: you, facing: 'up' }) : null
+    companions = withYou.map(who => stand({ who, at: you, facing: 'up' }))
     trail = null
     waiting = null
+    aboard = null
   }
 
   /** The nearest tile to you, unless you have your back to something and they would be standing in the only way out. */
@@ -73,7 +77,7 @@ export function createCast(village: Village) {
   /** Anybody who should be here by now walks in, by the way in nearest to where they are going. */
   function letIn(save: Save, you: Tile) {
     for (const { who, at, facing: settles } of whoIsIn(village, save, room)) {
-      if (who === companion?.who || actors.some(actor => actor.who === who))
+      if ([...companions, ...actors].some(actor => actor.who === who))
         continue
       const free = (tile: Tile) => !isSame(tile, you) && isFree(rooms[room], save, tile, actors)
       const ways = comesByTrain(save, who) ? [rooms.station.entrances['off-the-train']!.at] : waysInAndOut(room, save)
@@ -93,7 +97,7 @@ export function createCast(village: Village) {
       const [before] = actor.path
       const inFront = actor.along === 1 && before ? others(actor).find(({ at }) => isSame(before, at)) : undefined
       const isStuck = isSame(before, you) || (inFront !== undefined && !goingRound.has(inFront))
-      if (actor.who === waiting || (!isStuck && (actor.path.length > 0 || actor.isLeaving)))
+      if (actor.who === waiting || actor.who === aboard || (!isStuck && (actor.path.length > 0 || actor.isLeaving)))
         continue
       const wanted = whereIs(village, save, actor.who, room)
       if (wanted?.room === room && wanted.at.x === actor.at.x && wanted.at.y === actor.at.y)
@@ -131,7 +135,7 @@ export function createCast(village: Village) {
       }
       const [next, ...rest] = actor.path
       if (!next) {
-        if (actor !== companion)
+        if (!companions.includes(actor))
           actor.facing = actor.settles
         return
       }
@@ -153,8 +157,7 @@ export function createCast(village: Village) {
     get people(): readonly Neighbour[] { return actors },
     /** Everybody who is standing about. Somebody on the move, or walking with you, is never in your way. */
     get standing(): readonly Neighbour[] { return actors.filter(({ who, path, along }) => who === waiting || (path.length === 0 && along === 1)) },
-    get actors(): readonly Actor[] { return companion ? [...actors, companion] : actors },
-    get companion() { return companion?.who ?? null },
+    get actors(): readonly Actor[] { return companions.length > 0 ? [...actors, ...companions] : actors },
 
     /** Whoever a tap on this tile is for. Their head is on the one above. */
     on(tile: Tile): Who | null {
@@ -172,10 +175,30 @@ export function createCast(village: Village) {
       }
     },
 
-    /** You have stepped on to a new tile: whoever is with you follows into the one you left. */
+    /** Somebody is on a boat, and goes nowhere on foot until they land. Nobody, once nobody is. */
+    board(who: Who | null) {
+      aboard = who
+      for (const actor of actors.filter(candidate => candidate.who === who))
+        actor.path = []
+    },
+
+    get isAboard() { return aboard !== null },
+
+    /** Off the boat, on to this tile, and on with wherever they were going. Somebody who was indoors is out here from now on. */
+    land(who: Who, at: Tile) {
+      aboard = null
+      const before = actors.find(actor => actor.who === who) ?? stand({ who, at, facing: 'right' })
+      actors = [...actors.filter(actor => actor.who !== who), { ...before, at, from: at, along: 1, path: [], isLeaving: false }]
+    },
+
+    /** You have stepped on to a new tile: whoever is with you follows into the one you left, and whoever is behind them into theirs. */
     follow(from: Tile) {
-      if (companion && (trail?.x !== from.x || trail.y !== from.y))
-        companion.path = [...companion.path, from].slice(-3)
+      let next = from
+      for (const companion of trail?.x !== from.x || trail.y !== from.y ? companions : []) {
+        const left = companion.path.at(-1) ?? companion.at
+        companion.path = [...companion.path, next].slice(-3)
+        next = left
+      }
       trail = from
     },
 
@@ -184,7 +207,7 @@ export function createCast(village: Village) {
       const walking = actors.filter(({ path, along }) => path.length > 0 || along < 1)
       for (const actor of actors)
         walk(actor, seconds, STROLL, tile => isSame(tile, you) || others(actor).some(({ at }) => at.x === tile.x && at.y === tile.y))
-      if (companion)
+      for (const companion of companions)
         walk(companion, seconds, KEEP_UP, () => false)
       if (actors.some(({ isLeaving, path, along }) => isLeaving && path.length === 0 && along === 1))
         actors = actors.filter(({ isLeaving, path, along }) => !(isLeaving && path.length === 0 && along === 1))

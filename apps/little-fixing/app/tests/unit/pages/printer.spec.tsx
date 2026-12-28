@@ -1,9 +1,11 @@
-import type { Order, Printer, Save } from '@ld/little-fixing-core'
+import type { Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { find, village } from '@ld/little-fixing-core'
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { boxPays, clockWords, find, village } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { rowsMade } from '@/world/art/printer'
+import { boxOf } from '../box'
 import { openPage } from '../page'
 
 afterEach(() => {
@@ -17,9 +19,9 @@ const HOME: Printer = { id: 'printer-1', kind: 'small', job: null }
 const TRAVELLING: Printer = { id: 'printer-2', kind: 'travelling', job: null }
 const FULL = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
 
-const wants = (...parts: string[]): Partial<Save> => ({ asked: parts, measured: parts, spools: FULL })
+/** On the second day, which is the first that anybody is asked for a first layer. */
+const wants = (...parts: string[]): Partial<Save> => ({ day: 2, asked: parts, measured: parts, spools: FULL })
 const done = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
-const order = (id: string, item: string, price: number): Order => ({ id, item, price, note: 0 })
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const pick = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }))
@@ -36,6 +38,21 @@ describe('a job on the printer page', () => {
     page.getByText('“It lives outside, in the sun and the rain.” Bex')
     page.getByText('Takes 40 minutes.')
     page.getByText('Ready at 7:40am')
+  })
+
+  it('takes a third longer when you settled on a way up that needs props, and says so before you print it', () => {
+    // 1. Set up: a signal lever cap that is to be printed with props under it, at seven in the morning
+    const { shown } = openPage(PRINTER, { save: { ...wants('signal-lever-cap'), settled: { 'signal-lever-cap': { way: 'fine' } }, minute: 7 * 60 } })
+    const minutes = Math.ceil(find(village, 'signal-lever-cap').minutes * 1.33)
+
+    // 2. Do one thing: pick the plastic it wants, read when it will be ready, and print it
+    pick(/^PETG/)
+    const isSaid = screen.queryByText(`Ready at ${clockWords(7 * 60 + minutes)}`) !== null
+    press(/^Print it/)
+
+    // 3. Check: the page and the printer agree
+    expect(isSaid).toBe(true)
+    expect(shown().save.printers[0]!.job).toMatchObject({ part: 'signal-lever-cap', takes: minutes })
   })
 
   it('goes on in the plastic you picked, and the page closes', () => {
@@ -187,11 +204,11 @@ describe('the five plastics', () => {
 })
 
 describe('choosing what to print', () => {
-  const orders = [order('order-1', 'gate-handle', 9), order('order-2', 'gate-handle', 9)]
+  const boxes = [boxOf('box-1', ['gate-handle', 'digger-wheel', 'digger-wheel']), boxOf('box-2', ['cable-clips', 'dragon-eggs'], { note: 5 })]
 
   it('starts on a job this printer can do, before anything ordered', () => {
-    // 1. Set up: a big gear asked for first, then a knob, and two people have ordered handles
-    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), orders } })
+    // 1. Set up: a big gear asked for first, then a knob, and two people have ordered boxes
+    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), boxes } })
 
     // 2. Do one thing: see what the page opened on
     const page = screen.getByRole('dialog')
@@ -201,16 +218,17 @@ describe('choosing what to print', () => {
   })
 
   it('lists everything by who it is for, with what is in the way', () => {
-    // 1. Set up: a job that is too big, one that is fine, and two orders for the same thing
-    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), orders } })
+    // 1. Set up: a job that is too big, one that is fine, and two boxes
+    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), boxes } })
 
     // 2. Do one thing: ask for something else
     press('Something else')
 
-    // 3. Check: two groups, the reason beside the gear, and the two orders as one line
-    expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['Somebody asked', 'Ordered'])
+    // 3. Check: two groups, the reason beside the gear, and a line for each box with who it is for and what it pays
+    expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['Somebody asked', 'Boxes'])
     screen.getByRole('button', { name: /^Big wheel gear.*Needs a large printer/ })
-    screen.getByRole('button', { name: /^Gate handle.*2 wanted, £9 each/ })
+    screen.getByRole('button', { name: `A box of 3, in ASA Someone in Leeds, £${boxPays(boxes[0]!)}` })
+    screen.getByRole('button', { name: `A box of 2, in PETG A school in Wigan, £${boxPays(boxes[1]!)}` })
   })
 
   it('writes the reason in the darker colour on the yellow row, where the red cannot be read', () => {
@@ -245,35 +263,10 @@ describe('choosing what to print', () => {
 })
 
 describe('a copy to sell', () => {
-  it('is printed for the order that has waited longest, with no plastic to choose', () => {
-    // 1. Set up: two people want the gate handle you made in ASA
-    const { shown } = openPage(PRINTER, { save: { spools: FULL, fitted: done('gate-handle'), orders: [order('order-1', 'gate-handle', 9), order('order-2', 'gate-handle', 8)] } })
-    const choices = screen.queryAllByRole('radio')
-
-    // 2. Do one thing: print it
-    press(/^Print it/)
-
-    // 3. Check: it is for the first of them, in the plastic the first one was made in
-    expect(choices).toEqual([])
-    expect(shown().save.printers[0]!.job).toMatchObject({ part: 'gate-handle', plastic: 'ASA', for: 'order-1' })
-  })
-
-  it('says what is short, and who has it, when that spool is empty', () => {
-    // 1. Set up: an order for something made in ASA, and no ASA
-    openPage(PRINTER, { save: { spools: { ...FULL, ASA: 0 }, fitted: done('gate-handle'), orders: [order('order-1', 'gate-handle', 9)] } })
-
-    // 2. Do one thing: look for a way to print it
-    const print = screen.queryByRole('button', { name: /^Print/ })
-
-    // 3. Check: the reason names the plastic and the shop
-    expect(print).toBeNull()
-    screen.getByText('There isn’t enough ASA left. Pat sells it.')
-  })
-
   it('can go in the box for the stall once you have one', () => {
     // 1. Set up: the stall is up on the pier, and nobody has asked for or ordered a thing
     const { shown } = openPage(PRINTER, { save: { spools: FULL, fitted: done('stall-pegs') } })
-    screen.getByText('For the stall on Saturday. None in the box yet.')
+    screen.getByText('For Saturday’s stall. None in the box.')
 
     // 2. Do one thing: print it
     press(/^Print (it|them)/)
@@ -298,6 +291,19 @@ describe('a printer with nothing to choose', () => {
     expect(page.getByRole<HTMLProgressElement>('progressbar', { name: 'How far it has got' }).value).toBe(35)
   })
 
+  it('has a picture of it on the bed, for as much of it as there is', () => {
+    // 1. Set up: a print that has just started, one half way and one with a minute left
+    const jobs = [60, 30, 1].map(left => ({ left, takes: 60 }))
+    const { container } = openPage(PRINTER, { save: { printers: [{ ...HOME, job: { part: 'vent-clips', plastic: 'ASA', left: 30, takes: 60 } }] } })
+
+    // 2. Do one thing: see how much of each is drawn, of the fourteen rows there are
+    const rows = jobs.map(rowsMade)
+
+    // 3. Check: nothing yet, half of it, and all but the last row, on a picture in the page
+    expect(rows).toEqual([0, 7, 13])
+    expect(container.querySelectorAll('canvas')).toHaveLength(1)
+  })
+
   it('says so when nobody wants anything', () => {
     // 1. Set up: the first morning, before anybody has asked
     const { shown } = openPage(PRINTER)
@@ -311,10 +317,80 @@ describe('a printer with nothing to choose', () => {
   })
 })
 
+describe('something to settle at the bench first', () => {
+  const FLAP = 'letterbox-flap'
+
+  it('says what, before you choose a plastic, and can always be printed without', () => {
+    // 1. Set up: a hatch catch, measured, with how much room it needs still to settle
+    openPage(PRINTER, { save: wants('hatch-catch') })
+    screen.getByText('Before it prints, there’s the matter of how much room to leave round it.')
+    const before = screen.queryAllByRole('radio').length
+
+    // 2. Do one thing: just print it
+    press('Just print it as it is')
+
+    // 3. Check: straight to choosing a plastic
+    expect(before).toBe(0)
+    expect(screen.getAllByRole('radio')).toHaveLength(5)
+    expect(screen.queryByText(/Before it prints/)).toBeNull()
+  })
+
+  it('is taught by somebody the first time, in three lines, and then the page opens', () => {
+    // 1. Set up: a letterbox flap, and somebody who has never laid a first layer
+    const { session, shown } = openPage(PRINTER, { save: wants(FLAP) })
+    pick(/^PETG/)
+
+    // 2. Do one thing: print it, and listen
+    press(/^Print it/)
+    const lines = []
+    while (shown().line) {
+      lines.push(shown().line!.words)
+      act(() => session.pressA())
+    }
+
+    // 3. Check: three lines, then the bed, and nothing has started without you
+    expect(lines).toHaveLength(3)
+    screen.getByRole('dialog', { name: 'The first layer' })
+    expect(shown().save.printers[0]!.job).toBeNull()
+  })
+
+  it('says nothing the next time, and comes back here when you leave it', () => {
+    // 1. Set up: somebody who has heard all that
+    const { shown } = openPage(PRINTER, { save: { ...wants(FLAP), seen: ['taught-layer'] } })
+    pick(/^PETG/)
+    press(/^Print it/)
+    const line = shown().line
+
+    // 2. Do one thing: not now
+    press('Not now')
+
+    // 3. Check: back at the printer, with the plastic still picked and nothing used
+    expect(line).toBeNull()
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: /^PETG/ }).checked).toBe(true)
+    expect(shown().save.spools).toEqual(FULL)
+  })
+
+  it('is never there for the four jobs in the house', () => {
+    for (const part of ['gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket']) {
+      // 1. Set up: one of them, measured
+      const { shown } = openPage(PRINTER, { save: wants(part) })
+
+      // 2. Do one thing: pick a plastic and print it
+      pick(/^PETG/)
+      press(/^Print/)
+
+      // 3. Check: two presses, and it is printing
+      expect(shown().save.printers[0]!.job, part).toMatchObject({ part })
+      cleanup()
+    }
+  })
+})
+
 describe('the travelling printer at a workbench', () => {
   it('prints it there, next to the thing it is for', () => {
     // 1. Set up: Fitz’s hose has split, and the travelling printer is plugged in at the allotments
     const { shown } = openPage(BENCH, { save: { ...wants('hose-joint'), printers: [HOME, TRAVELLING] } })
+    press('Just print it as it is')
     screen.getByText('Slower than the ones at home, but you are standing next to the hose.')
 
     // 2. Do one thing: pick PETG and print it

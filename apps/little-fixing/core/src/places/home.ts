@@ -1,8 +1,14 @@
 import type { Save } from '../rules/types'
 import type { Room } from './types'
-import { isMorningAfter } from '../story/when'
+import { postcardsUp } from '../rules/away'
+import { onTheStep } from '../rules/deliveries'
+import { isCatIn } from '../rules/house'
+import { isAfterTheLight } from '../rules/other-light'
+import { inMonths, isMorningAfter, isPlanted } from '../story/when'
+import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 import { ways } from './ways'
+import { yourCup } from './your-cup'
 
 /** Your bedroom, the kitchen under it, and the garden. */
 
@@ -35,7 +41,12 @@ export const bedroom: Room = {
     { id: 'shelf', at: tiles(9, 0, 2), tap: tiles(9, -1, 2), use: { kind: 'shelf' }, when: isYourWorkshop },
     // The board is up the wall behind all of them, and you get to it at the end of the desk.
     { id: 'pegboard', at: tiles(5, 0), tap: tiles(5, -3, 6, 3), use: { kind: 'pegboard' } },
+    // Over the bed, so from beside the pillow it is them, and from anywhere further down it is the bed.
+    { id: 'postcards', at: tiles(1, 0), tap: tiles(0, -3, 2, 3), use: { kind: 'postcards' }, when: save => postcardsUp(save) > 0 },
     { id: 'bed', at: tiles(0, 0, 2, 4), use: { kind: 'bed' } },
+    // On the end of the bench that `kerb.ts` puts here, under the jar.
+    { id: 'puzzle-tin', at: tiles(10, 3), tap: tiles(10, 2), use: { kind: 'tin' }, when: isAfterTheLight },
+    yourCup,
     { id: 'shelf-pegs', at: tiles(0, 7, 2), tap: tiles(0, 5, 2, 2), use: { kind: 'part', part: 'shelf-pegs' } },
     { id: 'lamp', at: tiles(4, 0), tap: tiles(4, -2, 1, 2), use: { kind: 'look', label: 'Look at the lamp', says: ['A lamp. You printed the shade.'] } },
     { id: 'plant', at: tiles(0, 9), tap: tiles(0, 8), use: { kind: 'look', label: 'Look at the plant', says: ['Bex says it’s thriving. Bex is being kind.'] } },
@@ -148,10 +159,12 @@ export const garden: Room = {
         ],
       },
     },
-    { id: 'butt', at: tiles(9, 6), tap: tiles(9, 5), use: { kind: 'look', label: 'Look in the water butt', says: ['The water butt. Full of rain, and one very calm frog.'] } },
-    { id: 'beans', at: tiles(15, 8, 2), tap: tiles(15, 7, 2), use: { kind: 'look', label: 'Look at the beans', says: ['Runner beans. They’ve already run as far as the top.'] } },
+    // Along from the front door, on the side nobody walks: the gate is straight down, and the garage is the other way.
+    { id: 'parcel', at: tiles(11, 7), tap: tiles(11, 6), when: save => onTheStep(save).length > 0, use: { kind: 'delivery' } },
+    { id: 'butt', at: tiles(9, 6), tap: tiles(9, 5), use: allYear(look('Look in the water butt', 'The water butt. Full of rain, and one very calm frog.'), rather(inMonths('December', 'January', 'February'), 'The water butt. There’s ice on the top, and one very calm frog somewhere underneath it.')) },
+    { id: 'beans', at: tiles(15, 8, 2), tap: tiles(15, 7, 2), use: allYear(look('Look at the beans', 'Runner beans. They’ve already run as far as the top.'), rather(isPlanted('beans', 'coming'), 'Runner beans. They’ve only just set off.'), rather(isPlanted('beans', 'bare'), 'Canes, for runner beans. They’ve run off for the winter.')) },
     { id: 'sign', at: tiles(17, 12), tap: tiles(17, 11), use: { kind: 'look', label: 'Read the sign', says: ['Right: the high street. Left: the allotments. Somebody has added “ha”.'] } },
-    { id: 'cat', at: tiles(10, 15), use: { kind: 'look', label: 'Say hello', says: ['The cat has all of its parts.'] } },
+    { id: 'cat', at: tiles(10, 15), use: { kind: 'look', label: 'Say hello', says: ['The cat has all of its parts.'] }, when: save => !isCatIn(save) },
     { id: 'lamp-left', at: tiles(7, 15), use: { ...lamp, says: [...lamp.says] } },
     { id: 'lamp-right', at: tiles(20, 15), use: { ...lamp, says: [...lamp.says] } },
   ],

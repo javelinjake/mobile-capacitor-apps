@@ -1,164 +1,60 @@
-/** The shapes the rules work on: the village (fixed, from village.json) and the save (one player's game). */
+import type { Tub } from './beach'
+import type { BookSoFar } from './book'
+import type { AreaId, BenchResult, FinishId, Lean, PlaceId, PlasticId, SkillId, Who } from './id-types'
+import type { OddSaid } from './odd-cards'
+import type { PlanSoFar } from './plan-list'
+import type { Box, Card, Delivery, Entry, Fitted, Plate, Print, Printer } from './print-types'
+import type { SinceTheLight } from './since-the-light'
+import type { GearId } from './village-types'
 
-export type AreaId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
-export type PlaceId = 'box-room' | 'garage' | 'shop' | 'works-1' | 'works-2' | 'works-3'
-export type PlasticId = 'PLA' | 'PETG' | 'TPU' | 'ASA' | 'Nylon'
-export type Who
-  = | 'Bex' | 'Len' | 'Pat' | 'Wren' | 'Marta' | 'Dev' | 'Mrs Lall' | 'Sunita' | 'Noor' | 'Mags' | 'Dov' | 'Kit'
-    | 'Fitz' | 'Joyce' | 'Arthur' | 'Tomasz' | 'Ines' | 'Olwen' | 'Mr Cole' | 'Ida'
-/** Where a travelling printer plugs in. */
-export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory'
+export type * from './id-types'
+export type { Part } from './part-types'
+export type * from './print-types'
+export type * from './village-types'
 
-export interface Part {
-  id: string
-  number: number
-  name: string
-  /** How many come in one print, for a set of hooks or clips. */
-  count?: number
-  who: Who
-  /** Where it is broken. */
-  area: AreaId
-  /** Where the person asks, when that is not where it is broken. */
-  askAt?: AreaId
-  clue: string
-  plastic: PlasticId
-  sizes: { name: string, mm: number }[]
-  /** Village minutes for one print. */
-  minutes: number
-  /** Needs the large printer and three prints' worth of plastic. */
-  big: boolean
-  pays: number
-  sells: number
-  /** Parts that have to be fitted before anybody asks. */
-  needs: string[]
-  /** Parts that have to be fitted before you can take it on by looking at it. Nothing here at all when somebody has to ask. */
-  findAfter?: string[]
-  opens?: AreaId
-  /** The smallest place of work this job waits for. */
-  place?: PlaceId
-  /** Only the lens gear: printed and fitted in pieces. */
-  pieces?: number
-}
-
-/** Made only to sell: cable clips, plant pots and dragon eggs. Nobody's job, and always in demand. */
-export interface Everyday {
-  id: string
-  name: string
-  plastic: PlasticId
-  minutes: number
-  sells: number
-}
-
-export type GearId = 'small-printer' | 'large-printer' | 'travelling-printer' | 'backpack' | 'bike'
-export type Seller = 'Pat' | 'Dov'
-
-/** Something you buy once, except the small printer, which costs more each time. */
-export interface Gear {
-  id: GearId
-  name: string
-  costs: number
-  soldBy: Seller
-  /** What it does, in a few words. In `village.json`, `{carries}` is where the number out of `rules.carrying` goes. */
-  goodFor: string
-  /** The part that puts it on sale. */
-  needs?: string
-}
-
-/**
- * The numbers that set the pace: how many, how often and how soon. Prices and print times are with the thing they belong
- * to. Times of day are minutes since midnight, so 420 is 7am, and anything that is a share of something is out of 100.
- * A rule that is handed the village reads them from there. The few that are not use the `rules` that `village.ts` gives.
- */
-export interface Rules {
-  /** What you have on the first morning. */
-  start: { cash: number, canCarry: number, spools: Record<PlasticId, number> }
-  /** `quietFrom` is when Bex goes home, and when a printer with hard feet has to stop. `nodOff` is 1am, as 1,500. */
-  day: { starts: number, bedtime: number, quietFrom: number, nodOff: number }
-  /** Mornings between one thing being fitted for somebody and the next thing they ask for. */
-  asking: { morningsBetween: number }
-  /** A print in the wrong plastic gives way after this many days: anywhere from the one to the other. */
-  plastic: { printsInASpool: number, printsForABigPart: number, wrongOneCracksFrom: number, wrongOneCracksBy: number }
-  /** How many things you can carry, once you have one. */
-  carrying: Partial<Record<GearId, number>>
-  /** Each small printer is this much dearer than the last. `travellingTakes` is 150 for half as long again. */
-  printers: { nextSmallOneDearerBy: number, travellingTakes: number, /** Village minutes. */ travellingLongest: number }
-  orders: {
-    aDay: number
-    /** One more a day for every so many parts fitted, and one more again for every so many once you have the shop. */
-    partsForOneMore: number
-    shopPartsForOneMore: number
-    /** More a day once the ticket machine works, and more on a Friday once the market is lit. */
-    withVisitors: number
-    onMarketDay: number
-    /** They stop coming when this many wait for every printer there is room for, so they never pile up. */
-    aPrinterSpace: number
-    /** Village minutes to put one in its box. */
-    boxingTakes: number
-  }
-  /** `sells` is the most in one evening. What somebody will pay is a share of the price, `paysFrom` to `paysTo`. */
-  stall: { opens: number, closes: number, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
-  /** How many printers bring Dev, how many parts bring Marta, and what the old patterns take off a print to sell. */
-  helpers: { devAtPrinters: number, martaAtParts: number, patternsSave: number }
-  /** Things fitted in a plastic before the handheld can be printed in it. */
-  shells: { partsForOne: number }
-}
-
-export interface Village {
-  areas: { id: AreaId, name: string }[]
-  /** Smallest first. */
-  places: { id: PlaceId, name: string, costs: number, printers: number, /** The area that has to be open. */ area: AreaId }[]
-  /** `inShort` is what fits on a button. */
-  plastics: { id: PlasticId, costs: number, soldBy: Seller, goodFor: string, inShort: string }[]
-  gear: Gear[]
-  everyday: Everyday[]
-  rules: Rules
-  parts: Part[]
-}
-
-export interface Print {
-  /** A part, or one of the everyday things. */
-  part: string
-  plastic: PlasticId
-  /** An order's id, or `stall` for the Saturday box. Nothing when it is for whoever asked. */
-  for?: string
-  /** The workbench it is waiting on. Nothing when it is by your own printers. */
-  bench?: BenchId
-  /** The printer that made it, while it is still lying on it. Nothing once that has started something else, or a print from before the game kept this. */
-  printer?: string
-}
-
-export interface Printer {
-  id: string
-  kind: 'small' | 'large' | 'travelling'
-  /** What it is printing, and the village minutes left. */
-  job: (Print & { left: number, takes: number }) | null
-}
-
-/** Something somebody bought from your pegboard. It waits as long as it takes. */
-export interface Order {
-  id: string
-  item: string
-  price: number
-  /** Which of the short notes came with it (`story/orders.ts`). */
-  note: number
-}
-
-/** One line of the day's takings. */
-export interface Entry {
-  what: 'mended' | 'posted' | 'stall' | 'bought'
-  /** What was bought. */
-  name?: string
-  count: number
-  /** Pounds in, or out when it is less than nothing. */
-  money: number
-}
+/** The save, which is one player’s game. The other shapes the rules work on have files of their own, and all of them come from here as well. */
 
 /** Your answer to a customer on the stall. */
-export type Answer = 'ticket' | 'fifth-off' | 'whose'
+export type Answer = 'ticket' | 'fifth-off' | 'whose' | 'show'
+
+/** The two games on the pier. */
+export type GameId = 'hook-a-duck' | 'claw'
+/** What came of a go. Nothing is a kind word, and another go tomorrow. */
+export type Won = 'duck' | 'egg' | 'finish' | 'card' | 'nothing'
+/** The last go you had on one of them. There is no `won` while you still have a try left. */
+export interface Go { day: number, tries: number, won?: Won }
+
+/** What you have had to do with one of the big days. */
+export interface BigDaySoFar {
+  /** The last year you went, and 0 when you never have. */
+  year: number
+  /** How it went, as its set-up names it: one of its `ends`. */
+  went?: string
+  /** What place you came, or how many you got right, for a day that has a number. */
+  place?: number
+  /** What you chose, for a day that has a choice worth remembering. */
+  answer?: string
+  /** You have started and not finished. What is written down is how it would end if you walked off now. */
+  isGoing?: true
+  /** There is nothing left to do but hear how it went: the gravy is poured, and the page was never shut. Only while `isGoing`. */
+  isOver?: true
+  /** Where its page had got to, in shorthand of its own, so that it carries on from there if the app was shut. Only while `isGoing`. */
+  bookmark?: string
+  /** The last year somebody told you about it. */
+  heard?: number
+  /** The last day somebody made a point of telling you how it had gone: the day after it, or before the next one. */
+  recalled?: number
+  /** Everybody who has said the one thing they had to say to you, and the year it was. */
+  told?: { year: number, who: Who[] }
+  /** What each of them has told you about, in every year there has been, the latest last. It is how nobody says a thing twice while there is something else. */
+  said?: Partial<Record<Who, string[]>>
+  /** What you printed for it last, and the year it was for. */
+  made?: { year: number, item: string }
+}
 
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
-export interface Save {
-  version: 1
+export interface Save extends SinceTheLight {
+  version: 2
   /** Every surprise in this village comes from this and the day, so opening the app again never changes one. */
   seed: number
   day: number
@@ -174,11 +70,11 @@ export interface Save {
   measured: string[]
   /** Of those in the notebook, the ones you took on yourself, before anybody asked. */
   found: string[]
-  fitted: Record<string, { day: number, plastic: PlasticId, pieces: number }>
+  fitted: Record<string, Fitted>
   /** Person to day. */
   lastFitted: Partial<Record<Who, number>>
-  /** Fitted in the wrong plastic: the day each one gives way. */
-  cracks: { part: string, day: number }[]
+  /** Fitted in the wrong plastic: the day each one gives way, and the day it went in. A save from before it drooped has no `since`. */
+  cracks: { part: string, day: number, since?: number }[]
   printers: Printer[]
   /** Prints left of each plastic. */
   spools: Record<PlasticId, number>
@@ -189,13 +85,17 @@ export interface Save {
   canCarry: number
   /** What you have bought, the small printers aside. */
   gear: GearId[]
-  /** Oldest first. */
-  orders: Order[]
-  /** The number the next order gets. */
-  nextOrder: number
+  /** What people have ordered, a box to each of them, oldest first. */
+  boxes: Box[]
+  /** The number the next box gets. */
+  nextBox: number
+  /** Laid out and waiting for a printer, in the order you laid them. */
+  plates: Plate[]
   /** In the box for the stall: how many of each. */
   stock: Record<string, number>
-  /** A friend of somebody on the stall, who orders on Monday. */
+  /** What stays in the box when the rest goes out on the stall. */
+  keptBack: string[]
+  /** A friend of somebody on the stall, whose box comes on Monday. */
   friends: string[]
   /** The day of the last stall, so there is one a week. */
   lastStall: number
@@ -203,6 +103,86 @@ export interface Save {
   today: Entry[]
   /** Story scenes already played, by id. */
   seen: string[]
+  /** The small talk you have had out of each of them, by its place in their list: the last thing they said is last. */
+  heard: Partial<Record<Who, number[]>>
+
+  /** Neat jobs so far in each skill. A skill that is not there has not come up yet. */
+  skills: Partial<Record<SkillId, number>>
+  /** What you settled at the bench for a job, until it starts printing. `tall` is how high a plate of pieces came to, in squares. */
+  settled: Record<string, Partial<Record<SkillId, BenchResult>> & { tall?: number }>
+  /** Filament you ordered, until you open it. */
+  deliveries: Delivery[]
+  /** Prints left of each finish. */
+  finishes: Record<FinishId, number>
+  /** On Pat’s card, towards a free spool: `rules/stamp-card.ts`. */
+  stamps: number
+  /** Side quests you have heard about: how far, since when, and what you chose. `nos` is how many times you have said “Not now”. */
+  quests: Record<string, { step: number, day: number, answer?: string, nos?: number }>
+  /** Who has had their one present, and the day. */
+  presents: Partial<Record<Who, number>>
+  /**
+   * What you know about presents, and the one under your arm, by what the box calls it. `heard` is whoever has let slip what
+   * they would like, and `tried` is what each of them has handed back.
+   */
+  giving: { underArm: string | null, heard: Who[], tried: Partial<Record<Who, string[]>> }
+  /** What you have been given for finishing a set, so it is given once. */
+  rewards: string[]
+  /** Extra things you know how to print. */
+  designs: string[]
+  /** What the tide and the pier have given you, and how many of each. */
+  finds: Record<string, number>
+  /**
+   * What you picked up on the beach today, and the bits in your bag still to be sorted. `tubs` is where you have put the
+   * ones off the belt so far, `wound` how many tens are filament now, and `lumpy` how many prints left of Beach came out lumpy.
+   */
+  beach: { day: number, taken: string[], bits: number, tubs?: Tub[], wound?: number, lumpy?: number }
+  /** Broken things off the kerb: what you have picked up, and how far you have got with taking them to bits. `rules/kerb.ts`. */
+  apart: {
+    /** In the order you found them, and whichever of those you are still on your way home with. */
+    taken: string[]
+    underArm: string[]
+    /** What has come off the one on the bench, in the order it came off. */
+    off: string[]
+    /** All in bits, and you know why. */
+    done: string[]
+    /** The last day you took something from outside a door, and out of the skip. */
+    kerbDay: number
+    skipDay: number
+    /** Screws and springs in the jar. */
+    jar: number
+  }
+  /** The shelf in your bedroom, left to right. */
+  homeShelf: (string | null)[]
+  /** What is in Pat’s window, left to right, by what the box calls it. */
+  patsWindow: (string | null)[]
+  /** Pinned to the notice board. */
+  cards: Card[]
+  /** How many cards you have ever seen to. */
+  cardsDone: number
+  /** What you said to each odd one, and when. */
+  odd: OddSaid
+  /** The big days, by id. What is in one is in `rules/big-day-prints.ts`. */
+  bigDays: Record<string, BigDaySoFar>
+  /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
+  lantern: string
+  /** Plans for the village: what you have put in, and the day each was built (`plan-list.ts`). */
+  plans: Record<string, PlanSoFar>
+  /** Chapters and letters that have come through the door. */
+  letters: { id: string, day: number, isRead?: true }[]
+  /** What you have posted to somewhere else, by the postcard that will come back about it, and the day it went. */
+  posted: { card: string, day: number }[]
+  /** The light across the water: the letters of its flashes you know by now, and what you said back to each thing it said. */
+  flashes: { letters: string, said: Partial<Record<string, { day: number, answer: string }>> }
+  /** The puzzle of the day: how many ever, and which: the first day and the last of each run of them, counted as `daily/dates.ts` does. */
+  daily: { count: number, done: [first: number, last: number][] }
+  /** The page that adds it all up, and the morning everybody came round about it. */
+  book: BookSoFar
+  /** The last go you had on each game on the pier, so there is one a day. */
+  goes: Partial<Record<GameId, Go>>
+  /** The printer that runs off the mill at Nether Creak, by its id. Nothing until there is a wire, or when that printer has gone. */
+  wire: string | null
+  /** Which way Great Wobbling was leaning when you were last there. Its workbench is on a trolley, and is at that end of it. */
+  leans: Lean
 }
 
 /** Why a print cannot start. */

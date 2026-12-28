@@ -1,9 +1,10 @@
-import type { AreaId, RoomId, Save, Village } from '@ld/little-fixing-core'
-import { areaName, canGo, isDone, rooms } from '@ld/little-fixing-core'
+import type { AreaId, NearbyId, RoomId, Save, Village } from '@ld/little-fixing-core'
+import { areaName, canGo, isPutRight, repairsOf, rooms, setOf } from '@ld/little-fixing-core'
+import { STOPS } from '@/game/ride'
 
 /** One of the nine places, for the map and the tram. */
 export interface Place {
-  id: AreaId
+  id: NearbyId
   name: string
   /** You are in it. */
   isHere: boolean
@@ -11,23 +12,30 @@ export interface Place {
   isOpen: boolean
   /** What it is shut for: the name of the part that opens it, or the ticket. Nothing when it is open. */
   needs: { part: string } | 'ticket' | null
+  /** Put right: one that has drooped or cracked is still to do, as it is on the place’s own page. */
   mended: number
   parts: number
 }
 
 export function placesFor(village: Village, save: Save, room: RoomId): Place[] {
   return village.areas.map(({ id }) => {
-    const parts = village.parts.filter(({ area }) => area === id)
+    const parts = repairsOf(village, setOf(id)).filter(({ area }) => area === id)
     return {
       id,
       name: areaName(village, id),
       isHere: rooms[room].area === id,
       isOpen: canGo(save, id),
       needs: whatItNeeds(village, save, id),
-      mended: parts.filter(part => isDone(village, save, part.id)).length,
+      mended: parts.filter(part => isPutRight(village, save, part.id)).length,
       parts: parts.length,
     }
   })
+}
+
+/** You could be on the tram there from where you are standing. */
+export function tramGoesTo(save: Save, room: RoomId, { id, isOpen, isHere }: Place): boolean {
+  const stops: readonly string[] = STOPS
+  return isOpen && !isHere && save.fitted['tram-lever'] !== undefined && stops.includes(id) && stops.includes(room)
 }
 
 function whatItNeeds(village: Village, save: Save, id: AreaId): Place['needs'] {

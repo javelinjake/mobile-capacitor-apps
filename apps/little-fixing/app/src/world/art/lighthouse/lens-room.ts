@@ -111,6 +111,23 @@ export function paintPanes(time: Time) {
   })
 }
 
+/** The same windows with nothing but fog in them. The rail is still there to hold on to, and that is as far as you can see. */
+export function paintFogOutside(isNight: boolean) {
+  const [thick, wisp] = isNight ? ['#5F68AE', '#6B74BA'] : ['#D3DEE6', '#E4ECF0']
+  return picture(width, height, (brush) => {
+    brush.translate(left, top)
+    outsideOnly(brush, () => {
+      box(brush, thick, EDGE.left, EDGE.top, width, height)
+      for (let index = 0; index < 60; index++)
+        box(brush, wisp, EDGE.left + Math.floor(scatter(index, 1, 731) * width), EDGE.top + 2 * Math.floor(scatter(index, 2, 731) * height / 2), 20 + Math.floor(scatter(index, 3, 731) * 40), 2)
+      balcony(brush)
+    })
+    bars(brush)
+    rim(brush)
+    stairsDown(brush, 90, FLOOR, { kind: 'wood', runner: 'none', post: 'brass' })
+  })
+}
+
 /** Nothing on the floor, or on the iron below the glass. */
 function outsideOnly(brush: Brush, paint: () => void) {
   brush.save()

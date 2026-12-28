@@ -1,5 +1,5 @@
 import type { PlaceId, Save } from '@ld/little-fixing-core'
-import { village } from '@ld/little-fixing-core'
+import { pounds, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { openPage } from '../page'
@@ -24,7 +24,7 @@ describe('somewhere bigger to work', () => {
 
     // 3. Check: the question, the room for printers, and the money
     screen.getByRole('heading', { name: 'Buy the garage?' })
-    screen.getByText('Room for 4 printers, not 2.')
+    screen.getByText('Room for 3 printers, not 2.')
     expect(read).toEqual(['It costs £120', 'You have £186'])
   })
 
@@ -96,7 +96,7 @@ describe('somewhere bigger to work', () => {
     const { shown } = at(id, { cash: costs, place: before.id })
 
     // 2. Do one thing: buy it
-    press(`Buy it, £${costs}`)
+    press(`Buy it, ${pounds(costs)}`)
 
     // 3. Check: you work there now, with nothing left
     expect([shown().save.place, shown().save.cash]).toEqual([id, 0])

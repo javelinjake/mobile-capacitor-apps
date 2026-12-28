@@ -9,6 +9,7 @@ import { defineConfig, loadEnv, type Plugin, type PluginOption, type UserConfig 
 import { findBrandAssets } from './brand.ts'
 import { devOnlyGuard } from './dev-only.ts'
 import { nativeFrontendUrl } from './frontend-url.ts'
+import { laterPieces } from './later-pieces.ts'
 import { createPwaPlugin } from './pwa.ts'
 
 export { BRAND_WEB_FILES } from './brand.ts'
@@ -56,9 +57,15 @@ export interface CreateViteConfigOptions {
   appLinks?: Record<string, string>
   /**
    * Strings found only in development and playtest code (a `window` hook's name, a playtest tool's label). A live
-   * build that still holds one fails (`devOnlyGuard`), so a mock clock or test reward cannot ship to players.
+   * build that still holds one fails (`devOnlyGuard`), so a mock clock or test reward cannot ship to players. With
+   * `offlineOnly` that is every build but a native one made with `APP_ENV=dev`.
    */
   devOnly?: string[]
+  /**
+   * For an app whose first download is only its first screen (`useLatePiece`): the files it asks for next with `import()`,
+   * in order, from the app's folder (`['src/app/the-rest.ts', 'src/world/engine.ts']`). See `laterPieces`.
+   */
+  later?: string[]
 }
 
 /**
@@ -199,16 +206,19 @@ export function withBrandIcons(pwa: PwaConfigOptions, brand: Pick<BrandAssets, '
 }
 
 export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
-  const { root, port = 5173, pwa, buildTarget = 'web', apiProxy, meta, nativeApiUrl, version, appLinks, offlineOnly = false, noApi = false, devOnly = [] } = options
+  const { root, port = 5173, pwa, buildTarget = 'web', apiProxy, meta, nativeApiUrl, version, appLinks, offlineOnly = false, noApi = false, devOnly = [], later = [] } = options
   const brand = findBrandAssets(root, meta?.hostname || undefined)
   const plugins: PluginOption[] = [
     react(),
     tailwindcss(),
-    // An app with no backend saves everything on the device, so it has no data mode to guard.
-    ...(offlineOnly ? [] : [dataModeGuard(), devOnlyGuard(devOnly)]),
+    // An app with no backend saves everything on the device, so it has no data mode to guard. Its dev build for a phone is the one for testing.
+    ...(offlineOnly
+      ? devOnly.length > 0 ? [devOnlyGuard(devOnly, buildTarget === 'web' || process.env.APP_ENV?.trim() !== 'dev')] : []
+      : [dataModeGuard(), devOnlyGuard(devOnly)]),
     buildInfo(root, buildTarget, nativeApiUrl, noApi, meta?.hostname, version),
     ...(meta ? [htmlMeta(meta, brand)] : []),
     ...(buildTarget === 'web' && appLinks ? [emitFiles(appLinks)] : []),
+    ...(later.length ? [laterPieces(root, later)] : []),
     ...sentrySourceMaps(version),
   ]
   const proxy = apiProxy ? { '/api': { target: apiProxy, changeOrigin: true } } : undefined

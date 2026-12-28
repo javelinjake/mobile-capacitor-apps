@@ -1,5 +1,6 @@
 import type { Room } from './types'
-import { look } from './saying'
+import { weatherIs } from '../story/when'
+import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 import { cat, parts } from './uses'
 
@@ -50,7 +51,7 @@ export const observatory: Room = {
     { id: 'seat', at: [...tiles(18, 9), ...tiles(20, 9)], tap: tiles(18, 8, 3), use: look('Look at the seat', 'A seat for two. One cushion’s worn flat. The other’s still in its wrapper.', { 'walking-stick-foot': { nextDay: 'A seat for two. They’ve both been sat on. The wrapper’s been folded up and kept.' } }) },
     { id: 'window', at: tiles(11, 8), tap: tiles(11, 7), use: look('Look in the window', 'A lamp, a pan of soup, and somebody’s glasses, on top of somebody’s other glasses.') },
     { id: 'weathercock', at: tiles(8, 8), tap: tiles(8, 6, 1, 2), use: look('Look at the weathercock', 'A weathercock. It’s stopped at north as well. That’s friendship, that is.', { 'dome-wheel': 'It goes round now, whenever it likes. It’s a bit giddy. It’s got nine years of wind to catch up on.' }) },
-    { id: 'washing', at: tiles(3, 6, 4), tap: tiles(3, 4, 4, 2), use: look('Look at the washing', 'A sheet, a jumper and three odd socks. They get more wind up here than they know what to do with.') },
+    { id: 'washing', at: tiles(3, 6, 4), tap: tiles(3, 4, 4, 2), use: allYear(look('Look at the washing', 'A sheet, a jumper and three odd socks. They get more wind up here than they know what to do with.'), rather(weatherIs('rain', 'fog', 'snow'), 'A sheet, a jumper and three odd socks. They were very nearly dry.')) },
     { id: 'leeks', at: tiles(3, 8, 5, 2), tap: tiles(3, 7, 5), use: look('Look at the vegetables', 'Leeks, onions, carrots. It’s a soup that hasn’t met yet.') },
     { id: 'sheep', at: tiles(4, 16), tap: tiles(4, 15), use: look('Look at the sheep', 'A sheep. It’s looking at you as if you’ve come about the job.') },
     { id: 'cat', at: tiles(5, 16), tap: tiles(5, 15), use: cat.cat! },

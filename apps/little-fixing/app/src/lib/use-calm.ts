@@ -1,9 +1,14 @@
 import { useSyncExternalStore } from 'react'
-import { usePrefs } from './prefs'
+import { getPrefs, usePrefs } from './prefs'
 
 const QUESTION = '(prefers-reduced-motion: reduce)'
 
+/** Asked of the browser each time, and a page drawn without one (a test, a server) has nobody asking for less. */
+const wantsLess = () => typeof window.matchMedia === 'function' && window.matchMedia(QUESTION).matches
+
 function subscribe(listener: () => void) {
+  if (typeof window.matchMedia !== 'function')
+    return () => {}
   const query = window.matchMedia(QUESTION)
   query.addEventListener('change', listener)
   return () => query.removeEventListener('change', listener)
@@ -16,6 +21,8 @@ function subscribe(listener: () => void) {
  */
 export function useCalm(): boolean {
   const { isSteady } = usePrefs()
-  const wantsLess = useSyncExternalStore(subscribe, () => window.matchMedia(QUESTION).matches, () => false)
-  return wantsLess || isSteady
+  return useSyncExternalStore(subscribe, wantsLess, () => false) || isSteady
 }
+
+/** The same question from outside a page. */
+export const isCalmNow = (): boolean => getPrefs().isSteady || wantsLess()

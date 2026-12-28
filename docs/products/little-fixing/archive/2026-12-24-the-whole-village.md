@@ -60,7 +60,7 @@ The gate handle was played on a phone and the feel was right, so the question it
 ## How it is checked
 
 - `core` has a test for every rule. `simulate` plays five kinds of player two hundred times each and holds five targets: an average walk under 20 seconds, under half the time walking, never more than 30 minutes between parts, at least 20 days, and everything bought that is meant to be.
-- `check` reads the writing: every clue has to point at one plastic, and every part has to fit a printer you can have by then. Two clues still point at two, and are the owner's to reword: the dodgem corner's and the guard's whistle's.
+- `check` reads the writing: every clue has to point at one plastic, and every part has to fit a printer you can have by then. Two clues pointed at two, the dodgem corner's and the guard's whistle's, and were reworded on 26 December.
 - `playthrough.spec.ts` is a robot that plays the real game, start to end, by walking and pressing A.
 
 ## Done when

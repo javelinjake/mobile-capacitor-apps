@@ -11,6 +11,7 @@ function walkerOn({ walls = [], heard = [] }: { walls?: Tile[], heard?: string[]
   return createWalker({ at: { x: 0, y: 0 }, facing: 'down' }, {
     isFree: tile => !walls.some(wall => wall.x === tile.x && wall.y === tile.y),
     goThrough: () => false,
+    isWayBack: () => false,
     setOff: () => {},
     arrived: () => heard.push('arrived'),
     press: () => heard.push('pressed A'),

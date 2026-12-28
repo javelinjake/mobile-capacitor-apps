@@ -1,5 +1,5 @@
 import type { PlaceId, Save, Village, WhyNotBuy } from '@ld/little-fixing-core'
-import { pounds, WHY_NOT_BUY_WORDS } from '@ld/little-fixing-core'
+import { capital, pounds, WHY_NOT_BUY_WORDS } from '@ld/little-fixing-core'
 
 /** The words for somewhere bigger to work. */
 
@@ -21,7 +21,7 @@ export const PLACE_WORDS: Record<PlaceId, PlaceWords> = {
   'shop': {
     name: 'the shop',
     what: 'It’s on the high street, with a big window and nobody in it.',
-    gives: 'More orders, every morning.',
+    gives: 'Somebody could mind the printers while you’re out.',
   },
   'works-1': { name: 'bay one', what: 'The first bay of Unit 4. It’s a big room to be quiet in.' },
   'works-2': {
@@ -31,8 +31,6 @@ export const PLACE_WORDS: Record<PlaceId, PlaceWords> = {
   },
   'works-3': { name: 'bay three', what: 'The last one. Nobody needs three.' },
 }
-
-export const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 const place = (village: Village, id: PlaceId) => village.places.find(candidate => candidate.id === id)!
 

@@ -1,8 +1,12 @@
 import type { AreaId, GearId, PlaceId, PlasticId, Save, Seller, Village } from './types'
-import { ownPrinters } from './helpers'
-import { find, forSale, isDone, PRINTS_A_SPOOL, salePlastic, uses } from './items'
+import { boxesToLay, plasticToFinish } from './boxes'
+import { printsLeft } from './finishes'
+import { find, forSale, isDone, salePlastic, uses } from './items'
 import { bigEnough, canGo, stillToPrint } from './jobs'
-import { hasStall, orderStage } from './printing'
+import { roomForPrinters } from './printers'
+import { hasStall } from './printing'
+import { printsInASpool } from './rewards'
+import { cardHandedIn, isNextSpoolFree, stamped } from './stamp-card'
 import { bank } from './takings'
 
 /** Spools, printers, and somewhere bigger to put them. Money never goes below nothing. */
@@ -33,23 +37,33 @@ function whyNotFrom(village: Village, save: Save, seller: Seller, needs: string 
   return save.cash < costs ? 'money' : null
 }
 
-const plasticCalled = (village: Village, id: PlasticId) => village.plastics.find(candidate => candidate.id === id)!
+export const plasticCalled = (village: Village, id: PlasticId) => village.plastics.find(candidate => candidate.id === id)!
 const gearCalled = (village: Village, id: GearId) => village.gear.find(candidate => candidate.id === id)!
+
+/** What a spool costs over the counter just now: nothing at all when your card is full. */
+export function spoolCosts(village: Village, save: Save, plastic: PlasticId): number {
+  return isNextSpoolFree(village, save) ? 0 : plasticCalled(village, plastic).costs
+}
 
 /** Why you cannot buy a spool, or null when you can. Dov has no nylon to sell until you mend his reel. */
 export function whyNotSpool(village: Village, save: Save, plastic: PlasticId): WhyNotBuy | null {
-  const { soldBy, costs } = plasticCalled(village, plastic)
-  return whyNotFrom(village, save, soldBy, plastic === 'Nylon' ? 'reel-handle' : undefined, costs)
+  const { soldBy } = plasticCalled(village, plastic)
+  return whyNotFrom(village, save, soldBy, plastic === 'Nylon' ? 'reel-handle' : undefined, spoolCosts(village, save, plastic))
 }
 
+/** One spool, now, and a stamp for it. The free one takes the stamps back off the card. */
 export function buySpool(village: Village, save: Save, plastic: PlasticId): Save {
   if (whyNotSpool(village, save, plastic))
     return save
-  return bank(addSpool(save, plastic), { what: 'bought', name: `Spool of ${plastic}`, count: 1, money: -plasticCalled(village, plastic).costs })
+  const name = `Spool of ${plastic}`
+  const after = addSpool(save, plastic)
+  if (isNextSpoolFree(village, save))
+    return bank(cardHandedIn(village, after), { what: 'bought', name, count: 1, money: 0 })
+  return bank(stamped(after), { what: 'bought', name, count: 1, money: -plasticCalled(village, plastic).costs })
 }
 
-function addSpool(save: Save, plastic: PlasticId): Save {
-  return { ...save, spools: { ...save.spools, [plastic]: save.spools[plastic] + PRINTS_A_SPOOL } }
+export function addSpool(save: Save, plastic: PlasticId, count = 1): Save {
+  return { ...save, spools: { ...save.spools, [plastic]: save.spools[plastic] + printsInASpool(save) * count } }
 }
 
 /** Whether you have the plastic for each thing there is to print right now, on the printers you have. */
@@ -57,11 +71,13 @@ function couldPrint(village: Village, save: Save): boolean[] {
   const things = forSale(village, save)
   const hasLarge = save.printers.some(({ kind }) => kind === 'large')
   const jobs = save.asked.filter(id => stillToPrint(village, save, id) > 0).map(id => find(village, id)).filter(({ big }) => !big || hasLarge)
-  const ordered = save.orders.filter(({ id }) => orderStage(save, id) === 'not-started').map(({ item }) => item)
-  const copies = things.filter(({ id }) => hasStall(save) || ordered.includes(id))
+  // A plate wants enough for everything on it, and so does what is left of a box, or it could never be posted.
+  const plates = save.plates.map(plate => printsLeft(save, plate) >= plate.things.length)
+  const boxes = boxesToLay(save).map(box => save.spools[box.plastic] >= plasticToFinish(village, save, box))
+  const copies = hasStall(save) ? things : []
   // Any plastic does for a job: the wrong one pays just the same.
   const most = Math.max(...Object.values(save.spools))
-  return [...jobs.map(part => most >= uses(part)), ...copies.map(item => save.spools[salePlastic(village, save, item.id)] >= uses(item))]
+  return [...jobs.map(part => most >= uses(part)), ...plates, ...boxes, ...copies.map(item => save.spools[salePlastic(village, save, item.id)] >= uses(item))]
 }
 
 /**
@@ -69,7 +85,7 @@ function couldPrint(village: Village, save: Save): boolean[] {
  * printed just now, that means having no plastic at all.
  */
 export function hasOneSpare(village: Village, save: Save): boolean {
-  const cheapest = Math.min(...village.plastics.filter(({ soldBy }) => soldBy === 'Pat').map(({ costs }) => costs))
+  const cheapest = Math.min(...village.plastics.filter(({ soldBy }) => soldBy === 'Pat').map(({ id }) => spoolCosts(village, save, id)))
   if (save.cash >= cheapest || !canGo(save, SELLS_IN.Pat))
     return false
   const things = couldPrint(village, save)
@@ -77,18 +93,17 @@ export function hasOneSpare(village: Village, save: Save): boolean {
 }
 
 /**
- * Which one it is: the plastic for the oldest order you can make and have not started, because everybody knows what those
- * are made in. PLA when there is none. Never picked by the job in hand, which would give away what suits it, and any
- * plastic at all will do to get a job paid.
+ * Which one it is: the plastic for the first plate you have waiting, or else the oldest box you have not seen to, because
+ * everybody knows what those are made in. PLA when there is neither. Never picked by the job in hand, which would give
+ * away what suits it, and any plastic at all will do to get a job paid.
  */
-export function spareSpool(village: Village, save: Save): PlasticId {
-  const things = forSale(village, save).map(({ id }) => id)
-  const order = save.orders.find(({ id, item }) => things.includes(item) && orderStage(save, id) === 'not-started')
-  return order ? salePlastic(village, save, order.item) : 'PLA'
+export function spareSpool(save: Save): PlasticId {
+  // One in a finish wants more of that, which is nothing Pat has.
+  return (save.plates.find(({ finish }) => !finish) ?? boxesToLay(save)[0])?.plastic ?? 'PLA'
 }
 
 export function takeSpare(village: Village, save: Save): Save {
-  return hasOneSpare(village, save) ? addSpool(save, spareSpool(village, save)) : save
+  return hasOneSpare(village, save) ? addSpool(save, spareSpool(save)) : save
 }
 
 /** What it costs today. A small printer is dearer each time. */
@@ -101,22 +116,20 @@ export function gearCosts(village: Village, save: Save, id: GearId): number {
   return Math.round(costs * ((100 + village.rules.printers.nextSmallOneDearerBy) / 100) ** Math.max(0, bought))
 }
 
-/** Printers, not counting the travelling one, that would still fit where you work. */
-export function roomForPrinters(village: Village, save: Save): number {
-  return village.places.find(({ id }) => id === save.place)!.printers - ownPrinters(save).length
-}
-
 /**
  * Whether a printer would go in. From the garage up, the last space is kept until there is a large printer to put in it.
  * Without that, a shop full of small ones could never make the crank that opens the works, and there would be nowhere
- * bigger to move to.
+ * bigger to move to. A save from when there was room for more can have filled that space already, so the first large one
+ * always goes in.
  */
 function whyNoRoom(village: Village, save: Save, id: GearId): WhyNotBuy | null {
   const room = roomForPrinters(village, save)
   const isUpstairs = !bigEnough(village, save, LARGE_PRINTER_NEEDS)
+  const needsOne = !isUpstairs && !save.printers.some(({ kind }) => kind === 'large')
+  if (id === 'large-printer' && needsOne)
+    return null
   if (room <= 0 || (id === 'large-printer' && isUpstairs))
     return 'no-room'
-  const needsOne = !isUpstairs && !save.printers.some(({ kind }) => kind === 'large')
   return id === 'small-printer' && needsOne && room === 1 ? 'last-space' : null
 }
 
@@ -143,7 +156,7 @@ export function buyGear(village: Village, save: Save, id: GearId): Save {
   const kind = PRINTER_KINDS[id]
   return bank({
     ...save,
-    printers: kind ? [...save.printers, { id: `printer-${save.printers.length + 1}`, kind, job: null }] : save.printers,
+    printers: kind ? [...save.printers, { id: `printer-${save.printers.length + 1}`, kind, isNew: true, job: null }] : save.printers,
     canCarry: Math.max(save.canCarry, village.rules.carrying[id] ?? 0),
     gear: id === 'small-printer' || save.gear.includes(id) ? save.gear : [...save.gear, id],
   }, { what: 'bought', name, count: 1, money: -gearCosts(village, save, id) })

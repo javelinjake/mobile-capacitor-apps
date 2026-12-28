@@ -43,3 +43,5 @@ export function createThumbs() {
     },
   }
 }
+
+export type Thumbs = ReturnType<typeof createThumbs>

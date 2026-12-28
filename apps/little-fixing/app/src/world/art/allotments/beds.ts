@@ -1,6 +1,7 @@
 import type { Brush } from '../paint'
 import { raisedBed, soil } from '../kit/ground'
 import { wordsWide, writeMiddle } from '../kit/letters'
+import { asEvergreen, plantedNow } from '../kit/months'
 import { line, oval, pick, within } from '../kit/shapes'
 import { vegetables } from '../kit/vegetables'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, YELLOW } from '../paint'
@@ -96,14 +97,22 @@ export function paintLavender() {
     box(brush, '#7A4F30', 0, 17, 112, 5)
     box(brush, '#5F3B23', 0, 21, 112, 1)
     shade(brush, 0, 22, 112, 2)
+    const isOver = plantedNow('lavender') === 'over'
     for (const row of [0, 1, 2]) {
       for (let stem = 0; stem < 28; stem++) {
         const across = stem * 4 + (row % 2) * 2
         const top = row * 5 + Math.floor(scatter(stem, row, 265) * 3)
         if (across > 108)
           continue
-        box(brush, '#5B9A3F', across + 1, top + 5, 1, 6)
-        box(brush, '#2F8A57', across, top + 7, 3, 4)
+        asEvergreen(() => {
+          box(brush, '#5B9A3F', across + 1, top + 5, 1, 6)
+          box(brush, '#2F8A57', across, top + 7, 3, 4)
+        })
+        // Cut, and hung up in Joyce's shed to dry.
+        if (isOver) {
+          box(brush, '#8FA886', across, top + 5, 3, 2)
+          continue
+        }
         box(brush, pick(['#8E7AC8', '#A48FE0', '#7C69B4'], stem, row, 266), across, top, 3, 5)
         box(brush, '#C9B8F2', across, top + (stem % 2), 1, 2)
       }

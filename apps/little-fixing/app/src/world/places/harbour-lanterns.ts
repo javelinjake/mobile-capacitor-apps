@@ -1,7 +1,9 @@
 import type { Sprite } from './types'
+import { isIn } from '@ld/little-fixing-core'
 import { paintBunting, paintDancers, paintDrip, paintLadder, paintLanternsOnWater, paintMarketBoard, paintMast, paintSharers, paintStall } from '../art/harbour/market'
 import { lanternsTall, paintFallenLanterns, paintLanterns, paintLanternsLit, paintQuayCrate } from '../art/kit/harbour-things'
-import { bobs, isIn, isMarketOn, seeThrough, still, through, whileIt } from './harbour-helpers'
+import { bobs, isMarketOn, seeThrough, through, whileIt } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns } from './types'
 
 /** The lanterns, and what comes of them: Friday night. */

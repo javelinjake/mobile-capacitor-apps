@@ -13,8 +13,16 @@ export interface AudioManagerOptions {
   /** How a file becomes a buffer. Replaced in tests. */
   loadBuffer?: (context: AudioContext, url: string) => Promise<AudioBuffer>
   sfxVolume?: number
+  /**
+   * One of each effect at a time: starting one that is still going fades out the old one, so a long one asked for again and
+   * again never piles up on itself. Off by default, because a quick tap is often meant to be heard twice.
+   */
+  oneOfEach?: boolean
   musicVolume?: number
 }
+
+/** Seconds for an effect to give way to the same one again. */
+const FADES = 0.04
 
 async function fetchBuffer(context: AudioContext, url: string) {
   const response = await fetch(url)
@@ -34,6 +42,9 @@ export function createAudioManager(sources: AudioSources, options: AudioManagerO
   sfxGain.connect(context.destination)
   musicGain.connect(context.destination)
 
+  /** What of each effect is still going, with `oneOfEach`. */
+  const going = new Map<string, { source: AudioBufferSourceNode, gain: GainNode }>()
+
   let sfxEnabled = true
   let musicEnabled = true
   let hidden = false
@@ -49,6 +60,16 @@ export function createAudioManager(sources: AudioSources, options: AudioManagerO
     musicGain.gain.value = musicEnabled && !hidden ? musicLevel : 0
   }
   applyGains()
+
+  /** Out in a moment, and not cut off, which would be a tick. */
+  function fade(name: string) {
+    const old = going.get(name)
+    if (!old)
+      return
+    old.gain.gain.setTargetAtTime(0, context.currentTime, FADES / 4)
+    old.source.stop(context.currentTime + FADES)
+    going.delete(name)
+  }
 
   function buffer(kind: keyof AudioSources, name: string) {
     const url = sources[kind][name]
@@ -88,9 +109,20 @@ export function createAudioManager(sources: AudioSources, options: AudioManagerO
         return
       const source = context.createBufferSource()
       source.buffer = await buffer('sfx', name)
+      // Switched off while it was loading.
+      if (!sfxEnabled)
+        return
       const gain = context.createGain()
       gain.gain.value = volume
       source.connect(gain).connect(sfxGain)
+      if (options.oneOfEach) {
+        fade(name)
+        going.set(name, { source, gain })
+        source.addEventListener('ended', () => {
+          if (going.get(name)?.source === source)
+            going.delete(name)
+        })
+      }
       source.start()
     },
 

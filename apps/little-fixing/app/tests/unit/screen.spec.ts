@@ -1,8 +1,8 @@
 import type { Screen } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { canLockWayUp, layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
-import { DEFAULTS, readPrefs, scaleOf, toSolid } from '@/lib/prefs'
-import { cameraAt, liftFor, slide } from '@/world/camera'
+import { DEFAULTS, readPrefs, scaleOf, tapsGround, toSolid, WALKS } from '@/lib/prefs'
+import { cameraAt, glance, liftFor, lookingFrom, slide } from '@/world/camera'
 
 const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
 const upright: Record<string, Screen> = {
@@ -176,6 +176,19 @@ describe('what you chose on the Controls page', () => {
     expect(rounded).toEqual([25, 25, 60, 65, 100, 100])
   })
 
+  it('taps the ground to walk until you say not to, and only ever stops where there is another way', () => {
+    // 1. Set up: a phone from before there was a switch, and one with it off
+    const older = readPrefs('{"solid":60}')
+    const off = readPrefs('{"tapsToWalk":false}')
+
+    // 2. Do one thing: ask both, sideways, for each way of walking, and upright
+    const sideways = WALKS.map(walk => [walk, ...[older, off].map(prefs => tapsGround({ ...prefs, sideways: { ...prefs.sideways, walk } }, 'sideways'))])
+
+    // 3. Check: on for the older one, off for the other, but never for "Just tap" and never upright
+    expect(sideways).toEqual([['arrows', true, false], ['joystick', true, false], ['follow', true, false], ['tap', true, true]])
+    expect(tapsGround(off, 'upright')).toBe(true)
+  })
+
   it('makes large larger sideways, where there is room for it', () => {
     // 1. Set up: the three sizes
     const sizes = ['small', 'medium', 'large'] as const
@@ -210,5 +223,22 @@ describe('somebody talking low down in a small room', () => {
 
     // 3. Check: all the way for somebody beside you, only as far as their head for anybody higher up, and never down
     expect(lifts).toEqual([65, 34, 0, 0])
+  })
+})
+
+describe('watching somebody come over the water', () => {
+  it('takes the picture across to them and back to you, and never a step past either', () => {
+    // 1. Set up: you on one bank, and somebody setting off from the other
+    const [you, them] = [{ x: 520, y: 112 }, { x: 200, y: 208 }]
+    const share = [0]
+
+    // 2. Do one thing: watch for two seconds, a sixtieth at a time, and then stop
+    for (let frame = 0; frame < 240; frame++)
+      share.push(glance(share.at(-1)!, frame < 120, 1 / 60))
+    const middles = share.map(part => lookingFrom(you, them, part))
+
+    // 3. Check: it starts on you, is on them by the time you stop, and ends on you, with no jump of more than a tile
+    expect([middles[0], middles[120], middles.at(-1)]).toEqual([you, them, you])
+    expect(Math.max(...middles.slice(1).map(({ x }, frame) => Math.abs(x - middles[frame]!.x)))).toBeLessThan(16)
   })
 })

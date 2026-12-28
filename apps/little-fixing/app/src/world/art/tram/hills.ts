@@ -1,4 +1,5 @@
 import type { Brush } from '../paint'
+import { areStarsOut } from '../kit/months'
 import { line, oval } from '../kit/shapes'
 import { box, CORAL, CREAM, picture, PLUM, scatter, YELLOW } from '../paint'
 import { cloud, sky } from '../scenes/sky'
@@ -21,10 +22,12 @@ export function paintSky() {
 }
 
 export const SKY_DEEP = 100
-/** The same sky once it is properly dark. */
+/** The same sky once it is properly dark. With cloud all over it there is nothing in it. */
 export function paintNightSky() {
   return picture(WIDE, SKY_DEEP, (brush) => {
     sky(brush, ['#0E1244', '#131952', '#1A225F', '#232C6B'], WIDE, 100)
+    if (!areStarsOut())
+      return
     for (let star = 0; star < 90; star++)
       box(brush, star % 4 === 0 ? '#FFFFFF' : '#8E93D8', Math.floor(scatter(star, 1, 77) * WIDE), Math.floor(scatter(star, 2, 77) * 84), 1, 1)
     oval(brush, '#FFF3D0', 402, 22, 13, 13)

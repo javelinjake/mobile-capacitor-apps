@@ -6,10 +6,11 @@ import { newGame } from './play'
 /** Standing on the high street with nothing in front of you, and one thing to do. */
 const { session } = newGame()
 const street: Shown = { ...session.getShown(), line: null, page: null, room: 'street', at: { x: 4, y: 9 }, facing: 'up', hint: null, goal: 'Measure the gate, on the high street', around: 'The high street. Len is two steps left.' }
-/** What is said as each of these comes along, one after another. */
+/** What is said as each of these comes along, one after another, to somebody who has been up a while. */
 function said(...moments: Shown[]) {
+  const sinceBreakfast = { ...SILENCE, day: street.save.day }
   return moments.reduce<string[]>((words, _, index) => {
-    const now = moments.slice(0, index + 1).reduce(hear, SILENCE).words
+    const now = moments.slice(0, index + 1).reduce(hear, sinceBreakfast).words
     return now === words.at(-1) ? words : [...words, now]
   }, [])
 }
@@ -25,6 +26,21 @@ describe('what a screen reader says as you play', () => {
 
     // 3. Check: twice, and not on the way
     expect(words).toEqual(['The high street. Len is two steps left. Measure the gate, on the high street.', 'The high street. A: Measure.'])
+  })
+
+  it('starts each day with the month and the weather, once', () => {
+    // 1. Set up: a stop on the first morning, somebody talking on the bank holiday in August, and then two stops that day
+    const wet = { ...street, save: { ...street.save, day: 22 } }
+    const talking = { ...wet, line: { who: 'Len', words: 'Morning.' } } as Shown
+    const further = { ...wet, at: { x: 6, y: 9 }, around: 'The high street. Len is four steps left.' }
+
+    // 2. Do one thing: go through them all, from nothing
+    const words = [street, talking, wet, further].map((_, index, all) => all.slice(0, index + 1).reduce(hear, SILENCE).words)
+
+    // 3. Check: May and dry, then August and wet, and not again that day
+    expect(words[0]).toMatch(/^It’s a dry Monday in May\. The high street\./)
+    expect(words[2]).toMatch(/^It’s a wet Monday in August\. The high street\./)
+    expect(words[3]).toMatch(/^The high street\. Len is four steps left\./)
   })
 
   it('is not every step that somebody else takes while you stand still', () => {

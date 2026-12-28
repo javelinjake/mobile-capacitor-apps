@@ -1,15 +1,17 @@
 import type { Place, Sprite } from './types'
+import { isIn } from '@ld/little-fixing-core'
 import { HARBOUR_PICTURE, LAMPS } from '../art/harbour/ground'
 import { streetLampGlow } from '../art/kit/street-things'
+import { downBelowTheRoad } from './beach-ways'
 import { LANTERN, lighthouse, pierEnd, sea } from './harbour-far'
-import { isIn, isLightOn, isRedBoatIn } from './harbour-helpers'
+import { isLightOn, isRedBoatIn } from './harbour-helpers'
 import { lanternGlows, lanterns } from './harbour-lanterns'
 import { chips, longQuay, magsCorner, oldQuay } from './harbour-quay'
 import { tram } from './harbour-tram'
 
 /** Everything on the quay you can stand behind, and the lamps. The sea first: it lies under all the rest. */
 
-export const harbourSprites: Sprite[] = [...sea, ...chips, ...oldQuay, ...magsCorner, ...longQuay, ...lanterns, ...lighthouse, ...pierEnd, ...tram]
+export const harbourSprites: Sprite[] = [...sea, ...chips, ...oldQuay, ...magsCorner, ...longQuay, ...lanterns, ...lighthouse, ...pierEnd, ...tram, ...downBelowTheRoad]
 
 const { left, top } = HARBOUR_PICTURE
 const inPicture = <Kind extends { x: number, y: number }>(glow: Kind) => ({ ...glow, x: Math.round(glow.x + left), y: Math.round(glow.y + top) })

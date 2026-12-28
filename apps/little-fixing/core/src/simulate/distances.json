@@ -2,29 +2,29 @@
   "home": {
     "size": [26, 20],
     "ways": { "street": [25, 13], "allotments": [0, 13] },
-    "spots": { "part-gate-handle": [13, 11] },
+    "spots": { "part-gate-handle": [13, 11], "step": [11, 7], "part-window-box-brackets": [14, 7], "kerb-hedge": [11, 12] },
     "buildings": [
-      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket"] },
+      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "workbench", "mat", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket", "part-kettle-lid-knob", "part-curtain-rail-end", "part-door-stop", "part-bath-plug", "part-cat-flap-hinge", "part-clothes-airer", "part-landing-lamp"] },
       { "name": "The garage", "door": [17, 6], "inside": 6, "holds": ["garage"] }
     ]
   },
   "street": {
     "size": [44, 24],
     "ways": { "home": [0, 14], "allotments": [12, 0], "harbour": [43, 14], "works": [32, 0] },
-    "spots": { "stop-street": [36, 16] },
+    "spots": { "stop-street": [36, 16], "stall-street": [8, 11], "board": [32, 10], "beach": [13, 23], "kerb-cafe": [10, 10], "kerb-flats": [33, 10], "kerb-cottage": [17, 10], "kerb-shop": [37, 10], "kerb-lane": [5, 7], "skip": [39, 11] },
     "buildings": [
       { "name": "The post office", "door": [10, 8], "inside": 9, "holds": ["Pat", "part-parcel-scale-feet"] },
-      { "name": "The Chipped Mug", "door": [17, 8], "inside": 9, "holds": ["part-cup-hooks", "part-steam-tap-knob"] },
+      { "name": "The Chipped Mug", "door": [17, 8], "inside": 9, "holds": ["part-cup-hooks", "part-steam-tap-knob", "part-table-foot", "part-book-rings"] },
       { "name": "Len’s cottage", "door": [23, 8], "inside": 9, "holds": ["part-radio-knob"] },
-      { "name": "The flats", "door": [37, 8], "inside": 9, "holds": ["part-digger-wheel", "part-washing-machine-foot", "part-music-box-key"] },
+      { "name": "The flats", "door": [37, 8], "inside": 9, "holds": ["part-digger-wheel", "part-washing-machine-foot", "part-music-box-key", "part-chess-knight", "part-drum-gears"] },
       { "name": "Your shop", "door": [30, 8], "inside": 9, "holds": ["shop"] }
     ]
   },
   "harbour": {
     "size": [48, 30],
     "ways": { "street": [0, 14], "pier": [30, 29], "lighthouse": [47, 20] },
-    "spots": { "bench-harbour": [22, 16], "stop-harbour": [6, 16], "part-lighthouse-door-handle": [46, 20] },
-    "buildings": [{ "name": "Dov’s chandlery", "door": [14, 8], "inside": 9, "holds": ["Dov", "part-reel-handle"] }]
+    "spots": { "bench-harbour": [22, 16], "stop-harbour": [6, 16], "part-lighthouse-door-handle": [46, 20], "part-chart-clips": [2, 17], "part-pump-flap": [4, 18], "part-fog-horn-reed": [44, 18], "part-mooring-ring": [22, 9], "part-skerry-handle": [22, 11] },
+    "buildings": [{ "name": "Dov’s chandlery", "door": [14, 8], "inside": 9, "holds": ["Dov", "part-reel-handle", "part-bell-clapper", "tubs"] }]
   },
   "allotments": {
     "size": [40, 32],
@@ -35,14 +35,14 @@
   "station": {
     "size": [44, 24],
     "ways": { "allotments": [10, 23], "works": [43, 12] },
-    "spots": { "bench-station": [24, 14], "stop-station": [6, 16] },
+    "spots": { "bench-station": [24, 14], "stop-station": [6, 16], "halt-station": [36, 9] },
     "buildings": []
   },
   "pier": {
     "size": [56, 20],
     "ways": { "harbour": [0, 10] },
     "spots": { "stall": [28, 12], "stop-pier": [4, 12] },
-    "buildings": [{ "name": "The arcade", "door": [40, 6], "inside": 9, "holds": ["part-coin-scoop", "part-claw-finger", "part-ghost-train-jaw"] }]
+    "buildings": [{ "name": "The arcade", "door": [40, 6], "inside": 9, "holds": ["part-coin-scoop", "part-claw-finger", "part-ghost-train-jaw", "part-second-ghost"] }]
   },
   "works": {
     "size": [48, 32],
@@ -55,13 +55,40 @@
     "size": [28, 28],
     "ways": { "works": [14, 27] },
     "spots": { "bench-observatory": [10, 12] },
-    "buildings": [{ "name": "The dome", "door": [14, 8], "inside": 9, "holds": ["part-dome-wheel", "part-star-map-pins"] }]
+    "buildings": [{ "name": "The dome", "door": [14, 8], "inside": 9, "holds": ["part-dome-wheel", "part-star-map-pins", "part-postcard-rack"] }]
   },
   "lighthouse": {
     "size": [20, 40],
     "isInside": true,
     "ways": { "harbour": [10, 39] },
-    "spots": { "part-lens-gear": [10, 1] },
+    "spots": { "part-lens-gear": [10, 1], "part-shutter-slats": [8, 1], "part-shutter-handle": [7, 1], "part-code-wheel": [6, 3], "other-light": [9, 1] },
     "buildings": []
+  },
+  "much-rattling": {
+    "size": [40, 24],
+    "ways": {},
+    "spots": { "halt-much-rattling": [5, 6], "bench-much-rattling": [30, 6], "stall-much-rattling": [15, 9], "part-lamp-post-collar": [10, 9], "part-drumstick-tips": [20, 6], "part-drum-foot": [21, 6], "part-shop-sign-hook": [18, 6], "part-viaduct-pads": [34, 6] },
+    "buildings": [
+      { "name": "The tea room", "door": [15, 6], "inside": 9, "holds": ["part-cup-rail-caps", "part-teapot-lid-ring"] },
+      { "name": "The clock tower", "door": [24, 6], "inside": 18, "holds": ["part-window-wedges", "part-ear-trumpet", "part-bell-rope-guide", "part-bell-clapper-collar"] }
+    ]
+  },
+  "nether-creak": {
+    "size": [42, 26],
+    "ways": {},
+    "spots": { "halt-nether-creak": [5, 6], "bench-nether-creak": [3, 11], "part-ferry-bell-bracket": [11, 11], "part-ferry-winder": [13, 11], "part-oar-collar": [13, 12], "part-shutter-dog": [12, 6], "part-sluice-handle": [28, 6], "part-mill-wheel-paddles": [29, 6], "part-flag-clips": [32, 6] },
+    "buildings": [
+      { "name": "The ferry house", "door": [11, 6], "inside": 9, "holds": ["part-bobbin-ends", "part-loom"] },
+      { "name": "The mill", "door": [35, 6], "inside": 10, "holds": ["part-butter-churn", "part-mill-wheel"] }
+    ]
+  },
+  "great-wobbling": {
+    "size": [42, 24],
+    "ways": {},
+    "spots": { "halt-great-wobbling": [5, 6], "bench-great-wobbling": [21, 15], "part-table-feet": [19, 12], "part-handrail-joints": [29, 10], "part-snow-shovel-edge": [11, 6], "part-telescope-clamp": [18, 15], "part-cable-car-strap": [39, 6], "part-stilt-braces": [26, 15], "part-cable-car": [33, 6] },
+    "buildings": [
+      { "name": "The Spirit Level", "door": [21, 6], "inside": 9, "holds": ["part-coat-hooks", "part-cocoa-tap", "part-picnic-box-latch"] },
+      { "name": "The cable car", "door": [36, 6], "inside": 30, "holds": ["part-ski-lift-gate"] }
+    ]
   }
 }

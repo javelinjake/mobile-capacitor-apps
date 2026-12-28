@@ -1,47 +1,99 @@
 import type { BenchId, Part, Save, Village } from '../rules/types'
+import type { Activity } from './activities'
 import type { Kind } from './kinds'
 import type { Spot } from './walks'
+import { asksFor } from '../bench'
+import { eveningWith, frontPays, heardTonight, suits } from '../rules/at-the-front'
+import { isFromAway, postAway, toPostAway } from '../rules/away'
 import { createDice } from '../rules/dice'
-import { find, isDone } from '../rules/items'
+import { BEST_ANSWER, stallDay, toPutOut } from '../rules/haggling'
+import { houseParts } from '../rules/house'
+import { everyPart, find, forSale, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
-import { postParcels } from '../rules/orders'
-import { benchInUse, startPrint, whyNot } from '../rules/printing'
-import { closeStall, hasStory, stallDay, stallIsOn } from '../rules/stall'
-import { plasticFor } from './kinds'
+import { FOR_THE_SKERRY } from '../rules/other-light'
+import { postParcels } from '../rules/parcels'
+import { BENCHES, benchInUse } from '../rules/printers'
+import { whyNot } from '../rules/printing'
+import { finishMaking } from '../rules/quests'
+import { putInWindow } from '../rules/regulars'
+import { windowHolds } from '../rules/rewards'
+import { closeStall, openPitch } from '../rules/stall'
+import { beachErrands } from './beach'
+import { startJob } from './bench'
+import { bigDayErrands } from './big-days'
+import { vanErrands } from './by-van'
+import { chapterErrands } from './chapters'
+import { thingsToGive } from './giving'
+import { housewarming } from './housewarming'
+import { kerbErrands } from './kerb'
+import { partsFor, plasticFor } from './kinds'
+import { gamesToPlay } from './on-the-pier'
+import { planErrands } from './plans'
+import { questErrands } from './quests'
+import { printerErrands } from './sending'
 import { toBuy } from './shopping'
+import { smallErrands } from './small-things'
 
 /** Everything there is to do away from the printers, and what doing it changes. */
 
 export interface Errand {
+  /** What it counts as time spent on. */
+  on?: Activity
   at: Spot
   /** Real seconds, once you are standing there. */
   seconds: number
   act: (save: Save) => Save
   /** The part that goes in. */
   fits?: string
+  /** It gets something mended, and is not only for the money. */
+  isRepair?: true
 }
+
+/** How fast anybody reads. */
+export const LETTERS_A_SECOND = 15
 
 /**
  * Real seconds for each thing. Reading is about 15 letters a second, and most people say one or two boxes of 85. A
- * measuring page is the clue, and then the callipers once or twice.
+ * measuring page is the clue, and then the callipers once or twice. `bench` is one skill: a line of plastic takes eight
+ * seconds, and there is something to look at before it. `plate` is laying out one plate, for each way of going about it.
  */
-export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
+export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, plate: { well: 40, lazy: 20, filled: 3, none: 0 }, buy: 8, stall: 50, window: 15, bedtime: 10, morning: 10 }
 
-const BENCHES: string[] = ['harbour', 'allotments', 'station', 'observatory'] satisfies BenchId[]
+const as = (on: Activity, all: readonly Errand[]): Errand[] => all.map(errand => ({ ...errand, on }))
 
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
   const isWithParcels = save.carrying.some(print => print.for)
   return [
-    ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
-    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id) })),
-    ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
-    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id) })),
-    ...atTheBench(village, save, kind),
-    ...atTheStall(village, save),
+    ...as('fitting', save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY && !isFromAway(print.part)).map(({ part }) => fitting(village, part))),
+    ...as('after the light', chapterErrands(village, save, kind)),
+    ...as('after the light', planErrands(save, kind)),
+    ...as('after the light', printerErrands(village, save, kind)),
+    ...as('after the light', smallErrands(village, save, kind)),
+    ...as('after the light', housewarming(village, save, kind)),
+    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, on: 'talking', act: now => ask(village, now, id), isRepair: true })),
+    ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, on: 'talking', act: now => takeOn(village, now, id), isRepair: true })),
+    ...as('favours', questErrands(village, save, kind)),
+    ...as('big days', bigDayErrands(village, save, kind)),
+    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: isFromAway(id) ? 'mat' : `part-${id}`, seconds: TAKES.measure, on: 'measuring', act: now => measure(now, id), isRepair: true })),
+    ...as('printers', atTheBench(village, save, kind)),
+    ...as('the stall', atTheStall(village, save, kind)),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
+    ...toPostAway(save).length > 0 ? [{ at: 'Pat' as const, seconds: TAKES.post, act: (now: Save) => postAway(village, now), isRepair: true as const }] : [],
+    ...vanErrands(village, save, kind),
+    ...as('the beach and the pier', beachErrands(save, kind)),
+    ...as('the beach and the pier', gamesToPlay(village, save, kind)),
+    ...inTheWindow(village, save, kind),
+    ...as('presents and cards', thingsToGive(village, save, kind)),
+    ...as('taking things apart', kerbErrands(save, kind)),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
+}
+
+/** Everything broken that they could take on without being asked. For most of them that is only what goes wrong in their own house. */
+function findable(village: Village, save: Save, kind: Kind): Part[] {
+  const parts = partsFor(village, kind)
+  return (kind.finds ? everyPart(village) : houseParts(village)).filter(({ id }) => parts.has(id) && canFind(village, save, id))
 }
 
 /** One this player is after, or one the same person will always ask for before one of those. */
@@ -75,8 +127,9 @@ function fitting(village: Village, id: string): Errand {
     at: `part-${id}`,
     seconds: TAKES.fit,
     fits: id,
+    isRepair: true,
     act: (now) => {
-      const after = fit(village, now, id, createDice(now, `fit ${id}`).next())
+      const after = finishMaking(village, fit(village, now, id, createDice(now, `fit ${id}`).next()), id)
       return isDone(village, after, 'tram-lever') ? giveTicket(after) : after
     },
   }
@@ -91,7 +144,7 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
   if (inUse) {
     const made = save.shelf.filter(print => print.bench === inUse && !save.carrying.some(isForJob(print.part)))
     return made.length > 0 && save.carrying.length < save.canCarry
-      ? [{ at: `bench-${inUse}`, seconds: TAKES.collect, act: now => made.reduce((after, { part }) => pickUp(after, part, inUse), now) }]
+      ? [{ at: `bench-${inUse}`, seconds: TAKES.collect, act: now => made.reduce((after, { part }) => pickUp(after, part, inUse), now), isRepair: true }]
       : []
   }
   return save.asked.flatMap((id): Errand[] => {
@@ -99,20 +152,38 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
     const plastic = plasticFor(village, kind, id)
     if (!BENCHES.includes(bench) || stillToPrint(village, save, id) === 0 || whyNot(village, save, travelling.id, id, plastic, bench))
       return []
-    return [{ at: `bench-${bench}`, seconds: TAKES.start, act: now => startPrint(village, now, travelling.id, id, plastic, bench) }]
+    const seconds = TAKES.start + asksFor(village, save, id, travelling.id).length * TAKES.bench
+    return [{ at: `bench-${bench}`, seconds, act: now => startJob(village, now, kind, { printer: travelling.id, id, plastic, at: bench }), isRepair: true }]
   })
 }
 
-/** Whose it was, for anything that was somebody's, and a fifth off for a dragon egg. */
-function atTheStall(village: Village, save: Save): Errand[] {
-  if (!stallIsOn(save) || Object.keys(save.stock).length === 0)
+/** Whatever suits who they have heard is out tonight, the dearest there is. Nothing in particular, for somebody who does not care to listen. */
+function bestEvening(village: Village, save: Save, kind: Kind) {
+  const heard = kind.bench === 'lazy' ? null : heardTonight(village, save)
+  const [front] = heard ? toPutOut(save).filter(key => suits(village, save, heard, key)).toSorted((one, other) => frontPays(village, other) - frontPays(village, one)) : []
+  return front ? eveningWith(village, save, front) : stallDay(village, save)
+}
+
+/** They can tell who wants what, most of the time: whoever wastes their time says the same to everybody. */
+function atTheStall(village: Village, save: Save, kind: Kind): Errand[] {
+  const pitch = kind.onlyRepairs ? null : openPitch(save)
+  if (!pitch || Object.keys(save.stock).length === 0)
     return []
   return [{
-    at: 'stall',
+    at: pitch.area === 'pier' ? 'stall' : `stall-${pitch.area}`,
     seconds: TAKES.stall,
     act: (now) => {
-      const evening = stallDay(village, now)
-      return closeStall(village, now, evening, evening.talkers.map(({ item }) => hasStory(village, item) ? 'whose' : 'fifth-off'))
+      const evening = bestEvening(village, now, kind)
+      return closeStall(village, now, evening, evening.talkers.map(({ kind: wants }) => kind.bench === 'lazy' ? 'ticket' : BEST_ANSWER[wants]))
     },
   }]
+}
+
+/** Three things in Pat’s window, once it is theirs: the dearest there are, which is what there will soon be most money in. */
+function inTheWindow(village: Village, save: Save, kind: Kind): Errand[] {
+  const holds = windowHolds(save)
+  if (holds === 0 || kind.parts !== 'all' || kind.onlyRepairs || save.patsWindow.some(key => key !== null))
+    return []
+  const dearest = forSale(village, save).toSorted((one, other) => other.sells - one.sells).slice(0, holds)
+  return [{ at: 'Pat', seconds: TAKES.window, act: now => dearest.reduce((after, { id }, place) => putInWindow(village, after, place, id), now) }]
 }

@@ -1,4 +1,6 @@
 import { write, writeMiddle } from '../kit/letters'
+import { asEvergreen, bedNow } from '../kit/months'
+import { bareEarth } from '../kit/nature'
 import { hangs, line, roundThing } from '../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, TEAL, YELLOW } from '../paint'
 import { paintVisitor } from '../people'
@@ -199,9 +201,13 @@ export function paintTub() {
     for (const stave of [6, 10, 14])
       box(brush, '#7A4A33', stave, 14, 1, 10)
     box(brush, '#33456E', 3, 17, 16, 2)
+    const petals = bedNow([CORAL, YELLOW, '#F093B4', CREAM, '#F093B4', CORAL])
+    if (!petals)
+      return bareEarth(brush, 2, 10, 18)
     for (const [x, y, wide] of [[1, 7, 10], [10, 6, 11], [5, 4, 11]] as const)
-      roundThing(brush, '#48B06E', x, y, wide, 9)
-    for (const [x, y, colour] of [[3, 7, CORAL], [8, 3, YELLOW], [13, 5, '#F093B4'], [17, 9, CREAM], [7, 10, '#F093B4'], [12, 10, CORAL]] as const) {
+      asEvergreen(() => roundThing(brush, '#48B06E', x, y, wide, 9))
+    for (const [index, [x, y]] of ([[3, 7], [8, 3], [13, 5], [17, 9], [7, 10], [12, 10]] as const).entries()) {
+      const colour = petals[index % petals.length]!
       box(brush, colour, x, y + 1, 3, 1)
       box(brush, colour, x + 1, y, 1, 3)
     }

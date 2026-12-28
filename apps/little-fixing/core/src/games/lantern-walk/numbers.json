@@ -1,0 +1,21 @@
+{
+  "across": 10,
+  "onOffer": 12,
+  "leastThick": 6,
+  "leastThin": 12,
+  "thickFrom": 2,
+  "walkers": [
+    { "who": "Wren", "tint": "sky", "pictures": ["owl", "cat", "star", "pumpkin"] },
+    { "who": "Marta", "tint": "rose", "pictures": ["house", "moon", "heart"] },
+    { "who": "Fitz", "tint": "sea", "pictures": ["marrow"] },
+    { "who": "Joyce", "tint": "amber", "pictures": ["bee"] },
+    { "who": "Dev", "tint": "violet", "pictures": ["moon", "star", "owl"] },
+    { "who": "Bex", "tint": "amber", "pictures": ["mug", "heart", "house"] },
+    { "who": "Mrs Lall", "tint": "rose", "pictures": ["snowflake", "tree", "gulls"] },
+    { "who": "Len", "tint": "sea", "pictures": ["tram"] },
+    { "who": "Pat", "tint": "violet", "pictures": ["owl", "cat", "mushroom"] },
+    { "who": "Arthur", "tint": "sky", "pictures": ["tram", "sunset", "star"] },
+    { "who": "Tomasz", "tint": "amber", "pictures": ["boat", "house", "lighthouse"], "isHalfDone": true }
+  ],
+  "alongTheWay": { "setOff": 3, "street": 4, "harbour": 3, "quay": 3, "guesses": 7 }
+}

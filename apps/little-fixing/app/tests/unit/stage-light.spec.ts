@@ -31,7 +31,7 @@ describe('the light in a room', () => {
     const fitted = Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }]))
     const before: Save = { ...newGame(1).save, minute: 21 * 60 + 30, fitted }
     const stage = setStage(pretendScene(), 'lens-room')
-    const night = lightAt(before.minute)
+    const night = lightAt(before.minute, 'May')
     stage.light(night, before)
     stage.light(night, before)
 

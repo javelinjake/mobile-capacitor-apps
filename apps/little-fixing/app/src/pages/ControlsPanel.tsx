@@ -1,12 +1,12 @@
 import type { PageProps } from '@/components/page-props'
 import type { Buttons } from '@/lib/prefs'
-import { SettingsRow } from '@ld/mobile-ui'
+import { SettingsRow, SwitchRow } from '@ld/mobile-ui'
 import { isNativePlatform } from '@ld/native'
 import { Panel } from '@/components/Panel'
 import { Choice } from '@/features/phone/Choice'
 import { SIZE_WORDS, WALK_WORDS, WAY_WORDS } from '@/features/phone/control-words'
 import { canLockWayUp } from '@/lib/layout'
-import { SIZES, SOLID, toSolid, updatePrefs, usePrefs, WALKS, WAYS_UP } from '@/lib/prefs'
+import { SIZES, SOLID, tapsGround, toSolid, updatePrefs, usePrefs, WALKS, WAYS_UP } from '@/lib/prefs'
 
 /** Every choice about the buttons. The buttons stay in sight round it, and change as you choose. */
 export function ControlsPanel({ shape, style, play }: PageProps<'controls'>) {
@@ -51,6 +51,17 @@ export function ControlsPanel({ shape, style, play }: PageProps<'controls'>) {
         ? <Choice label="Which way up" columns="grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))]" options={WAYS_UP} words={WAY_WORDS} value={prefs.wayUp} onChange={wayUp => updatePrefs({ wayUp })} />
         : null}
       <ul className="lf-rows">
+        {shape === 'sideways'
+          ? (
+              <SwitchRow
+                label="Tap the village to walk"
+                description="Off, a tap only takes you to people, doors and things"
+                checked={tapsGround(prefs, shape)}
+                disabled={mine.walk === 'tap'}
+                onChange={tapsToWalk => updatePrefs({ tapsToWalk })}
+              />
+            )
+          : null}
         <SettingsRow label="More settings" description="Words, sound and shells" onClick={() => play.open({ kind: 'settings' })} />
       </ul>
     </Panel>

@@ -1,15 +1,17 @@
 import type { Screen } from '@ld/little-fixing-core'
 import type { PageProps, PageRoom } from '@/components/page-props'
+import type { Hold } from '@/features/buttons/WalkPad'
 import type { VillageHandle } from '@/features/village/VillageWindow'
 import type { Session } from '@/game/session'
 import type { Layout } from '@/lib/layout'
 import type { Prefs } from '@/lib/prefs'
-import { lightAt, rooms } from '@ld/little-fixing-core'
+import { lightAt, monthOf, rooms } from '@ld/little-fixing-core'
 import { setStatusBarAppearance } from '@ld/native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SpeechBox } from '@/components/SpeechBox'
 import { useFingers } from '@/features/buttons/fingers'
 import { useMainButton } from '@/features/buttons/main-button'
+import { pressArrow } from '@/features/buttons/page-arrows'
 import { Pair } from '@/features/buttons/Pair'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
@@ -20,8 +22,8 @@ import { useReachable } from '@/features/phone/use-reachable'
 import { Listening } from '@/features/village/Listening'
 import { VillageWindow } from '@/features/village/VillageWindow'
 import { useGame, useShown } from '@/game/game'
-import { layoutFor } from '@/lib/layout'
-import { scaleOf, usePrefs } from '@/lib/prefs'
+import { layoutFor, quietCorners } from '@/lib/layout'
+import { scaleOf, tapsGround, usePrefs } from '@/lib/prefs'
 import { useCalm } from '@/lib/use-calm'
 import { PROBE, useScreen } from '@/lib/use-screen'
 import { PAGES } from './panels'
@@ -75,9 +77,15 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
       pressMain()
   }, [session, pressMain])
   useKeys({ hold: session.hold, pressA, pressB: session.pressB })
+  // And the arrows go to whatever is on it for them.
+  const hold = useCallback<Hold>((who, direction) => {
+    if (direction && session.getShown().page)
+      pressArrow(openPage.current, direction)
+    session.hold(who, direction)
+  }, [session, openPage])
 
   // The phone's own clock and battery are dark, except over a dark picture: a room's walls, and outside at night.
-  const isDarkBehind = !isUpright && (!rooms[shown.room].outside || lightAt(shown.save.minute).lamps > 0.5)
+  const isDarkBehind = !isUpright && (!rooms[shown.room].outside || lightAt(shown.save.minute, monthOf(shown.save.day)).lamps > 0.5)
   useEffect(() => {
     void setStatusBarAppearance({ light: isDarkBehind })
   }, [isDarkBehind])
@@ -85,10 +93,23 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
   // Turning the phone, or changing how you walk, lets go of whatever was held. Nothing else changes.
   useEffect(() => () => session.letGo(), [session, shape, walk, prefs.isSwapped])
 
+  // Sideways the buttons lie over the village, so each set keeps the ground round it.
+  const quiet = isUpright ? undefined : quietCorners(layout, scaleOf(prefs.sideways.size, shape), prefs.isSwapped)
+  const tapAt = (x: number, y: number) => picture.current?.tapAt(x, y)
+  /**
+   * With "Just tap" there is no other way to walk, and the picture stops at the edge of a place with a door right beside A.
+   * So a thumb that misses A and B still taps the village, unless it is near one with only open ground behind it.
+   */
+  function onMiss(x: number, y: number, isNear: boolean) {
+    if (isNear && (line || page || !picture.current?.isSomethingAt(x, y)))
+      return false
+    tapAt(x, y)
+    return true
+  }
   const pad = walk === 'tap'
     ? null
-    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} onTap={(x, y) => picture.current?.tapAt(x, y)} />
-  const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} />
+    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={hold} isGlass={!isUpright} quiet={quiet?.walk} onTap={tapAt} />
+  const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} quiet={quiet?.press} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} onMiss={walk === 'tap' ? onMiss : undefined} />
   const room = page && PAGES[page.kind].room
   // Sideways some pages are on the right, and the picture slides over so you can still see yourself.
   const side = !isUpright && room === 'side' ? sideBox(layout, screen) : null
@@ -126,6 +147,7 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
         wordsRoom={Math.max(SPEECH, tallest + UNDER_SPEECH) + (isUpright ? 0 : layout.low)}
         aside={side ? side.width / 2 : 0}
         isCalm={isCalm}
+        tapsGround={tapsGround(prefs, shape)}
       />
       <Listening key="listening" shown={shown} />
 

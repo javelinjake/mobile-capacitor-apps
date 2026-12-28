@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { shellsEarned, village } from '@ld/little-fixing-core'
+import { book, bookShells, shellsEarned, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULTS, getPrefs, updatePrefs } from '@/lib/prefs'
@@ -39,6 +39,19 @@ describe('the Shells page', () => {
       ['Leaf', 'Fit five things in ASA', '0 of 5'],
       ['Night', 'Fit five things in Nylon', '0 of 5'],
     ])
+  })
+
+  it('has the four out of the book as well, once there is a book, and says how each is earned', () => {
+    // 1. Set up: the same village in June
+    const { shown } = openPage({ kind: 'shells' }, { save: { ...HALF_WAY, day: 9 } })
+
+    // 2. Do one thing: read the last four
+    const rows = screen.getAllByRole('listitem').slice(5).map(row => [within(row).getByRole('heading').textContent, ...Array.from(row.querySelectorAll('p'), ({ textContent }) => textContent)])
+
+    // 3. Check: one for each share of it, and how far off each is by the book’s own count
+    const { done } = book(village, shown().save)
+    const [wood, silk, glow, brass] = bookShells(village, shown().save).map(({ at }) => `${done} of ${at}`)
+    expect(rows).toEqual([['Wood', 'Nearly a quarter of the book', wood], ['Silk', 'A good part of the book', silk], ['Glow', 'Most of the book', glow], ['Brass', 'All of the book', brass]])
   })
 
   it('dresses the real handheld while you look, and puts yours back when you leave', () => {

@@ -1,0 +1,10 @@
+{
+  "fromDay": 8,
+  "gateUntil": 720,
+  "shells": [
+    { "id": "wood", "share": 22 },
+    { "id": "silk", "share": 38 },
+    { "id": "glow", "share": 69 },
+    { "id": "brass", "share": 100 }
+  ]
+}

@@ -21,7 +21,7 @@ export function TramPanel({ shown: { save, room }, style, play }: PageProps<'tra
     >
       {/* The clock stops whenever somebody on board is talking, so it is never more than this. */}
       <p>{isLast ? 'They’re holding it for you. It won’t go without you.' : `${RIDE_SECONDS} seconds to any stop. By the village clock, ${RIDE_SECONDS * CLOCK_SPEED} minutes at most.`}</p>
-      <ul className="lf-line" aria-label="Stops">
+      <ul aria-label="Stops">
         {STOPS.map(stop => <StopRow key={stop} place={places.find(({ id }) => id === stop)!} onRide={() => play.catchTram(stop as Stop)} />)}
       </ul>
     </Panel>

@@ -58,6 +58,10 @@ three). `pnpm review` checks the ones marked **checked**.
   arcade skips once filled a phone with seven identical toasts over the content.
 - **Every press is felt: buttons sink (`ld-press`) and tick (tap haptics).** The template's `App.tsx` calls
   `useNativeFeel(haptics)`. Both are off under reduced motion or the Vibration switch.
+- **Vibrate for a press, never for something that happens by itself** (a ball landing, a swing coming back, an arrival).
+  A phone that ticks when nobody touched it feels like a fault. Say those with a quiet sound or on the screen.
+- **The Sound switch hushes what is already playing**, not only what comes next, and a long sound asked for twice takes over
+  from itself: `createAudioManager(…, { oneOfEach: true })`, and `setSfxEnabled` from the switch.
 - **Every app has a Vibration switch in Settings** (`haptics.useSetting()` with `SwitchRow`).
 - **Screens vibrate through the app's haptics preference, never `impact()` or `notification()` directly**, or the
   switch is ignored. **Checked.**
@@ -81,7 +85,16 @@ three). `pnpm review` checks the ones marked **checked**.
 - **A button that is held down says so** (`data-hold`, on it or on the pad it is part of). Half a second in, Android takes a
   held finger for a long press and adds a buzz of its own, so walking in Little Fixing buzzed twice: once on the press and
   again once you were moving. `useNativeFeel` stops that for anything marked. A marked control gets no `click` from a touch,
-  so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing.
+  so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing. Mark the thing that is held and never a
+  picture with ordinary buttons in it: they stop working on a phone, and a mouse in a browser does not show it.
+- **Buttons that float over something you can tap need a quiet corner.** The arrows in Little Fixing lay over a village you
+  walk about by tapping, so a thumb that missed one by 10 points set off somewhere else, every time. Each set of buttons
+  has the ground round it to itself: 32 points out, and on to the edges of the screen it sits against. A near miss counts
+  as the button (24 points for a pad, 14 for a button), and anything further out does nothing. Keep the way through the
+  middle wide enough to tap on the smallest phone. A button on its own in another corner (Controls, Menu) is missed just as
+  often, so it gets the same ground, doing nothing: 8 points round it was not enough. Where tapping is the only way to get about, the corner stays open: the
+  edge of a map can lie under it for good, and a door there could never be reached. There a near miss counts as the button
+  only when there is nothing behind it to go to. See `quietCorners` and `QuietCorner` in Little Fixing.
 
 ## 3D and canvas
 
@@ -100,6 +113,23 @@ three). `pnpm review` checks the ones marked **checked**.
 - **Work nobody is waiting for starts after the first screen has loaded** (`afterFirstLoad`): fetching the other tabs'
   code on the first idle moment competes with the first screen's own code and data, and cost Undisclosed Fee six
   Lighthouse performance points.
+- **An app that is mostly words, rules and pictures downloads its first screen first, and the rest in one piece after it**
+  (`useLatePiece` in `@ld/pwa/late-piece`). Little Fixing's first download had grown to 426 KB and was going to triple. Now
+  it is the title page without its picture, and stays that size however much is added. One piece, not one a page: a page
+  opens the moment it is pressed, offline too. List that piece in `later` in `vite.config.ts`, and it is on its way
+  before React has started. Anything else that is large (a game engine) goes after it in the same list and waits for it:
+  together they share the signal, and Little Fixing's title came two seconds later on slow 4G for a village a fifth of a
+  second sooner. Hold it there with a small budget of the app's own and a test that follows the
+  imports (`first-download.spec.tsx` in Little Fixing).
+- **A first screen is the screen that is coming, with the same things in the same places.** Draw what is known already, in
+  the letters and colours the player chose, and have `index.html` hold the same markup, so nothing moves from the first
+  paint to the finished page.
+- **A file that will not load gets words and a button, never an empty screen.** It happens to people with no signal on a
+  first visit, and to a page left open while a release took its files away. The very first file can be the one that is lost, before there is
+  any React to say so, so `index.html` has the same words and button (Little Fixing's does, and a test holds the two
+  together). `useLatePiece` says nothing for 2.5 seconds, then that it is slow, then that it is missing; `tryAgain` opens the page again, but only once it can be reached, or the
+  player gets the browser's own error page instead of yours. Never put `aria-busy` round those words: a screen reader then
+  keeps quiet about them.
 - **Nothing sits below content that has not arrived** unless that content's space is held: actions under a loading list
   jump down the screen when it lands.
 

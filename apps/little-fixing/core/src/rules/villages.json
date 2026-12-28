@@ -1,0 +1,57 @@
+{
+  "railcar": { "needs": "ticket-machine-gear", "takes": 60, "from": 480, "until": 1080 },
+  "trainsOver": { "takes": 8 },
+  "villages": [
+    {
+      "id": "much-rattling",
+      "name": "Much Rattling",
+      "from": 22,
+      "rooms": ["much-rattling", "tea-room", "clock-tower"],
+      "people": ["Hilda", "Cyril", "Bea"],
+      "jobsAtOnce": 3,
+      "opensSideAt": 4,
+      "jobs": ["cup-rail-caps", "window-wedges", "drum-foot", "teapot-lid-ring", "lamp-post-collar", "shop-sign-hook"],
+      "side": ["ear-trumpet", "bell-rope-guide", "drumstick-tips"],
+      "big": ["bell-clapper-collar", "viaduct-pads"],
+      "gives": {
+        "design": "rocking-horse",
+        "reward": "lane-stall",
+        "stall": { "day": "Wednesday", "opens": 660, "closes": 1020 }
+      }
+    },
+    {
+      "id": "nether-creak",
+      "name": "Nether Creak",
+      "from": 31,
+      "rooms": ["nether-creak", "mill", "ferry-house"],
+      "people": ["Perpetua", "Osk", "Jory"],
+      "jobsAtOnce": 3,
+      "opensSideAt": 4,
+      "jobs": ["ferry-bell-bracket", "bobbin-ends", "sluice-handle", "shutter-dog", "oar-collar", "butter-churn"],
+      "side": ["ferry-winder", "loom", "flag-clips"],
+      "big": ["mill-wheel-paddles", "mill-wheel"],
+      "gives": {
+        "design": "counting-frog",
+        "reward": "mill-power",
+        "printerTakes": 50
+      }
+    },
+    {
+      "id": "great-wobbling",
+      "name": "Great Wobbling",
+      "from": 43,
+      "rooms": ["great-wobbling", "spirit-level", "top-station"],
+      "people": ["Dot", "Stan", "Morwenna"],
+      "jobsAtOnce": 3,
+      "opensSideAt": 4,
+      "jobs": ["table-feet", "coat-hooks", "ski-lift-gate", "cocoa-tap", "handrail-joints", "snow-shovel-edge"],
+      "side": ["telescope-clamp", "cable-car-strap", "picnic-box-latch"],
+      "big": ["stilt-braces", "cable-car"],
+      "gives": {
+        "design": "fold-up-boat",
+        "reward": "cable-post",
+        "postComes": 1140
+      }
+    }
+  ]
+}

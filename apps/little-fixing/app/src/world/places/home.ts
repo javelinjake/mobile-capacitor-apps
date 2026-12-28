@@ -1,11 +1,13 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place, Sprite } from './types'
-import { isThere, rooms, village } from '@ld/little-fixing-core'
+import { hasCablePost, isThere, onTheStep, rooms, village } from '@ld/little-fixing-core'
 import { GARAGE, GARDEN_PICTURE, paintBeans, paintButt, paintGarden, paintGardenLit, paintGateOpen, paintGateShut, paintSea, paintSign, paintStreetLamp, SEA } from '../art/garden'
+import { paintDelivery } from '../art/home/filament'
 import { paintForSale, paintGarageDoor, paintGarageLit, paintMendingBoard } from '../art/home/garage-outside'
 import { KITCHEN_PICTURE, paintKitchen, paintKitchenLit, paintTable, paintWellies } from '../art/kitchen'
 import { paintVisitorSitting } from '../art/people'
 import { paintParcel, paintPlant, paintRoom, paintRoomLit, paintSunbeam, ROOM_PICTURE } from '../art/room'
+import { paintCablePost } from '../art/villages/great-wobbling/machinery'
 import { bedroomThings } from './bedroom'
 import { catSprite } from './common'
 import { takeTurns } from './types'
@@ -61,12 +63,31 @@ const garageDoor: Sprite[] = [
 
 const theirStep = rooms.garden.things.find(({ id }) => id === 'on-the-step')!
 /** One morning only, and the map knows which. As far along the step as he can get, and back against the door frame. */
-const onTheStep: Sprite = {
+const visitorOnTheStep: Sprite = {
   name: 'on-the-step',
   x: 200,
   feet: 118,
   looks: { still: () => paintVisitorSitting(3).stand, blink: () => paintVisitorSitting(3).blink },
   now: ({ save, now, isCalm }) => !isThere(save, theirStep) ? null : !isCalm && now % 4.3 < 0.15 ? 'blink' : 'still',
+}
+
+const theParcel = rooms.garden.things.find(({ id }) => id === 'parcel')!
+/** What the van has left, just along from the front door, for as long as you leave it there. */
+const fromTheVan: Sprite = {
+  name: 'parcel',
+  x: theParcel.at[0]!.x * 16 - 4,
+  feet: theParcel.at[0]!.y * 16 + 15,
+  looks: count => paintDelivery(Number(count)),
+  now: ({ save }) => isThere(save, theParcel) ? String(Math.min(3, onTheStep(save).length)) : null,
+}
+
+/** Post by cable car, from the day you are given it. The basket is there for as long as what came in it is on the step. */
+const cablePost: Sprite = {
+  name: 'cable-post',
+  x: 304,
+  feet: 109,
+  looks: { bare: () => paintCablePost(false), basket: () => paintCablePost(true) },
+  now: ({ save }) => !hasCablePost(save) ? null : onTheStep(save).some(({ minute }) => minute !== undefined) ? 'basket' : 'bare',
 }
 
 const garden: Place = {
@@ -85,7 +106,9 @@ const garden: Place = {
     lamp('lamp-left', 113),
     lamp('lamp-right', 321),
     catSprite(160, 255),
-    onTheStep,
+    visitorOnTheStep,
+    fromTheVan,
+    cablePost,
     ...garageDoor,
   ],
   glows: [

@@ -46,6 +46,25 @@ describe('the Controls page', () => {
     expect(getPrefs().solid).toBe(45)
   })
 
+  it('has a switch for tapping the village to walk, sideways, and not when tapping is all you do', () => {
+    // 1. Set up: the page upright, and then sideways
+    const find = () => screen.queryByRole<HTMLInputElement>('switch', { name: 'Tap the village to walk' })
+    openControls('upright')
+    const upright = find()
+    cleanup()
+    openControls('sideways')
+
+    // 2. Do one thing: switch it off, and then choose "Just tap"
+    fireEvent.click(find()!)
+    const off = { isOn: find()!.checked, isGrey: find()!.disabled, isKept: getPrefs().tapsToWalk }
+    fireEvent.click(screen.getByRole('radio', { name: 'Just tap' }))
+
+    // 3. Check: not there upright, off and kept sideways, and then on and grey, because there is no other way to walk
+    expect(upright).toBeNull()
+    expect(off).toEqual({ isOn: false, isGrey: false, isKept: false })
+    expect([find()!.checked, find()!.disabled]).toEqual([true, true])
+  })
+
   it('offers which way up only where the phone will listen', () => {
     // 1. Set up: the page in a browser, which does not let a page choose
     openControls('upright')

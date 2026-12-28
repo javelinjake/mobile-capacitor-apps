@@ -23,6 +23,7 @@ export const beginning: Scene[] = [
     when: all(after('tram-lever'), not(hasTicket)),
     says: [
       len('You’ll want a ticket. I only do the one sort. It’s for everywhere, and it’s for good.'),
+      len('If they build something new past the harbour, it’ll still be good. I shan’t want another penny.'),
       len('No hurry. I’ve waited twenty-two years to drive this. I can do Thursday.'),
     ],
     opens: { kind: 'ticket' },

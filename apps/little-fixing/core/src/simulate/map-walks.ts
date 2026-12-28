@@ -2,10 +2,11 @@ import type { Standing, Thing } from '../places/types'
 import type { AreaId, PlaceId, Save, Village } from '../rules/types'
 import type { Tile } from '../rules/walk'
 import type { Spot, Tiles, Walk } from './walks'
-import { beside, isFree } from '../places/looking'
+import { beside, doorsOf, isFree } from '../places/looking'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
-import { find } from '../rules/items'
+import { everyPart, find } from '../rules/items'
+import { villages } from '../rules/villages'
 import { waysFrom } from '../rules/walk'
 import { scenes } from '../story/scenes'
 import { remembered } from './walks'
@@ -26,25 +27,35 @@ const WORK_ROOM: Record<PlaceId, RoomId> = { 'box-room': 'bedroom', 'garage': 'g
 const ROOMS = Object.keys(rooms) as RoomId[]
 const isWork = (spot: Spot): spot is PlaceId => spot in WORK_ROOM
 
-function isSpot(spot: Spot, room: RoomId, { use }: Thing): boolean {
+function isSpot(spot: Spot, room: RoomId, { id, use }: Thing): boolean {
   switch (use.kind) {
-    case 'bed':
-    case 'stall': return spot === use.kind
+    case 'bed': return spot === 'bed'
+    case 'stall': return spot === (use.village ? `stall-${use.village}` : 'stall')
+    case 'railcar': return spot === `halt-${room}`
     case 'shelf': return isWork(spot) && WORK_ROOM[spot] === room
     case 'counter': return spot === use.seller
+    case 'delivery': return spot === 'step'
+    case 'washed-up': return spot === 'beach'
+    case 'sorting': return spot === 'tubs'
     case 'bench': return spot === `bench-${use.bench}`
     case 'tram-stop': return spot === `stop-${room}`
+    case 'board':
+    case 'workbench':
+    case 'mat': return spot === use.kind
+    case 'light': return spot === 'other-light'
+    case 'kerb': return spot === id
     case 'part': return spot === `part-${use.part}`
+    case 'big-day': return spot === `big-${use.day}`
     default: return false
   }
 }
 
-/** Where somebody is at noon, on the day everything before this part has been mended. */
+/** Where somebody is at noon, on the day everything before this part has been mended. Down the line comes after home. */
 function askerOf(village: Village, end: Save, id: string): Place | null {
   const part = find(village, id)
   if (scenes.some(({ asks }) => asks === id))
     return null
-  const before = Object.fromEntries(village.parts.filter(({ number }) => number < part.number).map(({ id: other }) => [other, end.fitted[other]!]))
+  const before = Object.fromEntries(everyPart(village).filter(({ set, number }) => set === part.set ? number < part.number : part.set !== undefined && set === undefined).map(({ id: other }) => [other, end.fitted[other]!]))
   const save: Save = { ...end, minute: 12 * 60, fitted: before, seen: scenes.map(scene => scene.id) }
   const place = whereIs(village, save, part.who)
   return place && { room: place.room, at: [place.at] }
@@ -124,7 +135,7 @@ export function mapWalks(village: Village, end: Save, rough: Walk): Walk {
         if (!best || total.outside + total.inside < best.outside + best.inside)
           best = total
       }
-      for (const door of rooms[room].doors) {
+      for (const door of doorsOf(rooms[room], save)) {
         const way = across(room, at, door.at)
         const next = rooms[door.to.room].entrances[door.to.entrance]
         if (way !== null && next && !door.shut?.(save))
@@ -137,13 +148,15 @@ export function mapWalks(village: Village, end: Save, rough: Walk): Walk {
   return remembered(measure)
 }
 
-/** A village with everything mended and everywhere open, to measure walks in. */
+/** A village with everything mended and everywhere open, long after there is a railcar, to measure walks in. */
 export function atTheEnd(village: Village, start: Save): Save {
   return {
     ...start,
+    day: 100,
     place: 'works-3',
+    rewards: villages.map(({ gives }) => gives.reward),
     open: village.areas.map(({ id }) => id),
     hasTicket: true,
-    fitted: Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
+    fitted: Object.fromEntries(everyPart(village).map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
   }
 }

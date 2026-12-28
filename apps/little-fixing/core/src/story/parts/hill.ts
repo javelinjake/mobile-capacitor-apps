@@ -12,6 +12,7 @@ export const hillParts: Record<string, PartWords> = {
     carry: 'the wheel',
     where: 'at the observatory',
     broken: 'The dome runs on four wheels, and one of them isn’t there. It has stopped at north.',
+    notYet: 'There’s plenty to look at in the north for now. The rest of the sky will keep.',
     asks: [ida('The dome sticks at north. I’ve been looking at the same bit of sky for nine years.')],
     waiting: 'It’s the fourth wheel. The other three are very good. I’ve told them so.',
     measured: 'The axle, the wheel and the rim. A quarter of the dome sits on it, every time it turns.',
@@ -24,6 +25,7 @@ export const hillParts: Record<string, PartWords> = {
     carry: 'the pins',
     where: 'at the observatory',
     broken: 'A map of every star there is, on a cork board. There are holes for pins, and no pins.',
+    notYet: 'Nobody’s finished counting the holes yet. Pins come after counting.',
     asks: [
       wren('Ida’s got a map with every star on it and I’m allowed to put the pins in.'),
       wren('Forty. I counted.'),
@@ -40,6 +42,7 @@ export const hillParts: Record<string, PartWords> = {
     carry: 'the foot',
     where: 'by Ida’s door',
     broken: 'A walking stick, by the door, with nothing on the end. There’s dust on the handle.',
+    notYet: 'It isn’t going anywhere today. It seems quite happy by the door.',
     asks: [
       ida('I don’t go down the hill. It’s steep. Well, that’s what I say.'),
       ida('The foot’s gone on my stick, too.'),

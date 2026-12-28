@@ -1,4 +1,6 @@
 import type { Room } from './types'
+import { isPlanted, weatherIs } from '../story/when'
+import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 import { cat } from './uses'
 import { ways } from './ways'
@@ -88,8 +90,8 @@ export const allotments: Room = {
         later: [{ after: 'seed-drill-wheel', nextDay: true, says: ['Fitz’s onions. Somebody’s been standing near them. You can tell by the footprints.'] }],
       },
     },
-    { id: 'beans', at: tiles(5, 21, 8), tap: tiles(5, 19, 8, 2), use: { kind: 'look', label: 'Look at the beans', says: ['Runner beans, taller than anybody here. The shadows get home before you do.'] } },
-    { id: 'sunflowers', at: tiles(13, 21, 2), tap: tiles(13, 19, 2, 2), use: { kind: 'look', label: 'Look at the sunflowers', says: ['Three sunflowers. The tall one’s standing on something.'] } },
+    { id: 'beans', at: tiles(5, 21, 8), tap: tiles(5, 19, 8, 2), use: allYear(look('Look at the beans', 'Runner beans, taller than anybody here. The shadows get home before you do.'), rather(isPlanted('beans', 'coming'), 'Runner beans, up to your ankles. They’ve seen the canes, and they’ve got plans.'), rather(isPlanted('beans', 'bare'), 'Canes, for the beans. The beans have run off for the winter.')) },
+    { id: 'sunflowers', at: tiles(13, 21, 2), tap: tiles(13, 19, 2, 2), use: allYear(look('Look at the sunflowers', 'Three sunflowers. The tall one’s standing on something.'), rather(isPlanted('sunflowers', 'coming'), 'Three sunflowers, not very far up yet. One of them’s already got a box to stand on.'), rather(isPlanted('sunflowers', 'over'), 'Three sunflowers with their heads down. The birds are having the best of them.'), rather(isPlanted('sunflowers', 'bare'), 'Three canes and a box. It’s where the sunflowers stand. One of them stands on the box.')) },
     { id: 'night-light', at: tiles(22, 16), tap: tiles(22, 15), use: { kind: 'look', label: 'Look at the lamp', says: ['A night light, for the marrow. She’s never said she needs one. Fitz says she wouldn’t.'] } },
     { id: 'marrow-seat', at: tiles(19, 24, 2), use: { kind: 'look', label: 'Look at the seat', says: ['A seat. It used to face the sea. Somebody’s turned it round to face the marrow.'] } },
     {
@@ -103,12 +105,12 @@ export const allotments: Room = {
         later: [{ after: 'station-clock-hand', says: ['Joyce’s shed. A kettle, eleven clean cups, and a clock hand on a nail. It’s retired.'] }],
       },
     },
-    { id: 'deckchair', at: tiles(35, 10), tap: tiles(35, 9), use: { kind: 'look', label: 'Look at the deckchair', says: ['Joyce’s deckchair. It’s been moved along a bit at a time, to keep up with the sun.'] } },
-    { id: 'lavender', at: tiles(27, 12, 7), use: { kind: 'look', label: 'Look at the lavender', says: ['Lavender. It hums. That’ll be the bees, but it’s nice to be hummed at.'] } },
+    { id: 'deckchair', at: tiles(35, 10), tap: tiles(35, 9), use: allYear(look('Look at the deckchair', 'Joyce’s deckchair. It’s been moved along a bit at a time, to keep up with the sun.'), rather(weatherIs('rain', 'fog', 'snow'), 'Joyce’s deckchair. There’s no sun to keep up with, so it’s having a day off.')) },
+    { id: 'lavender', at: tiles(27, 12, 7), use: allYear(look('Look at the lavender', 'Lavender. It hums. That’ll be the bees, but it’s nice to be hummed at.'), rather(isPlanted('lavender', 'over'), 'Lavender, cut back. It’s stopped humming. You hadn’t known you were listening.')) },
     { id: 'spare-hive', at: tiles(34, 8), tap: tiles(34, 6, 1, 2), use: { kind: 'look', label: 'Look at the hive', says: ['A hive with nothing wrong with it. They know, too.'] } },
     { id: 'signpost', at: tiles(6, 26), tap: tiles(6, 24, 1, 2), use: { kind: 'look', label: 'Read the signpost', says: ['The high street, the station, and home. It’s the only thing up here that isn’t about the marrow.'] } },
     { id: 'lens-leeks', at: tiles(8, 27, 3), tap: tiles(8, 26, 3), use: { kind: 'look', label: 'Look at the leeks', says: ['Len’s leeks. They’re evenly spaced, like tram stops, and he knows all of them.'] } },
-    { id: 'pumpkins', at: tiles(12, 27, 4), tap: tiles(12, 26, 4), use: { kind: 'look', label: 'Look at the pumpkins', says: ['Pumpkins. Good ones. Nobody’s told them about the marrow.'] } },
+    { id: 'pumpkins', at: tiles(12, 27, 4), tap: tiles(12, 26, 4), use: allYear(look('Look at the pumpkins', 'Pumpkins. Good ones. Nobody’s told them about the marrow.'), rather(isPlanted('pumpkins', 'coming'), 'Pumpkins, or they will be. Nobody’s told them about the marrow.'), rather(isPlanted('pumpkins', 'bare'), 'Where the pumpkins go. Nobody’s told the marrow where they went.')) },
     { id: 'compost', at: tiles(23, 27, 3), tap: tiles(23, 26, 3), use: { kind: 'look', label: 'Look at the compost', says: ['A compost heap with a brass plaque. It’s warm. You’d put up a plaque too.'] } },
     { id: 'wrens-bed', at: tiles(30, 27, 3), tap: tiles(30, 26, 3), use: { kind: 'look', label: 'Look at Wren’s bed', says: ['Wren’s planted two screws, a spring and a spoon. The spoon’s doing best.'] } },
     { id: 'noticeboard', at: tiles(33, 25, 2), tap: tiles(33, 24, 2), use: { kind: 'look', label: 'Read the noticeboard', says: ['The allotment rules. Rule four is about Fitz. Rule five is about rule four.'] } },

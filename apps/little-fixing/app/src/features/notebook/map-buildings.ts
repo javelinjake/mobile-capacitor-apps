@@ -1,10 +1,13 @@
 import type { Tone } from '@/world/art/kit/colours'
 import type { WallPaint } from '@/world/art/kit/walls'
 import type { Brush } from '@/world/art/paint'
+import { isTooColdToSitOut } from '@ld/little-fixing-core'
 import { INK } from '@/world/art/icons/ink'
 import { TONES } from '@/world/art/kit/colours'
 import { hillTurf } from '@/world/art/kit/ground'
+import { dressNow } from '@/world/art/kit/months'
 import { line, oval, roundThing } from '@/world/art/kit/shapes'
+import { snowAlong, snowOnCrown } from '@/world/art/kit/snow'
 import { TIN, WALLS } from '@/world/art/kit/walls'
 import { box, CORAL, CREAM, outlined, PLUM, stamp, TEAL, YELLOW } from '@/world/art/paint'
 
@@ -27,6 +30,7 @@ function roof(brush: Brush, colour: Tone, x: number, y: number, width: number, d
     if (row > 0)
       box(brush, row % 3 === 0 ? shade : main, left + inset + 1, top, width - inset * 2 - 2, 1)
   }
+  snowAlong(brush, left + 5, y - deep + 3, width - 10, 4)
 }
 
 export function paintHouse(brush: Brush, x: number, y: number, { roof: colour, wall, door = DOOR, width = 22 }: { roof: Tone, wall: WallPaint, door?: string, width?: number }) {
@@ -53,6 +57,7 @@ export function paintTree(brush: Brush, x: number, y: number) {
     '.KgggggggggK.',
     '..KKKKKKKKK..',
   ], INK, x - 6, y - 16)
+  snowOnCrown(brush, x - 5, y - 15, 11, 11)
 }
 
 /** The old station, with a clock over the door. The clock has both its hands once you have mended it. */
@@ -185,4 +190,25 @@ export function paintTram(brush: Brush, x: number, y: number) {
     box(brush, GLASS, x + pane, y - 8, 4, 4)
   box(brush, PLUM, x - 6, y - 1, 3, 2)
   box(brush, PLUM, x + 4, y - 1, 3, 2)
+}
+
+function paintParasol(brush: Brush, x: number, ground: number) {
+  box(brush, PLUM, x + 8, ground - 11, 2, 13)
+  const canopy = [[0, 2], [1, 5], [2, 7], [3, 8]] as const
+  for (const [row, half] of canopy)
+    box(brush, PLUM, x + 8 - half, ground - 16 + row, half * 2 + 2, 3)
+  for (const [row, half] of canopy) {
+    for (let across = -half; across < half; across++)
+      box(brush, Math.floor((across + 8) / 4) % 2 === 0 ? CORAL : FROSTED, x + 9 + across, ground - 15 + row, 1, 1)
+  }
+}
+
+/** A bit of an old fence going down into the sea, and a parasol until it is too cold for one. */
+export function paintBeach(brush: Brush, x: number, ground: number) {
+  if (!isTooColdToSitOut(dressNow().month))
+    paintParasol(brush, x, ground)
+  for (const [step, tall] of [6, 6, 5, 4].entries()) {
+    box(brush, PLUM, x + 21 - step, ground - 3 + step * 3 - tall, 4, tall + 1)
+    box(brush, TONES.honey.shade, x + 22 - step, ground - 2 + step * 3 - tall, 2, tall - 1)
+  }
 }

@@ -1,6 +1,9 @@
 import type { Brush } from './paint'
 import { garage } from './home/garage-outside'
+import { asEvergreen, bedNow, plantedNow, wildFlowersNow } from './kit/months'
 import { hedge, tree } from './kit/nature'
+import { snowOnRoof } from './kit/roofs'
+import { snowAlong } from './kit/snow'
 import { box, CORAL, courses, CREAM, outlined, picture, PLUM, scatter, shade, TEAL, YELLOW } from './paint'
 
 export { paintStreetLamp } from './kit/street-things'
@@ -47,10 +50,14 @@ function grass(brush: Brush) {
 
 /** Little flowers in threes, never on the path. */
 function flowers(brush: Brush) {
+  const colours = wildFlowersNow()
+  if (!colours)
+    return
+  const [first, second, third] = colours
   for (const [x, y] of [[158, 122], [172, 158], [184, 134], [246, 126], [256, 162], [272, 146], [340, 140], [84, 146], [44, 128], [386, 158]] as const) {
-    box(brush, '#FFFFFF', x, y + 2, 2, 2)
-    box(brush, '#FFE08A', x + 5, y + 5, 2, 2)
-    box(brush, CORAL, x + 9, y, 2, 2)
+    box(brush, first, x, y + 2, 2, 2)
+    box(brush, second, x + 5, y + 5, 2, 2)
+    box(brush, third, x + 9, y, 2, 2)
   }
 }
 
@@ -163,10 +170,12 @@ function roof(brush: Brush, x: number, y: number) {
   }
   box(brush, PLUM, x + 6, y - 1, 100, 1)
   box(brush, PLUM, x, y + ROOF, 112, 1)
+  snowOnRoof(brush, x, y, 112, { deep: ROOF, lean: 7 })
   // A chimney, and somebody's nest.
   outlined(brush, '#C46A50', x + 84, y - 6, 13, 13)
   box(brush, '#A9543D', x + 85, y - 1, 11, 1)
   outlined(brush, '#D9CFC0', x + 82, y - 8, 17, 4)
+  snowAlong(brush, x + 83, y - 7, 15, 2)
 }
 
 function windowBox(brush: Brush, x: number, y: number) {
@@ -175,8 +184,11 @@ function windowBox(brush: Brush, x: number, y: number) {
     box(brush, '#6FA9C9', pane, y + 2, 6, 12)
     box(brush, '#A9D6E8', pane, y + 2, 3, 4)
   }
-  box(brush, '#48B06E', x, y + 14, 18, 3)
-  ;[CORAL, '#FFE08A', '#FFFFFF', CORAL, '#FFE08A', '#FFFFFF'].forEach((petal, index) => box(brush, petal, x + 1 + index * 3, y + 13, 2, 2))
+  asEvergreen(() => box(brush, '#48B06E', x, y + 14, 18, 3))
+  const petals = bedNow([CORAL, '#FFE08A', '#FFFFFF']) ?? []
+  for (let index = 0; petals.length > 0 && index < 6; index++)
+    box(brush, petals[index % petals.length]!, x + 1 + index * 3, y + 13, 2, 2)
+  snowAlong(brush, x, y + 15, 18, 2)
   box(brush, '#8A5A3C', x - 1, y + 17, 20, 4)
   box(brush, '#6E4530', x - 1, y + 20, 20, 1)
 }
@@ -281,8 +293,11 @@ export function paintBeans() {
       }
     }
     box(brush, '#5B3426', 3, 4, 26, 1)
+    const state = plantedNow('beans')
+    if (state === 'bare')
+      return
     // One long tangle of leaves, ragged along the top and the bottom.
-    const top = (x: number) => 7 + Math.round(scatter(Math.floor(x / 3), 31) * 5)
+    const top = (x: number) => (state === 'coming' ? 17 : 7) + Math.round(scatter(Math.floor(x / 3), 31) * 5)
     const bottom = (x: number) => 23 + Math.round(scatter(Math.floor(x / 3), 32) * 3)
     for (let x = 1; x < 31; x++)
       box(brush, PLUM, x, top(x) - 1, 1, bottom(x) - top(x) + 2)
@@ -293,8 +308,10 @@ export function paintBeans() {
       const y = top(x) + 1 + Math.floor(scatter(leaf, 34) * 12)
       box(brush, leaf % 4 === 0 ? '#7FD48E' : '#48B06E', x, y, leaf % 4 === 0 ? 2 : 3, leaf % 4 === 0 ? 1 : 2)
     }
-    for (const [x, y] of [[5, 14], [13, 18], [21, 13], [26, 19], [9, 21]] as const)
-      box(brush, CORAL, x, y, 2, 2)
+    for (const [x, y] of [[5, 14], [13, 18], [21, 13], [26, 19], [9, 21]] as const) {
+      if (state === 'out')
+        box(brush, CORAL, x, y, 2, 2)
+    }
   })
 }
 

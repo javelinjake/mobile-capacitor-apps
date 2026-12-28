@@ -1,6 +1,7 @@
 import type { Brush } from '../paint'
 import { box, CREAM, outlined, picture, PLUM } from '../paint'
 import { pick, stones } from './shapes'
+import { snowAlong } from './snow'
 
 /**
  * Fences, railings and low walls. Every kind goes across (`fence`, a sprite with `paintFence`) and away from you (`fenceDown`,
@@ -36,6 +37,10 @@ export function fence(brush: Brush, kind: FenceKind, x: number, feet: number, wi
     iron(brush, x, top, width)
   else
     lowWall(brush, x, top, width, kind)
+  if (kind === 'rails')
+    snowAlong(brush, x, top + 4, width, 1)
+  else if (kind.endsWith('wall'))
+    snowAlong(brush, x + 1, top + 1, width - 2, 3)
 }
 
 /** The garden’s own: palings 5 apart on two rails. */

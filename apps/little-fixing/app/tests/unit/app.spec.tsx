@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { getGame, openGame, startAgain } from '@/game/game'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { hadF } from '@/lib/the-f'
+import { standInCanvas } from './canvas'
 import { BED, playerOf, PRINTER } from './play'
 
 /** The whole app on a pretend phone: no Phaser, and a phone that writes down which colour its clock was asked to be. */
@@ -119,12 +121,13 @@ describe('a thumb resting on the game', () => {
         held.push(isLeftAlone(screen.getByTestId(pad)))
       }
       act(() => updatePrefs(DEFAULTS))
+      held.push(...screen.queryAllByTestId(/^(quiet|round-controls)$/).map(isLeftAlone))
       held.push(...['Walk up', 'Walk down', 'Walk left', 'Walk right', 'A', /^B:/].map(name => isLeftAlone(screen.getByRole('button', { name }))))
     }
 
-    // 3. Check: all of them, and an ordinary button is still an ordinary button
+    // 3. Check: all of them, with the ground kept round the sideways ones, and an ordinary button is still an ordinary button
     expect(held).not.toContain(false)
-    expect(held).toHaveLength(20)
+    expect(held).toHaveLength(23)
     expect(isLeftAlone(screen.getByRole('button', { name: 'Controls' }))).toBe(false)
   })
 })
@@ -228,6 +231,37 @@ describe('a on a page', () => {
   })
 })
 
+describe('the arrows on the handheld', () => {
+  it('go from day to day on the calendar while it is open, and walk nobody anywhere', () => {
+    // 1. Set up: the notebook open at the calendar on the first morning, over your room
+    standInCanvas()
+    turnTo(390, 844)
+    render(<App />)
+    play(() => {
+      game.listen()
+      session.pressB()
+    })
+    fireEvent.click(screen.getByRole('radio', { name: 'Days' }))
+    const chosen = () => screen.getAllByRole<HTMLInputElement>('radio', { name: / in (May|June)/ }).find(({ checked }) => checked)!.getAttribute('aria-label')
+    const [before, spot] = [chosen(), session.walker.at]
+
+    // 2. Do one thing: press right and then down, and shut the notebook
+    for (const name of ['Walk right', 'Walk down']) {
+      play(() => fireEvent.click(screen.getByRole('button', { name }), { detail: 0 }))
+      play(() => session.tick(1 / 30))
+    }
+    const after = chosen()
+    play(() => {
+      session.closePage()
+      session.tick(1 / 30)
+    })
+
+    // 3. Check: Tuesday, a month on, and you are where you were
+    expect([before, after]).toEqual(['Monday in May, today', 'Tuesday in June'])
+    expect([session.walker.at, session.walker.isMoving]).toEqual([spot, false])
+  })
+})
+
 describe('while somebody is talking', () => {
   it('controls cannot be pressed, and A goes on', () => {
     // 1. Set up: Bex talking
@@ -314,17 +348,17 @@ describe('the question about counting', () => {
   })
 })
 
-describe('the letters you chose', () => {
-  it('are on everything, so a question drawn over the village has them too', () => {
-    // 1. Set up: the game is open
+describe('the F in the game’s name', () => {
+  it('is remembered as soon as you fit it, for the first screen the next time you open the game', () => {
+    // 1. Set up: the game is open, with the F still missing
     turnTo(390, 844)
     render(<App />)
+    const before = hadF()
 
-    // 2. Do one thing: choose the phone's own
-    act(() => updatePrefs({ words: 'plain' }))
+    // 2. Do one thing: fit it
+    play(() => session.act(save => ({ save: { ...save, fitted: { ...save.fitted, 'missing-f': { day: 3, plastic: 'PLA', pieces: 1 } } }, says: [] })))
 
-    // 3. Check: on the page itself, and only there
-    expect(document.querySelectorAll('[data-words="plain"]')).toHaveLength(1)
-    expect(document.body.dataset.words).toBe('plain')
+    // 3. Check: not there, and then there
+    expect([before, hadF()]).toEqual([false, true])
   })
 })

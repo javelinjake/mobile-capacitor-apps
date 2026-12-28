@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aThing, chats, customers, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, whoStops } from '../src'
+import { aCopy, announcements, aThing, AWAY_JOBS, awayPlaces, bigDays, chapterStories, chats, customers, everyPart, EVERYTHING, fill, find, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, theLight, told, village, villageCustomers, villageOfPerson, villageStories } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -8,6 +8,7 @@ const joined = (lines: Line[]) => lines.map(({ words }) => words).join(' ')
 const scene = (id: string) => scenes.find(candidate => candidate.id === id)!
 const isDue = (id: string, save: Save) => scene(id).when(village, save)
 const allParts = village.parts.map(({ id }) => id)
+const everyJob = everyPart(village)
 const allBut = (...parts: string[]) => fitted(...allParts.filter(id => !parts.includes(id)))
 const people = Object.keys(idle) as Who[]
 /** Day 40 is a Friday. The lighthouse was lit long ago, and every scene but these has played. */
@@ -18,15 +19,16 @@ function theEnd(...unseen: string[]) {
     hasTicket: true,
     place: 'works-2',
     printers: printers(12),
-    fitted: allBut(),
+    fitted: fitted(...everyJob.map(({ id }) => id)),
     seen: scenes.map(({ id }) => id).filter(id => !unseen.includes(id)),
   })
 }
 
 const longest = (words: string[]) => words.reduce((best, word) => word.length > best.length ? word : best, '')
-const names = [...village.parts, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
+const names = [...everyJob, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
+const A_FEW_WEEKS = Array.from({ length: 21 }, (_, day) => day)
 const carries = Object.values(partWords).map(({ carry }) => carry).sort((a, b) => b.length - a.length)
-const things = [...village.parts, ...village.everyday].map(aThing)
+const things = [...everyJob, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
 const name = longest(names)
 const who = longest(people)
 
@@ -40,52 +42,75 @@ const tries: Record<string, () => Line[][]> = {
   pickedUp: () => carries.slice(0, 8).map((_, index) => told.pickedUp(carries.slice(0, index + 1))),
   boxedUp: () => [1, 8].map(count => told.boxedUp(count, true)),
   packedForYou: () => [1, 8].map(told.packedForYou),
-  patTakes: () => [1, 8].flatMap(count => [0, 1, 2, 3, 4].map(day => told.patTakes(count, day))),
+  postedAway: () => [1, 2, 3, 4, 5].flatMap(number => [true, false].flatMap(isPatHere => [[longest(awayPlaces.map(({ name: place }) => place))], ['one', 'other']].map(places => told.postedAway(places, isPatHere, number)))),
+  patTakes: () => [1, 8].flatMap(count => Array.from({ length: 11 }, (_, day) => told.patTakes(count, day))),
+  letterCame: () => [[1, 0], [2, 0], [1, 1], [2, 1], [2, 2]].map(([count, cards]) => told.letterCame(count!, cards)),
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),
   posted: () => [told.posted(9999)],
   mendedAgain: () => carries.map(told.mendedAgain),
-  anotherPlease: () => carries.flatMap(carry => [0, 1, 2].map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
-  anotherGiven: () => [0, 1, 2].map(day => [{ who: null, words: told.anotherGiven(day) }]),
-  pieceIn: () => [1, 7].map(told.pieceIn),
+  anotherPlease: () => carries.flatMap(carry => A_FEW_WEEKS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
+  anotherGiven: () => A_FEW_WEEKS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
+  pieceIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],
-  stallPacked: () => [0, 9999].map(told.stallPacked),
+  stallPacked: () => [0, 9999].map(money => told.stallPacked(money, who)),
+  laneShut: () => [told.laneShut('Wednesday', '11:00am to 10:00pm')],
+  laneEmpty: () => [told.laneEmpty(who)],
   onThePegboard: () => [0, 1, 59].map(told.onThePegboard),
   spoolBought: () => [told.spoolBought('Nylon', 9)],
+  spoolForACard: () => [told.spoolForACard('Nylon')],
+  ordered: () => ['tomorrow', 'on Wednesday'].map(told.ordered),
+  orderedByCable: () => ['this evening', 'tomorrow evening'].map(told.orderedByCable),
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
+  // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
+  sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
+  nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stallLater: () => [told.stallLater('11:00am')],
+  stepShut: () => [told.stepShut('12:30am to 12:30pm')],
+  stallEarlyForIt: () => [told.stallEarlyForIt(1439, 1439)],
+  stepEarlyForIt: () => [told.stepEarlyForIt(1439, 1439)],
+  stepEarly: () => [told.stepEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
+  stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
+  gaveWay: () => [told.gaveWay([longest(everyJob.map(({ name }) => name))], true), told.gaveWay([longest(everyJob.map(({ name }) => name))], false), told.gaveWay([longest(everyJob.map(({ name }) => name)), ...Array.from({ length: 12 }, () => 'Gate handle')], true)],
+  lightInstead: () => [told.lightInstead(longest(bigDays.map(({ name }) => name)))],
+  sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
+  weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }
 /** These give back a bit of a sentence, or a person, and not a line. */
-const NOT_LINES = ['howLong', 'isOrAre', 'whoCarries']
+const NOT_LINES = ['dayOutside', 'howLong', 'isOrAre', 'onThatDay', 'untilWhen', 'whoCarries']
 
 /** Every line there is, with where it came from. */
 function everything(): { from: string, words: string }[] {
   const from = (where: string, words: string[]) => words.map(entry => ({ from: where, words: entry }))
   const lines = (where: string, says: Line[]) => from(where, says.map(({ words }) => words))
-  const { first, changes, placeBought, gearBought, ...rest } = told
+  const { first, changes, placeBought, gearBought, weatherLines, ...rest } = told
   return [
     ...Object.entries(partWords).flatMap(([id, { asks, fitted: goesIn, watching: _, ...others }]) => [...lines(id, asks), ...lines(id, goesIn), ...from(id, Object.values(others))]),
     ...Object.entries(idle).flatMap(([id, says]) => from(id, says.map(line => line.says))),
     ...scenes.flatMap(({ id, says, leads }) => [...lines(id, says), ...from(id, leads ? [leads] : [])]),
-    ...chats.flatMap(({ id, says }) => lines(id, says)),
-    ...customers.flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
+    ...[...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
+    ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...from(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
+    ...[...customers, ...villageCustomers].flatMap(({ id, says, does, best, other }) => from(id, [says, does, best, other].map(words => fill(words, { thing: longest(things), who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
-    ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+    ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...Object.entries(rest).flatMap(([id, says]) => Array.isArray(says) ? lines(id, says) : []),
     ...Object.entries(tries).flatMap(([id, run]) => run().flatMap(says => lines(id, says))),
   ]
 }
 
 describe('the words for the 60 parts', () => {
-  it('are the spec’s own, for asking and for when it goes in', () => {
-    // 1. Set up: the script, less Ida's first words, which she says when you walk into the dome
+  it('are the spec’s own, for asking and for when it goes in, and every other part has some too', () => {
+    // 1. Set up: the script, less Ida's first words, which she says when you walk into the dome. A village has its words in one place of its own
     const { 'telescope-focus-knob': knob, ...others } = script
+    const atHome = Object.keys(partWords).filter(id => !village.extras.some(extra => extra.id === id))
 
     // 2. Do one thing: read what is said about every part
     const wrong = Object.entries(others).filter(([id, [asks, goesIn]]) => !joined(partWords[id]!.asks).startsWith(asks) || !joined(partWords[id]!.fitted).includes(goesIn))
 
     // 3. Check: nobody is missing and nothing has drifted
-    expect(Object.keys(partWords).sort()).toEqual([...allParts].sort())
+    expect(atHome.sort()).toEqual([...allParts].sort())
+    expect(Object.keys(partWords).sort()).toEqual(everyJob.map(({ id }) => id).sort())
     expect(Object.keys(script).sort()).toEqual([...allParts].sort())
     expect(wrong).toEqual([])
     expect(joined(partWords['telescope-focus-knob']!.asks)).toContain(knob![0])
@@ -94,15 +119,17 @@ describe('the words for the 60 parts', () => {
 
   it('are only ever said by somebody who is there, starting with whoever asked', () => {
     // 1. Set up: every part, with who asked and who came to watch
-    const parts = village.parts.map(({ id, who: asker }) => ({ id, asker, words: partWords[id]! }))
+    const parts = everyJob.map(({ id, who: asker }) => ({ id, asker, words: partWords[id]! }))
 
     // 2. Do one thing: look for a voice from nowhere, and for somebody else getting in first
     const nowhere = parts.filter(({ asker, words }) => [...words.asks, ...words.fitted].some(line => line.who && line.who !== asker && !words.watching?.includes(line.who)))
-    const tooSoon = parts.filter(({ asker, words }) => ![asker, null].includes(words.fitted[0]!.who))
+    const tooSoon = parts.filter(({ asker, words }) => words.fitted.length > 0 && ![asker, null].includes(words.fitted[0]!.who))
 
     // 3. Check: there is neither
     expect(nowhere.map(({ id }) => id)).toEqual([])
     expect(tooSoon.map(({ id }) => id)).toEqual([])
+    // Only what comes in a letter is never seen to go in: there is a postcard about it instead.
+    expect(parts.filter(({ words }) => words.fitted.length === 0).map(({ id }) => id).sort()).toEqual([...AWAY_JOBS].sort())
   })
 
   it('never disagree with the callipers, or give away a plastic', () => {
@@ -165,14 +192,14 @@ describe('every line', () => {
     const remembered = [...scenes, ...chats].map(({ id }) => id)
 
     // 2. Do one thing: take out the repeats, there and among the customers
-    const unique = [new Set(remembered).size, new Set(customers.map(({ id }) => id)).size]
+    const unique = [new Set(remembered).size, new Set([...customers, ...villageCustomers].map(({ id }) => id)).size]
 
     // 3. Check: there were none
-    expect(unique).toEqual([remembered.length, customers.length])
+    expect(unique).toEqual([remembered.length, customers.length + villageCustomers.length])
   })
 })
 
-describe('what the twenty say when nobody needs you', () => {
+describe('what everybody says when nobody needs you', () => {
   it('is three things on the first day, and something new by the end', () => {
     // 1. Set up: a new game, and one with everything done
     const saves = [saveWith(), theEnd()]
@@ -181,7 +208,7 @@ describe('what the twenty say when nobody needs you', () => {
     const [early, late] = saves.map(save => people.map(person => idle[person].filter(({ when }) => !when || when(village, save))))
 
     // 3. Check: at least three each to begin with and at the end, though not always the same three, and the newest has changed for all of them
-    expect(people).toHaveLength(20)
+    expect(people.filter(person => !villageOfPerson(person))).toHaveLength(21)
     expect([...early!, ...late!].filter(lines => lines.length < 3)).toEqual([])
     expect(people.filter((_, index) => early![index]!.at(-1) === late![index]!.at(-1))).toEqual([])
   })
@@ -245,8 +272,8 @@ describe('the scenes', () => {
   })
 
   it('let the note ask, because nobody can walk up to Ida yet', () => {
-    // 1. Set up: a shop, a ticket and the works open, before the drawers have handles and after
-    const works = saveWith({ day: 20, open: everywhere, hasTicket: true, place: 'shop', fitted: fitted('works-door-crank') })
+    // 1. Set up: October, with a shop, a ticket and the works open, before the drawers have handles and after
+    const works = saveWith({ day: 40, open: everywhere, hasTicket: true, place: 'shop', fitted: fitted('works-door-crank') })
     const drawers = { ...works, fitted: { ...works.fitted, ...fitted('pattern-drawer-pulls') } }
 
     // 2. Do one thing: read it, when it is there
@@ -342,14 +369,15 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, on a Tuesday at noon and in the evening, for the scenes that are left by then
-    const rare = ['first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
-    const save = { ...theEnd(), day: 37, minute: 21 * 60 }
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, Fitz tells you about his maize in one of two ways (`rewards.spec.ts`), and the ones about the gate and about the top of the mountain are for before anybody has made it up
+    // Those of The Other Light are played one after another in `other-light.spec.ts`, and the one at your gate, for when there is nothing left at all, in `book.spec.ts`.
+    const rare = ['reward-maize', 'reward-maize-in-jars', ...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram', EVERYTHING]
+    const save = { ...theEnd('after-the-housewarming'), day: 44, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 
     // 2. Do one thing: find any that is still not due
     const never = scenes.filter(({ id, when }) => !rare.includes(id) && !id.startsWith('carry-') && !when(village, save) && !when(village, noon))
-    const onWednesday = isDue('lall-tuesday', { ...save, day: 38 })
+    const onWednesday = isDue('lall-tuesday', { ...save, day: 45 })
     const sittings = [9, 10, 14, 15].map(hour => isDue('sunita-canteen', { ...save, minute: hour * 60 }))
 
     // 3. Check: there are none, Mrs Lall only plays it on a Tuesday, and Sunita’s first sitting is not before ten or after three
@@ -359,7 +387,7 @@ describe('the scenes', () => {
   })
 })
 
-describe('the tram, the stall and the orders', () => {
+describe('the tram, the stall and the boxes', () => {
   it('have ten conversations, by Len and whoever is on board', () => {
     // 1. Set up: the first ride there ever is
     const save = saveWith({ hasTicket: true, fitted: fitted('gate-handle', 'radio-knob', 'tram-lever') })
@@ -386,36 +414,6 @@ describe('the tram, the stall and the orders', () => {
     expect(heard).toEqual([[], ['half-price', 'stepping-round', 'the-squeak']])
   })
 
-  it('never send the same customer twice, or tell somebody it was made for them', () => {
-    // 1. Set up: a hundred Saturdays with a full box, before Ines has come
-    const stock = Object.fromEntries([...village.parts.filter(({ pieces }) => !pieces), ...village.everyday].map(({ id }) => [id, 1]))
-    const saturdays = Array.from({ length: 100 }, (_, seed) => saveWith({ seed, day: 13, stock }))
-
-    // 2. Do one thing: see who stops each time
-    const evenings = saturdays.map((save) => {
-      const { talkers } = stallDay(village, save)
-      return talkers.map(({ item }, index) => ({ item, customer: whoStops(village, save, talkers)[index]! }))
-    })
-
-    // 3. Check: three or four different people, never Ines, and never their own thing
-    expect(evenings.filter(evening => new Set(evening.map(({ customer }) => customer.id)).size !== evening.length)).toEqual([])
-    expect(evenings.flat().filter(({ customer }) => customer.name === 'Ines')).toEqual([])
-    expect(evenings.flat().filter(({ item, customer }) => hasStory(village, item) && find(village, item).who === customer.name)).toEqual([])
-    expect(new Set(evenings.flat().map(({ customer }) => customer.id)).size).toBe(customers.length - 1)
-  })
-
-  it('have Ines at the stall once her train is in', () => {
-    // 1. Set up: a roll that lands on the first customer, before and after the ticket machine
-    const talkers = [{ item: 'dragon-eggs', roll: 0 }]
-    const saves = [saveWith(), saveWith({ fitted: fitted('ticket-machine-gear') })]
-
-    // 2. Do one thing: see who stops
-    const stops = saves.map(save => whoStops(village, save, talkers)[0]!.name)
-
-    // 3. Check: it is only her the second time
-    expect(stops).toEqual(['A man in a cagoule', 'Ines'])
-  })
-
   it('call everything by one of its name', () => {
     // 1. Set up: one of a kind, a set, some feet, and the three that need a word of their own
     const ids = ['music-box-key', 'cup-hooks', 'printer-feet', 'missing-f', 'cable-clips', 'dragon-eggs']
@@ -434,8 +432,9 @@ describe('the tram, the stall and the orders', () => {
     // 2. Do one thing: look up who each one is from
     const notes = rolls.map(note => noteFor({ note }))
 
-    // 3. Check: all 24 come up, and none is missing
+    // 3. Check: all 24 come up, none is missing, and the rules know how many there are
     expect(orderNotes).toHaveLength(24)
+    expect(village.rules.boxes.senders).toBe(24)
     expect(new Set(notes)).toEqual(new Set(orderNotes))
   })
 })

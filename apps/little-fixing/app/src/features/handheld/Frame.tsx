@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Layout } from '@/lib/layout'
-import { LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
+import { CONTROLS_TOP, drawnAt, PAD, PAIR, roundControls } from '@/lib/layout'
 import { Bolt, Nameplate } from './Nameplate'
 
 /** Sideways, how wide the Controls button is. */
@@ -28,7 +28,7 @@ interface Around {
 /** Upright: the shell below the little screen, with solid buttons. The F and the last bolt turn up in the story. */
 export function Handheld({ layout, scale, isSwapped, pad, pair, hasF, hasBolt, isTalking, onControls }: Around & { hasF: boolean, hasBolt: boolean }) {
   const { frame, view, edge, fit } = layout
-  const grow = { transform: `scale(${Math.max(LEAST_SCALE, scale * fit)})` }
+  const grow = { transform: `scale(${drawnAt(layout, scale)})` }
   const [near, far] = isSwapped ? [edge.right, edge.left] : [edge.left, edge.right]
   return (
     <div className="absolute inset-x-0 flex flex-col justify-evenly" style={{ top: frame.top + frame.height + 4, bottom: edge.bottom }}>
@@ -53,7 +53,7 @@ export function Handheld({ layout, scale, isSwapped, pad, pair, hasF, hasBolt, i
   )
 }
 
-/** Sideways: everything floats over the village, and a tap beside a button still lands on it. */
+/** Sideways: everything floats over the village. The pad and the pair each bring the quiet corner they lie in. */
 export function Overlay({ layout, safeTop, scale, isSwapped, isFollow, solid, pad, pair, page, tags, action, isTalking, onControls }: Around & {
   safeTop: number
   /** A page over the right half. The buttons go away under it, so nothing is left half covered. */
@@ -63,10 +63,11 @@ export function Overlay({ layout, safeTop, scale, isSwapped, isFollow, solid, pa
   tags: ReactNode
   action: ReactNode
 }) {
-  const { edge, middle, low, fit, village } = layout
+  const { edge, middle, low, village } = layout
   const outer = isSwapped ? 'right' : 'left'
   const other = isSwapped ? 'left' : 'right'
-  const grow = (side: 'left' | 'right') => ({ transform: `scale(${Math.max(LEAST_SCALE, scale * fit)})`, transformOrigin: `bottom ${side}` })
+  const grow = (side: 'left' | 'right') => ({ transform: `scale(${drawnAt(layout, scale)})`, transformOrigin: `bottom ${side}` })
+  const controls = { right: edge.right, top: safeTop + CONTROLS_TOP, width: CONTROLS }
   const tagRoom = (page?.left ?? village.width - edge.right - CONTROLS) - edge.left - 8
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -74,12 +75,19 @@ export function Overlay({ layout, safeTop, scale, isSwapped, isFollow, solid, pa
         ? null
         : (
             <>
+              {/* In this order, because on a small screen they meet: the quiet ground gives way to a button, and following a thumb gives way to it. */}
               {isFollow
                 ? <div className="pointer-events-auto absolute" style={{ [outer]: 0, bottom: 0, top: safeTop + 62, width: `calc(50% - ${middle / 2 - 30}px)`, minWidth: '40%', opacity: solid / 100 }}>{pad}</div>
+                : null}
+              <div className="pointer-events-none absolute h-11" style={controls}>
+                <div data-testid="round-controls" data-hold className="pointer-events-auto absolute touch-none" style={roundControls(layout, safeTop, pad === null)} />
+              </div>
+              {isFollow
+                ? null
                 : <div className="absolute" style={{ [outer]: edge[outer], bottom: edge.bottom, width: PAD, height: PAD, opacity: solid / 100, ...grow(outer) }}>{pad}</div>}
               <div className="absolute" style={{ [other]: edge[other], bottom: edge.bottom, width: PAIR, height: PAD, opacity: solid / 100, ...grow(other) }}>{pair}</div>
-              <div className="absolute" style={{ right: edge.right, top: safeTop + 10, width: CONTROLS }}>
-                <ControlsButton isTalking={isTalking} onPress={onControls} className="lf-glass h-11 w-full" />
+              <div className="absolute" style={controls}>
+                <ControlsButton isTalking={isTalking} onPress={onControls} className="lf-glass relative h-11 w-full" />
               </div>
             </>
           )}

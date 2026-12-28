@@ -1,4 +1,5 @@
 import type { Brush } from './paint'
+import { onTheGlass } from './kit/glass'
 import { box, CORAL, courses, CREAM, outlined, picture, PLUM, scatter, shade, stamp, TEAL, YELLOW } from './paint'
 import { doormat } from './room'
 
@@ -73,6 +74,7 @@ function windowOverSink(brush: Brush, x: number, y: number) {
   box(brush, '#79C267', x + 3, y + 13, 28, 5)
   box(brush, '#48B06E', x + 5, y + 12, 6, 5)
   box(brush, '#48B06E', x + 24, y + 11, 5, 6)
+  onTheGlass(brush, { x: x + 3, y: y + 3, width: 28, height: 15 })
   box(brush, '#FFF3DC', x + 16, y + 3, 2, 15)
   box(brush, '#D8C9AC', x + 1, y + 20, 32, 3)
   // Half a gingham curtain. The other half is a tea towel now.
@@ -101,7 +103,8 @@ function counter(brush: Brush, x: number, y: number) {
   box(brush, '#8FA3E8', x + 5, y - 4, 6, 1)
 }
 
-function kettle(brush: Brush, x: number, y: number) {
+/** On the counter, and again over the top of itself once its lid has something to say. 16 by 12. */
+export function kettle(brush: Brush, x: number, y: number) {
   stamp(brush, [
     '....KKKKKK......',
     '...K......K.....',

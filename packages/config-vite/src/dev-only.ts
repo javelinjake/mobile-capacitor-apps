@@ -19,14 +19,17 @@ export function findDevOnly(files: ReadonlyArray<{ file: string, code: string }>
  * test rewards, fault injection, playtest tools. Such code is meant to be dropped at build time (a test on
  * `import.meta.env.VITE_DATA_MODE`), and a module-level side effect is enough to keep it, so the output is checked.
  * Mock builds (tests, Lighthouse, the playtest APK) are not checked: they are meant to have it.
+ *
+ * An app that keeps everything on the device has no data mode, so it says for itself which builds are for players
+ * (`isForPlayers`).
  */
-export function devOnlyGuard(markers: readonly string[]): Plugin {
+export function devOnlyGuard(markers: readonly string[], isForPlayers?: boolean): Plugin {
   let live = false
   return {
     name: 'ld-dev-only-guard',
     apply: 'build',
     configResolved(config) {
-      live = (config.env as Record<string, string | undefined>).VITE_DATA_MODE === 'live'
+      live = isForPlayers ?? (config.env as Record<string, string | undefined>).VITE_DATA_MODE === 'live'
     },
     generateBundle(_options, bundle) {
       if (!live || markers.length === 0)
@@ -34,7 +37,7 @@ export function devOnlyGuard(markers: readonly string[]): Plugin {
       const files = Object.values(bundle).map(output => ({ file: output.fileName, code: output.type === 'chunk' ? output.code : typeof output.source === 'string' ? output.source : '' }))
       const leaks = findDevOnly(files, markers)
       if (leaks.length > 0)
-        this.error(`A live build holds development or playtest code: ${leaks.map(leak => `"${leak.marker}" in ${leak.file}`).join(', ')}. Guard it with import.meta.env.VITE_DATA_MODE !== 'live' (docs/native-release.md, "Release builds hold no development code").`)
+        this.error(`A build for players holds development or playtest code: ${leaks.map(leak => `"${leak.marker}" in ${leak.file}`).join(', ')}. Guard it with a test the build can work out, such as import.meta.env.VITE_DATA_MODE !== 'live' (docs/native-release.md, "Release builds hold no development code").`)
     },
   }
 }

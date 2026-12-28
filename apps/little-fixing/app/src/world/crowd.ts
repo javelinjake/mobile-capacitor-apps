@@ -11,7 +11,10 @@ type Image = Phaser.GameObjects.Image
 
 interface Figure { body: Image, shadow: Image, want: Image }
 
-/** You, and whoever is in the room. A person is painted the first time they are seen, and kept: there are only twenty. */
+/** Where somebody’s feet are. What they are in front of and behind goes by `depth`, for anybody who is not on the ground. */
+export type Feet = Tile & { depth?: number }
+
+/** You, and whoever is in the room. A person is painted the first time they are seen, and kept: there are never many. */
 export function createCrowd(scene: Phaser.Scene) {
   const figures = new Map<Who | 'you', Figure>()
   /** Steady lights, or a phone that asks for less motion. `draw` hears it every frame, and then nobody blinks: you neither. */
@@ -42,18 +45,19 @@ export function createCrowd(scene: Phaser.Scene) {
   }
 
   /** `up` is how high they are sitting. What they are in front of and behind goes by their feet all the same. */
-  function stand(name: Who | 'you', look: Look, step: Step, feet: Tile, stretch: number, up = 0): Figure {
+  function stand(name: Who | 'you', look: Look, step: Step, feet: Feet, stretch: number, up = 0): Figure {
     const { body, shadow, want } = figure(name)
-    body.setVisible(true).setTexture(`${name}-${look}-${isStill && step === 'blink' ? 'stand' : step}`).setPosition(feet.x, feet.y - up).setDepth(feet.y + (name === 'you' ? 0.5 : 0.4))
-    shadow.setVisible(true).setPosition(feet.x, feet.y - up + 1 + Math.round(stretch - 1)).setScale(1, stretch).setDepth(feet.y + 0.25)
+    const { depth = feet.y } = feet
+    body.setVisible(true).setTexture(`${name}-${look}-${isStill && step === 'blink' ? 'stand' : step}`).setPosition(feet.x, feet.y - up).setDepth(depth + (name === 'you' ? 0.5 : 0.4))
+    shadow.setVisible(true).setPosition(feet.x, feet.y - up + 1 + Math.round(stretch - 1)).setScale(1, stretch).setDepth(depth + 0.25)
     want.setVisible(false)
     return { body, shadow, want }
   }
 
   return {
     stand,
-    /** `wants` is whoever has something to tell you. `faces` is where somebody looks, if not where they were looking. */
-    draw(actors: readonly Actor[], { now, stretch, isCalm, wants, faces, seatAt }: {
+    /** `wants` is whoever has something to tell you, which waits until they are back on the ground. `faces` is where somebody looks, if not where they were looking. */
+    draw(actors: readonly Actor[], { now, stretch, isCalm, wants, faces, seatAt, afloat }: {
       now: number
       stretch: number
       isCalm: boolean
@@ -61,6 +65,8 @@ export function createCrowd(scene: Phaser.Scene) {
       faces: (actor: Actor) => Direction | null
       /** How much higher somebody on a tile is drawn. */
       seatAt: (tile: Tile) => number
+      /** Where somebody's feet are while they are on the water, or up in the air, and not on the tile they count as being on. */
+      afloat?: (who: Who) => Feet | null
     }) {
       isStill = isCalm
       const here = new Set(actors.map(({ who }) => who as string))
@@ -71,11 +77,11 @@ export function createCrowd(scene: Phaser.Scene) {
       actors.forEach((actor, index) => {
         const isWalking = actor.along < 1
         const step = stepOf(isWalking, actor.along, actor.steps) ?? (isBlinking(now, index * 1.7 + 1.7) ? 'blink' : 'stand')
-        const feet = feetOn(between(actor))
+        const feet: Feet = afloat?.(actor.who) ?? feetOn(between(actor))
         // Up on to a seat, or down off it, a bit at a time.
         const up = Math.round(seatAt(actor.from) + (seatAt(actor.at) - seatAt(actor.from)) * actor.along)
         const { want } = stand(actor.who, isWalking ? actor.facing : faces(actor) ?? actor.facing, step, feet, stretch, up)
-        want.setVisible(wants.includes(actor.who)).setPosition(feet.x, feet.y - up - 30 + (isCalm ? 0 : Math.round(Math.sin(now * 3 + index))))
+        want.setVisible(wants.includes(actor.who) && feet.depth === undefined).setPosition(feet.x, feet.y - up - 30 + (isCalm ? 0 : Math.round(Math.sin(now * 3 + index))))
       })
     },
   }

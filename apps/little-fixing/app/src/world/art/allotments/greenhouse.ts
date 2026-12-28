@@ -1,4 +1,5 @@
 import type { Brush } from '../paint'
+import { asItIs } from '../kit/months'
 import { roof } from '../kit/roofs'
 import { stones, within } from '../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, shade } from '../paint'
@@ -28,7 +29,7 @@ function inside(brush: Brush, x: number, y: number, { air, far, isLit }: { air: 
     if (isLit)
       box(brush, '#FFF3C4', x + 8, y + 2, 60, 14)
     for (let plant = 0; plant < 5; plant++)
-      tomato(brush, x + 4 + plant * 15, y + 3 + (plant % 2) * 3)
+      asItIs(() => tomato(brush, x + 4 + plant * 15, y + 3 + (plant % 2) * 3))
     // The trough they stand in.
     outlined(brush, '#8A5A3C', x + 1, y + 32, 78, 9)
     box(brush, '#A9714C', x + 2, y + 33, 76, 2)

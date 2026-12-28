@@ -193,7 +193,7 @@
       },
       "web": "playtest",
       "budget": {
-        "initialJsKb": 400
+        "initialJsKb": 90
       },
       "deployable": false
     }

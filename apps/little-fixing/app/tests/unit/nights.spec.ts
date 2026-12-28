@@ -168,9 +168,9 @@ describe('the wrong plastic', () => {
     goTo(GATE)
     pass(1)
 
-    // 3. Check: day 6, told kindly, and the tap was enough
-    expect(day).toBe(6)
-    expect(heard).toEqual([...how, ...told.first.crack].map(line => line.words))
+    // 3. Check: day 3, two days after it went on, told kindly, and the tap was enough
+    expect(day).toBe(3)
+    expect(heard).toEqual([...how, ...told.gaveWay(['Gate handle'], true)].map(line => line.words))
     expect([shown().save.asked, shown().save.carrying, shown().save.cracks]).toEqual([[], [], []])
     expect(shown().save.fitted['gate-handle']).toMatchObject({ plastic: 'ASA' })
   })

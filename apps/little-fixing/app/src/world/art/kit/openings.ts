@@ -1,6 +1,8 @@
 import type { Brush } from '../paint'
 import { box, CORAL, outlined, PLUM, scatter } from '../paint'
+import { asEvergreen, bedNow } from './months'
 import { oval, pick, within } from './shapes'
+import { snowAlong } from './snow'
 
 /** Windows and doors, to go on a wall. Each is placed by its top left. The `Lit` ones are for `paintLit`: only the glass, shining. */
 
@@ -95,12 +97,16 @@ const PETALS = [CORAL, '#FFE08A', '#FFFFFF']
 
 /** 7 tall, to go along a sill. */
 export function flowerBox(brush: Brush, x: number, y: number, width: number) {
-  box(brush, '#48B06E', x + 1, y, width - 2, 3)
-  box(brush, '#2F8A57', x + 1, y + 2, width - 2, 1)
-  for (let petal = 0; petal * 3 < width - 3; petal++)
-    box(brush, PETALS[petal % 3]!, x + 2 + petal * 3, y - 1 + (petal % 2), 2, 2)
+  asEvergreen(() => {
+    box(brush, '#48B06E', x + 1, y, width - 2, 3)
+    box(brush, '#2F8A57', x + 1, y + 2, width - 2, 1)
+  })
+  const petals = bedNow(PETALS) ?? []
+  for (let petal = 0; petals.length > 0 && petal * 3 < width - 3; petal++)
+    box(brush, petals[petal % petals.length]!, x + 2 + petal * 3, y - 1 + (petal % 2), 2, 2)
   box(brush, '#8A5A3C', x, y + 3, width, 3)
   box(brush, '#6E4530', x, y + 6, width, 1)
+  snowAlong(brush, x + 1, y + 1, width - 2, 1)
 }
 
 export interface ShopWindowLook {

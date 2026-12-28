@@ -1,15 +1,25 @@
 import type { Room, RoomId, Save, Tile, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { ahead, canGo, doorOn, isFree, isThere, rooms, scenes, village, waysFrom, whereIs, whoIsIn } from '../src'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { ahead, canGo, doorOn, doorsOf, everyPart, isFree, isThere, partsOf, rooms, scenes, village, villages, waysFrom, whereIs, whoIsIn } from '../src'
+import { afterwards, allPlans, everywhere, fitted, printers, saveWith } from './save-with'
 
-/** The village before anything is mended, half way, and with every one of the 60 in: a map has to work in all three. */
+const everyJob = everyPart(village)
+/** The village before anything is mended, half way, and with every one of the 60 in, and the villages': a map has to work in all three. */
 const half = village.parts.slice(0, 30).map(({ id }) => id)
+const mended = saveWith({ fitted: fitted(...everyJob.map(({ id }) => id)), open: everywhere, hasTicket: true, place: 'works-3', printers: printers(24), day: 60 })
 const moments: Record<string, Save> = {
   'on the first morning': saveWith(),
   'half way': saveWith({ fitted: fitted(...half), open: ['home', 'street', 'harbour', 'allotments'], hasTicket: true, place: 'garage', printers: printers(4), day: 20 }),
-  'with everything mended': saveWith({ fitted: fitted(...village.parts.map(({ id }) => id)), open: everywhere, hasTicket: true, place: 'works-3', printers: printers(24), day: 60 }),
+  'with everything mended': mended,
 }
+/** The village plans: none begun, and then every one of them with pegs in, half built and done. */
+const built: Record<string, Save> = {
+  'with none of the village plans begun': mended,
+  'with pegs in for all twelve of the plans': { ...mended, plans: allPlans('pegs') },
+  'with all twelve of the plans half built': { ...mended, plans: allPlans('half') },
+  'with all twelve of the plans done': { ...mended, plans: allPlans('done') },
+}
+const allDone = built['with all twelve of the plans done']!
 const everyRoom = Object.values(rooms)
 const show = (room: Room, tile: Tile) => `${room.id} ${tile.x},${tile.y}`
 const around = (tile: Tile) => (['up', 'down', 'left', 'right'] as const).map(way => ahead(tile, way))
@@ -34,7 +44,7 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
     expect(new Set(things.map(({ id }) => id)).size).toBe(things.length)
   })
 
-  it.each(Object.entries(moments))('lets you reach everything on it %s', (_, save) => {
+  it.each(Object.entries({ ...moments, ...built }))('lets you reach everything on it %s', (_, save) => {
     // 1. Set up: just inside, by whichever way in
     const canStand = reached(room, save)
     const canUse = (tile: Tile) => around(tile).some(canStand)
@@ -42,7 +52,7 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
     // 2. Do one thing: look for what you cannot get to
     const lost = [
       ...room.things.filter(thing => isThere(save, thing) && !thing.at.some(canUse)).map(({ id }) => id),
-      ...room.doors.filter(({ at }) => !at.some(canUse)).map(({ name }) => name),
+      ...doorsOf(room, save).filter(({ at }) => !at.some(canUse)).map(({ name }) => name),
       ...Object.entries(room.spots).filter(([, { at }]) => !canUse(at)).map(([name]) => name),
     ]
 
@@ -50,9 +60,8 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
     expect(lost).toEqual([])
   })
 
-  it('lets you cross it from any way in to any other, once everything is mended', () => {
+  it.each(Object.entries(built))('lets you cross it from any way in to any other, %s', (_, save) => {
     // 1. Set up: the village at the end, and every way in here
-    const save = moments['with everything mended']!
     const ins = Object.entries(room.entrances)
 
     // 2. Do one thing: walk from the first to each of the others
@@ -64,11 +73,11 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
   })
 
   it('never has anybody, or you, walking in on top of a thing', () => {
-    // 1. Set up: everywhere a person or you can be put, in all three villages
+    // 1. Set up: everywhere a person or you can be put, at every stage
     const places = [...Object.values(room.entrances), ...Object.values(room.spots)]
 
     // 2. Do one thing: look for one that is taken
-    const taken = Object.values(moments).flatMap(save => places.filter(({ at }) => !isFree(room, save, at, [])).map(({ at }) => show(room, at)))
+    const taken = Object.values({ ...moments, ...built }).flatMap(save => places.filter(({ at }) => !isFree(room, save, at, [])).map(({ at }) => show(room, at)))
 
     // 3. Check: none is
     expect(taken).toEqual([])
@@ -92,8 +101,8 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
     // 1. Set up: everywhere you come in
     const ins = Object.values(room.entrances)
 
-    // 2. Do one thing: find any that stand in a doorway, or face one
-    const inTheWay = ins.filter(({ at, facing }) => doorOn(room, at) || doorOn(room, ahead(at, facing)))
+    // 2. Do one thing: find any that stand in a doorway, or face one, with every way there will ever be
+    const inTheWay = ins.filter(({ at, facing }) => doorOn(room, allDone, at) || doorOn(room, allDone, ahead(at, facing)))
 
     // 3. Check: there are none
     expect(inTheWay).toEqual([])
@@ -101,16 +110,17 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
 })
 
 describe('the village as a whole', () => {
-  it('has each of the 60 broken things in one room, in the place the village says', () => {
-    // 1. Set up: every broken thing on every map
-    const found = everyRoom.flatMap(room => room.things.flatMap(({ use }) => use.kind === 'part' ? [[use.part, room.area] as const] : []))
+  it('has every broken thing in one room, in the place its job says', () => {
+    // 1. Set up: every broken thing on every map, less what side quests add (`quest-places.spec.ts`)
+    const jobs = everyJob.filter(({ comesFrom }) => !comesFrom)
+    const found = everyRoom.flatMap(room => room.things.flatMap(({ use }) => use.kind === 'part' && jobs.some(({ id }) => id === use.part) ? [[use.part, room.area] as const] : []))
 
     // 2. Do one thing: put them in the order of the pegboard
-    const areas = village.parts.map(({ id }) => found.filter(([part]) => part === id).map(([, area]) => area))
+    const areas = jobs.map(({ id }) => found.filter(([part]) => part === id).map(([, area]) => area))
 
     // 3. Check: each is there once, where it should be. The lighthouse door has its handle on the harbour side.
-    expect(areas).toEqual(village.parts.map(({ id, area }) => [id === 'lighthouse-door-handle' ? 'harbour' : area]))
-    expect(found).toHaveLength(60)
+    expect(areas).toEqual(jobs.map(({ id, area }) => [id === 'lighthouse-door-handle' ? 'harbour' : area]))
+    expect(found).toHaveLength(60 + afterwards.length + villages.flatMap(partsOf).length)
   })
 
   it('leaves room for whoever asked to come and watch it go in', () => {
@@ -183,9 +193,9 @@ describe('the village as a whole', () => {
       counts.add(all.size)
     }
 
-    // 3. Check: nobody shares a spot, and everybody is somewhere, except Ines before there is a train
+    // 3. Check: nobody shares a spot, and everybody is somewhere, except Ines before there is a train, and whoever lives down the line before the railcar goes there
     expect([...clashes]).toEqual([])
-    expect([...counts].sort()).toEqual([18, 20])
+    expect([...counts].sort()).toEqual([18, 20 + villages.flatMap(({ people }) => people).length])
   })
 })
 

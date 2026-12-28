@@ -1,9 +1,10 @@
 import type { RoomId, Save, Tile } from '@ld/little-fixing-core'
 import type { Place } from '@/world/places/types'
-import { rooms, TILE, village } from '@ld/little-fixing-core'
-import { describe, expect, it } from 'vitest'
+import { isFree, rooms, TILE, village } from '@ld/little-fixing-core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { places } from '@/world/places'
+import { standInCanvas } from './canvas'
 
 const start = newGame(1).save
 const done: Save = { ...start, day: 60, fitted: Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])) }
@@ -36,6 +37,38 @@ describe('something tall in the middle of a room', () => {
   })
 })
 
+describe('what is too solid to be seen through', () => {
+  beforeEach(() => standInCanvas())
+  afterEach(() => void vi.restoreAllMocks())
+
+  it.each([
+    ['tea-room', 'teapot'],
+    ['much-rattling', 'lamp-post'],
+  ] as const)('never has anybody standing with their face behind it: in the %s, the %s', (room, name) => {
+    // 1. Set up: where it is drawn, broken and mended, and the face of somebody on every tile you can stand on
+    const thing = find(room, name)
+    const boxes = [start, done].map((save) => {
+      const now = thing.now!({ save, now: 0, isCalm: true, lamps: 1, you: { x: 0, y: 0 } })!
+      const { width, height } = typeof thing.looks === 'function' ? thing.looks(now) : thing.looks[now]!()
+      const bottom = thing.feet + (thing.at?.({ save, now: 0, isCalm: true, lamps: 1, you: { x: 0, y: 0 } }).y ?? 0)
+      return { left: thing.x, right: thing.x + width, top: bottom - height, bottom }
+    })
+    const { width: across, height: down } = rooms[room]
+    const open = Array.from({ length: across * down }, (_, index) => ({ x: index % across, y: Math.floor(index / across) })).filter(tile => isFree(rooms[room], start, tile, []))
+    const isHidden = (tile: Tile) => feetOn(tile) < thing.feet && boxes.some(({ left, right, top, bottom }) => {
+      const [face, chin] = [feetOn(tile) - 24, feetOn(tile) - 12]
+      return Math.min(right, tile.x * TILE + 13) - Math.max(left, tile.x * TILE + 3) > 5 && Math.min(bottom, chin) - Math.max(top, face) > 4
+    })
+
+    // 2. Do one thing: look for a tile where it would cover the face of whoever stood there
+    const hidden = open.filter(isHidden)
+
+    // 3. Check: there is none
+    expect(open.length).toBeGreaterThan(50)
+    expect(hidden).toEqual([])
+  })
+})
+
 describe('the ring under the lens', () => {
   it('lies flat, so whoever stands beside it stands in front of it', () => {
     // 1. Set up: where Ida stands to watch you, and the same on the other side
@@ -54,15 +87,16 @@ describe('the ring under the lens', () => {
 
 describe('a seat', () => {
   it('is a place somebody can really be, and high enough to be worth having', () => {
-    // 1. Set up: every seat in the village
-    const seats = (Object.entries(places) as [RoomId, Place][]).flatMap(([room, place]) => Object.entries(place.seats ?? {}).map(([spot, height]) => ({ room, spot, height })))
+    // 1. Set up: every seat in the village, on the first day and with everything mended. A height can go by the save
+    const seats = [start, done].flatMap(save => (Object.entries(places) as [RoomId, Place][]).flatMap(([room, place]) =>
+      Object.entries(place.seats ?? {}).map(([spot, height]) => ({ room, spot, height: typeof height === 'number' ? height : height(save) }))))
 
     // 2. Do one thing: look for each of them on the map
     const lost = seats.filter(({ room, spot }) => !rooms[room].spots[spot])
 
     // 3. Check: all there, with Ines and Mrs Lall in the café among them, and nobody up in the air
     expect(lost).toEqual([])
-    expect(seats.filter(({ room }) => room === 'cafe').map(({ spot }) => spot)).toEqual(['writing', 'table'])
+    expect(seats.filter(({ room }) => room === 'cafe').map(({ spot }) => spot)).toEqual(['writing', 'table', 'writing', 'table'])
     expect(seats.filter(({ height }) => height <= 0 || height >= TILE)).toEqual([])
   })
 })

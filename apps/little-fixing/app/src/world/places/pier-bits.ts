@@ -7,7 +7,8 @@ import { paintBench, paintBin, paintSignpost, paintStreetLamp, paintTramStop } f
 import { paintDeckchairs, paintEndBench, paintFishGap, paintLicence, paintPedalo, paintPhotoBoard, paintPost, paintStool, paintStrength, paintString, paintStringLit, paintTub } from '../art/pier/bits'
 import { DECK, END, LAMPS, LOOPS, STRINGS } from '../art/pier/layout'
 import { paintRock } from '../art/pier/stall'
-import { seeThrough, still, through } from './harbour-helpers'
+import { seeThrough, through } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns } from './types'
 
 /** The railings, the lamps, the strings of bulbs, and what is put down in between. */

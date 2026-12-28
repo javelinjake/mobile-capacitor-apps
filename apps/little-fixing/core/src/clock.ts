@@ -1,3 +1,7 @@
+import type { Month } from './rules/calendar'
+import type { Daylight } from './rules/types'
+import { rules } from './rules/village'
+
 /** The village clock as words, and the colour of the light at that time. */
 
 /** 487 is "8:07am". Past midnight carries on: 1,470 is "12:30am". */
@@ -17,23 +21,37 @@ export interface Light {
   shadows: number
 }
 
-const BANDS: { from: number, light: Light }[] = [
-  { from: 7 * 60, light: { colour: [255, 241, 220], lamps: 0, shadows: 1 } },
-  { from: 10 * 60, light: { colour: [255, 255, 255], lamps: 0, shadows: 1 } },
-  { from: 16 * 60, light: { colour: [255, 208, 160], lamps: 0, shadows: 2 } },
-  { from: 19 * 60, light: { colour: [226, 160, 178], lamps: 1, shadows: 1 } },
-  { from: 21 * 60, light: { colour: [120, 126, 196], lamps: 1, shadows: 1 } },
-]
+/** What each stretch of the day looks like. When it comes round is by the month, in `rules.daylight`. */
+const GOLD: Light = { colour: [255, 241, 220], lamps: 0, shadows: 1 }
+const PLAIN: Light = { colour: [255, 255, 255], lamps: 0, shadows: 1 }
+const ORANGE: Light = { colour: [255, 208, 160], lamps: 0, shadows: 2 }
+const ROSE: Light = { colour: [226, 160, 178], lamps: 1, shadows: 1 }
+const BLUE: Light = { colour: [120, 126, 196], lamps: 1, shadows: 1 }
 
 /** Village minutes one light takes to turn into the next. */
 export const LIGHT_CHANGES_OVER = 20
 
-/** The light at a time of day: gold, plain, orange, rose, then blue. Each one arrives gently. */
-export function lightAt(minute: number): Light {
-  const index = BANDS.findLastIndex(band => minute >= band.from)
-  const now = BANDS[Math.max(0, index)]!
-  const before = BANDS[index - 1]
-  const share = Math.min(1, (minute - now.from) / LIGHT_CHANGES_OVER)
+/** How far a change of light that began at `from` has got, from 0 to 1. */
+const howFar = (minute: number, from: number) => Math.max(0, Math.min(1, (minute - from) / LIGHT_CHANGES_OVER))
+
+function stretchesIn({ firstLight, goldUntil, orangeFrom, roseFrom, blueFrom }: Daylight): { from: number, light: Light }[] {
+  return [
+    ...(firstLight ? [{ from: 0, light: BLUE }] : []),
+    { from: firstLight ?? 0, light: GOLD },
+    { from: goldUntil, light: PLAIN },
+    { from: orangeFrom, light: ORANGE },
+    { from: roseFrom, light: ROSE },
+    { from: blueFrom, light: BLUE },
+  ]
+}
+
+/** The light at a time of day in a month: gold, plain, orange, rose, then blue, and blue again before it is up. Each one arrives gently. */
+export function lightAt(minute: number, month: Month): Light {
+  const stretches = stretchesIn(rules.daylight[month])
+  const index = stretches.findLastIndex(({ from }) => minute >= from)
+  const now = stretches[Math.max(0, index)]!
+  const before = stretches[index - 1]
+  const share = howFar(minute, now.from)
   if (!before || share >= 1)
     return now.light
   const mix = (from: number, to: number) => from + (to - from) * share
@@ -42,4 +60,12 @@ export function lightAt(minute: number): Light {
     lamps: mix(before.light.lamps, now.light.lamps),
     shadows: mix(before.light.shadows, now.light.shadows),
   }
+}
+
+/** How far the sky has turned to orange, to rose and to night, each from 0 to 1. For a picture that lays one sky over another, in step with the light. */
+export function skyAt(minute: number, month: Month): { orange: number, rose: number, night: number } {
+  const { firstLight, orangeFrom, roseFrom, blueFrom } = rules.daylight[month]
+  // What is left of last night, before the sun is up.
+  const stillDark = firstLight ? 1 - howFar(minute, firstLight) : 0
+  return { orange: howFar(minute, orangeFrom), rose: howFar(minute, roseFrom), night: Math.max(stillDark, howFar(minute, blueFrom)) }
 }

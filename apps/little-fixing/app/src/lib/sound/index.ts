@@ -2,6 +2,7 @@ import type { AreaId, RoomId, Who } from '@ld/little-fixing-core'
 import type { Piece } from './jukebox'
 import type { Mixer, Scene, Settings } from './mixer'
 import type { Ground, SmallSound } from './small'
+import type { Sky } from './weather'
 import { createAudioManager, synthBuffer } from '@ld/game'
 import { createMixer } from './mixer'
 import { DRAWINGS, drawSmall, footstep } from './small'
@@ -12,6 +13,9 @@ export { ENDING_SECONDS } from './ending'
 export type SoundName = SmallSound | Exclude<Piece, 'ending'>
 
 const PIECES: readonly string[] = ['music-box', 'organ', 'organ-broken'] satisfies Piece[]
+
+/** What the game was first drawn in, for anybody who does not say. */
+const FAIR: Sky = { month: 'May', weather: 'dry' }
 
 /** An iPhone's word for a call, or another app, having taken the speaker. */
 const INTERRUPTED = 'interrupted'
@@ -48,6 +52,7 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
     const effects = createAudioManager({ sfx: Object.fromEntries(Object.keys(DRAWINGS).map(name => [name, name])), music: {} }, {
       context,
       loadBuffer: async (to, name) => synthBuffer(to, drawSmall(name)),
+      oneOfEach: true,
     })
     phone = { context, effects, mixer: tryTo(() => createMixer(context, roll)) }
     void drawAhead(effects)
@@ -95,11 +100,12 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
       if (isWanted() && open())
         settle()
     },
-    /** Where you are. The tune is the area's, and the sea and the rain are the room's. */
-    setPlace(room: RoomId, area: AreaId) {
-      if (scene.where?.room === room && scene.where.area === area)
+    /** Where you are, and under what sky. The tune is the area's, or the band's while it is playing there, and the sea and the roof are the room's. */
+    setPlace(room: RoomId, area: AreaId, sky: Sky = FAIR, isBandOn = false) {
+      const { where } = scene
+      if (where?.room === room && where.area === area && where.sky.month === sky.month && where.sky.weather === sky.weather && where.isBandOn === isBandOn)
         return
-      scene.where = { room, area }
+      scene.where = { room, area, sky, isBandOn }
       update()
     },
     /** How near you are to a running printer, from 0 (none, or out of earshot) to 1. Safe to call every frame. */
@@ -108,6 +114,13 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
         return
       scene.hum = { level, isNearlyDone }
       update()
+    },
+    /**
+     * Plastic going down on a bed: how thick the line is against one that is right, or null when none is going down. Safe to
+     * call every frame.
+     */
+    layLine(gap: number | null) {
+      phone?.mixer?.layLine(scene.settings.hasSound ? gap : null)
     },
     play(name: SoundName) {
       if (PIECES.includes(name))
@@ -131,6 +144,8 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
     },
     setSettings(settings: Partial<Settings>) {
       scene.settings = { ...scene.settings, ...settings }
+      // Whatever is half way through goes quiet as well, and not only what would have come next.
+      phone?.effects.setSfxEnabled(scene.settings.hasSound)
       update()
       settle()
     },

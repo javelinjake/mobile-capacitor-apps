@@ -1,7 +1,7 @@
 import type { Page } from '@ld/little-fixing-core'
 
-/** Every page there is: the village's own, and the ones about the phone. The last one opened is the one you see. */
-export type AppPage = Page | { kind: 'title' } | { kind: 'settings' } | { kind: 'controls' } | { kind: 'shells' }
+/** Every page there is: the village's own, the ones about the phone, the back of the notebook, and one only a test build has. The last one opened is the one you see. */
+export type AppPage = Page | { kind: 'title' } | { kind: 'settings' } | { kind: 'controls' } | { kind: 'shells' } | { kind: 'finds' } | { kind: 'playtest' }
 
 export function createPages() {
   let open: AppPage[] = []
@@ -17,12 +17,15 @@ export function createPages() {
       open = open.slice(0, -1)
       return true
     },
-    /** B, or Android's Back. The ending is not for backing out of either: nobody gets a second look at it. */
+    /** B, or Android's Back. The ending is not for backing out of either, nor is the end of a village: nobody gets a second look. */
     back(): boolean {
-      return open.at(-1)?.kind !== 'ending' && this.close()
+      const top = open.at(-1)?.kind
+      return top !== 'ending' && top !== 'finale' && this.close()
     },
     clear() {
       open = []
     },
   }
 }
+
+export type Pages = ReturnType<typeof createPages>

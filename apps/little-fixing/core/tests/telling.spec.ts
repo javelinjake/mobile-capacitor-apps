@@ -1,9 +1,15 @@
+import type { Who } from '../src/rules/types'
+import type { Scene } from '../src/story/types'
 import { describe, expect, it } from 'vitest'
 import { printJob, ticketBought } from '../src/play/doing'
 import { playScene, sceneIn, starOf, whoCarries } from '../src/play/scenes'
 import { firstTime, wake } from '../src/play/waking'
 import { sleep } from '../src/rules/day'
+import { allHeard } from '../src/rules/house'
+import { fit, pickUp } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
+import { scenes } from '../src/story/scenes'
+import { onTheStairs } from '../src/story/stairs'
 import * as told from '../src/story/told'
 import { everywhere, fitted, saveWith } from './save-with'
 
@@ -29,12 +35,34 @@ describe('a scene', () => {
       saveWith({ carrying, fitted: pieces === 0 ? {} : { 'lens-gear': { day: 1, plastic: 'Nylon', pieces } } }))
 
     // 2. Do one thing: see who has the other end each time, and with your arms empty
-    const who = trips.map(whoCarries)
+    const who = trips.flatMap(whoCarries)
 
     // 3. Check: eight people, and nobody when there is nothing to carry
     expect(new Set(who).size).toBe(8)
-    expect(who).not.toContain(null)
-    expect(whoCarries(saveWith())).toBeNull()
+    expect(who).toHaveLength(8)
+    expect(whoCarries(saveWith())).toEqual([])
+  })
+
+  it('has everybody on the stairs say their line when the pieces go up in pairs', () => {
+    // 1. Set up: the harbour side of the lighthouse door, a backpack, and eight pieces on the shelf
+    const isNew = ({ id }: Scene) => id.startsWith('carry-')
+    let save = saveWith({ asked: ['lens-gear'], canCarry: 4, shelf: Array.from({ length: 8 }, () => ({ part: 'lens-gear', plastic: 'Nylon' as const })), seen: scenes.filter(scene => !isNew(scene)).map(({ id }) => id) })
+    const [trips, said]: [Who[][], string[]] = [[], []]
+
+    // 2. Do one thing: go up with two at a time, hearing whoever has something to say at the bottom, until there are none left
+    while (save.shelf.length > 0) {
+      save = pickUp(pickUp(save, 'lens-gear'), 'lens-gear')
+      trips.push(whoCarries(save))
+      for (let scene = sceneIn(village, save, 'lighthouse'); scene; scene = sceneIn(village, save, 'lighthouse')) {
+        said.push(...scene.says.map(({ words }) => words))
+        save = playScene(village, save, scene).save
+      }
+      save = fit(village, fit(village, save, 'lens-gear', 0), 'lens-gear', 0)
+    }
+
+    // 3. Check: four trips, with two people on each, and all eight lines in order
+    expect(trips).toEqual([['Bex', 'Len'], ['Pat', 'Olwen'], ['Arthur', 'Wren'], ['Noor', 'Ida']])
+    expect(said).toEqual(onTheStairs.map(([, words]) => words))
   })
 })
 
@@ -45,7 +73,7 @@ describe('waking up', () => {
       day: 6,
       minute: 21 * 60,
       open: ['home', 'street'],
-      seen: ['first-morning'],
+      seen: ['first-morning', ...allHeard(village)],
       fitted: { ...fitted('gate-handle'), 'printer-feet': { day: 6, plastic: 'TPU', pieces: 1 } },
       asked: ['radio-knob'],
       measured: ['radio-knob'],
@@ -66,7 +94,7 @@ describe('waking up', () => {
       day: 9,
       minute: 21 * 60,
       open: everywhere,
-      seen: ['first-morning'],
+      seen: ['first-morning', ...allHeard(village)],
       fitted: { ...fitted('gate-handle'), 'reel-handle': today, 'lantern-clips': today },
       asked: ['radio-knob'],
       measured: ['radio-knob'],
@@ -84,9 +112,35 @@ describe('waking up', () => {
     expect([bed!.length, standing!.length]).toEqual([3, 3])
   })
 
+  it('is never more than three boxes, whatever else is going on in the house, in the post and down the line', () => {
+    // 1. Set up: every evening of a year with a parcel on its way, a print in the printer, a noise in the house nobody has heard, something about to crack, Fitz and the night boat, and none, one or two repairs that change things
+    const repairs = [[], ['reel-handle'], ['cat-flap-hinge', 'lantern-clips']]
+    const evenings = Array.from({ length: 84 }, (_, index) => index + 40).flatMap(day => repairs.map(today => saveWith({
+      day,
+      minute: 21 * 60,
+      open: everywhere,
+      hasTicket: true,
+      seen: ['first-morning', 'railcar-out'],
+      rewards: ['maize', 'night-boats', 'lane-stall'],
+      fitted: { ...fitted('gate-handle', 'printer-feet', 'ticket-machine-gear', 'stall-pegs'), ...Object.fromEntries(today.map(id => [id, { day, plastic: 'PETG' as const, pieces: 1 }])) },
+      cracks: day % 2 === 0 ? [{ part: 'gate-handle', day: day + 1, since: day - 3 }] : [],
+      asked: ['radio-knob'],
+      measured: ['radio-knob'],
+      stock: { 'cable-clips': 4 },
+      deliveries: [{ id: 'van-1', day: day + 1, spools: { PLA: 1 } }],
+      printers: [{ id: 'printer-1', kind: 'small', job: { part: 'radio-knob', plastic: 'PETG', left: 30, takes: 60 } }],
+    })))
+
+    // 2. Do one thing: wake up after each of them, in every way there is to have got to sleep
+    const boxes = evenings.flatMap(evening => (['slept', 'slept-in', 'nodded-off', 'nodded-off-sitting', 'nodded-off-riding'] as const).map(night => wake(village, evening, sleep(village, evening), night).says.length))
+
+    // 3. Check: something every morning, some of them full, and none of them more than that
+    expect([Math.min(...boxes) > 0, Math.max(...boxes)]).toEqual([true, 3])
+  })
+
   it('says it differently when you nodded off where you stood', () => {
-    // 1. Set up: a quiet night
-    const evening = saveWith({ day: 6, seen: ['first-morning'], fitted: fitted('gate-handle') })
+    // 1. Set up: a quiet night, and a dry morning after it
+    const evening = saveWith({ seed: 3, day: 6, minute: 21 * 60, seen: ['first-morning', ...allHeard(village)], fitted: fitted('gate-handle') })
     const morning = sleep(village, evening)
 
     // 2. Do one thing: wake up after each kind of night

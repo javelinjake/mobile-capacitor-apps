@@ -1,7 +1,9 @@
 import type { Save } from '../rules/types'
 import type { Room, Thing, Use } from './types'
 import { isFriday } from '../rules/calendar'
-import { isRedBoatOut } from '../story/when'
+import { beesAreIn, isPlanted, isRedBoatOut } from '../story/when'
+import { allYear, rather } from './saying'
+import { look } from './things'
 import { tiles } from './types'
 import { cat, parts, tram } from './uses'
 import { ways } from './ways'
@@ -12,7 +14,7 @@ import { ways } from './ways'
  * and the lighthouse is at the end of it.
  */
 
-const MARKET_OPENS = 16 * 60
+export const MARKET_OPENS = 16 * 60
 
 /** The night market: Fridays from four, once there are lanterns to hold it under. */
 export function isMarketOn(save: Save): boolean {
@@ -22,10 +24,9 @@ export function isMarketOn(save: Save): boolean {
 const broken = parts('hatch-catch', 'net-floats', 'fog-bell-pad', 'crane-switch', 'fender-plugs', 'tide-clock-hand', 'lantern-clips', 'salt-shaker-lid', 'queue-post-tops', 'big-wheel-gear', 'lighthouse-door-handle', 'reel-handle')
 
 /** Something to look at. */
-const look = (label: string, ...says: string[]): Use => ({ kind: 'look', label, says })
 
 const market: Thing[] = [
-  { id: 'honey', at: tiles(19, 20, 3, 2), tap: tiles(19, 19, 3), use: look('Look at the honey', 'Joyce’s honey, by the jar. There’s a bee on the till, keeping an eye on things.') },
+  { id: 'honey', at: tiles(19, 20, 3, 2), tap: tiles(19, 19, 3), use: allYear(look('Look at the honey', 'Joyce’s honey, by the jar. There’s a bee on the till, keeping an eye on things.'), rather(beesAreIn, 'Joyce’s honey, by the jar. The label says the staff are on their holidays.')) },
   { id: 'jumpers', at: tiles(26, 20, 3, 2), tap: tiles(26, 19, 3), use: look('Look at the jumpers', '“Knitted in the dark.” That isn’t the style. That’s just when.') },
   { id: 'soup', at: tiles(30, 20, 3, 2), tap: tiles(30, 19, 3), use: look('Look at the soup', 'Mags’s soup, by the mug. It’s very good. Nobody asks where it’s been.') },
   { id: 'odds', at: tiles(34, 20, 3, 2), tap: tiles(34, 19, 3), use: look('Look at the odds and ends', 'Things that were nearly thrown away. You’ve mended two of them. You don’t say so.') },
@@ -113,7 +114,7 @@ export const harbour: Room = {
     },
     { id: 'pots', at: tiles(1, 19, 2), use: look('Look at the lobster pots', 'Lobster pots. Vacant. Somebody’s given one of them a sweep.') },
     { id: 'anchor', at: tiles(23, 20, 2, 2), tap: tiles(23, 19, 2), use: look('Look at the anchor', 'The anchor off the old ferry. The plaque says “DO NOT LIFT”. So people have tried.') },
-    { id: 'green-boat', at: tiles(25, 12, 4), tap: tiles(25, 10, 4, 2), use: look('Look at the green boat', 'A green boat called “Nearly”. It’s been nearly ready since the spring.') },
+    { id: 'green-boat', at: tiles(25, 12, 4), tap: tiles(25, 10, 4, 2), use: look('Look at the green boat', 'A green boat called “Nearly”. It’s been nearly ready since last spring.') },
     { id: 'lifebelt', at: tiles(30, 17), tap: tiles(30, 16), use: look('Look at the lifebelt', 'A lifebelt. The book says it’s been borrowed twice, both times by the same duck.') },
     {
       id: 'seat',
@@ -127,11 +128,13 @@ export const harbour: Room = {
     },
     { id: 'small-bag', at: tiles(9, 26, 2), use: look('Look at the bicycle', 'A bicycle, with a very small bag tied on. There’s a train timetable in it. It’s been read a lot.') },
     { id: 'old-buoy', at: tiles(25, 26, 2), use: look('Look at the buoy', 'A buoy, retired. It bobbed for thirty years. It’s having a lie down.') },
-    { id: 'flower-boat', at: tiles(37, 26, 3), use: look('Look at the flowers', 'A rowing boat full of geraniums. It sank twice. It’s been no trouble since.') },
+    { id: 'flower-boat', at: tiles(37, 26, 3), use: allYear(look('Look at the flowers', 'A rowing boat full of geraniums. It sank twice. It’s been no trouble since.'), rather(isPlanted('geraniums', 'bare'), 'A rowing boat. The geraniums are indoors till April. It sank twice. It’s been no trouble since.')) },
     ...market,
   ],
   doors: [
     { at: tiles(-1, 23, 1, 4), tap: tiles(0, 23, 1, 4), name: 'The high street', to: { room: 'street', entrance: 'from-harbour' } },
+    // Down between the trees on the other side of the road. The beach comes round this far.
+    { at: tiles(30, 27, 2), tap: tiles(30, 28, 2, 2), name: 'The beach', to: { room: 'tideline', entrance: 'from-harbour' } },
     { at: tiles(41, 18, 2), tap: tiles(41, 16, 2, 2), name: 'The pier', to: { room: 'pier', entrance: 'from-harbour' }, shut: ways.pier },
     { at: tiles(6, 7), tap: tiles(6, 6), name: 'Dov’s chandlery', to: { room: 'chandlery', entrance: 'from-harbour' } },
     { at: tiles(37, 11), tap: tiles(37, 10), name: 'The lighthouse', to: { room: 'lighthouse', entrance: 'from-harbour' }, shut: save => save.open.includes('lighthouse') ? null : { says: ['The lighthouse door. No handle, no light.'] } },
@@ -141,6 +144,7 @@ export const harbour: Room = {
     'from-pier': { at: { x: 41, y: 19 }, facing: 'down' },
     'from-chandlery': { at: { x: 6, y: 8 }, facing: 'down' },
     'from-lighthouse': { at: { x: 37, y: 12 }, facing: 'down' },
+    'from-beach': { at: { x: 30, y: 26 }, facing: 'up' },
     'off-the-tram': { at: { x: 12, y: 20 }, facing: 'up' },
   },
   spots: {
@@ -200,6 +204,7 @@ export const chandlery: Room = {
     { id: 'sheet', at: tiles(9, 6, 3, 2), tap: tiles(9, 5, 3), use: look('Look under the sheet', 'Something big, with a sheet over it. The sheet’s got a price on. The price is for the sheet.') },
     { id: 'stuffed', at: tiles(7, 8, 2), use: look('Look at the glass case', 'Something stuffed. The label’s been changed four times. At the moment it says “Badger?”') },
     { id: 'cat', at: tiles(3, 6), use: cat.cat! },
+    { id: 'sorting-tubs', at: tiles(0, 5, 3), use: { kind: 'sorting' } },
   ],
   doors: [{ at: tiles(5, 9), name: 'The harbour', to: { room: 'harbour', entrance: 'from-chandlery' } }],
   entrances: { 'from-harbour': { at: { x: 5, y: 8 }, facing: 'up' } },

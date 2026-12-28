@@ -1,5 +1,6 @@
 import type { Room } from './types'
-import { look } from './saying'
+import { weatherIs } from '../story/when'
+import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 import { cat, parts } from './uses'
 
@@ -38,7 +39,10 @@ export const cafe: Room = {
       id: 'window-seat',
       at: [...tiles(3, 0, 2), ...tiles(0, 0, 2)],
       tap: tiles(0, -4, 5, 4),
-      use: look('Look at the window seat', 'The window seat. It’s in the sun all afternoon. The cushion’s hardly been sat on.', { 'washing-machine-foot': { nextDay: 'The window seat. There’s a dent in the cushion about the size of a night shift.' } }),
+      use: allYear(
+        look('Look at the window seat', 'The window seat. It’s in the sun all afternoon. The cushion’s hardly been sat on.', { 'washing-machine-foot': { nextDay: 'The window seat. There’s a dent in the cushion about the size of a night shift.' } }),
+        rather(weatherIs('rain', 'fog', 'snow'), 'The window seat. It’s the best place there is to watch it do that. The cushion’s hardly been sat on.'),
+      ),
     },
     {
       id: 'tea-table',

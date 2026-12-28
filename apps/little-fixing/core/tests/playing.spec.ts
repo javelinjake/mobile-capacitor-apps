@@ -12,7 +12,7 @@ import { asksToday } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
 import { isUnsigned, partWords } from '../src/story/parts'
 import * as told from '../src/story/told'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, printers, saveWith } from './save-with'
 
 const thing = (room: RoomId, id: string): Target => ({ thing: rooms[room].things.find(candidate => candidate.id === id)! })
 const gate = thing('garden', thingOf('gate-handle'))
@@ -148,31 +148,63 @@ describe('what A does', () => {
   })
 })
 
+describe('a printer that is busy', () => {
+  const job = { part: 'gate-handle', plastic: 'PETG' as const, left: 20, takes: 40 }
+
+  it('opens its page, to show how far it has got', () => {
+    // 1. Set up: a gate handle half way up, on the printer in your bedroom
+    const save = saveWith({ printers: [{ ...printers(1)[0]!, job }] })
+
+    // 2. Do one thing: press A at it
+    const { says, then, save: after } = press(village, save, thing('bedroom', 'printer-0'), 0)
+
+    // 3. Check: the page, with nobody saying anything first, and nothing is changed by looking
+    expect(then).toEqual({ kind: 'printer', printer: 'printer-1' })
+    expect(says).toEqual([])
+    expect(after).toBe(save)
+  })
+
+  it('does the same at the workbench the travelling one is plugged into, and says so at any other', () => {
+    // 1. Set up: the travelling printer, busy at the harbour
+    const save = saveWith({ open: everywhere, printers: [...printers(1), { id: 'bag', kind: 'travelling', job: { ...job, bench: 'harbour' } }] })
+    const benches = Object.values(rooms).flatMap(({ things }) => things.filter(({ use }) => use.kind === 'bench'))
+
+    // 2. Do one thing: press A at every workbench there is
+    const opened = benches.map(bench => ({ bench: bench.use, outcome: press(village, save, { thing: bench }, 0) }))
+
+    // 3. Check: one page, at the right one, and a few words at the others
+    const pages = opened.filter(({ outcome }) => outcome.then)
+    expect(pages.map(({ outcome }) => outcome.then)).toEqual([{ kind: 'printer', printer: 'bag', bench: 'harbour' }])
+    expect(opened.filter(({ outcome }) => !outcome.then).every(({ outcome }) => outcome.says === told.benchElsewhere)).toBe(true)
+    expect(opened.length).toBeGreaterThan(1)
+  })
+})
+
 describe('the lens gear', () => {
   const pieces = saveWith({
     asked: ['lens-gear'],
     measured: ['lens-gear'],
     canCarry: 4,
-    carrying: [{ part: 'lens-gear', plastic: 'Nylon' }],
-    shelf: [{ part: 'lens-gear', plastic: 'Nylon' }, { part: 'plant-pots', plastic: 'ASA', for: 'order-1' }],
+    carrying: [{ part: 'lens-gear', plastic: 'Nylon' }, { part: 'lens-gear', plastic: 'Nylon' }],
+    shelf: [{ part: 'lens-gear', plastic: 'Nylon' }, { part: 'plant-pots', plastic: 'ASA', for: 'box-1' }],
   })
 
-  it('leaves the printers and the shelf working while you hold a piece and the next one waits', () => {
-    // 1. Set up: a piece in your arms, another on the shelf, an order to box, and an idle printer
+  it('leaves the printers and the shelf working while you hold two pieces and the next one waits', () => {
+    // 1. Set up: two pieces in your backpack, another on the shelf, a box to tape up, and an idle printer
     const printer = thing('bedroom', 'printer-0')
     const shelf = thing('bedroom', 'shelf')
 
     // 2. Do one thing: press A at each
     const [atPrinter, atShelf] = [printer, shelf].map(target => press(village, pieces, target, 0))
 
-    // 3. Check: the printer opens, the order is boxed, and nobody says your hands are full
-    expect([labelFor(village, pieces, printer), labelFor(village, pieces, shelf)]).toEqual(['Use the printer', 'Box up the orders'])
+    // 3. Check: the printer opens, the box is taped up, and nobody says your hands are full
+    expect([labelFor(village, pieces, printer), labelFor(village, pieces, shelf)]).toEqual(['Use the printer', 'Tape up the boxes'])
     expect(atPrinter!.then).toEqual({ kind: 'printer', printer: 'printer-1' })
-    expect(atShelf!.save.carrying).toHaveLength(2)
+    expect(atShelf!.save.carrying).toHaveLength(3)
   })
 
   it('says your hands are full when a piece is all there is on the shelf', () => {
-    // 1. Set up: the same, without the order
+    // 1. Set up: the same, without the box
     const save = { ...pieces, shelf: pieces.shelf.slice(0, 1) }
 
     // 2. Do one thing: press A at the shelf
@@ -211,10 +243,10 @@ describe('talking to somebody', () => {
     const label = labelFor(village, save, person('Len'))
     const { save: after } = press(village, save, person('Len'), 0)
 
-    // 3. Check: given and paid for, and the pegboard still says the day you first mended it
+    // 3. Check: given and paid for, and the pegboard still says the day you first mended it, on a brass hook now
     expect(label).toBe('Give Len the knob')
     expect([after.cash - save.cash, after.carrying, after.asked]).toEqual([sells, [], []])
-    expect(after.fitted['radio-knob']).toEqual(everything['radio-knob'])
+    expect(after.fitted['radio-knob']).toEqual({ ...everything['radio-knob'], isNeat: true })
   })
 })
 
@@ -254,9 +286,9 @@ describe('what to do next', () => {
   })
 
   it('sends you to a note, and keeps quiet about who wrote it', () => {
-    // 1. Set up: everything the knob waits for is done, and nobody has met Ida
+    // 1. Set up: everything the knob waits for is done, and everything down the line, and nobody has met Ida
     const done = village.parts.filter(({ area }) => ['home', 'street', 'harbour', 'allotments', 'pier', 'station'].includes(area)).map(({ id }) => id)
-    const save = saveWith({ day: 40, place: 'shop', hasTicket: true, open: everywhere.slice(0, 7), fitted: fitted(...done, 'works-door-crank', 'pattern-drawer-pulls', 'canteen-urn-tap', 'belt-roller', 'skylight-catch'), seen: ['first-morning'] })
+    const save = saveWith({ day: 40, place: 'shop', hasTicket: true, open: everywhere.slice(0, 7), fitted: fitted(...done, 'works-door-crank', 'pattern-drawer-pulls', 'canteen-urn-tap', 'belt-roller', 'skylight-catch', ...downTheLine), seen: ['first-morning'] })
     const couldAsk = asksToday(village, save).map(({ id }) => id)
 
     // 2. Do one thing: ask what is next, and where Ida is
@@ -268,16 +300,16 @@ describe('what to do next', () => {
     expect(whereIs(village, save, 'Ida')).toBeNull()
   })
 
-  it('says something kind when nobody needs anything', () => {
+  it('says what you are saving up for when nobody needs anything, and leads to bed', () => {
     // 1. Set up: day two, too soon for Bex to ask again, and then past bedtime
     const quiet = saveWith({ day: 2, open: ['home'], fitted: fitted('gate-handle'), lastFitted: { Bex: 1 } })
 
     // 2. Do one thing: ask in the morning, and at 9 at night
     const [morning, night] = [quiet, { ...quiet, minute: 21 * 60 }].map(save => guide(village, save))
 
-    // 3. Check: never a blank line, and bed only at night
-    expect(morning!.words).not.toBe('')
-    expect(morning!.to).toBeNull()
-    expect(night).toEqual({ words: 'Bed, whenever you like', to: { room: 'bedroom', thing: 'bed' } })
+    // 3. Check: what the wait is for, and bed both times, because there is nowhere else to go round to
+    const bed = { room: 'bedroom', thing: 'bed' }
+    expect(morning).toEqual({ words: 'Saving up for the garage, £120', to: bed })
+    expect(night).toEqual({ words: 'Bed, whenever you like', to: bed })
   })
 })

@@ -1,0 +1,43 @@
+{
+  "ideaAfter": 2,
+  "ideaAnyway": 21,
+  "mostSpools": 2,
+  "writesAfter": { "first": [2, 4], "next": [9, 12], "later": [20, 26] },
+  "keeps": 2,
+  "places": {
+    "ferry": { "at": [44, 50], "costs": 1100, "wants": "ASA", "gift": "far-ferry" },
+    "mountain-hut": { "at": [78, 42], "costs": 1700, "wants": "TPU", "gift": "far-goat" },
+    "bakery": { "at": [60, 25], "costs": 1000, "wants": "PLA" },
+    "night-buses": { "at": [66, 31], "costs": 1000, "wants": "TPU" },
+    "olive-press": { "at": [84, 57], "costs": 1600, "wants": "PETG" },
+    "library-van": { "at": [53, 32], "costs": 1000, "wants": "PLA" },
+    "weather-station": { "at": [38, 8], "costs": 1800, "wants": "ASA" },
+    "puppet-theatre": { "at": [90, 33], "costs": 1600, "wants": "Nylon", "gift": "far-wolf" },
+    "lock": { "at": [64, 38], "costs": 1000, "wants": "PETG" },
+    "sheep-station": { "at": [112, 65], "costs": 2200, "wants": "Nylon", "gift": "far-sheep" },
+    "village-hall": { "at": [59, 32], "costs": 1000, "wants": "PLA" },
+    "tea-garden": { "at": [106, 48], "costs": 2000, "wants": "PETG" },
+    "signal-box": { "at": [55, 19], "costs": 1100, "wants": "Nylon" },
+    "observatory": { "at": [14, 60], "costs": 2100, "wants": "PLA" },
+    "fish-market": { "at": [78, 10], "costs": 1500, "wants": "PETG" },
+    "cheese-cave": { "at": [70, 51], "costs": 1500, "wants": "PLA", "gift": "far-cheese" },
+    "bell-tower": { "at": [49, 39], "costs": 1000, "wants": "TPU" },
+    "hotel": { "at": [68, 22], "costs": 1200, "wants": "PLA" },
+    "desert-post": { "at": [88, 67], "costs": 2000, "wants": "ASA" },
+    "lighthouse": { "at": [44, 18], "costs": 1300, "wants": "Nylon", "gift": "far-lighthouse" },
+    "school": { "at": [36, 28], "costs": 1300, "wants": "PLA", "gift": "far-horse" },
+    "botanic-garden": { "at": [30, 42], "costs": 1500, "wants": "PETG" },
+    "ice-rink": { "at": [61, 14], "costs": 1200, "wants": "TPU" },
+    "balloon-field": { "at": [48, 27], "costs": 1100, "wants": "Nylon", "gift": "far-balloon" }
+  },
+  "gifts": [
+    { "id": "far-ferry", "name": "The smallest ferry", "plastic": "ASA" },
+    { "id": "far-goat", "name": "The goat, in rubber", "plastic": "TPU" },
+    { "id": "far-wolf", "name": "The nice wolf", "plastic": "Nylon" },
+    { "id": "far-sheep", "name": "Sheep four hundred and one", "plastic": "Nylon" },
+    { "id": "far-cheese", "name": "Cheese that won’t go off", "plastic": "PLA" },
+    { "id": "far-lighthouse", "name": "Stub Point, very small", "plastic": "Nylon" },
+    { "id": "far-horse", "name": "A horse, probably", "plastic": "PLA" },
+    { "id": "far-balloon", "name": "A balloon that stays put", "plastic": "Nylon" }
+  ]
+}

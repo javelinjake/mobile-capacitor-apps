@@ -18,12 +18,12 @@ export const joining: Scene[] = [
     when: helps('Bex'),
     says: [
       bex('You can’t be in here and out there. I’ve watched you try.'),
-      bex('I’ll do the till. I’ve had an apron in my bag since Tuesday.'),
-      tell('Bex minds the shop now, and keeps what’s selling on the printers while you’re out.'),
+      bex('I’ll do the till. I’ve had an apron in my bag all week.'),
+      tell('Bex minds the shop now, and puts your next plate on when a printer’s done.'),
     ],
   },
   {
-    // The first evening there are enough printers to need looking after. The eighth can be the first one in the works.
+    // The first evening there are enough printers to need looking after. The fifth is the first one in the works.
     id: 'dev-joins',
     rooms: ['shop', 'works'],
     with: 'Dev',
@@ -32,7 +32,7 @@ export const joining: Scene[] = [
     says: [
       dev('I saw all your lights on from the bus stop. I stood there for a bit. It looked warm.'),
       dev('I could put the next ones on, nights. I’d only be somewhere else, awake.'),
-      tell('Dev keeps what’s selling on the printers overnight from now on.'),
+      tell('Dev puts your next plates on overnight from now on. Lay them out, and they’ll wait.'),
     ],
   },
   {
@@ -45,7 +45,7 @@ export const joining: Scene[] = [
       marta('I’ve seen how you tape a box. I’m not saying anything. I’m just going to do it for you.'),
       marta('I got a child into a snowsuit every day for four winters. I can wrap anything.'),
       // Not a word about who carries them: with the belt in, Tomasz does.
-      tell('Marta boxes up the orders from now on.'),
+      tell('Marta tapes up the boxes from now on.'),
     ],
   },
   {

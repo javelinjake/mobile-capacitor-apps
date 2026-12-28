@@ -1,13 +1,16 @@
 import type { Who } from '@ld/little-fixing-core'
 import type { LoopName, PlaceSound } from '@/lib/sound/places'
+import { bonfireGame } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ENDING } from '@/lib/sound/ending'
 import { drawHum, humNotes, humRate } from '@/lib/sound/hum'
+import { drawPurr, drawScrape, lineSound } from '@/lib/sound/line-player'
 import { LEVELS } from '@/lib/sound/mixer'
 import { toHertz } from '@/lib/sound/notes'
 import { mouthOf, mumble, mumbleSeconds, VOICES } from '@/lib/sound/people'
 import { drawGull, GULLS, LOOPS, soundOf } from '@/lib/sound/places'
 import { drawClick, DRAWINGS, drawSmall, footstep, GROUNDS } from '@/lib/sound/small'
+import { rightSound } from '@/lib/sound/small-beach'
 import { TUNES } from '@/lib/sound/tunes'
 import { decibels, loudestOf, peakOf, RATE, record, recordLoop, recordTune } from './sound-studio'
 
@@ -63,8 +66,46 @@ describe('a small sound', () => {
     expect(peakOf(samples.slice(-20))).toBeLessThan(0.004)
   })
 
+  it('is never much louder than the click, going by how loud it seems and not only its highest point', () => {
+    // 1. Set up: every one there is
+    const names = Object.keys(DRAWINGS)
+
+    // 2. Do one thing: measure the loudest twentieth of a second in each against the click's
+    const over = names.map(name => ({ name, over: decibels(loudestOf(drawSmall(name)), loudestOf(click)) }))
+
+    // 3. Check: three decibels at the most, which is about as small a difference as anybody notices
+    expect(over.filter(({ over }) => over > 3)).toEqual([])
+  })
+
+  it('leaves room for all seven fireworks, however quickly you light them', () => {
+    // 1. Set up: one of each going off, as loud as they are played, because a second of the same takes over from the first
+    const kinds = bonfireGame.KINDS.map(kind => drawSmall(`bonfire-${kind}`))
+
+    // 2. Do one thing: light them a tenth of a second apart, up to more than half a second
+    const peaks = [0.1, 0.2, 0.3, 0.4, 0.6].map((apart) => {
+      const all = new Float32Array(10 * RATE)
+      kinds.forEach((samples, place) => samples.forEach((sample, index) => all[Math.floor(place * apart * RATE) + index]! += sample * EFFECTS))
+      return peakOf(all)
+    })
+
+    // 3. Check: the speaker is never asked for more than it has
+    expect(Math.max(...peaks)).toBeLessThan(1)
+  })
+
+  it('goes up a note for each bit in the right tub, all the way to ten', () => {
+    // 1. Set up: what each of ten right ones sounds like, on its way down a tub
+    const played = Array.from({ length: 10 }, (_, index) => drawSmall(rightSound(index + 1)))
+
+    // 2. Do one thing: count how often each one goes from under to over, once the knock has gone
+    const wobbles = played.map(samples => samples.slice(Math.floor(samples.length * 0.75)).filter((sample, index, all) => index > 0 && all[index - 1]! < 0 && sample >= 0).length)
+
+    // 3. Check: more every time
+    expect(wobbles).toEqual([...wobbles].sort((first, second) => first - second))
+    expect(new Set(wobbles).size).toBe(10)
+  })
+
   it('is barely there when it is a step, and different on every ground', () => {
-    // 1. Set up: both feet on all four grounds
+    // 1. Set up: both feet on every ground there is
     const steps = GROUNDS.flatMap(ground => [0, 1].map(foot => drawSmall(footstep(ground, foot))))
 
     // 2. Do one thing: hold each against the click
@@ -72,20 +113,20 @@ describe('a small sound', () => {
 
     // 3. Check: at least 18 decibels less, and no two the same
     expect(Math.max(...under)).toBeLessThan(-18)
-    expect(new Set(steps.map(step => step.join())).size).toBe(8)
+    expect(new Set(steps.map(step => step.join())).size).toBe(GROUNDS.length * 2)
   })
 })
 
 describe('a voice', () => {
   it('has a pitch nobody else has', () => {
-    // 1. Set up: all twenty people
+    // 1. Set up: everybody, at home and down the line
     const keys = EVERYBODY.map(who => VOICES[who].key)
 
     // 2. Do one thing: put them in order
     const inOrder = keys.toSorted((one, other) => one - other)
 
-    // 3. Check: twenty of them, at least half a step apart, and the child is the highest
-    expect(inOrder).toHaveLength(20)
+    // 3. Check: one each, at least half a step apart, and the youngest is the highest
+    expect(new Set(inOrder).size).toBe(EVERYBODY.length)
     expect(inOrder.every((key, index) => index === 0 || key - inOrder[index - 1]! >= 1)).toBe(true)
     expect(inOrder.at(-1)).toBe(VOICES.Wren.key)
   })
@@ -167,7 +208,7 @@ describe('a place', () => {
     expect(decibels(loudestOf(samples) * LEVELS.place, loudestOf(click) * EFFECTS)).toBeLessThan(-15)
   })
 
-  it('has bees at the allotments, rain on the station roof, and the sea under the pier', () => {
+  it('has bees at the allotments, a draught at the station, and the sea under the pier', () => {
     // 1. Set up: what each of the three is told to play
     const loopsIn = ({ loops }: PlaceSound) => Object.keys(loops)
 
@@ -176,7 +217,8 @@ describe('a place', () => {
 
     // 3. Check: the right noises, and no gulls among the bees
     expect(allotments).toContain('bees')
-    expect(station).toContain('rain')
+    // It used to rain there always. Now it rains when it is raining: see `sound-weather.spec.ts`.
+    expect(station).toContain('wind')
     expect(pier).toEqual(expect.arrayContaining(['sea', 'planks']))
     expect(soundOf('allotments', 'allotments').gulls).toBeUndefined()
   })
@@ -227,6 +269,36 @@ describe('the printer’s hum', () => {
 
     // 3. Check: much the same as any other moment
     expect(jump).toBeLessThan(3)
+  })
+})
+
+describe('the first layer going down', () => {
+  it('purrs when it is right, scrapes when it is squashed, and goes thin and low in the air', () => {
+    // 1. Set up: a line that is right, one squashed nearly flat, and one three times as high as it should be
+    // 2. Do one thing: work out what each sounds like
+    const [right, flat, loose] = [1, 0.1, 3].map(lineSound)
+
+    // 3. Check: each is different, in the way it says
+    expect(right).toEqual({ rate: 1, purr: 1, scrape: 0 })
+    expect(flat!.scrape).toBeGreaterThan(0.5)
+    expect(flat!.rate).toBeGreaterThan(1.3)
+    expect(loose!.scrape).toBe(0)
+    expect(loose!.rate).toBeLessThan(0.8)
+    expect(loose!.purr).toBeLessThan(0.5)
+  })
+
+  it('goes round without a tick, and stays under the click', () => {
+    // 1. Set up: both halves of it, as loud as they are played
+    const both = [drawPurr(), drawScrape()].map(samples => samples.map(sample => sample * LEVELS.line))
+
+    // 2. Do one thing: measure where each goes round, and how loud it gets
+    const measures = both.map(samples => ({ jump: tick(samples), peak: peakOf(samples) }))
+
+    // 3. Check: no seam, and never the loudest thing there is
+    for (const { jump, peak } of measures) {
+      expect(jump).toBeLessThan(4)
+      expect(peak).toBeLessThan(peakOf(click))
+    }
   })
 })
 

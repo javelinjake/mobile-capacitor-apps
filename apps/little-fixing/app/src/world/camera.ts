@@ -37,3 +37,25 @@ export function slide(from: number, to: number, seconds: number): number {
   const next = to + (from - to) * Math.exp(-seconds / SLIDE)
   return Math.abs(next - to) < 0.5 ? to : next
 }
+
+/** How many times a second the picture jumps when a place shakes: enough to feel, and not enough to spill anything. */
+const SHAKES = 9
+
+/** Down a pixel and back again while something very big goes over, and nothing at all the rest of the time. */
+export function shakeAt(now: number, isShaking: boolean): number {
+  return isShaking ? Math.floor(now * SHAKES) % 2 : 0
+}
+
+/** Seconds to look over at something, and to look back again. */
+const GLANCE = 0.9
+
+/** How much of the picture is about something other than you, from 0 to 1: nearer to all of it while there is something to watch, and then back. */
+export function glance(share: number, isWatching: boolean, seconds: number): number {
+  return Math.max(0, Math.min(1, share + (isWatching ? seconds : -seconds) / GLANCE))
+}
+
+/** The middle of the picture, this much of the way from you to what you are watching. Slow to leave and slow to arrive. */
+export function lookingFrom(you: { x: number, y: number }, there: { x: number, y: number }, share: number): { x: number, y: number } {
+  const eased = share * share * (3 - 2 * share)
+  return { x: Math.round(you.x + (there.x - you.x) * eased), y: Math.round(you.y + (there.y - you.y) * eased) }
+}

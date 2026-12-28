@@ -1,20 +1,13 @@
-import { village } from '@ld/little-fixing-core'
+import type { Session } from '@/game/session'
+import { everyPart, find, partWords, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { benchFor, jawAt, readingAt } from '@/features/measuring/bench'
 import { isDrawn, thingFor } from '@/features/measuring/things'
 import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { FingerEvent } from '../finger'
 import { openPage } from '../page'
-
-/** The test page has no pointer events of its own: a mouse event that also says which finger it is. */
-class FingerEvent extends MouseEvent {
-  readonly pointerId: number
-  constructor(type: string, options: PointerEventInit = {}) {
-    super(type, options)
-    this.pointerId = options.pointerId ?? 0
-  }
-}
 
 beforeEach(() => {
   vi.stubGlobal('PointerEvent', FingerEvent)
@@ -43,8 +36,8 @@ const thumb = (x: number, pointerId = 1) => ({ clientX: x, clientY: 300, pointer
 /** Slides it as far as it goes, away from the end it starts at. */
 const slideAllTheWay = () => fireEvent.change(slider(), { target: { value: slider().value === '0' ? '100' : '0' } })
 
-const withSizes = village.parts.filter(({ sizes }) => sizes.length > 0)
-const everySize = village.parts.flatMap(({ id, sizes }) => sizes.map(size => ({ id, size })))
+const withSizes = everyPart(village).filter(({ sizes }) => sizes.length > 0)
+const everySize = everyPart(village).flatMap(({ id, sizes }) => sizes.map(size => ({ id, size })))
 
 describe('sliding the callipers', () => {
   it('stops when both jaws touch, however far the thumb goes', () => {
@@ -254,6 +247,52 @@ describe('writing it down', () => {
     // 3. Check: back in the village, with the lever still to measure
     expect(session.getShown().page).toBeNull()
     expect(session.getShown().save.measured).toEqual([])
+  })
+})
+
+describe('from the last size to how much room to leave', () => {
+  const slidesIn = (seen: string[]) => openPage({ kind: 'measure', part: 'hatch-catch' }, { save: { asked: ['hatch-catch'], seen } })
+  const lastSize = () => {
+    for (const _size of find(village, 'hatch-catch').sizes) {
+      slideAllTheWay()
+      writeDown()
+    }
+    act(() => vi.advanceTimersByTime(1000))
+  }
+  /** One press of A, for the one thing there is to hear. */
+  const hearIt = (session: Session) => act(() => {
+    session.pressA()
+  })
+
+  it('says what you made of the thing, and goes straight on, on the same mat, once you have met it', () => {
+    // 1. Set up: the hatch catch, which slides on, and somebody who has done this before
+    const { session, shown } = slidesIn(['taught-fit'])
+
+    // 2. Do one thing: write down the last of its sizes, and wait a moment
+    lastSize()
+    const said = shown().line?.words
+    hearIt(session)
+
+    // 3. Check: one line about the thing itself and nothing else, and the page is there with the same shape as the one before
+    expect(said).toBe(partWords['hatch-catch']!.measured)
+    expect(shown().line).toBeNull()
+    expect(shown().page).toEqual({ kind: 'bench', part: 'hatch-catch', skill: 'fit' })
+    expect(screen.getByRole('dialog', { name: 'Room for the catch' }).className).toContain('lf-matted')
+  })
+
+  it('is finished with once that is settled, and nobody has a word to add', () => {
+    // 1. Set up: at the page for how much room, straight from measuring, on the one that is lit
+    const { session, shown } = slidesIn(['taught-fit'])
+    lastSize()
+    hearIt(session)
+
+    // 2. Do one thing: take it as it is
+    fireEvent.click(screen.getByRole('button', { name: 'That’ll do' }))
+
+    // 3. Check: it is measured, the room is written down with it, and the thing itself was talked about before, not after
+    expect(shown().save.measured).toEqual(['hatch-catch'])
+    expect(shown().save.settled['hatch-catch']).toEqual({ fit: 'neat' })
+    expect([shown().line, shown().page]).toEqual([null, null])
   })
 })
 

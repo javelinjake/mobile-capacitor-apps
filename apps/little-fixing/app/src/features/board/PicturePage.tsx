@@ -19,8 +19,8 @@ export function PicturePage({ title, over, beside, isSpoken = false, picture, na
   picture: ReactNode
   /** Said just above the buttons: why the main one is no use at the moment. */
   note?: string | null
-  /** Which picture, for its own sizes in `board.css`. */
-  name: 'pegs' | 'bedroom' | 'stall'
+  /** Which picture, for its own sizes in `board.css` and `sorting.css`. */
+  name: 'pegs' | 'bedroom' | 'stall' | 'finds'
   style: CSSProperties
   onClose: () => void
   children: ReactNode

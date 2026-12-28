@@ -18,7 +18,7 @@ export interface PageProps<Kind extends PageKind = PageKind> {
   /** Where the page goes. Hand it to `Panel`. */
   style: CSSProperties
   /** Everything a page can do to the game. */
-  play: Pick<Session, 'act' | 'begin' | 'closePage' | 'open' | 'follow' | 'goToBed' | 'catchTram' | 'stall'>
+  play: Pick<Session, 'act' | 'begin' | 'closePage' | 'open' | 'follow' | 'goToBed' | 'catchTram' | 'catchRailcar' | 'stall'>
 }
 
 /**

@@ -5,12 +5,17 @@
     position: sticky;
     top: -0.875rem;
     z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+    /* Each as wide as its word needs, and a share of what is left. On the narrowest phone that is the only way they all fit. */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
     margin-inline: -0.875rem;
     padding: 0.5rem 0.875rem;
     background-color: var(--color-base-100);
+  }
+  .lf-tabs > .lf-choice {
+    flex: 1 1 auto;
+    padding-inline: 0.125rem;
   }
   @container page (max-height: 380px) {
     .lf-tabs {
@@ -36,7 +41,7 @@
     }
   }
 
-  /* One person, or one order. */
+  /* One person, or one box. */
   .lf-row {
     display: grid;
     grid-template-columns: 3.5rem minmax(0, 1fr);
@@ -135,6 +140,9 @@
   }
   .lf-map-name[data-side="middle"] {
     left: var(--lf-map-middle);
+    /* It has both halves to spread into. Held to one, "and the sandbank" would take a third line and sit on the pier. */
+    width: max-content;
+    max-width: none;
     transform: translateX(-50%);
   }
   .lf-map-name[data-shut] {
@@ -156,6 +164,10 @@
     inset: -0.25rem;
     border-radius: 0.625rem;
     cursor: pointer;
+  }
+  /* The name on a strip of the line, up out of the way of the village on it. */
+  .lf-map-strip {
+    top: 0.375rem;
   }
   .lf-map-small {
     display: block;
@@ -180,6 +192,16 @@
     justify-content: center;
     padding-block: 0.25rem;
     padding-left: 2.25rem;
+  }
+  /* With three villages to go to, all of them have to show on a small phone. Where you are takes one line. */
+  .lf-stop[data-tight] {
+    min-height: 2.25rem;
+    padding-block: 0.125rem;
+  }
+  .lf-stop[data-tight][data-here] {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
   }
   .lf-stop::before {
     position: absolute;

@@ -6,17 +6,8 @@ import { useFingers } from '@/features/buttons/fingers'
 import { Pair } from '@/features/buttons/Pair'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
-
-/** The test page has no pointer events of its own: a mouse event that also says which finger it is. */
-class FingerEvent extends MouseEvent {
-  readonly pointerId: number
-  readonly isPrimary: boolean
-  constructor(type: string, options: PointerEventInit = {}) {
-    super(type, options)
-    this.pointerId = options.pointerId ?? 0
-    this.isPrimary = options.isPrimary ?? true
-  }
-}
+import { haptics } from '@/lib/feedback'
+import { FingerEvent } from './finger-event'
 
 /** The pad drawn on a page 162 points across, with its top left at 100, 100. */
 beforeEach(() => {
@@ -142,6 +133,21 @@ describe('walking with a thumb', () => {
     expect(held.at(-1)).toBe('left')
   })
 
+  it('makes no tick for a thumb that rests in the middle of the arrows, nor when it sets off from there', () => {
+    // 1. Set up: a phone that counts its ticks
+    const tick = vi.spyOn(haptics, 'tick').mockImplementation(() => {})
+    const { held } = pad('arrows', true)
+
+    // 2. Do one thing: come down between the four arrows, and slide out on to the left one
+    const middle = screen.getByTestId('middle')
+    fireEvent.pointerDown(middle, thumb(181, 181))
+    fireEvent.pointerMove(middle, thumb(120, 181))
+
+    // 3. Check: walking left, and no tick
+    expect(held.at(-1)).toBe('left')
+    expect(tick).not.toHaveBeenCalled()
+  })
+
   it('lets go when the pad is taken away under your thumb', () => {
     // 1. Set up: walking up
     const { held, unmount } = pad('arrows')
@@ -228,6 +234,24 @@ describe('a second thumb', () => {
 
     // 3. Check: nothing was pressed
     expect(onPrint).not.toHaveBeenCalled()
+  })
+
+  it('can press a button straight after dragging something, when the browser makes no click, and never presses it twice', () => {
+    // 1. Set up: the same page, and a finger that has just dragged something across it
+    const { onPrint } = pageWithTwoThumbs()
+    const print = screen.getByRole('button', { name: 'Print it' })
+    const page = screen.getByRole('main')
+    fireEvent.pointerDown(page, { ...thumb(40, 40), isPrimary: true })
+    fireEvent.pointerUp(page, { ...thumb(90, 60), isPrimary: true })
+
+    // 2. Do one thing: tap the button, with nothing from the browser, and then have its click come after all
+    fireEvent.pointerDown(print, { ...thumb(150, 150), isPrimary: true })
+    fireEvent.pointerUp(print, { ...thumb(150, 150), isPrimary: true })
+    const byItself = onPrint.mock.calls.length
+    fireEvent.click(print, { detail: 1 })
+
+    // 3. Check: pressed at once, and only once
+    expect([byItself, onPrint.mock.calls.length]).toEqual([1, 1])
   })
 
   it('never lets the click of one tap press a second thing', () => {

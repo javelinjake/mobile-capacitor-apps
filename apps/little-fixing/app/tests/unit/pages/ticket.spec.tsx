@@ -11,7 +11,7 @@ vi.mock('@/lib/counts', async original => ({ ...await original<typeof import('@/
 
 beforeEach(() => {
   store.ticketOffice.mockReturnValue('store')
-  store.loadPrice.mockResolvedValue({ kind: 'for-sale', option: 'ticket', price: '£5.99' } satisfies TicketPrice)
+  store.loadPrice.mockResolvedValue({ kind: 'for-sale', option: 'ticket', price: '£3.99' } satisfies TicketPrice)
 })
 afterEach(() => {
   cleanup()
@@ -36,6 +36,17 @@ function takeKeyboardOff(off: HTMLButtonElement) {
 const status = () => screen.getByRole('status').textContent
 
 describe('the ticket', () => {
+  it('says it is one price, once, and covers every new chapter as well', async () => {
+    // 1. Set up: Len holding it out, on a Thursday evening in June
+    // 2. Do one thing: read the page
+    await openTicket()
+
+    // 3. Check: what it opens, what it costs you after today, and when it is
+    screen.getByText('It opens the harbour and everywhere past it, and every new chapter we add. One price, once.')
+    screen.getByText('No adverts, and nothing else to buy. The high street stays free.')
+    screen.getByText('Thu, June, 7:40pm')
+  })
+
   it('waits for the store’s own price before it can be bought', async () => {
     // 1. Set up: a store that takes its time
     let answer: (price: TicketPrice) => void = () => {}
@@ -58,7 +69,7 @@ describe('the ticket', () => {
     const { shown } = await openTicket()
 
     // 2. Do one thing: buy it
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
 
     // 3. Check: the right thing was bought, it is yours, and the page is out of the way while you are told about the tram
     expect(store.buyTicket).toHaveBeenCalledWith('ticket')
@@ -74,12 +85,12 @@ describe('the ticket', () => {
     const { shown } = await openTicket()
 
     // 2. Do one thing: press buy, and back out
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
 
     // 3. Check: the page as it was, with nothing said, nothing bought, and buying still there
     expect(status()).toBe('')
     expect(shown().save.hasTicket).toBe(false)
-    expect(button('Buy the ticket, £5.99').disabled).toBe(false)
+    expect(button('Buy the ticket, £3.99').disabled).toBe(false)
   })
 
   it('waits for a grown-up when the store has to ask one', async () => {
@@ -88,12 +99,12 @@ describe('the ticket', () => {
     const { shown } = await openTicket()
 
     // 2. Do one thing: press buy
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
 
     // 3. Check: it says what it is waiting for and how to carry on, and does not ask them twice
     expect(status()).toBe('Waiting for a grown-up’s yes, or the bank’s. Then press “I have one”.')
     expect(shown().save.hasTicket).toBe(false)
-    expect(button('Buy the ticket, £5.99').disabled).toBe(true)
+    expect(button('Buy the ticket, £3.99').disabled).toBe(true)
     expect(button('I have one').disabled).toBe(false)
   })
 
@@ -106,25 +117,25 @@ describe('the ticket', () => {
     const { shown } = await openTicket()
 
     // 2. Do one thing: press buy
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
 
     // 3. Check: one plain line, no ticket, and you can try again
     expect(status()).toBe(words)
     expect(shown().save.hasTicket).toBe(false)
-    expect(button('Buy the ticket, £5.99').disabled).toBe(false)
+    expect(button('Buy the ticket, £3.99').disabled).toBe(false)
   })
 
   it.each([
-    ['cancelled', 'the button you pressed', () => button('Buy the ticket, £5.99')],
+    ['cancelled', 'the button you pressed', () => button('Buy the ticket, £3.99')],
     ['pending', 'the page, because that button is still off', () => screen.getByRole('dialog')],
   ])('puts a keyboard back where it was when buying is %s: %s', async (result, _, place) => {
     // 1. Set up: Enter pressed on the button, which is off while the store thinks. A browser takes the keyboard off it
     let answer: (result: string) => void = () => {}
     store.buyTicket.mockReturnValue(new Promise<string>(resolve => void (answer = resolve)))
     await openTicket()
-    const buy = button('Buy the ticket, £5.99')
+    const buy = button('Buy the ticket, £3.99')
     buy.focus()
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
     takeKeyboardOff(buy)
     const whileThinking = document.activeElement
 
@@ -147,7 +158,7 @@ describe('the ticket', () => {
 
     // 2. Do one thing: another player buys one
     await openTicket()
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
 
     // 3. Check: only the second is a sale, and it says no more than how long they had played
     expect(found).toEqual([])
@@ -160,7 +171,7 @@ describe('the ticket', () => {
     const { shown } = await openTicket()
 
     // 2. Do one thing: press buy
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
 
     // 3. Check: you have it, you are told, and nothing was counted as sold
     expect(shown().save.hasTicket).toBe(true)
@@ -179,7 +190,7 @@ describe('the ticket', () => {
 
     // 3. Check: it said why, and now there is a price
     expect(before).toBe('No connection, so no price. Try again when there is one.')
-    expect(button('Buy the ticket, £5.99').disabled).toBe(false)
+    expect(button('Buy the ticket, £3.99').disabled).toBe(false)
   })
 
   it('comes back when you bought it before', async () => {
@@ -228,7 +239,7 @@ describe('the ticket', () => {
     let answer: (result: string) => void = () => {}
     store.buyTicket.mockReturnValue(new Promise(resolve => void (answer = resolve)))
     const { session, shown } = await openTicket()
-    await press('Buy the ticket, £5.99')
+    await press('Buy the ticket, £3.99')
     act(() => {
       session.closePage()
       session.open({ kind: 'notebook' })

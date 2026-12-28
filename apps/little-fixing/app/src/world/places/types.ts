@@ -1,6 +1,7 @@
-import type { Light, Save, Tile } from '@ld/little-fixing-core'
+import type { CocoaLeft, Light, Save, Tile } from '@ld/little-fixing-core'
 import type { Glow } from '../art/light'
 import type { Area } from '../camera'
+import type { Sight } from '@/game/crossing'
 
 /** What a picture can look at to decide how it looks, sixty times a second. Keep what you do with it cheap. */
 export interface Moment {
@@ -13,6 +14,14 @@ export interface Moment {
   lamps: number
   /** The tile you are on. */
   you: Tile
+  /** How far the ferry at Nether Creak is from where it is tied up, in art pixels. Left out, it is tied up. */
+  ferry?: { x: number, y: number }
+  /** What is going by on the pond there while you are on it. */
+  sight?: Sight | null
+  /** How far over Great Wobbling is, from -1 for left to 1 for right, while it is on its way there. Left out, it has got there. */
+  lean?: number
+  /** Where its cable car is, in art pixels from the dock, how far that is tipped, from -1 to 1, and what is left in the cup on its rail, when there is one. Left out, it is at the dock. */
+  car?: { x: number, y: number, tilt: number, cocoa?: CocoaLeft }
 }
 
 /** Something that stands on the ground: you can be in front of it or behind it. Positions are in art pixels, with the map's first tile at 0, 0. */
@@ -30,6 +39,8 @@ export interface Sprite {
   now?: (moment: Moment) => string | null
   /** The part it shows, broken and mended. It squashes, and dust flies, as the part goes in. */
   part?: string
+  /** Where what is wrong with it is drawn, when the middle of it is behind something else. */
+  mark?: { x: number, y: number }
   /** Not the broken thing itself, but what goes when it does: its light, its steam, its tune. It breaks again if this part cracks. */
   breaksWith?: string
   /**
@@ -57,14 +68,16 @@ export interface Place {
   /** The way out is along the bottom, so it has to clear the words there when the phone is sideways. */
   hasWayOutBelow?: boolean
   sprites: Sprite[]
-  /** Spots of the map that are a seat with something in front of it: how much higher whoever is there is drawn, in art pixels. */
-  seats?: Record<string, number>
+  /** Spots of the map that are a seat with something in front of it: how much higher whoever is there is drawn, in art pixels. It can change with the save. */
+  seats?: Record<string, number | ((save: Save) => number)>
   /** Pools of lamplight, in the picture's own pixels. */
   glows: (Glow & { when?: (save: Save) => boolean, breaksWith?: string })[]
   /** Laid over the dark from the picture's top left: the glass of whatever is lit. */
   paintLit?: () => HTMLCanvasElement
   /** Its own light instead of the time of day's: a works with its lamps out. */
   light?: (save: Save, outside: Light) => Light
+  /** When all of it is shaking, by a pixel. Never with things calm. */
+  shakes?: (save: Save) => boolean
 }
 
 /** Takes turns between looks, `seconds` each. Still when things should be calm. */

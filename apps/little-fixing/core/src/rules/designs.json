@@ -1,0 +1,55 @@
+{
+  "designs": [
+    { "id": "toast-rack", "name": "Toast rack", "plastic": "PLA", "minutes": 95, "sells": 11, "block": [3, 2, 1] },
+    { "id": "little-lamp", "name": "Little lamp", "plastic": "PLA", "minutes": 150, "sells": 16, "block": [2, 2, 2] },
+    { "id": "dancing-bird", "name": "Dancing bird", "plastic": "PLA", "minutes": 120, "sells": 14, "block": [2, 2, 1] },
+    { "id": "walking-mouse", "name": "Walking mouse", "plastic": "PLA", "minutes": 80, "sells": 9, "block": [2, 1, 1] },
+    { "id": "egg-timer", "name": "Egg timer", "plastic": "PLA", "minutes": 105, "sells": 12, "block": [2, 2, 1] },
+    { "id": "tea-spoon", "name": "Tea spoon", "plastic": "PLA", "minutes": 45, "sells": 6, "block": [3, 1, 1] },
+    { "id": "tiny-tram", "name": "Tiny tram", "plastic": "PLA", "minutes": 140, "sells": 17, "block": [3, 1, 2] },
+    { "id": "biscuit-tin-lock", "name": "Biscuit tin lock", "plastic": "PETG", "minutes": 90, "sells": 13, "block": [2, 2, 1] },
+    { "id": "toy-boat", "name": "Toy boat", "plastic": "PLA", "minutes": 110, "sells": 13, "block": [3, 2, 1] },
+    { "id": "glasses-stand", "name": "Glasses stand", "plastic": "PLA", "minutes": 85, "sells": 10, "block": [2, 1, 2] },
+    { "id": "rubber-chicken", "name": "Rubber chicken", "plastic": "TPU", "minutes": 130, "sells": 15, "block": [4, 1, 1] },
+    { "id": "bee", "name": "Bee", "plastic": "PLA", "minutes": 60, "sells": 8, "block": [2, 2, 1] },
+    { "id": "lighthouse-night-light", "name": "Lighthouse night light", "plastic": "PLA", "minutes": 190, "sells": 21, "block": [2, 2, 3] },
+    { "id": "door-key-ring", "name": "Front door key ring", "plastic": "PLA", "minutes": 40, "sells": 6, "block": [2, 1, 1] },
+    { "id": "postcard-holder", "name": "Postcard holder", "plastic": "PLA", "minutes": 100, "sells": 12, "block": [3, 1, 2] },
+    { "id": "counting-frog", "name": "Counting frog", "plastic": "PLA", "minutes": 115, "sells": 14, "block": [2, 2, 2] },
+    { "id": "rocking-horse", "name": "Rocking horse", "plastic": "PLA", "minutes": 170, "sells": 19, "block": [3, 2, 2] },
+    { "id": "fold-up-boat", "name": "Fold-up boat", "plastic": "PLA", "minutes": 75, "sells": 10, "block": [3, 2, 1] },
+    { "id": "second-place-cup", "name": "Second place cup", "plastic": "PLA", "minutes": 125, "sells": 15, "block": [2, 2, 2] },
+    { "id": "giant-paper-clip", "name": "Giant paper clip", "plastic": "PETG", "minutes": 50, "sells": 7, "block": [4, 1, 1] }
+  ],
+  "presents": {
+    "wants": {
+      "Arthur": { "design": "toast-rack", "in": "wood" },
+      "Dev": { "design": "little-lamp", "in": "glow" },
+      "Mrs Lall": { "design": "dancing-bird", "in": "silk" },
+      "Wren": { "design": "walking-mouse" },
+      "Tomasz": { "design": "egg-timer" },
+      "Sunita": { "design": "tea-spoon", "in": "silk" },
+      "Len": { "design": "tiny-tram", "in": "wood" },
+      "Marta": { "design": "biscuit-tin-lock" },
+      "Mags": { "design": "toy-boat", "in": "beach" },
+      "Pat": { "design": "glasses-stand", "in": "silk" },
+      "Mr Cole": { "design": "rubber-chicken" },
+      "Joyce": { "design": "bee", "in": "silk" },
+      "Bex": { "design": "lighthouse-night-light", "in": "glow" },
+      "Ines": { "design": "door-key-ring", "in": "wood" },
+      "Ida": { "design": "postcard-holder", "in": "wood" },
+      "Dov": { "design": "counting-frog" },
+      "Olwen": { "design": "rocking-horse", "in": "wood" },
+      "Kit": { "design": "fold-up-boat", "in": "beach" },
+      "Fitz": { "design": "second-place-cup", "in": "silk" },
+      "Noor": { "design": "giant-paper-clip" }
+    },
+    "thanks": [
+      { "given": 5, "reward": "every-finish" },
+      { "given": 10, "reward": "bunting" },
+      { "given": 15, "reward": "thank-you-shelf" },
+      { "given": 20, "reward": "everybody" }
+    ],
+    "buntingBrings": 1
+  }
+}

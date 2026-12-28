@@ -55,3 +55,5 @@ export function createTalk(onOver: () => void) {
     },
   }
 }
+
+export type Talk = ReturnType<typeof createTalk>

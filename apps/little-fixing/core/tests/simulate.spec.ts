@@ -1,13 +1,18 @@
 import type { AreaId, Save } from '../src/rules/types'
-import type { Kind, Spot, Tiles, Walk } from '../src/simulate'
+import type { Kind, Spot, Summary, Tiles, Walk } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
 import { talkTo } from '../src/play/talk'
+import { monthOf, yearOf } from '../src/rules/calendar'
+import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { atTheEnd, balanceTable, BIKE_TILES_A_SECOND, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, median, placeOn, playThrough, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
-import { whoAsks } from '../src/simulate/errands'
-import { everywhere, fitted, saveWith } from './save-with'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GIVES_THINGS_AWAY, GOES_DOWN_THE_LINE, GOES_TO_THE_BEACH, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, storyParts, TAKES_THINGS_APART, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { orderAhead } from '../src/simulate/by-van'
+import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
+import { teaches } from '../src/story'
+import { gameOf, mayOf, summaryOf } from './games'
+import { downTheLine, everywhere, fitted, saveWith } from './save-with'
 
 const walk = roughWalks(village)
 const [everything, storyOnly, noTravelling, noWheels, nothing] = KINDS as [Kind, Kind, Kind, Kind, Kind]
@@ -107,13 +112,24 @@ describe('the five kinds of player', () => {
     const needed = storyParts(village)
 
     // 2. Do one thing: play that game
-    const { save, finished } = playThrough(village, walk, storyOnly, 1)
+    const { save, finished } = gameOf(storyOnly, 1)
 
     // 3. Check: the light comes back with those in, and nothing else but what somebody asks for before one of them
     const others = village.parts.filter(({ id }) => save.fitted[id] && !needed.has(id)).map(({ name }) => name)
     expect([needed.size, finished]).toEqual([23, true])
     expect([...needed].filter(id => !save.fitted[id])).toEqual([])
     expect(others).toEqual(ASKED_FIRST)
+  })
+
+  it('is never kept waiting for more than half an hour, in the villages where it used to be', () => {
+    // 1. Set up: the three villages out of a hundred where Noor was longest in asking for the lantern clips
+    const seeds = [70, 40, 51]
+
+    // 2. Do one thing: play each of them for the story and nothing else
+    const waits = seeds.map(seed => gameOf(storyOnly, seed).longestWait / 60)
+
+    // 3. Check: half an hour at the very most between one part and the next
+    expect(Math.max(...waits)).toBeLessThan(30)
   })
 
   it('are asked for the same thing as you are, when you talk to somebody', () => {
@@ -149,7 +165,7 @@ describe('the five kinds of player', () => {
     const kinds = [everything, noTravelling, noWheels, nothing]
 
     // 2. Do one thing: play one game of each
-    const gear = kinds.map(kind => playThrough(village, walk, kind, 1).save.gear.filter(id => id !== 'small-printer' && id !== 'large-printer').sort())
+    const gear = kinds.map(kind => gameOf(kind, 1).save.gear.filter(id => id !== 'small-printer' && id !== 'large-printer').sort())
 
     // 3. Check: each is missing just what it should be
     expect(gear).toEqual([['backpack', 'bike', 'travelling-printer'], ['backpack', 'bike'], ['backpack', 'travelling-printer'], []])
@@ -167,59 +183,219 @@ describe('the five kinds of player', () => {
     expect(other!.seconds).not.toBe(first!.seconds)
   })
 
-  it('hold every target in the spec, in 26 days and 2.9 hours or near it', () => {
+  it('hold every target, with everything mended in the first November and in 4.5 hours or near it', () => {
     // 1. Set up: somebody who does everything
     // 2. Do one thing: play four villages, and take the middle of them
-    const summary = simulate(village, walk, everything, 4)
+    const summary = summaryOf(everything, 4)
 
-    // 3. Check: all five targets, and both numbers within a tenth
+    // 3. Check: all seven targets, the month, and the hours within a tenth
     expect(targets(summary).filter(({ isHeld }) => !isHeld)).toEqual([])
-    expect(Math.abs(summary.days - 26)).toBeLessThanOrEqual(2.6)
-    expect(Math.abs(summary.hours - 2.9)).toBeLessThanOrEqual(0.29)
+    expect([monthOf(summary.days), yearOf(summary.days)]).toEqual(['November', 1])
+    expect(Math.abs(summary.hours - 4.5)).toBeLessThanOrEqual(0.45)
   })
 
-  it('hold every target for somebody who looks into everything too, and still take 20 days', () => {
-    // 1. Set up: somebody who waits to be asked, and somebody who never does
-    const kinds = [everything, LOOKS_INTO_EVERYTHING]
+  it('hold every target for somebody who looks into everything too, and who still cannot get ahead of the year', () => {
+    // 1. Set up: somebody who waits to be asked, and somebody who never does. Both of them go down the line
+    const kinds = [GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING]
 
     // 2. Do one thing: play three villages of each
-    const [asked, found] = kinds.map(kind => simulate(village, walk, kind, 3))
+    const [asked, found] = kinds.map(kind => summaryOf(kind, 3))
 
-    // 3. Check: all 60 parts, sooner, and all five targets, the 20 days included
+    // 3. Check: all 60 parts, the eight in the house and everything down the line, in less of their time, all seven targets, and each place in the same month as anybody
+    const months = (opened: Summary['opened']) => Object.values(opened).map(monthOf)
     expect(targets(found!).filter(({ isHeld }) => !isHeld)).toEqual([])
-    expect([found!.parts, found!.days < asked!.days]).toEqual([60, true])
+    expect([found!.parts, found!.hours < asked!.hours]).toEqual([68 + downTheLine.length, true])
+    expect(months(found!.opened)).toEqual(months(asked!.opened))
+  })
+
+  // One kind at a time: with two villages down the line, all eight in one go is most of a minute on a slow machine.
+  it.each([...KINDS, GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG].map(kind => [kind.name, kind] as const))('all have the year in the same order, the harbour as June comes in and the light in November: %s', (_, kind) => {
+    // 1. Set up: one of the eight kinds of player, those who go without things, the one who goes down the line and the one who is always wrong included
+
+    // 2. Do one thing: play two villages of it
+    const { finished, offMonth, emptyMornings } = summaryOf(kind, 2)
+
+    // 3. Check: both get to the end, nothing is more than three days from its month, and nobody is left with nothing on for three mornings
+    expect(finished).toBe(2)
+    expect(offMonth.days).toBeLessThanOrEqual(NEAR_ENOUGH)
+    expect(emptyMornings).toBeLessThanOrEqual(2)
+  })
+})
+
+describe('somebody who never misses a kerb day', () => {
+  it('has nearly all of the twelve apart by the time the light is on, and the village mended as soon as anybody', () => {
+    // 1. Set up: somebody who walks past, and somebody who takes everything home
+    const kinds = [everything, TAKES_THINGS_APART]
+
+    // 2. Do one thing: play a village with each
+    const [passer, taker] = kinds.map(kind => gameOf(kind, 1))
+    const { designs, apart } = taker!.save
+    // With Mending Morning in it as well, May is near the top of what it may take, so it is measured as `simulate` does: the middle of a few villages.
+    const may = mayOf(TAKES_THINGS_APART, 5) + readingInMay(village) / 60
+
+    // 3. Check: ten or more drawings, three in the jar for each, within three days of each other, and the free month still between 50 and 75 minutes
+    expect([passer!.save.designs, designs.length >= 10, apart.jar]).toEqual([[], true, designs.length * 3])
+    expect(Math.abs(taker!.save.day - passer!.save.day)).toBeLessThanOrEqual(3)
+    expect(may).toBeGreaterThan(50)
+    expect(may).toBeLessThan(75)
+  })
+
+  it('changes nothing by giving everybody a present and seeing to the notice board: every part, and the light on the same evening or near it', () => {
+    // 1. Set up: somebody who never does, and somebody who never misses a card and knows what everybody would love
+    const kinds = [everything, GIVES_THINGS_AWAY]
+
+    // 2. Do one thing: play a year as each
+    const [keeper, giver] = kinds.map(kind => gameOf(kind, 1))
+
+    // 3. Check: plenty given and plenty of cards seen to, nothing left undone, and nobody waited longer for the light
+    expect([keeper!.save.cardsDone, Object.keys(keeper!.save.presents).length]).toEqual([0, 0])
+    expect(Object.keys(giver!.save.presents).length).toBeGreaterThanOrEqual(5)
+    expect(giver!.save.cardsDone).toBeGreaterThan(10)
+    expect([keeper!.finished, giver!.finished]).toEqual([true, true])
+    expect(Math.abs(giver!.save.day - keeper!.save.day)).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('somebody who orders filament the night before', () => {
+  it('fills in a slip in time for the van, and does not go to a counter while it is coming', () => {
+    // 1. Set up: two jobs that take ASA with none left, at noon and after the van has gone, and somebody who never orders
+    const save = saveWith({ day: 3, minute: 720, cash: 64, open: ['home', 'street'], seen: [PATS_VAN], asked: ['gate-handle', 'radio-knob'], measured: ['gate-handle', 'radio-knob'], spools: { PLA: 9, PETG: 9, TPU: 9, ASA: 0, Nylon: 0 } })
+
+    // 2. Do one thing: let each of them order
+    const [noon, evening, other] = [orderAhead(village, save, ORDERS_THE_NIGHT_BEFORE), orderAhead(village, { ...save, minute: 1030 }, ORDERS_THE_NIGHT_BEFORE), orderAhead(village, save, everything)]
+
+    // 3. Check: ASA in the parcel for the first, and nothing at all for the others. The first is not going to Pat's for a spool now
+    expect(noon!.deliveries[0]!.spools.ASA).toBeGreaterThanOrEqual(1)
+    expect([evening!.deliveries, other]).toEqual([[], save])
+    expect(errands(village, noon!, ORDERS_THE_NIGHT_BEFORE, []).filter(({ at }) => at === 'Pat')).toEqual([])
+    expect(errands(village, save, everything, []).filter(({ at }) => at === 'Pat')).toHaveLength(1)
+  })
+
+  it('does every one of the 60 and the eight in the house, as soon as anybody else does or near it', () => {
+    // 1. Set up: somebody who goes to the counter, and somebody who waits for the van
+    const kinds = [everything, ORDERS_THE_NIGHT_BEFORE]
+
+    // 2. Do one thing: play three villages of each
+    const [counter, byVan] = kinds.map(kind => summaryOf(kind, 3))
+
+    // 3. Check: all of it done, never half an hour without a part going in, and within three days of each other
+    expect(byVan!.parts).toBe(68)
+    expect(byVan!.longestWait).toBeLessThan(30)
+    expect(Math.abs(byVan!.days - counter!.days)).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('somebody who goes to the beach some mornings', () => {
+  it('has most of the finds by the time the light is lit, and gets there no later than anybody else', () => {
+    // 1. Set up: somebody who never goes, and somebody who does
+    const kinds = [everything, GOES_TO_THE_BEACH]
+
+    // 2. Do one thing: play three villages of each, and look in the pockets of the second
+    const [never, goes] = kinds.map(kind => summaryOf(kind, 3))
+    const { save } = gameOf(GOES_TO_THE_BEACH, 1)
+
+    // 3. Check: all 60 and the eight in the house done, within three days of each other, and twelve or more of the 18 finds
+    expect(goes!.parts).toBe(68)
+    expect(Math.abs(goes!.days - never!.days)).toBeLessThanOrEqual(3)
+    expect(Object.keys(save.finds).length).toBeGreaterThanOrEqual(12)
   })
 })
 
 describe('the table', () => {
   it('says why the story player has more parts to do than the spec has', () => {
     // 1. Set up: one game each for somebody who does everything and somebody who is after the story
-    const summaries = [everything, storyOnly].map(kind => simulate(village, walk, kind, 1))
+    const summaries = [everything, storyOnly].map(kind => summaryOf(kind, 1))
 
     // 2. Do one thing: print their rows, and what goes under them
     const [, all, story] = balanceTable(summaries).split('\n')
     const why = whyMoreParts(summaries)
 
-    // 3. Check: the spec's 23 beside today's 32, and one note, about that player only, that names the nine
-    expect(all).toContain('60 of 60  ')
-    expect(story).toContain('32 of 60 (23)')
+    // 3. Check: the 60 and the eight in the house for the one, the spec's 23 beside today's 32 for the other, and one note, about that player only, that names the nine
+    expect(all).toContain('68 of 68  ')
+    expect(story).toContain('32 of 68 (23)')
     expect(why).toHaveLength(1)
     expect(why[0]).toContain(storyOnly.name)
     expect(why[0]).toContain(`These 9 come first: ${ASKED_FIRST.join(', ')}.`)
   })
 })
 
+describe('the year', () => {
+  it('counts how far a day is from its month, before it and after it', () => {
+    // 1. Set up: June is days 8 to 14
+    const days = [6, 7, 8, 14, 15, 24]
+
+    // 2. Do one thing: see how far outside it each one is
+    const outside = days.map(day => daysOutside(day, 'June'))
+
+    // 3. Check: nothing on the first day and the last, and a day for each one either side
+    expect(outside).toEqual([2, 1, 0, 0, 1, 10])
+  })
+
+  it('goes by the worst of all the games, and by any place that somebody never got to', () => {
+    // 1. Set up: a game that keeps to the year, the same one with the pier in September, and one that never got to the works
+    const good = gameOf(everything, 1)
+    const late = { ...good, opened: { ...good.opened, pier: 30 } }
+    const { works: _, ...withoutTheWorks } = good.opened
+
+    // 2. Do one thing: find what was furthest off
+    const worst = [[good, late], [late, { ...good, opened: withoutTheWorks }]].map(furthestOff)
+
+    // 3. Check: the pier by nine days, and then the works by for ever
+    expect(worst).toEqual([{ milestone: 'pier', days: 9 }, { milestone: 'works', days: Number.POSITIVE_INFINITY }])
+  })
+
+  it('prints the month and the day for each place', () => {
+    // 1. Set up: one game
+    const summary = summaryOf(everything, 1)
+
+    // 2. Do one thing: print its row
+    const [heading, row] = openedTable(village, [summary]).split('\n')
+
+    // 3. Check: the month it should be is over the month it was
+    expect(heading).toMatch(/harbour, June.*pier, July.*station, August.*works, September.*observatory, October.*lighthouse, November.*the light, November/)
+    expect(row).toMatch(/July, day \d+ .*August, day \d+ .*September, day \d+ .*October, day \d+ .*November, day \d+ .*November, day \d+/)
+  })
+
+  it('has a free May of 50 to 75 minutes, for somebody new who reads everything once', () => {
+    // 1. Set up: somebody who does everything, and what there is to read in the house and on the high street
+    const summary = summaryOf(everything, 5)
+    const reading = readingInMay(village) / 60
+
+    // 2. Do one thing: print how long May takes
+    const [, row] = mayTable([summary], readingInMay(village)).split('\n')
+
+    // 3. Check: the reading is a good part of it, the two come to what the plan wants, and both are in the table
+    const together = summary.may + reading
+    expect(reading).toBeGreaterThan(10)
+    expect([together >= 50, together <= 75]).toEqual([true, true])
+    expect(row).toContain(`${Math.round(summary.may)}m`)
+    expect(row).toContain(`${Math.round(together)}m`)
+  })
+
+  it('counts the time it takes to be taught what the repairs of May ask for at the bench', () => {
+    // 1. Set up: the village, and the same one with nothing in it asking for a first layer
+    const quick = { ...village, parts: village.parts.map(part => ({ ...part, skills: [] })), extras: village.extras.map(part => ({ ...part, skills: [] })) }
+
+    // 2. Do one thing: see how long there is to read in May in both
+    const [reading, without] = [village, quick].map(readingInMay)
+
+    // 3. Check: the difference is Pat’s three lines about the first layer, and nothing about the fit, which waits for June
+    const lesson = teaches.layer.reduce((sum, { words }) => sum + words.length, 0) / LETTERS_A_SECOND
+    expect(reading! - without!).toBeCloseTo(lesson)
+  })
+})
+
 describe('the targets', () => {
   it('are missed when the game is worse', () => {
-    // 1. Set up: a real summary, spoiled in each of the five ways
-    const good = simulate(village, walk, everything, 1)
-    const spoiled = [{ averageWalk: 20 }, { walking: 0.5 }, { longestWait: 31 }, { days: 19 }, { boughtAll: 0 }]
+    // 1. Set up: a real summary, spoiled in each of the seven ways
+    const good = summaryOf(everything, 1)
+    const spoiled: Partial<Summary>[] = [{ averageWalk: 20 }, { walking: 0.5 }, { longestWait: 31 }, { boughtAll: 0 }, { offMonth: { days: 4, milestone: 'pier' } }, { emptyMornings: 3 }, { finished: 0 }]
 
     // 2. Do one thing: see which target each one misses
     const missed = spoiled.map(change => targets({ ...good, ...change }).findIndex(({ isHeld }) => !isHeld))
 
     // 3. Check: its own
-    expect(missed).toEqual([0, 1, 2, 3, 4])
+    expect(missed).toEqual([0, 1, 2, 3, 4, 5, 6])
   })
 
   it('go by the middle game', () => {

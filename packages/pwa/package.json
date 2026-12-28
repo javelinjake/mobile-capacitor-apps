@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    ".": "./src/index.tsx"
+    ".": "./src/index.tsx",
+    "./late-piece": "./src/late-piece.ts"
   },
   "scripts": {
     "build": "tsc --noEmit -p tsconfig.json",

@@ -1,0 +1,29 @@
+{
+  "house": [
+    { "done": 4, "reward": "home-shelf" },
+    { "done": 8, "reward": "airing-cupboard" },
+    { "done": 12, "reward": "housewarming", "designs": ["lighthouse-night-light", "door-key-ring", "postcard-holder"] }
+  ],
+  "places": [
+    { "id": "street", "areas": ["street"], "quests": ["wobbly-table", "missing-knight", "swap-shelf", "dark-stop", "second-tune", "the-sledge", "guest-book", "biscuit-cutter", "last-ticket"], "reward": "pats-window" },
+    { "id": "harbour", "areas": ["harbour"], "quests": ["the-gull", "the-bottle", "quiet-bell", "icy-steps"], "reward": "harbour" },
+    { "id": "allotments", "areas": ["allotments"], "quests": ["owl-box", "fairs-fair"], "reward": "maize" },
+    { "id": "pier", "areas": ["pier"], "quests": ["lost-tune", "ghosts-friend"], "reward": "painted-sign" },
+    { "id": "station", "areas": ["station"], "quests": ["hello", "five-minutes"], "reward": "window-seat" },
+    { "id": "works", "areas": ["works"], "quests": [], "reward": "big-plate" },
+    { "id": "hill", "areas": ["observatory", "lighthouse"], "quests": ["postcards"], "reward": "night-boats" }
+  ],
+  "gives": {
+    "shelfHolds": 6,
+    "printsInASpool": 11,
+    "windowHolds": 3,
+    "stallSells": 20,
+    "railcarTakes": 20,
+    "party": { "opens": 1080 },
+    "cat": { "out": 600, "in": 1080 },
+    "regulars": [
+      { "reward": "maize", "who": "Fitz", "day": "Monday", "spool": "PLA" },
+      { "reward": "night-boats", "who": "Ida", "day": "Friday", "finishes": ["silk", "wood", "glow"] }
+    ]
+  }
+}

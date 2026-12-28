@@ -1,4 +1,7 @@
+import type { Save } from '../../rules/types'
 import type { Line, Scene } from '../types'
+import { monthOf } from '../../rules/calendar'
+import { rules } from '../../rules/village'
 import { tell, voice } from '../say'
 import { onTheStairs } from '../stairs'
 import { all, daysAfter, lit, seen } from '../when'
@@ -8,15 +11,23 @@ const len = voice('Len')
 const ida = voice('Ida')
 
 const GEAR = 'lens-gear'
-/** Late enough for the lamps to be lit and the sky to be blue. */
-const DARK_BY = 21 * 60 + 30
+/** Late enough for the lamps to be lit and the sky to be blue, whatever month it is: half past nine in May, half past five in November. */
+const darkBy = (day: number) => rules.daylight[monthOf(day)].blueFrom + 30
+/** It runs late in every month, and it is time for bed when you get home. */
+const LAST_TRAM = 21 * 60 + 30
 
 /** They come up with you, so they need no spot of their own to stand on. */
+/** This piece, by how many go in before it: the next one, or the one after when you have two. */
+function isInYourArms({ carrying, fitted }: Save, before: number): boolean {
+  const { pieces = 0 } = fitted[GEAR] ?? {}
+  return before >= pieces && before < pieces + carrying.filter(({ part }) => part === GEAR).length
+}
+
 const carries: Scene[] = onTheStairs.map(([who, words], fittedAlready) => ({
   id: `carry-${fittedAlready + 1}`,
   rooms: ['lighthouse'],
   cast: [who],
-  when: (_, save) => save.carrying.some(print => print.part === GEAR) && (save.fitted[GEAR]?.pieces ?? 0) === fittedAlready,
+  when: (_, save) => isInYourArms(save, fittedAlready),
   says: [voice(who)(words)],
 }))
 
@@ -43,7 +54,7 @@ export const ending: Scene[] = [
       len('Give it a minute. It’s been a while.'),
       tell('It’s dark before anything happens.'),
     ],
-    lastsUntil: DARK_BY,
+    lastsUntil: darkBy,
     opens: { kind: 'ending' },
   },
   {
@@ -57,6 +68,7 @@ export const ending: Scene[] = [
       tell('It’s full. Nobody says much. Every so often the light comes round, and there are all the faces.'),
       len('That’s my last run, that. I’ll do tomorrow’s as well. But that was it.'),
     ],
+    lastsUntil: () => LAST_TRAM,
   },
   {
     id: 'morning-after',

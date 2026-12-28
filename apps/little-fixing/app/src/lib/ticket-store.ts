@@ -1,8 +1,9 @@
 import { getPlatform, isNativePlatform } from '@ld/native'
 
 /**
- * The one thing the game sells. Apple or Google takes the money, through RevenueCat, and the price is always the store's
- * own words. There is no account and no server: the village's save holds the ticket, and the store remembers who bought it.
+ * The one thing the game sells: every place there is, and every chapter added later. Apple or Google takes the money,
+ * through RevenueCat, and the price is always the store's own words. There is no account and no server: the village's save
+ * holds the ticket, and the store remembers who bought it.
  */
 
 /** In App Store Connect, Google Play and RevenueCat: a product you buy once, and what buying it gives you. */
@@ -11,9 +12,9 @@ export const TICKET = { product: 'village_ticket', entitlement: 'ticket' } as co
 /**
  * The free ticket is for a build nobody can buy from: a phone build made with `APP_ENV=dev`, or a page in a browser. The
  * build itself writes these in, so in a build for the stores both are plain `false`, and there is no answer left in
- * `ticketOffice` that gives the ticket away.
+ * `ticketOffice` that gives the ticket away. The first is also what lets the Playtest page in.
  */
-const IS_DEV_BUILD = import.meta.env.DEV
+export const IS_DEV_BUILD = import.meta.env.DEV
   || (import.meta.env.VITE_BUILD_TARGET === 'native' && import.meta.env.VITE_APP_ENV === 'dev' && import.meta.env.VITE_DATA_MODE !== 'live')
 const IS_WEB_BUILD = import.meta.env.VITE_BUILD_TARGET !== 'native'
 
@@ -63,7 +64,7 @@ async function troubleOf(error: unknown): Promise<StoreTrouble> {
 }
 
 export type TicketPrice
-  = | { kind: 'for-sale', option: string, /** As the store writes it: "£5.99". */ price: string }
+  = | { kind: 'for-sale', option: string, /** As the store writes it: "£3.99". */ price: string }
     | { kind: StoreTrouble }
 
 /** Asks the store what the ticket costs. A store that has never heard of it counts as a failure. */

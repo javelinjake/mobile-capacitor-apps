@@ -1,18 +1,31 @@
 import type { Save } from '@ld/little-fixing-core'
-import type { Moment, Sprite } from './types'
-import { ownPrinters, village } from '@ld/little-fixing-core'
+import type { Sprite } from './types'
+import { awayPlaces, ownPrinters, postcardWall } from '@ld/little-fixing-core'
 import { paintJumperCupboard, paintJumpersOut, paintPrinterFeet, paintRattle, paintScrews } from '../art/home/bedroom-things'
-import { paintPegs, PEGBOARD } from '../art/home/pegboard'
-import { printerSprites, shelfSprite } from './common'
+import { paintPegs, PEGBOARD, pegNames } from '../art/home/pegboard'
+import { CORK, paintCork } from '../art/home/postcards'
+import { finishSprites, printerSprites, shelfSprite } from './common'
+import { isInBy } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** Your printers, the pegboard over them, and what Bex wants mending up here. */
 
+const corks = new WeakMap<Save['letters'], string | null>()
+/** The pictures on the cork, and no cork until there is one. Asked every frame. */
+function corkNames(save: Save): string | null {
+  const known = corks.get(save.letters)
+  if (known !== undefined)
+    return known
+  const wall = postcardWall(save)
+  const names = wall.some(card => card !== null) ? wall.map((card, place) => card ? awayPlaces[place]!.id : '').join('/') : null
+  corks.set(save.letters, names)
+  return names
+}
+
 /** The first one stands where it always has, and the second goes in on its left. */
 const DESK = { printers: [116, 88], feet: 11 }
-const isIn = (part: string) => ({ save }: Pick<Moment, 'save'>) => save.fitted[part] !== undefined
-const hasFeet = isIn('printer-feet')
-const hasPegs = isIn('shelf-pegs')
+const hasFeet = isInBy('printer-feet')
+const hasPegs = isInBy('shelf-pegs')
 
 /** Your printers live up here until you have somewhere bigger. */
 export const isInBedroom = (save: Save) => save.place === 'box-room'
@@ -42,8 +55,17 @@ export const bedroomThings: Sprite[] = [
     layer: 'floor',
     x: 84,
     feet: -47 + PEGBOARD.height,
-    looks: name => paintPegs(name.split('/')),
-    now: ({ save }) => village.parts.map(({ id }) => save.fitted[id] ? id : '').join('/'),
+    looks: paintPegs,
+    now: ({ save }) => pegNames(save),
+  },
+  {
+    // Where the poster was.
+    name: 'postcards',
+    layer: 'floor',
+    x: 1,
+    feet: -46 + CORK.height,
+    looks: paintCork,
+    now: ({ save }) => corkNames(save),
   },
   ...onItsFeet(0),
   ...onItsFeet(1),
@@ -65,6 +87,7 @@ export const bedroomThings: Sprite[] = [
   },
   { name: 'screws', x: 92, feet: 9, looks: { plain: paintScrews }, now: ({ save }) => printerOn(save, 1) ? null : 'plain' },
   shelfSprite(145, 19, isInBedroom),
+  ...finishSprites(145, 19, isInBedroom),
   {
     name: 'jumpers',
     part: 'shelf-pegs',

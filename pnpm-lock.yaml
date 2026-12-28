@@ -805,6 +805,9 @@ importers:
       '@ld/config-vitest':
         specifier: workspace:*
         version: link:../../../packages/config-vitest
+      '@ld/utils':
+        specifier: workspace:*
+        version: link:../../../packages/utils
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.61.0
@@ -1238,6 +1241,9 @@ importers:
       '@ld/mobile-ui':
         specifier: workspace:*
         version: link:../../../packages/mobile-ui
+      '@ld/pwa':
+        specifier: workspace:*
+        version: link:../../../packages/pwa
       '@ld/react-utils':
         specifier: workspace:*
         version: link:../../../packages/react-utils

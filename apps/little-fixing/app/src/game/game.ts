@@ -7,7 +7,9 @@ import { count } from '@/lib/counts'
 import { haptics } from '@/lib/feedback'
 import { getPrefs, onPrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sounds'
+import { isCalmNow } from '@/lib/use-calm'
 import { changedSettings, countGame } from './counting'
+import { feel } from './feeling'
 import { hear } from './hearing'
 import { createSession } from './session'
 import { createGameStore, newGame } from './store'
@@ -36,6 +38,8 @@ function start(kept: Kept, isOnTitle = true): Session {
     },
     pace: () => getPrefs().hasLongerDays ? 0.5 : 1,
     isLed: () => getPrefs().isLed,
+    isCalm: isCalmNow,
+    hasSteadyHands: () => getPrefs().hasSteadyHands,
     onKeep: now => void store.save(now),
   })
 }
@@ -49,7 +53,7 @@ function set(session: Session, found: Found) {
   current?.session.letGo()
   for (const stop of stopListening)
     stop()
-  stopListening = [hear(session, sound), countGame(session, count)]
+  stopListening = [hear(session, sound, isCalmNow), feel(session, haptics), countGame(session, count)]
   current = { session, found }
   for (const listener of listeners)
     listener()
@@ -93,6 +97,12 @@ export async function startAgain() {
   // You have just said so on the title page, so it does not come up again.
   set(start(fresh, false), 'new')
   void store.save(fresh)
+}
+
+/** Another village in place of this one, and kept from now on. This one is gone, so the Playtest page puts it to one side first. False when it could not be written down. */
+export async function openVillage(kept: Kept): Promise<boolean> {
+  set(start(kept, false), 'carry-on')
+  return (await store.save(kept)).ok
 }
 
 function subscribe(listener: () => void) {
