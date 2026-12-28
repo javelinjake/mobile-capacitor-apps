@@ -215,7 +215,7 @@ describe('the notice board', () => {
   it('has other bits of paper on it that are different tomorrow, and a card keeps its own words', () => {
     // 1. Set up: a year of days, and forty different cards
     const days = Array.from({ length: 84 }, (_, index) => spring({ day: index + 1 }))
-    const cards = Array.from({ length: cardEndings.length }, (_, note) => card({ note }))
+    const cards = Array.from({ length: cardEndings.length }, (_, note) => card({ note, who: 'Bex' }))
 
     // 2. Do one thing: read them
     const papers = days.map(save => noticesOn(save).join())
