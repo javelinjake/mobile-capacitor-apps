@@ -1,7 +1,9 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { whereIs } from '../src/places/people'
+import { rooms } from '../src/places/rooms'
 import { guide } from '../src/play/guide'
+import { press } from '../src/play/press'
 import { sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
@@ -10,6 +12,7 @@ import { sleep } from '../src/rules/day'
 import { hasStallToCome, openPitch, pitchToday } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { bigDayWords } from '../src/story/big-days'
+import * as told from '../src/story/told'
 import { nothingLeft } from './quiet-village'
 
 const at = (hour: number) => hour * 60
@@ -22,6 +25,18 @@ const saturday = (hour: number, more: Partial<Save> = {}) => onDay(SATURDAY, hou
 const wednesday = (hour: number) => onDay(WEDNESDAY, hour, { rewards: ['lane-stall'] })
 
 describe('a day with your stall on it', () => {
+  it('has the stall itself say when it opens today, and on any other day that it is for Saturdays', () => {
+    // 1. Set up: the stall on the pier, on a Saturday at noon, on the Friday before, and once the Saturday’s is packed up
+    const stall = rooms.pier.things.find(({ id }) => id === 'stall')!
+    const saves = [saturday(12), onDay(SATURDAY - 1, 12), saturday(18, { lastStall: SATURDAY })]
+
+    // 2. Do one thing: go up to it on each, and press A
+    const says = saves.map(save => press(village, save, { thing: stall }, 0).says)
+
+    // 3. Check: the hour, and then the same as ever for the other two
+    expect(says).toEqual([told.stallLater('5:00pm'), told.stallShut, told.stallShut])
+  })
+
   it('says so at the bottom, because the bed will not let you sleep through it', () => {
     // 1. Set up: a Saturday with an egg in the box, in the morning, at six and after bedtime, and the same with nothing in it
     const saves = [saturday(9), saturday(18), saturday(20.5), saturday(9, { stock: {} })]

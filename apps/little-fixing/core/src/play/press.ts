@@ -220,8 +220,10 @@ function atTheBed(village: Village, save: Save): Outcome {
 }
 
 function atTheStall(save: Save): Outcome {
-  if (!isPitchOpen(save))
-    return { save, says: told.stallShut }
+  if (!isPitchOpen(save)) {
+    const today = pitchToday(save)
+    return { save, says: today?.area === 'pier' && save.minute < today.opens ? told.stallLater(clockWords(today.opens)) : told.stallShut }
+  }
   if (Object.keys(save.stock).length === 0)
     return { save, says: told.stallEmpty }
   return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }

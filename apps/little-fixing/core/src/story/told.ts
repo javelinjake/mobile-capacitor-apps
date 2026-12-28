@@ -308,6 +308,8 @@ export const tramStopped: Line[] = [tell('The tram stop. There’s still a timet
 /** The railcar, before it goes anywhere. */
 export const railcarSheeted: Line[] = [tell('Something under a sheet, in Arthur’s yard. It’s got wheels, and a very small horn.')]
 export const stallShut: Line[] = [tell('Your stall. It’s for Saturday evenings. The rest of the week, it’s a table.')]
+/** On a Saturday, before it opens. */
+export const stallLater = (clock: string): Line[] => [tell(`Your stall. It opens at ${clock} today. Until then, it’s a table with plans.`)]
 export function stallPacked(money: number, by = 'Bex'): Line[] {
   return [tell(money > 0 ? `${by} packed up the stall. ${pounds(money)} in the tin.` : `${by} packed up the stall. Nobody, ${by === 'Bex' ? 'tonight' : 'today'}.`)]
 }
