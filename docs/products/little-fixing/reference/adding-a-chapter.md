@@ -30,7 +30,7 @@ The check only proves that everything is there. The robot at the end proves that
 | 1 | `rules/chapters.json` | A row at the end: the `id`, `since` (the version of the game it comes out in, such as `1.4.0`), and `"hasLetter": true`. The order is the order the story page tells them in. Anything that comes with an update needs a letter, or nobody would know. |
 | 2 | `rules/<id>.ts`, and a line in `ownRules` in `rules/chapters.ts` | When it can begin and when it is over, worked out from the save. Numbers go in `rules/<id>.json`. It has to wait for whatever it follows, and never for a day that can be missed: somebody who comes back a year later carries on where they left it. |
 | | A line in `chapterTurns` in `rules/chapter-jobs.ts` | When each of its jobs comes round. After that they never wait for each other's mornings, and never hold up anything else. |
-| 3 | `rules/types.ts` | The id in `SetId`, and anybody new in `Who`. |
+| 3 | `rules/id-types.ts` | The id in `SetId`, and anybody new in `Who`. |
 | 4 | `rules/parts/<id>.json`, and a line in `rules/parts/index.ts` | The jobs. Ordinary parts, each with `set` as the chapter's id. The clue has to point at one plastic, and a job with a `fit` needs a `fitClue`. |
 | | `bench/shapes.ts` and `bench/boards.ts` | A drawing for each job with a `shape`, and a board of pegs for each with `gears`. |
 | 5 | `places/<id>.ts`, and one wrapper in `places/rooms.ts` | What it adds to the rooms there already are: a thing for each job, `by-<job>` for whoever watches it go in, and `scene-<scene>` for the cast. Everything has a `when`, so none of it is there before its turn. |
