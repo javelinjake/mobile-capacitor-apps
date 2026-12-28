@@ -14,6 +14,18 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Proposed
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [Stars and levels: something to beat when nobody else has driven](changes/2026-12-28-stars-and-levels.md) | proposed | large | Three star times on every track with a pace car to chase, and a set of tracks to work through at any time, with mates’ ghosts on the ones they have driven. |
+
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Playtest, 28 December 2026](playtests/2026-12-28.md) | 2026-12-28 |  |
+
 ## Reference
 
 | Document | Date | Summary |
