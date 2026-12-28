@@ -51,7 +51,7 @@ describe('something in the wrong plastic, as you wake up', () => {
 
     // 3. Check: each is told by name, and why only the first time
     expect(mornings.map(says => says[1])).toEqual([
-      'The radio knob has given way. The wrong plastic does. Print it again.',
+      'The radio knob has given way. The wrong plastic does. Nobody minds. Print it again.',
       'The cup hooks have given way in the night.',
       'The radio knob and one other thing have given way in the night.',
     ])
