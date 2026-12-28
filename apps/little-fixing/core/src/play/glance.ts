@@ -59,7 +59,7 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
     return bigDay.words
   // It is on your own mat, and it may well be about whatever is next.
   const letter = letterWaiting(save)
-  if (letter && (here === null || rooms[here].area === 'home' || hasInvitation(save)))
+  if (letter && (here === null || rooms[here].area === 'home' || (hasInvitation(save) && !isDownTheLine(here))))
     return letter.words
   // News, and nobody in the village would tell you.
   const ahead = sceneAhead(village, save, here)
