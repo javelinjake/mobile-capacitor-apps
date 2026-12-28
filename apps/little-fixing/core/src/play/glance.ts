@@ -53,10 +53,13 @@ function counted(village: Village, save: Save, here: RoomId | null): string {
   return withBed(yours.reduce((line, more) => withBed([...line, more]).length <= TWO_LINES ? [...line, more] : line, counts))
 }
 
-/** Your own table, in the few hours that it is out for: everything else there is to count will still be here afterwards. */
+/**
+ * Your own table, in the few hours that it is out for: everything else there is to count will still be here afterwards. One
+ * that is an hour away on the railcar is not something to do in passing, and it is on the calendar.
+ */
 function stallOpen(village: Village, save: Save, here: RoomId | null): string[] {
-  const stall = toTheStall(village, save, here)
-  return stall?.to && isOnThisSide(village, save, here, stall.to) ? ['your stall’s open'] : []
+  const to = toTheStall(village, save, here)?.to
+  return to && 'thing' in to && to.thing !== 'railcar' && isOnThisSide(village, save, here, to) ? ['your stall’s open'] : []
 }
 
 /**
