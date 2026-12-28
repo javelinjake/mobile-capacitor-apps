@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { fillForMe, passTime, pickUp, platesLaid, startPrint, village } from '@ld/little-fixing-core'
+import { fillForMe, passTime, pickUp, platesLaid, press, rooms, startPrint, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pickedUp } from '@/game/noticing'
 import { newGame } from '@/game/store'
@@ -47,6 +47,19 @@ describe('a finished print', () => {
     const withIt = places.works!.sprites.filter(({ name }) => name.startsWith('printer-') && lookOf(name, save, 'works')?.includes('/ready/gate-handle')).map(({ name }) => name)
     expect(withIt).toEqual([from])
     expect(from).not.toBe('printer-6')
+  })
+
+  it('is the one you see yourself lift, however long something else has been on the shelf', () => {
+    // 1. Set up: the pegs put by on the shelf yesterday, the rings just off the second printer, and a backpack
+    const save: Save = { ...done, canCarry: 4, shelf: [{ ...done.shelf[0]!, printer: undefined }, done.shelf[1]!] }
+    const printer = rooms.garage.things.find(({ id }) => id === 'printer-1')!
+
+    // 2. Do one thing: press A at the second printer
+    const after = press(village, save, { thing: printer }, 0).save
+
+    // 3. Check: you have both, and it is the rings that come up off the printer
+    expect(after.carrying).toHaveLength(2)
+    expect(pickedUp(save, after)).toEqual({ part: RINGS, from: 'printer-1' })
   })
 
   it('is drawn once, on the printer that made it, and stays there when you take the other', () => {

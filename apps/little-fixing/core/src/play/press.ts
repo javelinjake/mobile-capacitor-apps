@@ -329,9 +329,19 @@ function firstHint(save: Save, id: string, isNeat: boolean): Outcome {
   return isNeat ? firstTime(save, 'neat') : { save, says: [] }
 }
 
-function pickUpAll(save: Save, bench?: BenchId): Outcome {
+/**
+ * What is right in front of you first: what is lying on this printer, or on the shelf when that is what you pressed. Then
+ * whatever is on another printer, and what has been put by on the shelf last of all, so with your hands full it stays there.
+ */
+function nearestFirst(ready: Print[], printer?: string): Print[] {
+  const howFar = (print: Print) => print.printer === printer ? 0 : print.printer ? 1 : 2
+  return ready.toSorted((a, b) => howFar(a) - howFar(b))
+}
+
+/** `printer` is the one you are at. At the shelf, or a workbench, you are at none. */
+function pickUpAll(save: Save, { bench, printer }: { bench?: BenchId, printer?: string } = {}): Outcome {
   let after = save
-  for (const { part } of partsReady(save, bench))
+  for (const { part } of nearestFirst(partsReady(save, bench), printer))
     after = pickUp(after, part, bench)
   const taken = after.carrying.slice(save.carrying.length).map(({ part }) => part)
   // Two of the same can only be pieces of the lens gear.
@@ -355,7 +365,7 @@ function backForMore(save: Save, isLeavingOne: boolean): Outcome {
 
 function atThePrinter(save: Save, printer: Printer): Outcome {
   if (partsToTake(save).length > 0)
-    return pickUpAll(save)
+    return pickUpAll(save, { printer: printer.id })
   // The page shows how far it has got, when it is busy.
   return { save, says: [], then: { kind: 'printer', printer: printer.id } }
 }
@@ -374,7 +384,7 @@ function atTheShelf(village: Village, save: Save): Outcome {
 
 function atTheBench(save: Save, bench: BenchId): Outcome {
   if (partsToTake(save, bench).length > 0)
-    return pickUpAll(save, bench)
+    return pickUpAll(save, { bench })
   const printer = travelling(save)
   if (!printer)
     return { save, says: told.benchEmpty }

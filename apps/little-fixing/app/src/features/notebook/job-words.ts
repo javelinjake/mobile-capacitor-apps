@@ -28,7 +28,8 @@ export function jobsIn(village: Village, { save, goal, following }: Pick<Shown, 
   const quests = underWay(village, save).map(quest => questRow(village, save, quest))
   const all = [...jobs, ...quests]
   // "You’re out of plastic" can be the next step of three jobs at once, and then it is about none of them in particular.
-  const onIt = all.filter(({ next }) => next === goal)
+  // With more in your bag, the line goes on to say how many.
+  const onIt = all.filter(({ next }) => next === goal || goal.startsWith(`${next}. `))
   const followed = all.find(({ id }) => id === following)
   const shown = followed ?? (onIt.length === 1 ? onIt[0] : undefined)
   const marked = (job: Job) => job === shown ? { ...job, isShown: true, isFollowed: job === followed } : job

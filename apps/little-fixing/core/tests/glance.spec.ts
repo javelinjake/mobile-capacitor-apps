@@ -129,6 +129,45 @@ describe('the line at the bottom, when you are finding your own way', () => {
     expect(to).toBeNull()
   })
 
+  it('names where the next thing in your bag goes, however many there are: the nearest first, and how many more', () => {
+    // 1. Set up: three jobs mended and in your backpack, one for the street, one for the café and one for the post office’s door
+    const carrying = ['radio-knob', 'cup-hooks', 'letterbox-flap'].map(part => ({ part, plastic: 'ASA' as const }))
+    const save = outOfTheGate({ asked: carrying.map(({ part }) => part), measured: carrying.map(({ part }) => part), carrying, canCarry: 4 })
+
+    // 2. Do one thing: read the line in your room, in the café, and once the hooks are up
+    const lines = [way(save, { here: 'bedroom' }), way(save, { here: 'cafe' }), way({ ...save, asked: ['radio-knob', 'letterbox-flap'], carrying: [carrying[0]!, carrying[2]!] }, { here: 'cafe' })].map(({ words }) => words)
+
+    // 3. Check: the first you picked up from afar, the one for the room you are in, and the count goes down as you go
+    expect(lines).toEqual([
+      'Fit the knob, on Len’s windowsill. 2 more in your bag',
+      'Fit the hooks, at The Chipped Mug. 2 more in your bag',
+      'Fit the knob, on Len’s windowsill. 1 more in your bag',
+    ])
+  })
+
+  it('says where what you are carrying goes before it says there is a letter, or anything else that is news', () => {
+    // 1. Set up: something in your hands, with Bex gone on ahead to see the lens
+    const save = lateOn(['lens-gear', 'radio-knob'], ['the-dark-lens'], { lastFitted: { Ida: 30 }, asked: ['radio-knob'], measured: ['radio-knob'], carrying: [{ part: 'radio-knob', plastic: 'ASA' }] })
+
+    // 2. Do one thing: read it with your hands full, and with them empty
+    const lines = [save, { ...save, asked: [], carrying: [] }].map(at => way(at).words)
+
+    // 3. Check: the knob first, and the lens as soon as it is in
+    expect(lines).toEqual(['Fit the knob, on Len’s windowsill', 'Bex wants to see the lens'])
+  })
+
+  it('says where the parcels go, by day', () => {
+    // 1. Set up: something somebody bought, taped up and in your hands, in the morning and after bedtime
+    const save = outOfTheGate({ asked: ['letterbox-flap'], carrying: [{ part: 'dragon-eggs', plastic: 'PLA', for: 'box-1' }] })
+
+    // 2. Do one thing: read it both times
+    const lines = [save, { ...save, minute: 21 * 60 }].map(at => way(at).words)
+
+    // 3. Check: to Pat, and at night they keep until the morning
+    expect(lines[0]).toBe('Take the parcels to Pat')
+    expect(lines[1]).toMatch(/^1 thing to mend/)
+  })
+
   it('names it down the line only where it goes, and never in the other village', () => {
     // 1. Set up: something for Bea at Much Rattling in your pocket, and nothing mended down the line
     const save = lateOn([], [], { day: 36, minute: 10 * 60, asked: ['drumstick-tips'], measured: ['drumstick-tips'], carrying: [{ part: 'drumstick-tips', plastic: 'TPU' }] })
