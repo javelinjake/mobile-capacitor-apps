@@ -13,6 +13,7 @@ import { messages } from '../src/rules/other-light'
 import { plans } from '../src/rules/plan-list'
 import { wishers } from '../src/rules/presents'
 import { newSave } from '../src/rules/save'
+import { farPlaces } from '../src/rules/sending'
 import { placeSets } from '../src/rules/sets'
 import { village } from '../src/rules/village'
 import { arriving, isVillage, villages } from '../src/rules/villages'
@@ -96,7 +97,8 @@ export function allOfIt(changes: Partial<Save> = {}, notNeat = 0): Save {
     designs: village.designs.map(({ id }) => id),
     finds: Object.fromEntries([...finds, ...DUCKS].map(({ id }) => [id, 1])),
     bigDays: Object.fromEntries(bigDays.map(({ id }) => [id, { year: 1, went: Object.keys(setUps[id]!.ends).at(-1)! }])),
-    letters: Array.from({ length: LETTERS_IN_A_LAP }, (_, index) => ({ id: `postcard:${index + 1}:neat:1`, day: 60, isRead: true as const })),
+    letters: [...Array.from({ length: LETTERS_IN_A_LAP }, (_, index) => `postcard:${index + 1}:neat:1`), 'idea:printers', ...farPlaces.map(({ id }) => `print:${id}:1:hoped`)].map(id => ({ id, day: 60, isRead: true as const })),
+    sent: farPlaces.map(({ id, wants }) => ({ place: id, day: 58, spools: [wants] })),
     plans: allPlans('done'),
     flashes: lightAnswered,
     rewards: ['home-shelf', 'airing-cupboard', 'housewarming', ...placeSets.map(({ reward }) => reward), ...villages.map(({ gives }) => gives.reward), ...village.presents.thanks.map(({ reward }) => reward)],

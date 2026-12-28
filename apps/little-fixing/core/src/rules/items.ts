@@ -2,6 +2,7 @@ import type { Block, Part, PlasticId, Save, Village } from './types'
 import { PLATE } from '../bench/numbers'
 import { ODD_TIN } from '../daily/numbers'
 import { madeForADay } from './big-day-set-ups'
+import { gifts } from './far-gifts'
 import { findPiece } from './plan-list'
 import { rules } from './village'
 
@@ -48,6 +49,9 @@ const minutesFor = ([, , tall]: Block) => tall * PLATE.squareTakes
 export function findItem(village: Village, id: string): Item {
   if (id === ODD_TIN.id)
     return ODD_TIN
+  const gift = gifts.find(one => one.id === id)
+  if (gift)
+    return gift
   const forNobody = notAPart(village, id)
   if (forNobody)
     return { ...forNobody, big: false }

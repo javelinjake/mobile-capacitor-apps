@@ -21,6 +21,7 @@ import { propsOff, wentWrong } from '../story/bench-more'
 import { goesBackwards } from '../story/mistakes'
 import { isUnsigned, partWords } from '../story/parts'
 import { SEE_THE_PLANS } from '../story/plans'
+import { sendingWords } from '../story/sending'
 import * as told from '../story/told'
 import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
@@ -38,6 +39,7 @@ import { atTheBoard, atThePlan, planLabel } from './plans'
 import { presentOn } from './presents'
 import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
+import { atTheFarMap } from './sending'
 import { sleepsInUntil } from './sleeping-in'
 import { talkLabel, talkTo } from './talk'
 import { firstTime } from './waking'
@@ -110,6 +112,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'postcards': return 'Look at the postcards'
     case 'plans': return SEE_THE_PLANS
     case 'plan': return planLabel(save, use.plan)
+    case 'far-map': return sendingWords.label
   }
 }
 
@@ -203,6 +206,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'light': return atTheLight(save)
     case 'plans': return atTheBoard(save)
     case 'plan': return atThePlan(save, use.plan)
+    case 'far-map': return atTheFarMap(save)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
     case 'big-day': return pressBigDayThing(village, save, use.day, use.thing)

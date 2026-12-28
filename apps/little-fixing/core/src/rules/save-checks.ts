@@ -6,6 +6,7 @@ import { madeForADay } from './big-day-set-ups'
 import { bigDays } from './big-days'
 import { parcelOf } from './boxes'
 import { drawingsOwed } from './drawings-owed'
+import { gifts } from './far-gifts'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
 import { isKnownLetter } from './letters'
@@ -14,6 +15,7 @@ import { findPiece } from './plan-list'
 import { tidyPlans } from './plans'
 import { BENCHES, jobWithout } from './printers'
 import { letGoOfTheGone, partsToCome, tidyQuests } from './quests'
+import { farPlace } from './sending'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
 
@@ -109,6 +111,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, made: maybe(recordOf(isCount)), choice: maybe(isText), turn: maybe(isText), day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     posted: listOf(shapeOf({ card: isText, day: isCount })),
+    sent: listOf(shapeOf({ place: isText, day: isCount, spools: listOf(isPlastic) })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
     daily: shapeOf({ count: isCount, done: maybe(listOf(isRun)) }),
     book: shapeOf({ counted: isCount, day: isCount }),
@@ -121,7 +124,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 /** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || id === ODD_TIN.id || [...village.everyday, ...village.designs].some(item => item.id === id) || madeForADay(id) !== null
+  const isItem = (id: string) => isPart(id) || id === ODD_TIN.id || [...village.everyday, ...village.designs, ...gifts].some(item => item.id === id) || madeForADay(id) !== null
   // A piece of a plan is on a printer or a plate, and never anywhere else.
   const isPrintable = (id: string) => isItem(id) || findPiece(id) !== undefined
   const isKnown = ({ part }: Print) => isItem(part)
@@ -162,6 +165,7 @@ export function tidy(village: Village, save: Save): Save {
     odd: tidyOdd(save.odd),
     letters: save.letters.filter(({ id }) => isKnownLetter(id)),
     posted: save.posted.filter(({ card }) => readPostcard(card) !== null),
+    sent: save.sent.filter(({ place }) => farPlace(place) !== undefined),
     // One stored before anybody could do a puzzle had only a date in it.
     daily: { count: save.daily.count, done: save.daily.done ?? [] },
     bigDays: tidyBigDays(save),

@@ -10,6 +10,7 @@ import { DESIGNS } from './designs'
 import { FINDS } from './finds'
 import { inkIn } from './finished'
 import { FIREWORK_ICONS } from './fireworks'
+import { FROM_AFAR } from './from-afar'
 import { lumpy, speckled } from './from-the-beach'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
@@ -54,6 +55,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...VILLAGE_ICONS,
   ...BEACH_BITS,
   ...FINDS,
+  ...FROM_AFAR,
 }
 
 /** How wide and high an icon is painted: 12 pixels of drawing, and one of outline all round. */

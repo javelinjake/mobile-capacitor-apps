@@ -14,6 +14,7 @@ import { isAfterTheLight } from './other-light'
 import { plans } from './plan-list'
 import { arePlansOut, tallyOfPlans } from './plans'
 import { presentsGiven, wishers } from './presents'
+import { farPlaces, isFarMapUp, printersOutThere } from './sending'
 import { isPutRight, isQuestPutRight, questsIn, repairsOf, tallyOf } from './sets'
 import { railcarRuns, villages } from './villages'
 
@@ -27,7 +28,7 @@ import { railcarRuns, villages } from './villages'
 
 export type RowId
   = | 'repairs' | 'neat' | 'house' | 'quests' | 'villages' | 'presents' | 'designs' | 'finds' | 'ducks' | 'big-days'
-    | 'postcards' | 'plans' | 'chapters'
+    | 'postcards' | 'printers' | 'plans' | 'chapters'
 
 interface Row {
   id: RowId
@@ -57,6 +58,7 @@ export const bookRows: readonly Row[] = [
   // Half way through this year’s is still having been.
   { id: 'big-days', of: () => bigDays.length, done: (_, save) => count(bigDays, ({ id }) => soFarWith(save, id).year > 0) },
   { id: 'postcards', of: () => LETTERS_THERE_ARE, done: (_, save) => postcardsUp(save), isOut: isAfterTheLight },
+  { id: 'printers', of: () => farPlaces.length, done: (_, save) => printersOutThere(save), isOut: isFarMapUp },
   { id: 'plans', of: () => plans.length, done: (_, save) => tallyOfPlans(save).done, isOut: arePlansOut },
   { id: 'chapters', of: () => chapters.length, done: (village, save) => count(chapters, chapter => progressOf(village, save, chapter) === 'over') },
 ]

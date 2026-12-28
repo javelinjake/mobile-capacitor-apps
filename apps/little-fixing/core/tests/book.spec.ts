@@ -40,9 +40,9 @@ describe('the book', () => {
     // 2. Do one thing: add it all up
     const { lines, done, noTop } = book(village, save)
 
-    // 3. Check: none of anything, and thirteen lines, each with its words
+    // 3. Check: none of anything, and fourteen lines, each with its words
     expect([done, noTop]).toEqual([0, []])
-    expect(lines.map(({ id }) => id)).toEqual(['repairs', 'neat', 'house', 'quests', 'villages', 'presents', 'designs', 'finds', 'ducks', 'big-days', 'postcards', 'plans', 'chapters'])
+    expect(lines.map(({ id }) => id)).toEqual(['repairs', 'neat', 'house', 'quests', 'villages', 'presents', 'designs', 'finds', 'ducks', 'big-days', 'postcards', 'printers', 'plans', 'chapters'])
     expect(Object.keys(bookWords)).toEqual(lines.map(({ id }) => id))
   })
 
@@ -54,7 +54,7 @@ describe('the book', () => {
     const { lines, done, of } = book(village, save)
 
     // 3. Check: how many there are of each, every line full, and nothing in the total that is not a line
-    expect(Object.fromEntries(lines.map(line => [line.id, line.of]))).toEqual({ 'repairs': 60, 'neat': 60, 'house': 12, 'quests': village.quests.list.length, 'villages': 33, 'presents': 20, 'designs': 20, 'finds': 24, 'ducks': 9, 'big-days': 13, 'postcards': LETTERS_IN_A_LAP, 'plans': 12, 'chapters': 13 })
+    expect(Object.fromEntries(lines.map(line => [line.id, line.of]))).toEqual({ 'repairs': 60, 'neat': 60, 'house': 12, 'quests': village.quests.list.length, 'villages': 33, 'presents': 20, 'designs': 20, 'finds': 24, 'ducks': 9, 'big-days': 13, 'postcards': LETTERS_IN_A_LAP, 'printers': LETTERS_IN_A_LAP, 'plans': 12, 'chapters': 13 })
     expect(lines.filter(line => line.done !== line.of)).toEqual([])
     expect(done).toBe(of)
     expect(of).toBe(bookRows.reduce((sum, row) => sum + row.of(village), 0))
@@ -115,8 +115,8 @@ describe('the book', () => {
     const [blank, after] = [none, one].map(save => book(village, save).lines.filter(({ isBlank }) => isBlank).map(({ id }) => id))
 
     // 3. Check: only what nobody has told you about, and never a line with something in it
-    expect(blank).toEqual(['villages', 'presents', 'ducks', 'postcards', 'plans'])
-    expect(after).toEqual(['villages', 'ducks', 'postcards', 'plans'])
+    expect(blank).toEqual(['villages', 'presents', 'ducks', 'postcards', 'printers', 'plans'])
+    expect(after).toEqual(['villages', 'ducks', 'postcards', 'printers', 'plans'])
   })
 })
 
@@ -129,7 +129,7 @@ describe('what the book gives you', () => {
     const [before, after] = saves.map(save => bookShells(village, save).filter(({ isYours }) => isYours).map(({ id }) => id))
 
     // 3. Check: the shares are of all there is, rounded up, and one short is not all of it
-    expect(bookShells(village, allOfIt()).map(({ at }) => at)).toEqual([25, 42, 71, 100].map(share => Math.ceil(inTheBook(village) * share / 100)))
+    expect(bookShells(village, allOfIt()).map(({ at }) => at)).toEqual([22, 38, 69, 100].map(share => Math.ceil(inTheBook(village) * share / 100)))
     expect(before).toEqual(['wood', 'silk', 'glow'])
     expect(after).toEqual(['wood', 'silk', 'glow', 'brass'])
   })
@@ -175,8 +175,8 @@ describe('what the book gives you', () => {
   })
 
   it('is said once, the morning after, and only the best of them', () => {
-    // 1. Set up: two thirds of it done, and nobody told about any of it
-    const evening = allOfIt({ minute: LATE, plans: {}, presents: {}, bigDays: {}, finds: {} }, 30)
+    // 1. Set up: more than a third of it done, and nobody told about any of it
+    const evening = allOfIt({ minute: LATE, sent: [], letters: [], plans: {}, presents: {}, bigDays: {}, finds: {} }, 30)
     const wakeUp = (before: Save) => wake(village, before, sleep(village, before), 'slept')
     const about = (says: { words: string }[]) => says.map(({ words }) => words).filter(words => words.includes('handheld'))
 
@@ -361,7 +361,7 @@ describe('when something is added to the game', () => {
     const after = countUp(bigger, { ...before, day: before.day + 1 })
 
     // 3. Check: one short, told that there is more, with all four plastics and nobody at the gate. Done, they all come again
-    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([319, 320])
+    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([343, 344])
     expect(howFull(bigger, after)).toBe('more-now')
     expect(bookShells(bigger, after).every(({ isYours }) => isYours)).toBe(true)
     expect(isEverybodyAtTheGate(after)).toBe(false)

@@ -12,6 +12,7 @@ import { CounterPanel } from './CounterPanel'
 import { DailyPanel } from './DailyPanel'
 import { DrawingsPanel } from './DrawingsPanel'
 import { EndingPanel } from './EndingPanel'
+import { FarMapPanel } from './FarMapPanel'
 import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
 import { HomeShelfPanel } from './HomeShelfPanel'
@@ -49,6 +50,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'apart': { room: 'whole', Page: ApartPanel },
   'plate': { room: 'whole', Page: PlatePanel },
   'plans': { room: 'whole', Page: PlansPanel },
+  'far-map': { room: 'whole', Page: FarMapPanel },
   'printer': { room: 'side', Page: PrinterPanel },
   'counter': { room: 'side', Page: CounterPanel },
   'place': { room: 'side', Page: PlacePanel },

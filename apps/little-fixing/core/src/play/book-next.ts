@@ -11,6 +11,7 @@ import { areaName, asksToday, canFind, canGo } from '../rules/jobs'
 import { canDoAgain } from '../rules/neat'
 import { hasHadTheirs, wishers, wishOf } from '../rules/presents'
 import { isOver, isUnderWay, questsOffered, stepsDone } from '../rules/quests'
+import { hasWritten, sentTo } from '../rules/sending'
 import { isAllPutRight, isPutRight, isQuestPutRight, repairsOf } from '../rules/sets'
 import { isVillageOpen, villages } from '../rules/villages'
 import { bookNext as says } from '../story/book'
@@ -89,6 +90,7 @@ const NEXT: Record<RowId, (village: Village, save: Save) => string> = {
   'ducks': () => says.ducks,
   'big-days': (_, save) => nextBigDay(save),
   'postcards': () => says.post,
+  'printers': (_, save) => hasWritten(save).some(({ id }) => sentTo(save, id).length === 0) ? says.printers : says.printersLater,
   'plans': () => says.plans,
   'chapters': () => says.story,
 }

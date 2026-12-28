@@ -10,12 +10,14 @@ import { rooms } from '../places/rooms'
 import { monthOf } from '../rules/calendar'
 import { handfuls, plans } from '../rules/plan-list'
 import { arePlansOut, choosePlan, isBandPlaying, isBuilt, isPeggedOut, isSlideBusy, moneyToFind, pegOut, printsInYourBag, putIn, soFarOn, stageOfPlan, turnPlan } from '../rules/plans'
+import { village as theVillage } from '../rules/village'
 import { ahead } from '../rules/walk'
 import * as words from '../story/plans'
 import { inTheBeds, turnWords } from '../story/plans-after'
 import { capital } from '../words'
 import { tell } from './outcome'
 import { benchSitter, isBenchFree, roofWaiter, sitOnTheBench } from './passing-by'
+import { printerToSend } from './sending'
 
 /** The village plans, at the board and at the place itself: what A says, what a press does, and who has a word to say about each. */
 
@@ -123,12 +125,12 @@ export function amountsFor(save: Save, id: PlanId): number[] {
   return [...handfuls.filter(pounds => pounds < most).slice(-FEW), ...(most > 0 ? [most] : [])]
 }
 
-/** For the line at the bottom, on a day with nothing else in it: a board you have not been to see, and prints with somewhere to go. */
+/** For the line at the bottom, on a day with nothing else in it: a board you have not been to see, prints with somewhere to go, and a printer that could go further than that. */
 export function planToSeeTo(save: Save): Next | null {
   if (!arePlansOut(save))
     return null
   const ready = plans.find(plan => !isBuilt(save, plan.id) && printsInYourBag(save, plan) > 0)
   if (ready)
     return { words: words.takeThemTo(planWords[ready.id].short, printsInYourBag(save, ready)), to: { room: ROOM_OF_PLAN[ready.id], thing: `plan-${ready.id}` } }
-  return Object.keys(save.plans).length === 0 && !save.seen.includes(BEEN_TO_THE_BOARD) ? { words: words.NEW_BOARD, to: { room: 'post-office', thing: 'plans-board' } } : null
+  return Object.keys(save.plans).length === 0 && !save.seen.includes(BEEN_TO_THE_BOARD) ? { words: words.NEW_BOARD, to: { room: 'post-office', thing: 'plans-board' } } : printerToSend(theVillage, save)
 }

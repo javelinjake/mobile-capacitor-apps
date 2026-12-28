@@ -30,6 +30,7 @@ import { partsFor, plasticFor } from './kinds'
 import { gamesToPlay } from './on-the-pier'
 import { planErrands } from './plans'
 import { questErrands } from './quests'
+import { printerErrands } from './sending'
 import { toBuy } from './shopping'
 
 /** Everything there is to do away from the printers, and what doing it changes. */
@@ -66,6 +67,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...as('fitting', save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY && !isFromAway(print.part)).map(({ part }) => fitting(village, part))),
     ...as('after the light', chapterErrands(village, save, kind)),
     ...as('after the light', planErrands(save, kind)),
+    ...as('after the light', printerErrands(village, save, kind)),
     ...as('after the light', housewarming(village, save, kind)),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, on: 'talking', act: now => ask(village, now, id), isRepair: true })),
     ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, on: 'talking', act: now => takeOn(village, now, id), isRepair: true })),

@@ -4,6 +4,7 @@ import { createDice } from './dice'
 import { copySells, readCopy } from './finishes'
 import { sparesToPrint } from './printing'
 import { regularsFor, shelfHolds, windowHolds } from './rewards'
+import { giftsCome } from './sending'
 import { bank } from './takings'
 
 /**
@@ -74,11 +75,11 @@ export function sellFromTheWindow(village: Village, save: Save): Save {
 
 /**
  * Everything you have ever made that would go on a shelf: the first one of each thing you mended, which Bex has kept, and
- * one of whatever is in the box. Nothing is used up by being looked at.
+ * one of whatever is in the box, and what somebody far off has sent you. Nothing is used up by being looked at.
  */
 export function shelfChoices(village: Village, save: Save): string[] {
   const mended = [...village.parts, ...village.extras].filter(({ id, pieces }) => !pieces && save.fitted[id]).map(({ id }) => id)
-  return [...new Set([...mended, ...Object.keys(save.stock).sort(), ...save.homeShelf.filter(key => key !== null)])]
+  return [...new Set([...mended, ...giftsCome(save), ...Object.keys(save.stock).sort(), ...save.homeShelf.filter(key => key !== null)])]
 }
 
 /** One of each on it, so something that is up already moves along, or changes places with whatever was there. */

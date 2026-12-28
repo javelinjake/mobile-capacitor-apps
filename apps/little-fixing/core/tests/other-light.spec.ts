@@ -12,7 +12,7 @@ const nightAfter = (save: Save) => sleep(village, { ...save, minute: EVENING })
 const withTheWheel = (changes: Partial<Save> = {}) => afterTheLight(50, 15, { seen: ['another-light', 'answering'], fitted: { ...afterTheLight(50, 15).fitted, ...fitted('shutter-slats', 'shutter-handle', 'code-wheel') }, ...changes })
 
 /** What comes in the post from anywhere else is somebody else’s story. */
-const isOfTheChapter = (what: string) => !/^(?:away|postcard):/.test(what)
+const isOfTheChapter = (what: string) => !/^(?:away|postcard|idea|print):/.test(what)
 
 describe('when The Other Light begins', () => {
   it('never begins before the ending, however long you leave it', () => {

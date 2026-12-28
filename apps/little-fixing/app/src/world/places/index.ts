@@ -3,6 +3,7 @@ import type { Place } from './types'
 import { withBigDaySprites } from '../big-days'
 import { allotments } from './allotments'
 import { beach } from './beach'
+import { withFarMapSprite } from './far-map'
 import { harbour } from './harbour'
 import { hill } from './hill'
 import { home } from './home'
@@ -24,4 +25,4 @@ import { villagePlaces } from './villages'
 import { works } from './works'
 
 /** How every place looks. */
-export const places: Record<RoomId, Place> = withPresentSprites(withBigDaySprites(withPlansSprites(withOtherLightSprites(withKerbSprites(withHouseSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...beach, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces })))))))
+export const places: Record<RoomId, Place> = withPresentSprites(withBigDaySprites(withFarMapSprite(withPlansSprites(withOtherLightSprites(withKerbSprites(withHouseSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...beach, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces }))))))))

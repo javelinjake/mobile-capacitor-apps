@@ -22,6 +22,7 @@ import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
 import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
+import { checkSending } from './sending'
 import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
@@ -72,6 +73,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkChapters(),
     ...checkAway(),
+    ...checkSending(),
     ...checkCustomers([...customers, ...villageCustomers]),
     ...checkGames(village),
     ...checkPresents(village),

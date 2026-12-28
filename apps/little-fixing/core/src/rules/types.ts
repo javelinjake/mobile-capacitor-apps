@@ -5,6 +5,7 @@ import type { OddSaid } from './odd-cards'
 import type { Part } from './part-types'
 import type { PlanSoFar } from './plan-list'
 import type { Quests } from './quests'
+import type { SinceTheLight } from './since-the-light'
 import type { Weather } from './weather'
 
 export type { Part }
@@ -362,7 +363,7 @@ export interface BigDaySoFar {
 }
 
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
-export interface Save {
+export interface Save extends SinceTheLight {
   version: 2
   /** Every surprise in this village comes from this and the day, so opening the app again never changes one. */
   seed: number
@@ -441,9 +442,8 @@ export interface Save {
   /** What the tide and the pier have given you, and how many of each. */
   finds: Record<string, number>
   /**
-   * What you have picked up on the beach today, and the bits in your bag that are still to be sorted. `tubs` is where you
-   * have put the ones off the belt so far, while there are some to go. `wound` is how many tens you have made into
-   * filament, and `lumpy` how many of the prints left of Beach came out lumpy.
+   * What you picked up on the beach today, and the bits in your bag still to be sorted. `tubs` is where you have put the
+   * ones off the belt so far, `wound` how many tens are filament now, and `lumpy` how many prints left of Beach came out lumpy.
    */
   beach: { day: number, taken: string[], bits: number, tubs?: Tub[], wound?: number, lumpy?: number }
   /** Broken things off the kerb: what you have picked up, and how far you have got with taking them to bits. `rules/kerb.ts`. */

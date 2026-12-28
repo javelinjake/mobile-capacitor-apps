@@ -26,6 +26,7 @@ export const bookWords: Record<RowId, RowWords> = {
   'ducks': { name: 'Ducks', gives: 'A full bath, before you get in.', full: 'All the way round the bath. One’s a pigeon.' },
   'big-days': { name: 'Big days', gives: 'A whole year. Each comes round again.', full: 'You’ve been to all of them. They’d like you back.' },
   'postcards': { name: 'Postcards', gives: 'A wall with no wall showing.', full: 'You can’t see the wall. You can see everywhere else.' },
+  'printers': { name: 'Printers sent', gives: 'A map with wool all over it, and news.', full: 'There’s one everywhere. Pat’s run out of wool.' },
   'plans': { name: 'Village plans', gives: 'All of it out there, to walk past.', full: 'All built. People have started leaning on them.' },
   'chapters': { name: 'Chapters', gives: 'The whole story, so far.', full: 'All of the story there is, so far.' },
 }
@@ -57,6 +58,8 @@ export const bookNext = {
   bigDay: (weekday: string, month: string) => `One you’ve not been to is on a ${weekday}, in ${month}.`,
   post: 'A letter comes on a Monday. Mend what’s in it, and post it at Pat’s.',
   plans: 'They’re on the board in the post office.',
+  printers: 'Choose somewhere on Pat’s map. Then wait for the post.',
+  printersLater: 'The rest haven’t written to you yet. They will.',
   story: 'The story so far says what’s next. It’s under the map.',
 } as const
 
@@ -82,12 +85,13 @@ export const bookSays: Record<HowFull, { title: string, says: readonly string[] 
 export const STILL_CHANGES: readonly string[] = [
   'There’s a letter from somewhere else on a Monday.',
   'There’s a new puzzle in the tin every day.',
+  'Pat’s got a map, and somebody on it could always use another printer.',
   'The big days come round every year, and never go quite the same way.',
   'The tide leaves something else on the beach, and Dov still wants it sorted.',
 ]
 
 export const bookShellWords: Record<BookShellId, { name: string, share: string }> = {
-  wood: { name: 'Wood', share: 'A quarter of the book' },
+  wood: { name: 'Wood', share: 'Nearly a quarter of the book' },
   silk: { name: 'Silk', share: 'A good part of the book' },
   glow: { name: 'Glow', share: 'Most of the book' },
   brass: { name: 'Brass', share: 'All of the book' },

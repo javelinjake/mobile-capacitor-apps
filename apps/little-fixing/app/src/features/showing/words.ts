@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { copyName, copySells, dayInWords, findItem, isUnsigned, pounds, readCopy, shelfChoices, village, windowChoices } from '@ld/little-fixing-core'
+import { copyName, copySells, dayInWords, findItem, isUnsigned, pounds, readCopy, shelfChoices, village, whoSent, windowChoices } from '@ld/little-fixing-core'
 
 /** What there is to put up, on the shelf in your room or in Pat’s window, and what it says about each. */
 
@@ -21,6 +21,9 @@ function whereFrom(save: Save, key: string): string {
     const who = part.area === 'home' ? 'the house' : isUnsigned(save, item) ? 'somebody' : part.who
     return `The first one, for ${who}, on ${dayInWords(fitted.day, save.day)}`
   }
+  const sender = whoSent(item)
+  if (sender)
+    return sender
   return inTheBox(save, key) > 0 ? `${inTheBox(save, key)} in the box` : 'One you kept'
 }
 

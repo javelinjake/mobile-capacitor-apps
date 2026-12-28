@@ -64,6 +64,8 @@ export type Page
     | { kind: 'light' }
     /** The board of village plans, and one of them, when that is what you came to see to. */
     | { kind: 'plans', plan?: PlanId }
+    /** Pat’s map, and a printer for somewhere on it. */
+    | { kind: 'far-map' }
     /** The chapters so far, out of the notebook. */
     | { kind: 'story' }
     /** Everything there is, added up, out of the notebook as well. */

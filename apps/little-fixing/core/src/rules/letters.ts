@@ -3,6 +3,7 @@ import type { Save, Village } from './types'
 import { fromAway, postcards } from './away'
 import { canBegin, chapters } from './chapters'
 import { aboutWhat } from './letter-kinds'
+import { printLetters, theIdea } from './sending'
 
 export { aboutWhat } from './letter-kinds'
 export type { Letter, LetterKind } from './letter-kinds'
@@ -21,7 +22,7 @@ const aboutChapters: LetterKind = {
 }
 
 /** The kinds, in the order they go through the door when there is only room for some of them. */
-export const KINDS: LetterKind[] = [aboutChapters, postcards, fromAway]
+export const KINDS: LetterKind[] = [aboutChapters, postcards, fromAway, theIdea, printLetters]
 
 /** Nobody ever comes down to a pile. The rest come when there is room. */
 export const MOST_ON_THE_MAT = 2
