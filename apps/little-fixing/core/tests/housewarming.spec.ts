@@ -226,7 +226,7 @@ describe('the housewarming', () => {
 
   it('has nobody talking shop: what they have to tell you keeps until the morning', () => {
     // 1. Set up: Fitz with maize to tell you about, that afternoon, at the party, and the day after
-    const seen = [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY].filter(id => id !== 'reward-maize')
+    const seen = [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY].filter(id => !id.startsWith('reward-maize'))
     const at = (changes: Partial<Save>) => asked({ rewards: [...tuesday().rewards, 'maize'], seen, ...changes })
 
     // 2. Do one thing: talk to him at each

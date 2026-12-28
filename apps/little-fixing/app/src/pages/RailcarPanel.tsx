@@ -4,11 +4,17 @@ import { RAILCAR_HOME } from '@ld/little-fixing-core'
 import { Panel } from '@/components/Panel'
 import { lineFor, timetable } from '@/features/notebook/down-the-line'
 
+/** As many stops as there is room to say everything about, on a small phone. */
+const ROOM_FOR = 2
+
 /** Where to, and what anybody knows about it. The line runs down the page with you on it, the same as the tram’s. */
 export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'railcar'>) {
   const stops = lineFor(save, room)
-  // With somewhere still to be mended, the ones with nothing left to do say only that, so that it shows without scrolling.
-  const isShort = stops.some(({ id, isFinished, why }) => id !== RAILCAR_HOME && !isFinished && why === null)
+  const away = stops.filter(({ id, why }) => id !== RAILCAR_HOME && why === null)
+  // With somewhere still to be mended, the ones with nothing left to do say only that, so that it shows without scrolling. So do
+  // the ones you know already, once there are too many to read about all of them. What the trouble is there is on the map.
+  const isShort = ({ isFinished, hasBeen, waiting }: OnTheLine) =>
+    away.some(one => !one.isFinished) && (isFinished || (away.length > ROOM_FOR && hasBeen && waiting === null))
   return (
     <Panel
       title="The railcar"
@@ -18,7 +24,7 @@ export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'
     >
       <p>{timetable(save)}</p>
       <ul aria-label="Stops">
-        {stops.map(stop => <StopRow key={stop.id} stop={stop} isShort={isShort && stop.isFinished} onRide={() => play.catchRailcar(stop.id)} />)}
+        {stops.map(stop => <StopRow key={stop.id} stop={stop} isShort={isShort(stop)} onRide={() => play.catchRailcar(stop.id)} />)}
       </ul>
     </Panel>
   )

@@ -11,7 +11,7 @@ import { find, forSale } from '../src/rules/items'
 import { morningCards, readyFor, seeToCard } from '../src/rules/notice-board'
 import { sparesToPrint } from '../src/rules/printing'
 import { village } from '../src/rules/village'
-import { cardEndings, endingOf, noticesOn } from '../src/story/board'
+import { cardEndings, endingOf, noticesOn, wrensMoney } from '../src/story/board'
 import { everywhere, fitted, saveWith } from './save-with'
 
 const { holds, staysFor } = village.rules.board
@@ -199,6 +199,17 @@ describe('the notice board', () => {
 
     // 3. Check: not a word about it
     expect(read[0]).toEqual(read[1])
+  })
+
+  it('says where Wren has got the money, when it is a lot of it', () => {
+    // 1. Set up: a card for two dragon eggs, at £53, from Wren and from Bex, and one from Wren for £7
+    const cards = [card({ who: 'Wren', pays: 53 }), card({ who: 'Bex', pays: 53 }), card({ who: 'Wren', pays: 7 })]
+
+    // 2. Do one thing: read the end of each
+    const ends = cards.map(endingOf)
+
+    // 3. Check: only the first has anything to explain
+    expect(ends.map(words => wrensMoney.includes(words))).toEqual([true, false, false])
   })
 
   it('has other bits of paper on it that are different tomorrow, and a card keeps its own words', () => {

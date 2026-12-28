@@ -4,7 +4,7 @@ import { canBeAsked, isPartyOn, isPartyOver, PARTY, PARTY_ASKED } from '../../ru
 import { hasReward } from '../../rules/rewards'
 import { houseSteps } from '../../rules/sets'
 import { tell, voice } from '../say'
-import { all, between } from '../when'
+import { all, between, isPlanted, not, seen } from '../when'
 
 const bex = voice('Bex')
 const pat = voice('Pat')
@@ -14,6 +14,8 @@ const olwen = voice('Olwen')
 const arthur = voice('Arthur')
 const tomasz = voice('Tomasz')
 const ida = voice('Ida')
+
+const nothingLeft = fitz('I have been round the whole allotment, and there is nothing left to complain about. I had to sit down.')
 
 const given = (id: RewardId): Scene['when'] => (_, save) => hasReward(save, id)
 
@@ -110,11 +112,22 @@ export const thankYous: Scene[] = [
   {
     id: 'reward-maize',
     with: 'Fitz',
-    when: given('maize'),
+    when: all(given('maize'), not(isPlanted('maize', 'bare')), not(seen('reward-maize-in-jars'))),
     says: [
-      fitz('I have been round the whole allotment, and there is nothing left to complain about. I had to sit down.'),
+      nothingLeft,
       fitz('So I have planted maize. It’s what your PLA is made of. Did you know that? I have told everybody.'),
       fitz('There will be a spool on your step of a Monday. I am told I can’t enter it as a vegetable.'),
+    ],
+  },
+  {
+    // The same, from November until March, when nobody could plant anything.
+    id: 'reward-maize-in-jars',
+    with: 'Fitz',
+    when: all(given('maize'), isPlanted('maize', 'bare'), not(seen('reward-maize'))),
+    says: [
+      nothingLeft,
+      fitz('So there is to be maize, the moment it’s warm. Your PLA is made of it. It’s in jam jars, being encouraged.'),
+      fitz('There will be a spool on your step of a Monday. Until it’s up I am buying them. Not a word to the maize.'),
     ],
   },
   {
