@@ -129,8 +129,8 @@ The Other Light has a job or a message now and then, and the days between were a
 | Blown about | Go round and pick up four of something you made, in any order |
 | Frozen up | Somebody gives you a hot flask, and you walk it to something you mended. Still hot, it goes better. Cold, it works too |
 | One line | Grit, paint, sow or polish a patch in one line that never crosses itself, as a printer does. "Show me one" helps, as often as you like |
-| An evening | After five, somebody thinks of one of the sixty things you mended, and says one thing about it at a time until you guess |
-| A rattle | Something in a room is rattling. You go up to things and listen, and it is louder the nearer you are |
+| An evening | After five, somebody thinks of one of the sixty things you mended, and says one thing about it at a time until you guess. Where it is comes first, which leaves three of the six |
+| A rattle | Something in a room is rattling. You go up to things and listen, and each says how loud it is from there and which way to try. It sounds quicker and louder the nearer you are |
 
 - Eight of each, so 40. Ice is only for January and February, and paint and seeds are only for March.
 - Never the same kind two days running. What you have not had comes first, so the second year is not the first again: there are 36 days in two years, and none of them comes twice.

@@ -1,6 +1,6 @@
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { atTheParty, bigDayOn, bigDays, EVERYTHING, hasCablePost, isStandingStill, isThere, kerb, monthOf, MONTHS, PARTY, rooms, village, waitingAtHome } from '@ld/little-fixing-core'
+import { atTheParty, bigDayOn, bigDays, EVERYTHING, findQuest, firstMade, hasCablePost, isOver, isStandingStill, isThere, kerb, letterRead, monthOf, MONTHS, PARTY, press, rooms, smallThingAhead, smallThingToday, smallWords, unread, village, waitingAtHome } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
 import { MOMENTS } from '@/features/playtest/moments'
@@ -92,6 +92,10 @@ describe('the villages the Playtest page skips to', () => {
     ['other-light', 'light'],
     ...bigDays.map(({ id }): [MomentId, 'big-day'] => [id as MomentId, 'big-day']),
     ['workbench', 'apart'],
+    ['pats-map', 'far-map'],
+    ['one-line', 'one-line'],
+    ['an-evening', 'evening'],
+    ['bonfire-put-off', 'big-day'],
   ])('“%s” does what it says when you press A', (id, page) => {
     // 1. Set up: skip to it
     const { session, listen, shown } = skippedTo(id)
@@ -184,6 +188,54 @@ describe('the villages the Playtest page skips to', () => {
     expect(said, STALE).toContain('That’s everything.')
     expect(shown().page?.kind).toBe('book')
     expect(shown().save.seen).toContain(EVERYTHING)
+  })
+
+  it('have a letter on the mat from whoever has your printer', () => {
+    // 1. Set up: first thing in the morning, upstairs
+    const { session, listen, shown } = skippedTo('they-wrote')
+    listen()
+    const letter = unread(shown().save).find(({ id }) => id.startsWith('print:'))!
+    const [, place] = letter.id.split(':')
+
+    // 2. Do one thing: read everything on the mat
+    for (const { id } of unread(shown().save))
+      session.act(before => letterRead(before, id))
+
+    // 3. Check: it is from where you sent one, and the map says what they made
+    expect(shown().save.sent.map(one => one.place), STALE).toContain(place)
+    expect(firstMade(shown().save, place!)).not.toBeNull()
+  })
+
+  it('have a rattle to find at Pat’s, and every wrong thing says which way to go', () => {
+    // 1. Set up: just inside the door, on the January morning
+    const { session, listen, shown } = skippedTo('a-rattle')
+    listen()
+    const heard: string[] = []
+
+    // 2. Do one thing: put your ear to one thing after another, going by what you hear
+    for (let goes = 0; goes < 6 && smallThingToday(shown().save); goes++) {
+      const next = smallThingAhead(shown().save)!.to as { room: 'post-office', thing: string }
+      const thing = rooms['post-office'].things.find(({ id }) => id === next.thing)!
+      session.act(before => press(village, before, { thing }, 0))
+      heard.push(...listen())
+    }
+
+    // 3. Check: found, and nothing was said on the way but how loud and from where
+    expect(smallThingToday(shown().save), STALE).toBeNull()
+    expect(heard.slice(0, -2).every(words => smallWords.everySound().includes(words))).toBe(true)
+  })
+
+  it('have the cutter in your bag and Sunita’s trolley in front of you, and one press puts it in', () => {
+    // 1. Set up: in the café, in February
+    const { session, listen, shown } = skippedTo('biscuits')
+
+    // 2. Do one thing: press A, and hear it out
+    session.pressA()
+    listen()
+
+    // 3. Check: it is in, and the side quest is over
+    expect(shown().save.fitted['biscuit-cutter'], STALE).toBeDefined()
+    expect(isOver(shown().save, findQuest(village, 'biscuit-cutter')!)).toBe(true)
   })
 
   it('bring the light back when the last piece goes in', () => {

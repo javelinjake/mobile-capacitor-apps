@@ -1,12 +1,14 @@
 import type { RoomId, VillageId } from '@ld/little-fixing-core'
 import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
+import type { PlayedOn } from './winter'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isMorwennaDriving, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
+import { arePlansOut, bigDayFor, bigDays, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isMorwennaDriving, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
 import { isOnTheStage, toSell } from './promises'
+import { IN_WINTER, toTheBigDay } from './winter'
 
 type Player = ReturnType<typeof playerOf>
 const NOON = 12 * 60
@@ -15,13 +17,8 @@ const LATE = 20 * 60
 /** Late enough in the morning for the street to be light and people to be about. */
 const KERB_BY = 9 * 60
 
-/** Long enough to get anywhere from home, so that hardly any of a big day has gone by. */
-const AN_HOUR = 60
-
 /** Minutes for everybody to come in and find somewhere to stand. */
 const UP_THE_STAIRS = 15
-
-interface PlayedOn { when: (shown: Shown) => boolean, then: (game: Player) => void }
 
 /** A robot, and the moments it is the one to get to. */
 export interface Story {
@@ -36,17 +33,17 @@ export const STORIES: Record<string, Story> = {
   /** Says "Not now" to everybody and never goes down the line, so that there is all of it still to do after the ending. */
   'only the story': {
     robot: { ordersByVan: true },
-    moments: ['nearly-a-quarter', 'box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april', 'mending-morning', 'long-table', 'fete', 'regatta', 'marrow-show', 'lantern-walk', 'bonfire-night', 'longest-night', 'christmas-dinner', 'waking-the-trees', 'pancake-race', 'clocks-forward', 'egg-hunt', 'home-job', 'kerb', 'workbench'],
+    moments: ['nearly-a-quarter', 'box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'one-line', 'an-evening', 'a-rattle', 'february', 'march', 'april', 'mending-morning', 'long-table', 'fete', 'regatta', 'marrow-show', 'lantern-walk', 'bonfire-night', 'bonfire-put-off', 'longest-night', 'christmas-dinner', 'waking-the-trees', 'pancake-race', 'clocks-forward', 'egg-hunt', 'home-job', 'kerb', 'workbench'],
   },
   /** Answers its letters, reads the light by itself on dark evenings, and builds everything on the board. */
   'the other light': {
     robot: { ordersByVan: true, buildsPlans: true },
     playsOn: true,
-    moments: ['puzzle', 'plans-board', 'from-away', 'half-a-slide', 'all-the-plans', 'letter', 'postcard', 'other-light', 'boat', 'friday'],
+    moments: ['puzzle', 'plans-board', 'from-away', 'half-a-slide', 'all-the-plans', 'letter', 'postcard', 'other-light', 'boat', 'friday', 'pats-map', 'they-wrote'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true, tooBusyForStrangers: true },
-    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'wobbling-last'],
+    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'wobbling-last', 'biscuits'],
     // The last village is more than anybody gets through before the light is on.
     playsOn: true,
   },
@@ -91,16 +88,9 @@ const isFree = ({ line, page, save }: Shown) => save.minute === DAY_STARTS || (l
 
 /** From waking up on the day, to standing at the first thing that starts it once it has begun. */
 function onTheDay(id: string): PlayedOn {
-  const { opens } = bigDays.find(day => day.id === id)!
   return {
     when: ({ save, room }) => save.minute === DAY_STARTS && room === 'bedroom' && bigDayFor(save, save.day)?.big.id === id,
-    then: (game) => {
-      const { save } = game.shown()
-      const first = bigDayFor(save, save.day)!.setUp.things.find(({ room, starts }) => starts && canGo(save, rooms[room].area))!
-      goAt(game, opens - AN_HOUR, first.room)
-      goAt(game, opens, first.room)
-      standAtThing(game, thing => thing.id === `${id}-${first.id}`)
-    },
+    then: game => toTheBigDay(game, id),
   }
 }
 
@@ -115,6 +105,7 @@ function toTheKerb(game: Player) {
 /** For a time of day the robot is never there at, or something it does the moment it gets there: when it could go, and what to do from then. */
 export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
   ...Object.fromEntries(bigDays.map(({ id }) => [id, onTheDay(id)])),
+  ...IN_WINTER,
   'home-job': {
     when: shown => isFree(shown) && waitingAtHome(village, shown.save) !== null,
     then: (game) => {
