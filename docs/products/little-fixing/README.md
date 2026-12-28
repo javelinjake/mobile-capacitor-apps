@@ -38,6 +38,7 @@ How the documents here work: [product documents](../README.md).
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Little Fixing playtest, 28 December 2026](playtests/2026-12-28.md) | 2026-12-28 | Two rounds of notes from a phone. The start says who you are, Bex tells you when you can afford a backpack, measuring can go too far and snaps with a bleep, people walk in after you, and you can talk to Pat over the counter. |
 | [Little Fixing playtest, 25 December 2026](playtests/2026-12-25.md) | 2026-12-25 | First play of the whole village: loved, but too much of a straight line. The footprints now come only when you ask, and you can find jobs yourself. Later: sideways, a near miss on the arrows walks you off, and the start is great, so keep it. |
 | [Little Fixing playtest, 24 December 2026](playtests/2026-12-24.md) | 2026-12-24 | First play of the gate handle on an Android phone: a bedroom upstairs, one buzz instead of two, and the go-ahead for the whole village. |
 

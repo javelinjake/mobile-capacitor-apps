@@ -36,6 +36,7 @@ The check only proves that everything is there. The tests at the end prove that 
 - **The first room** is outdoors and has the village's own id. The railcar stops there, the travelling printer plugs in there, and the area is called the same.
 - In that room: a thing whose use is `{ kind: 'railcar' }`, one that is `{ kind: 'bench', bench: '<id>' }`, one that is `{ kind: 'stall', village: '<id>' }` if there is a stall, and an entrance called `off-the-railcar`.
 - **`by-<job>`** is the spot where whoever wants it stands to watch it go in. On dry land, beside the thing and never in front of it: a tap on somebody is a word with them, and the part could never be fitted.
+- **`counters`** on a room are the tiles of a counter somebody stands behind. Whoever is there can be talked to over it, from in front. Leave it out and you have to walk round to them.
 - **`arriving-<id>`** is the first scene. It is how anything knows that you have been there.
 - **`scene-<scene>`**, `scene-<scene>-2` and so on are where its cast stands, in the scene's first room.
 - **`leads`** is what the line at the bottom says while a scene waits for you to walk up to it, and every scene with a `cast` after the first needs one. A scene outdoors starts only when you are four tiles away, and you could get back on the railcar without it. The same words are on the railcar's page and the map.
