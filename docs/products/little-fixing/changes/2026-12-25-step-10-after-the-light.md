@@ -122,7 +122,7 @@ After the last plan there was nothing worth having for the £400 or £500 a day 
 
 **Built.** The rules are `core/src/rules/small-things.ts` with every number and every place in `small-things.json`, and the words are `core/src/story/small-things/`.
 
-The Other Light has something on about one day in four, and the days between were a box or another repair. On every ordinary day of January, February and March after the light there is now something small as well. It is nobody's job, pays nothing, takes a minute or two, and is gone the next morning without a word.
+The Other Light has a job or a message now and then, and the days between were a box or another repair. On every ordinary day of January, February and March after the light there is now something small as well. It is nobody's job, pays nothing, takes a minute or two, and is gone the next morning without a word.
 
 | Kind | What you do |
 | --- | --- |
