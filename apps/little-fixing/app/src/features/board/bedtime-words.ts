@@ -17,12 +17,15 @@ function bought(name = 'Something', count: number) {
 const LINES: Record<Entry['what'], (entry: Entry) => string> = {
   posted: ({ count }) => `${number(count, 'parcel', 'parcels')} posted`,
   mended: ({ count }) => `${number(count, 'thing', 'things')} mended`,
-  stall: ({ count }) => `${count} sold on the stall`,
+  stall: ({ count }) => count === 0 ? 'Nothing sold on the stall' : `${count} sold on the stall`,
   card: ({ count }) => `${number(count, 'thing', 'things')} for the notice board`,
   window: ({ count }) => `${count} sold in Pat’s window`,
   bought: ({ name, count }) => bought(name, count),
 }
 const FIRST: Entry['what'][] = ['posted', 'mended', 'stall', 'card', 'window', 'bought']
+
+/** What it says in place of £0. Nobody thanked you for an evening of only looking. */
+const FOR_NOTHING: Partial<Record<Entry['what'], string>> = { bought: 'free', stall: 'never mind' }
 
 export interface TakingsLine { words: string, money: string, isOut: boolean }
 
@@ -32,7 +35,7 @@ export function takingsLines({ today }: Pick<Save, 'today'>): TakingsLine[] {
     .sort((a, b) => FIRST.indexOf(a.what) - FIRST.indexOf(b.what))
     .map(entry => ({
       words: LINES[entry.what](entry),
-      money: entry.money === 0 ? (entry.what === 'bought' ? 'free' : 'thanks') : `${entry.money < 0 ? '−' : '+'}${pounds(Math.abs(entry.money))}`,
+      money: entry.money === 0 ? FOR_NOTHING[entry.what] ?? 'thanks' : `${entry.money < 0 ? '−' : '+'}${pounds(Math.abs(entry.money))}`,
       isOut: entry.money < 0,
     }))
 }
@@ -63,7 +66,9 @@ function few(jobs: Job[]): string {
     return called(prints[0]!)
   if (named.length === 0 || named.length > 2)
     return number(prints.length, 'print', 'prints')
-  return list(others > 0 ? [...named, number(others, 'other', 'others')] : named)
+  // Two of the same can only be two pieces of the one big thing.
+  const once = named[0] === named[1] ? [named[0]!.replace(/piece$/, 'two pieces')] : named
+  return list(others > 0 ? [...once, number(others, 'other', 'others')] : once)
 }
 
 /** What will be on the step in the morning, that you did not order. */

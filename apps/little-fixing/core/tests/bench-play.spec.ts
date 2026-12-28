@@ -1,7 +1,8 @@
 import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { find, fit, goesBackwards, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
+import { find, fit, goesBackwards, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, villages, wentWrong } from '../src'
 import { neatly } from '../src/play/bench'
+import { partsOf } from '../src/rules/villages'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** At the works end of the day, with one job in the notebook, measured. */
@@ -196,6 +197,21 @@ describe('fitting it', () => {
       expect(said).not.toContain(undefined)
       expect(new Set(said).size).toBe(said.length)
     }
+  })
+
+  it('is praised in new words every time down the line, as well', () => {
+    // 1. Set up: each village, and all eleven things in it done neatly, in the order they are asked for
+    const jobs = villages.flatMap(one => [...Map.groupBy(partsOf(one).map(part => find(village, part)), ({ who }) => who).values()])
+
+    // 2. Do one thing: hear what is said as each goes in
+    const heard = jobs.map(parts => parts.map(({ id, who, plastic }, index) => {
+      const after = saveWith({ fitted: Object.fromEntries(parts.slice(0, index + 1).map(part => [part.id, { day: 40, plastic: part.plastic, pieces: 1, isNeat: true as const }])) })
+      return neatly(village, after, id, { part: id, plastic, skills: ['fit'], isNeat: true }).find(line => line.who === who)?.words
+    }))
+
+    // 3. Check: nine people, and none of them ever says the same thing twice
+    expect(heard).toHaveLength(9)
+    expect(heard.filter(said => said.includes(undefined) || new Set(said).size !== said.length)).toEqual([])
   })
 
   it('counts what is left of the lens gear only once your backpack is empty', () => {

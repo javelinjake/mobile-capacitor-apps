@@ -58,13 +58,20 @@ export const neat: Record<Extract<VillagePerson, 'Perpetua' | 'Osk' | 'Jory'>, r
   Perpetua: [
     'Now that’s how a thing should be made. I’m going to show that to the mill. I shan’t say anything.',
     'I’ve looked it all over for something to say about it. I’ve got nothing. I’m quite put out.',
+    'I’ve put it next to one of mine, to compare. I’ve moved mine.',
+    'I’d have been pleased with that. I’d have told everybody. You go on. I’ll tell them for you.',
+    'I ran my thumb all round it, and it came off with nothing on it but my thumb. Beautiful.',
   ],
   Osk: [
     'That’s a lovely bit of work. I’d row that over the pond for nothing. I’d go slowly.',
     'I’ve counted the things that are wrong with it. None. I counted twice. I’m sure of that one.',
+    'I showed it to the frogs. You could have heard a frog drop.',
+    'It’s so smooth that I put it down, and picked it up again. Then I did that for a while.',
   ],
   Jory: [
     'It’s perfect. I can’t think of anything to, er. No. I really can’t. That’s how good it is.',
     'If I’d woven that, I’d have it on the wall. I’d take down my certificate for, er. Walls.',
+    'That’s so good that I’ve gone all, er. It’s when your knees do it. Trousers.',
+    'Not one bump on it. It’s as smooth as a, er. They live in the pond. No. Butter.',
   ],
 }
