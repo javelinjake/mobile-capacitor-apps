@@ -11,7 +11,8 @@ export const router = createBrowserRouter([
         Component: RequireDriver,
         children: [
           { path: '/', lazy: pages.home, handle: { title: 'One Lap' } },
-          { path: '/drive/:day', lazy: pages.drive, handle: { title: 'Drive' } },
+          { path: '/drive/:track', lazy: pages.drive, handle: { title: 'Drive' } },
+          { path: '/levels', lazy: pages.levels, handle: { title: 'Levels' } },
           { path: '/table', lazy: pages.table, handle: { title: 'Today' } },
           { path: '/week', lazy: pages.week, handle: { title: 'This week' } },
           { path: '/groups', lazy: pages.groups, handle: { title: 'Groups' } },

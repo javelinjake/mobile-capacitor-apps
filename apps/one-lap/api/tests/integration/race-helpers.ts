@@ -10,12 +10,13 @@ import { guest } from './harness'
 export const THURSDAY = '2026-12-24'
 export const NOON = `${THURSDAY}T12:00:00Z`
 
-const tracks = new Map(allTracks().map(track => [track.day, track]))
-export const trackFor = (day: string) => tracks.get(day)!
+const tracks = new Map(allTracks().map(track => [track.id, track]))
+/** A day's track or a level's. */
+export const trackFor = (id: string) => tracks.get(id)!
 
-/** Puts some days' tracks in the database, as `cms:tracks` does. The clock is before the season, so none is raced yet. */
-export function loadTracks(payload: Payload, days: string[]) {
-  return importTracks(payload, days.map(trackFor), Date.parse('2026-11-01T12:00:00Z'))
+/** Puts some tracks in the database, as `cms:tracks` does. The clock is before the season, so none is raced yet. */
+export function loadTracks(payload: Payload, ids: string[]) {
+  return importTracks(payload, ids.map(trackFor), Date.parse('2026-11-01T12:00:00Z'))
 }
 
 /** Asks the server something at a moment of the test's choosing. */
@@ -27,20 +28,20 @@ export interface Driven { steps: number, changes: SteerChange[] }
 
 const driven = new Map<string, Driven>()
 
-/** A real lap of a day's track by one of the three robots. `quick` beats `ordinary`, which beats `firstGo`. */
-export function lapBy(robot: keyof typeof ROBOTS, day = THURSDAY, pace: Pace = 'normal'): Driven {
-  const key = `${robot}:${day}:${pace}`
+/** A real lap of a track by one of the three robots. `quick` beats `ordinary`, which beats `firstGo`. */
+export function lapBy(robot: keyof typeof ROBOTS, track = THURSDAY, pace: Pace = 'normal'): Driven {
+  const key = `${robot}:${track}:${pace}`
   const known = driven.get(key)
   if (known)
     return known
-  const lap = driveWithRobot(trackFor(day), ROBOTS[robot], pace)
+  const lap = driveWithRobot(trackFor(track), ROBOTS[robot], pace)
   const made = { steps: lap.steps!, changes: lap.changes }
   driven.set(key, made)
   return made
 }
 
-export function sendLap(session: Session, robot: keyof typeof ROBOTS, { day = THURSDAY, pace = 'normal' as Pace, at = NOON } = {}) {
-  return ask(session, '/race/lap', { day, pace, changes: lapBy(robot, day, pace).changes }, at)
+export function sendLap(session: Session, robot: keyof typeof ROBOTS, { track = THURSDAY, pace = 'normal' as Pace, at = NOON } = {}) {
+  return ask(session, '/race/lap', { track, pace, changes: lapBy(robot, track, pace).changes }, at)
 }
 
 let made = 0

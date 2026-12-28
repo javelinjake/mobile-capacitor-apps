@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 import type { Session } from './harness'
+import { starTimes, starTimesOf } from '@ld/one-lap-core'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { roughMap } from '../../cms/race/tracks'
 import { boot, call, guest } from './harness'
@@ -21,34 +22,34 @@ beforeAll(async () => {
 
 describe('today', () => {
   it('needs a session', async () => {
-    for (const path of ['/race/today', '/race/lap', '/race/track', '/race/past', '/race/me', '/race/share', '/race/shared'])
+    for (const path of ['/race/today', '/race/lap', '/race/track', '/race/past', '/race/levels', '/race/me', '/race/share', '/race/shared'])
       expect((await call('POST', `/api${path}`, { body: {} })).status, path).toBe(401)
   })
 
   it('sends the day\'s track, when it closes and who you are', async () => {
     const { json, status } = await ask(leah, '/race/today')
     expect(status).toBe(200)
-    expect(json).toMatchObject({ day: THURSDAY, closesAt: Date.parse('2026-12-25T00:00:00Z'), track: { name: trackFor(THURSDAY).name, points: trackFor(THURSDAY).points }, me: { id: idOf(leah), name: 'Leah', seasons: [] }, crews: [], laps: [] })
+    expect(json).toMatchObject({ day: THURSDAY, closesAt: Date.parse('2026-12-25T00:00:00Z'), track: { name: trackFor(THURSDAY).name, points: trackFor(THURSDAY).points, quick: trackFor(THURSDAY).quick, stars: starTimesOf(trackFor(THURSDAY).quick) }, me: { id: idOf(leah), name: 'Leah', seasons: [] }, crews: [], laps: [] })
   })
 
   it('changes at midnight in the UK', async () => {
-    expect((await ask(leah, '/race/today', {}, '2026-12-24T23:59:59Z')).json.track.day).toBe(THURSDAY)
-    expect((await ask(leah, '/race/today', {}, '2026-12-25T00:00:00Z')).json.track.day).toBe(FRIDAY)
+    expect((await ask(leah, '/race/today', {}, '2026-12-24T23:59:59Z')).json.track.id).toBe(THURSDAY)
+    expect((await ask(leah, '/race/today', {}, '2026-12-25T00:00:00Z')).json.track.id).toBe(FRIDAY)
   })
 
   it('never gives away tomorrow\'s, whoever asks and however', async () => {
     const owner = await guest()
     await buySeason(payload, owner)
-    for (const [path, body] of [['/race/track', { day: FRIDAY }], ['/race/lap', { day: FRIDAY, changes: lapBy('quick', FRIDAY).changes }]] as const) {
+    for (const [path, body] of [['/race/track', { track: FRIDAY }], ['/race/lap', { track: FRIDAY, changes: lapBy('quick', FRIDAY).changes }]] as const) {
       const answer = await ask(owner, path, body)
       expect(answer.status, path).toBe(404)
       // The same as for a day that has no track, so it does not even say there is one.
-      expect(answer.json).toEqual((await ask(owner, path, { ...body, day: '2031-01-01' })).json)
+      expect(answer.json).toEqual((await ask(owner, path, { ...body, track: '2031-01-01' })).json)
     }
     const everything = JSON.stringify([
       (await ask(owner, '/race/today')).json,
       (await ask(owner, '/race/past')).json,
-      (await owner.get(`/api/tracks?where[day][equals]=${FRIDAY}`)).json,
+      (await owner.get(`/api/tracks?where[key][equals]=${FRIDAY}`)).json,
       (await owner.get('/api/tracks')).json,
     ])
     expect(everything).not.toContain(trackFor(FRIDAY).name)
@@ -69,7 +70,7 @@ describe('sending a lap', () => {
   })
 
   it('takes no notice of a time that comes with it', async () => {
-    const answer = await ask(leah, '/race/lap', { day: THURSDAY, changes: lapBy('ordinary').changes, steps: 1, time: 0.1 })
+    const answer = await ask(leah, '/race/lap', { track: THURSDAY, changes: lapBy('ordinary').changes, steps: 1, time: 0.1 })
     expect(answer.json.steps).toBe(lapBy('ordinary').steps)
   })
 
@@ -100,7 +101,7 @@ describe('sending a lap', () => {
   it('refuses steering that is not a lap', async () => {
     const good = lapBy('quick').changes
     for (const changes of [undefined, 'left', [[0, 2]], [[10, 1], [5, 0]], [[-1, 1]], [[1.5, 1]], [...good, [20_000, 1]], [[0, 1]], Array.from({ length: 4001 }, (_, i) => [i, i % 2])]) {
-      const answer = await ask(leah, '/race/lap', { day: THURSDAY, changes })
+      const answer = await ask(leah, '/race/lap', { track: THURSDAY, changes })
       expect(answer.status, JSON.stringify(changes)?.slice(0, 40)).toBe(422)
       expect(answer.json.errors[0].data.code).toBe('bad-lap')
     }
@@ -116,7 +117,7 @@ describe('midnight', () => {
     expect(at > '2026-12-25T00:00:05Z').toBe(true)
     const { json, status } = await sendLap(jo, 'quick', { at })
     expect(status, JSON.stringify(json)).toBe(200)
-    expect(json).toMatchObject({ day: THURSDAY, isKept: true, isLate: false })
+    expect(json).toMatchObject({ track: THURSDAY, isKept: true, isLate: false })
     // Their next lap is on the new track.
     expect((await ask(jo, '/race/today', {}, at)).json).toMatchObject({ day: FRIDAY, laps: [] })
   })
@@ -139,13 +140,13 @@ describe('midnight', () => {
     await sendLap(jo, 'ordinary')
     await buySeason(payload, owner)
     expect((await sendLap(owner, 'quick', late)).json).toMatchObject({ isKept: true, isLate: false })
-    expect((await ask(owner, '/race/track', { day: THURSDAY }, late.at)).json.laps).toHaveLength(2)
+    expect((await ask(owner, '/race/track', { track: THURSDAY }, late.at)).json.laps).toHaveLength(2)
 
     // Quicker than Jo, but driven after the day closed: no points, and Jo cannot see it.
     const week = (await ask(jo, '/crew/week', { crewId: crew.id }, late.at)).json
     expect(week.rows.map((row: { userId: string, total: number }) => [row.userId, row.total])).toEqual([[idOf(jo), 2], [idOf(owner), 0]])
     await buySeason(payload, jo)
-    expect((await ask(jo, '/race/track', { day: THURSDAY }, late.at)).json.laps.map((lap: { userId: string }) => lap.userId)).toEqual([idOf(jo)])
+    expect((await ask(jo, '/race/track', { track: THURSDAY }, late.at)).json.laps.map((lap: { userId: string }) => lap.userId)).toEqual([idOf(jo)])
   })
 
   it('has one UK day when the clocks change', async () => {
@@ -161,22 +162,23 @@ describe('past tracks', () => {
     expect(json).toMatchObject({ isOwned: false, season: { id: 'winter-2026', name: 'Winter' } })
     expect(json.seasons.map((season: { id: string }) => season.id)).toEqual(['winter-2026'])
     expect(json.tracks.map((track: { day: string, steps: number | null }) => [track.day, track.steps])).toEqual([[THURSDAY, lapBy('ordinary').steps], [WEDNESDAY, null], ['2026-12-01', null]])
+    expect(json.tracks[0].stars).toEqual(starTimes(trackFor(THURSDAY).quick.normal.steps))
     expect(json.tracks[0].map).toEqual(roughMap(trackFor(THURSDAY).points))
     expect(json.tracks[0].map.length).toBeLessThan(trackFor(THURSDAY).points.length / 7)
   })
 
   it('only gives an old track to somebody with its season', async () => {
     const buyer = await guest()
-    expect((await ask(buyer, '/race/track', { day: WEDNESDAY })).status).toBe(403)
-    expect((await ask(buyer, '/race/track', { day: THURSDAY })).status).toBe(200)
+    expect((await ask(buyer, '/race/track', { track: WEDNESDAY })).status).toBe(403)
+    expect((await ask(buyer, '/race/track', { track: THURSDAY })).status).toBe(200)
     await buySeason(payload, buyer)
-    expect((await ask(buyer, '/race/track', { day: WEDNESDAY })).json.track.points).toEqual(trackFor(WEDNESDAY).points)
+    expect((await ask(buyer, '/race/track', { track: WEDNESDAY })).json.track.points).toEqual(trackFor(WEDNESDAY).points)
     expect((await ask(buyer, '/race/past')).json.isOwned).toBe(true)
   })
 
   it('takes nonsense for a day without falling over', async () => {
     for (const day of [undefined, 7, 'yesterday', '2026-13-45', ['2026-12-24'], { equals: THURSDAY }])
-      expect((await ask(leah, '/race/track', { day })).status, JSON.stringify(day)).toBe(404)
+      expect((await ask(leah, '/race/track', { track: day })).status, JSON.stringify(day)).toBe(404)
   })
 })
 

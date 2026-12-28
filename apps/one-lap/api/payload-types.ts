@@ -370,14 +370,26 @@ export interface AppBundle {
 export interface Track {
   id: number;
   /**
-   * YYYY-MM-DD, in the UK.
+   * Its day, YYYY-MM-DD in the UK, or its level: village-3.
    */
-  day: string;
+  key: string;
   name: string;
   /**
-   * x, y, x, y and so on: whole numbers, each point about 6 from the last. Never change them once the day has come: every lap would stop matching.
+   * x, y, x, y and so on: whole numbers, each point about 6 from the last. Never change them once somebody has driven it: every lap would stop matching.
    */
   points:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * The quick robot's lap at each pace: its steps, and its steering kept the way a lap's is. Star times and the pace car come from it.
+   */
+  quick:
     | {
         [k: string]: unknown;
       }
@@ -419,7 +431,10 @@ export interface Lap {
    * Set by the app so a retried write is applied once.
    */
   clientMutationId?: string | null;
-  day: string;
+  /**
+   * The day, YYYY-MM-DD, or the level: village-3.
+   */
+  track: string;
   pace: 'normal' | 'slower';
   /**
    * Divide by 120 for seconds.
@@ -906,9 +921,10 @@ export interface AppBundlesSelect<T extends boolean = true> {
  * via the `definition` "tracks_select".
  */
 export interface TracksSelect<T extends boolean = true> {
-  day?: T;
+  key?: T;
   name?: T;
   points?: T;
+  quick?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -931,7 +947,7 @@ export interface RacersSelect<T extends boolean = true> {
 export interface LapsSelect<T extends boolean = true> {
   owner?: T;
   clientMutationId?: T;
-  day?: T;
+  track?: T;
   pace?: T;
   steps?: T;
   changes?: T;

@@ -111,8 +111,8 @@ describe('the ten o\'clock message', () => {
     const [leah, kofi] = [await withPhone('Leah'), await withPhone('Kofi')]
     const crew = await startCrew(leah, 'Ten o clock', '2026-12-21T09:00:00Z')
     await joinCrew(kofi, crew.code, '2026-12-21T09:00:00Z')
-    await sendLap(leah, 'quick', { day: '2026-12-23', at: '2026-12-23T12:00:00Z' })
-    await sendLap(kofi, 'ordinary', { day: '2026-12-23', at: '2026-12-23T12:00:00Z' })
+    await sendLap(leah, 'quick', { track: '2026-12-23', at: '2026-12-23T12:00:00Z' })
+    await sendLap(kofi, 'ordinary', { track: '2026-12-23', at: '2026-12-23T12:00:00Z' })
     await sendLap(leah, 'quick')
     sent.length = 0
 
@@ -136,8 +136,8 @@ describe('monday morning', () => {
     const [leah, kofi] = [await withPhone('Leah'), await withPhone('Kofi')]
     const crew = await startCrew(leah, 'Winners', '2026-12-21T09:00:00Z')
     await joinCrew(kofi, crew.code, '2026-12-21T09:00:00Z')
-    await sendLap(leah, 'quick', { day: '2026-12-21', at: '2026-12-21T12:00:00Z' })
-    await sendLap(kofi, 'ordinary', { day: '2026-12-21', at: '2026-12-21T12:00:00Z' })
+    await sendLap(leah, 'quick', { track: '2026-12-21', at: '2026-12-21T12:00:00Z' })
+    await sendLap(kofi, 'ordinary', { track: '2026-12-21', at: '2026-12-21T12:00:00Z' })
     sent.length = 0
 
     await tick('2026-12-28T07:50:00Z')

@@ -84,6 +84,10 @@
   --color-kerb: #D4261A;
   --color-kerb-gap: #FFFFFF;
 
+  /* The pace car: a plain grey no driver can have. */
+  --color-pace-car: #C6CFD2;
+  --color-pace-car-wing: #EEF2F3;
+
   /* On navy: a tile, a line, a switch that is off, and a track nobody has driven. */
   --color-tile: #1F4653;
   --color-line: #2C5563;

@@ -42,7 +42,7 @@ else {
   console.warn('PAYLOAD_ADMIN_EMAIL and PAYLOAD_ADMIN_PASSWORD are not set. On an empty database the first account to sign up becomes the administrator.')
 }
 
-// Every season's tracks. It adds new days, and fails the build rather than change a track people have already raced.
+// Every season's tracks, and the levels. It adds new ones, and fails the build rather than change a track people have already raced.
 console.log('Loading the tracks')
 run(['tsx', 'scripts/import-tracks.ts'], dataEnv)
 

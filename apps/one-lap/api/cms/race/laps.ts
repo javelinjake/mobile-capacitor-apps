@@ -1,15 +1,15 @@
 import type { ActionContext } from '@ld/backend'
-import type { Pace, RaceLap, SteerChange, TimedLap } from '@ld/one-lap-core'
+import type { Pace, RaceLap, SteerChange, TimedLap, TrackId } from '@ld/one-lap-core'
 import type { Reads } from './shared'
 import { findAll, lockName } from '@ld/backend'
 import { flat, pairs } from './pairs'
 import { me, ownerOf, server } from './shared'
 
-/** Everyone's laps of one day's track, with the steering that draws their ghosts. */
-export async function lapsOn({ payload, req }: Reads, day: string, userIds: number[]): Promise<RaceLap[]> {
+/** Everyone's laps of one track, with the steering that draws their ghosts. */
+export async function lapsOn({ payload, req }: Reads, track: TrackId, userIds: number[]): Promise<RaceLap[]> {
   if (userIds.length === 0)
     return []
-  const docs = await findAll(payload, { collection: 'laps', where: { and: [{ day: { equals: day } }, { owner: { in: userIds } }] }, ...server, req })
+  const docs = await findAll(payload, { collection: 'laps', where: { and: [{ track: { equals: track } }, { owner: { in: userIds } }] }, ...server, req })
   return docs.map(doc => ({
     userId: String(ownerOf(doc)),
     pace: doc.pace,
@@ -21,24 +21,24 @@ export async function lapsOn({ payload, req }: Reads, day: string, userIds: numb
   }))
 }
 
-export interface DatedLap extends TimedLap { day: string }
+export interface TrackTime extends TimedLap { track: TrackId, pace: Pace }
 
-/** The laps that count towards points over some days, without their steering. */
-export async function timesOver({ payload, req }: Reads, days: string[], userIds: number[], pace: Pace): Promise<DatedLap[]> {
-  if (userIds.length === 0 || days.length === 0)
+/** The laps in the tables of some tracks, at both paces, without their steering. */
+export async function timesOver({ payload, req }: Reads, tracks: readonly TrackId[], userIds: number[]): Promise<TrackTime[]> {
+  if (userIds.length === 0 || tracks.length === 0)
     return []
   const docs = await findAll(payload, {
     collection: 'laps',
-    where: { and: [{ day: { in: days } }, { owner: { in: userIds } }, { pace: { equals: pace } }, { isAfter: { equals: false } }] },
-    select: { owner: true, day: true, steps: true, setAt: true },
+    where: { and: [{ track: { in: [...tracks] } }, { owner: { in: userIds } }, { isAfter: { equals: false } }] },
+    select: { owner: true, track: true, pace: true, steps: true, setAt: true },
     ...server,
     req,
   })
-  return docs.map(doc => ({ userId: String(ownerOf(doc)), day: doc.day, steps: doc.steps, setAt: doc.setAt }))
+  return docs.map(doc => ({ userId: String(ownerOf(doc)), track: doc.track, pace: doc.pace, steps: doc.steps, setAt: doc.setAt }))
 }
 
 export interface NewLap {
-  day: string
+  track: TrackId
   pace: Pace
   steps: number
   changes: SteerChange[]
@@ -56,10 +56,10 @@ export interface Kept {
 /** Keeps a lap if it is the caller's quickest. The same time again changes nothing: whoever set it first still did. */
 export async function keepIfQuicker(ctx: ActionContext, lap: NewLap): Promise<Kept> {
   // One lap at a time from each person, so a slower one arriving alongside cannot land second.
-  await lockName(ctx.req, `one-lap:lap:${me(ctx)}:${lap.day}`)
+  await lockName(ctx.req, `one-lap:lap:${me(ctx)}:${lap.track}`)
   const found = await ctx.payload.find({
     collection: 'laps',
-    where: { and: [{ owner: { equals: me(ctx) } }, { day: { equals: lap.day } }, { pace: { equals: lap.pace } }, { isAfter: { equals: lap.isAfter } }] },
+    where: { and: [{ owner: { equals: me(ctx) } }, { track: { equals: lap.track } }, { pace: { equals: lap.pace } }, { isAfter: { equals: lap.isAfter } }] },
     limit: 1,
     ...server,
     req: ctx.req,

@@ -9,7 +9,7 @@ import { OutboxProvider } from '@/app/outbox-provider'
 import { appConfig } from '@/config/app.config'
 import { offlineStorage } from '@/lib/platform/storage'
 import { registerLapQueue } from '@/lib/race/lap-queue'
-import { raceKeys } from '@/lib/race/race-keys'
+import { ANSWERS, raceKeys } from '@/lib/race/race-keys'
 import { refusalOf } from '@/lib/race/refusal'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -24,9 +24,11 @@ export function SessionScope({ children }: { children: ReactNode }) {
 
 /** Why a lap the phone was keeping has been thrown away. */
 function lostLapWords(_: OutboxItem, error?: unknown) {
-  return refusalOf(error) === 'season-needed'
-    ? 'Your last lap got here more than an hour after midnight, so it doesn’t count.'
-    : 'Your last lap couldn’t be checked, so it doesn’t count.'
+  switch (refusalOf(error)) {
+    case 'season-needed': return 'Your last lap got here more than an hour after midnight, so it doesn’t count.'
+    case 'level-locked': return 'That track isn’t open yet, so your last lap doesn’t count.'
+    default: return 'Your last lap couldn’t be checked, so it doesn’t count.'
+  }
 }
 
 function ScopedSession({ userId, children }: { userId: string | null, children: ReactNode }) {
@@ -100,7 +102,7 @@ function ScopedSession({ userId, children }: { userId: string | null, children: 
 
   return (
     <OutboxProvider value={outbox}>
-      <PersistedQueryProvider client={client} persister={persister}>{children}</PersistedQueryProvider>
+      <PersistedQueryProvider client={client} persister={persister} buster={ANSWERS}>{children}</PersistedQueryProvider>
     </OutboxProvider>
   )
 }

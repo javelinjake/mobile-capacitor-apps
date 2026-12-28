@@ -1,7 +1,8 @@
-import type { DayTable, SentTrack, TodayResponse } from '@ld/one-lap-core'
+import type { SentTrack, TodayResponse, TrackId, TrackTable } from '@ld/one-lap-core'
+import { levelById } from '@ld/one-lap-core'
 import { useServerNow } from '@ld/react-utils'
 import { useOutboxSnapshot } from '@ld/react-utils/query'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 import { useOutbox } from '@/app/use-outbox'
 import { withWaitingLaps } from './lap-queue'
@@ -13,7 +14,7 @@ function useClock(answer: { now: number } | undefined, receivedAt: number) {
   return useServerNow(answer?.now, 1000, receivedAt)
 }
 
-export interface Today extends DayTable {
+export interface Today extends TrackTable {
   day: string
   closesAt: number
   /** Null only if nobody has made a track for today. */
@@ -49,10 +50,11 @@ export function useToday(): TodayView {
   return { today, now, isBehind, problem: error, isAsking: isFetching, askAgain: () => void refetch() }
 }
 
-/** One track to drive, whichever day it is from. */
-export interface Race extends DayTable {
+/** One track to drive. */
+export interface Race extends TrackTable {
   track: SentTrack
-  isToday: boolean
+  /** Today's closes at midnight. A past one is from a season, and in no table. A level is always open. */
+  kind: 'today' | 'past' | 'level'
 }
 
 export interface RaceView {
@@ -64,29 +66,44 @@ export interface RaceView {
   askAgain: () => void
 }
 
-/** The track of one day: today's, which is free, or one from a season, which the server checks. */
-export function useRace(day: string): RaceView {
+/** Long enough to drive for a while without asking again, and short enough for a mate's new lap to turn up. */
+const TRACK_STAYS_FRESH = 5 * 60_000
+
+const trackQuery = (id: TrackId) => ({ queryKey: raceKeys.track(id), queryFn: () => raceApi.track(id), staleTime: TRACK_STAYS_FRESH })
+
+/** Fetches a track before it is asked for, so it can be driven with no signal. */
+export function useTrackAhead(id: TrackId | undefined) {
+  const client = useQueryClient()
+  useEffect(() => {
+    if (id)
+      void client.prefetchQuery(trackQuery(id))
+  }, [client, id])
+}
+
+/** One track: a level or today's, which are free, or one from a season, which the server checks. */
+export function useRace(id: TrackId): RaceView {
   const outbox = useOutbox()
   const { items } = useOutboxSnapshot(outbox)
   const { today, now, isBehind, problem, askAgain } = useToday()
-  const isToday = today?.day === day
-  const old = useQuery({ queryKey: raceKeys.track(day), queryFn: () => raceApi.track(day), enabled: today !== null && !isToday, staleTime: 5 * 60_000 })
+  const isLevel = levelById(id) !== null
+  const isToday = today?.day === id
+  const other = useQuery({ ...trackQuery(id), enabled: isLevel || (today !== null && !isToday) })
 
   const race = useMemo<Race | null>(() => {
     if (isToday)
-      return today.track && { ...today, track: today.track, isToday: true }
-    return old.data ? { ...withWaitingLaps(old.data, day, items), isToday: false } : null
-  }, [today, isToday, old.data, day, items])
+      return today.track && { ...today, track: today.track, kind: 'today' }
+    return other.data ? { ...withWaitingLaps(other.data, id, items), kind: isLevel ? 'level' : 'past' } : null
+  }, [today, isToday, isLevel, other.data, id, items])
 
   return {
     race,
-    problem: isToday ? (today.track ? null : problem) : (old.error ?? (today ? null : problem)),
+    problem: isToday ? (today.track ? null : problem) : (other.error ?? (today || isLevel ? null : problem)),
     now,
     today: isBehind ? undefined : today?.day,
     askAgain: () => {
       askAgain()
-      if (today && !isToday)
-        void old.refetch()
+      if (isLevel || (today && !isToday))
+        void other.refetch()
     },
   }
 }

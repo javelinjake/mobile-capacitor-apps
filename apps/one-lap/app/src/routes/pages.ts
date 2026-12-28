@@ -4,6 +4,7 @@ import { afterFirstLoad } from '@ld/utils/async/after-first-load'
 export const pages = {
   home: () => import('@/pages/HomePage').then(m => ({ Component: m.HomePage })),
   drive: () => import('@/pages/DrivePage').then(m => ({ Component: m.DrivePage })),
+  levels: () => import('@/pages/LevelsPage').then(m => ({ Component: m.LevelsPage })),
   table: () => import('@/pages/TablePage').then(m => ({ Component: m.TablePage })),
   week: () => import('@/pages/WeekPage').then(m => ({ Component: m.WeekPage })),
   groups: () => import('@/pages/GroupsPage').then(m => ({ Component: m.GroupsPage })),
@@ -23,6 +24,7 @@ export const pages = {
 export function preloadDrive() {
   return afterFirstLoad(() => {
     void pages.drive()
+    void pages.levels()
     void pages.table()
     void pages.share()
     void pages.week()

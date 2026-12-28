@@ -1,6 +1,6 @@
 import type { Pace, RobotLap, ROBOTS } from '@ld/one-lap-core'
 import type { Page } from '@playwright/test'
-import { SEASONS_MADE } from '@ld/one-lap-content'
+import { allTracks } from '@ld/one-lap-content'
 import { driveWithRobot, ROBOTS as robots } from '@ld/one-lap-core'
 import { expect } from '@playwright/test'
 
@@ -32,9 +32,9 @@ export async function openApp(page: Page, { at = CHRISTMAS_EVE, isAlone = false,
   await page.goto(path)
 }
 
-/** Works out a lap of a day's track here, in Node, the way the server would. */
-export function writtenLap(day: string, robot: keyof typeof ROBOTS = 'quick', pace: Pace = 'normal'): RobotLap & { steps: number } {
-  const { points } = SEASONS_MADE['winter-2026']!.find(track => track.day === day)!
+/** Works out a lap of a track here, in Node, the way the server would. */
+export function writtenLap(id: string, robot: keyof typeof ROBOTS = 'quick', pace: Pace = 'normal'): RobotLap & { steps: number } {
+  const { points } = allTracks().find(track => track.id === id)!
   const lap = driveWithRobot({ points }, robots[robot], pace)
   return { ...lap, steps: lap.steps! }
 }
@@ -65,6 +65,6 @@ export function world(page: Page) {
   return page.evaluate(() => JSON.parse(sessionStorage.getItem('one-lap-mock-world') ?? 'null') as {
     me: { name: string | null, colour: string, seasons: string[] }
     crews: Array<{ name: string, code: string }>
-    laps: Array<{ day: string, pace: string, steps: number, isLate: boolean, isAfter: boolean }>
+    laps: Array<{ track: string, pace: string, steps: number, isLate: boolean, isAfter: boolean }>
   } | null)
 }

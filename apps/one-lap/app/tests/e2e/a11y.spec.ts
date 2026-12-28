@@ -9,7 +9,7 @@ async function expectNoProblems(page: Page, where: string) {
   expect.soft(violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 3).map(node => `${node.target.join(' ')} ${node.failureSummary}`).join(', ')}`), where).toEqual([])
 }
 
-const PLACES = ['/', '/table', '/week', '/groups', '/past', '/garage', '/season', '/settings', '/privacy', '/share', '/lap/kofi', '/join/work-K7MQ2P', '/drive/2026-12-01']
+const PLACES = ['/', '/table', '/week', '/groups', '/past', '/garage', '/season', '/settings', '/privacy', '/share', '/levels', '/lap/kofi', '/join/work-K7MQ2P', '/drive/2026-12-01', '/drive/village-1']
 
 /** The page has settled: its heading is up, and nothing is still on its way. */
 async function visit(page: Page, place: string) {
@@ -19,6 +19,8 @@ async function visit(page: Page, place: string) {
 }
 
 test('every screen passes the accessibility check @a11y', async ({ page }) => {
+  // Seventeen of them, one after another.
+  test.setTimeout(60_000)
   await openApp(page, { path: `/drive/${TODAY}` })
   await driveLap(page, writtenLap(TODAY))
   await expectNoProblems(page, 'the result')

@@ -1,7 +1,9 @@
 import type { ColourId } from '../garage/colours'
 import type { Season } from '../season/seasons'
+import type { StarTimes } from '../stars/star-times'
 import type { WeekRow } from '../table/week-table'
-import type { Pace, Point, SteerChange } from '../types'
+import type { Feel } from '../track/kinds'
+import type { Pace, Point, QuickLaps, SteerChange, TrackId } from '../types'
 
 // What the server and the app say to each other. Every answer carries `now`, the server's clock.
 
@@ -18,7 +20,7 @@ export interface Me extends Driver {
   seasons: string[]
 }
 
-/** Somebody's best lap of one day's track. Its steering is all a ghost needs. */
+/** Somebody's best lap of one track. Its steering is all a ghost needs. */
 export interface RaceLap {
   userId: string
   pace: Pace
@@ -42,7 +44,7 @@ export interface Crew {
 }
 
 /** Everyone you can see and what they did on one track. */
-export interface DayTable {
+export interface TrackTable {
   me: Me
   drivers: Driver[]
   crews: Crew[]
@@ -50,14 +52,17 @@ export interface DayTable {
 }
 
 export interface SentTrack {
-  day: string
+  id: TrackId
   name: string
-  /** `Short and fiddly`. */
-  feel: string
+  feel: Feel
   points: Point[]
+  /** What the pace car drives, slowed to a star's time. */
+  quick: QuickLaps
+  /** The times to beat, as the server has them. */
+  stars: Record<Pace, StarTimes>
 }
 
-export interface TodayResponse extends DayTable {
+export interface TodayResponse extends TrackTable {
   now: number
   day: string
   closesAt: number
@@ -65,15 +70,15 @@ export interface TodayResponse extends DayTable {
   track: SentTrack | null
 }
 
-/** One track from a season you own. */
-export interface TrackResponse extends DayTable {
+/** One level, or one track from a season you own. */
+export interface TrackResponse extends TrackTable {
   now: number
   track: SentTrack
 }
 
-export interface LapResponse extends DayTable {
+export interface LapResponse extends TrackTable {
   now: number
-  day: string
+  track: TrackId
   /** The server's own time for it. */
   steps: number
   /** False when they had already gone quicker. */
@@ -88,6 +93,7 @@ export interface PastTrack {
   map: Point[]
   /** Your best lap, or null for one you have not driven. */
   steps: number | null
+  stars: StarTimes
 }
 
 export interface PastResponse {
@@ -98,6 +104,28 @@ export interface PastResponse {
   seasons: Season[]
   /** Finished days, newest first. */
   tracks: PastTrack[]
+}
+
+/** One track of a cup, as the list shows it. */
+export interface SentLevel {
+  id: TrackId
+  name: string
+  /** A smaller drawing of it, too rough to drive on. */
+  map: Point[]
+  stars: Record<Pace, StarTimes>
+  /** Your best lap at each pace, in steps. Null for none. */
+  mine: Record<Pace, number | null>
+  /** Who else in your groups has driven it, quickest first. */
+  mates: string[]
+}
+
+export interface LevelsResponse {
+  now: number
+  me: Me
+  drivers: Driver[]
+  crews: Crew[]
+  /** All of them, in order. Which are open follows from your laps: `isLevelOpen`. */
+  levels: SentLevel[]
 }
 
 export interface WeekResponse {
@@ -146,4 +174,4 @@ export const DRIVER_NAME_LENGTH = { least: 1, most: 16 }
 export const MOST_IN_A_CREW = 20
 
 /** What an error says went wrong, so the app can answer it properly. */
-export type RefusalCode = 'bad-lap' | 'not-yet' | 'no-track' | 'season-needed' | 'name-needed' | 'bad-name' | 'crew-missing' | 'invite-missing' | 'lap-missing' | 'bad-colour' | 'too-many-crews'
+export type RefusalCode = 'bad-lap' | 'not-yet' | 'no-track' | 'level-locked' | 'season-needed' | 'name-needed' | 'bad-name' | 'crew-missing' | 'invite-missing' | 'lap-missing' | 'bad-colour' | 'too-many-crews'

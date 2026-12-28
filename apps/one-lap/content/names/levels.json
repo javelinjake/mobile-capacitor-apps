@@ -1,0 +1,7 @@
+{
+  "village": ["Church Lane", "The Green", "Phone Box Bend", "Cricket Pavilion", "Post Office Corner", "Baker’s Dozen", "Village Hall", "Vicar’s Drive", "The Old Forge", "Market Cross"],
+  "harbour": ["Slipway", "Net Loft", "Rope Walk", "Fish Market", "Anchor Row", "The Breakwater", "Buoy Lane", "Chandler’s Yard", "Spring Tide", "Harbour Light"],
+  "town": ["Station Approach", "Town Clock", "Chip Shop Corner", "The Precinct", "Ring Road", "Car Boot Sale", "The Underpass", "Multi-Storey", "Rush Hour", "Last Bus Home"],
+  "hill": ["Sheep Gate", "Cattle Grid", "Drystone", "Tarn Side", "Packhorse Bridge", "Shepherd’s Rest", "Fell Road", "The Cairn", "The Long Climb", "Top of the World"],
+  "forest": ["Pine Row", "Bluebell Dell", "The Log Pile", "Badger Sett", "Fern Gully", "Stag Leap", "Charcoal Burner’s", "The Clearing", "Fallen Oak", "Deep Wood"]
+}

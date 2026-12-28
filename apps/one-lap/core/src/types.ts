@@ -9,11 +9,15 @@ export interface Loop {
   readonly points: readonly Point[]
 }
 
-/** One day's track, as it is saved and sent. */
+/** What a track is called by: the day it belongs to, `2026-12-24` in the UK, or its place in a cup, `village-3`. */
+export type TrackId = string
+
+/** A track, as it is saved and sent. */
 export interface Track extends Loop {
-  /** The day it belongs to, `YYYY-MM-DD` in the UK. */
-  day: string
+  id: TrackId
   name: string
+  /** The quick robot's laps of it. Star times are worked out from them, and the pace car drives them slowed down. */
+  quick: QuickLaps
 }
 
 /** When the steering changed, and to what. This is all a phone ever sends about a lap. */
@@ -21,6 +25,14 @@ export type SteerChange = readonly [step: number, steer: Steer]
 
 /** The ordinary car, or the one at three-quarter speed. Each has its own table. */
 export type Pace = 'normal' | 'slower'
+
+/** A lap's time and the steering that gives it. */
+export interface QuickLap {
+  steps: number
+  changes: readonly SteerChange[]
+}
+
+export type QuickLaps = Readonly<Record<Pace, QuickLap>>
 
 export interface Car {
   x: number

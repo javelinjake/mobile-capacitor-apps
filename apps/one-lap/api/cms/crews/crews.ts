@@ -1,6 +1,6 @@
 import type { ActionContext } from '@ld/backend'
 import type { Crew, CrewMember, Pace, WeekRow } from '@ld/one-lap-core'
-import type { DatedLap } from '../race/laps'
+import type { TrackTime } from '../race/laps'
 import type { Reads } from '../race/shared'
 import { findAll } from '@ld/backend'
 import { daysOfWeek, raceDay, weekOf, weekTable, winnersOf } from '@ld/one-lap-core'
@@ -55,21 +55,21 @@ export async function requireCrew(ctx: ActionContext, id: unknown): Promise<Crew
   return crew
 }
 
-const lapsIn = (times: readonly DatedLap[]) => (day: string) => times.filter(lap => lap.day === day)
+const lapsIn = (times: readonly TrackTime[], pace: Pace) => (day: string) => times.filter(lap => lap.track === day && lap.pace === pace)
 
 /** A group's week, from Monday. `today` is still open, so it has no points yet: those come when it closes. */
 export async function crewWeek(ctx: Reads, crew: CrewWithMembers, week: string, pace: Pace, today: string): Promise<WeekRow[]> {
   const days = daysOfWeek(week)
   const closed = days.filter(day => day < today)
-  return weekTable(crew.members, days, lapsIn(await timesOver(ctx, closed, crew.members.map(member => Number(member.userId)), pace)))
+  return weekTable(crew.members, days, lapsIn(await timesOver(ctx, closed, crew.members.map(member => Number(member.userId))), pace))
 }
 
 /** Who wears the gold wing in each group: last week's winner at either pace. Reads everyone's times once. */
 export async function wingsIn(ctx: Reads, crews: CrewWithMembers[], today: string): Promise<Map<number, string[]>> {
   const days = daysOfWeek(addDays(weekOf(today), -7))
   const everyone = [...new Set(crews.flatMap(crew => crew.members.map(member => Number(member.userId))))]
-  const byPace = await Promise.all((['normal', 'slower'] as const).map(pace => timesOver(ctx, days, everyone, pace)))
-  return new Map(crews.map(crew => [crew.id, [...new Set(byPace.flatMap(times => winnersOf(weekTable(crew.members, days, lapsIn(times)))))]]))
+  const times = await timesOver(ctx, days, everyone)
+  return new Map(crews.map(crew => [crew.id, [...new Set((['normal', 'slower'] as const).flatMap(pace => winnersOf(weekTable(crew.members, days, lapsIn(times, pace)))))]]))
 }
 
 export async function sentCrews(ctx: Reads, crews: CrewWithMembers[], today: string): Promise<Crew[]> {

@@ -1,11 +1,15 @@
-import type { Pace } from '@ld/one-lap-core'
+import type { Pace, TrackId } from '@ld/one-lap-core'
 
 const all = ['race'] as const
+
+/** Changes when what the server answers does, so an answer kept by an older version is asked for again and never read. */
+export const ANSWERS = 'one-lap-2'
 
 export const raceKeys = {
   all,
   today: [...all, 'today'] as const,
-  track: (day: string) => [...all, 'track', day] as const,
+  track: (id: TrackId) => [...all, 'track', id] as const,
+  levels: [...all, 'levels'] as const,
   pasts: [...all, 'past'] as const,
   past: (season?: string) => [...all, 'past', season ?? 'now'] as const,
   weeks: [...all, 'week'] as const,

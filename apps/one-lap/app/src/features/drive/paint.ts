@@ -1,4 +1,5 @@
-import type { ColourId, Loop, Place, Point } from '@ld/one-lap-core'
+import type { Loop, Place, Point } from '@ld/one-lap-core'
+import type { Ghost } from './line-up'
 import type { View } from '@/lib/settings'
 import { colourOf, GOLD_WING, HALF_WIDTH } from '@ld/one-lap-core'
 
@@ -6,7 +7,7 @@ import { colourOf, GOLD_WING, HALF_WIDTH } from '@ld/one-lap-core'
 
 type Pen = CanvasRenderingContext2D
 
-const THEME = ['sand', 'sand-stripe', 'sand-shadow', 'tarmac', 'paper', 'skid', 'tyre', 'you', 'kerb', 'kerb-gap'] as const
+const THEME = ['sand', 'sand-stripe', 'sand-shadow', 'tarmac', 'paper', 'skid', 'tyre', 'you', 'kerb', 'kerb-gap', 'pace-car', 'pace-car-wing'] as const
 export type Paints = Record<typeof THEME[number], string>
 
 /** The theme's colours, read once a lap: asking on every frame is slow. */
@@ -17,7 +18,7 @@ export function readPaints(): Paints {
 
 export interface PaintedCar {
   place: Place
-  colour: ColourId
+  colour: Ghost['colour']
   hasGoldWing: boolean
   /** Solid for you, and see-through for a ghost. */
   opacity: number
@@ -128,7 +129,7 @@ function paintRoad(pen: Pen, paints: Paints, { road: { path, points }, marks }: 
 }
 
 function paintCar(pen: Pen, paints: Paints, { place, colour, hasGoldWing, opacity }: PaintedCar) {
-  const { body, trim } = colourOf(colour)
+  const { body, trim } = colour === 'pace-car' ? { body: paints['pace-car'], trim: paints['pace-car-wing'] } : colourOf(colour)
   pen.save()
   pen.translate(place.x, place.y)
   pen.rotate(angleOf(place) + Math.PI / 2)

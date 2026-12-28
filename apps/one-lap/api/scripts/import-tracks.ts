@@ -4,7 +4,7 @@ import { importTracks } from '../cms/race/import-tracks'
 import config from '../payload.config'
 
 /**
- * Loads every season's tracks into the database. Run after `cms:migrate`, and again when a new season is made:
+ * Loads every season's tracks and the levels into the database. Run after `cms:migrate`, and again when more are made:
  * `pnpm --filter @ld/api-one-lap cms:tracks`. It adds and updates, and refuses to change a track already raced.
  */
 const { getPayload } = await import('payload')

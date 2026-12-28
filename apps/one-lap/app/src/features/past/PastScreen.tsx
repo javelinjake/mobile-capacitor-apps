@@ -1,8 +1,9 @@
 import type { PastResponse, PastTrack } from '@ld/one-lap-core'
-import { daysOf, lapWords } from '@ld/one-lap-core'
+import { daysOf, lapWords, starsFor } from '@ld/one-lap-core'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Screen, ScreenActions, ScreenBody, TitleBar } from '@/components/Screen'
+import { Stars } from '@/components/Stars'
 import { TrackMap } from '@/components/TrackMap'
 import { problemWords } from '@/lib/race/refusal'
 import { usePast } from '@/lib/race/use-crews'
@@ -58,7 +59,7 @@ function Tracks({ past: { season, seasons, tracks, isOwned }, onSeason }: { past
   )
 }
 
-function Tile({ track: { day, name, map, steps }, isOwned }: { track: PastTrack, isOwned: boolean }) {
+function Tile({ track: { day, name, map, steps, stars }, isOwned }: { track: PastTrack, isOwned: boolean }) {
   const isDriven = steps !== null
   return (
     <Link to={isOwned ? `/drive/${day}` : '/season'} className="block rounded-box" title={longDate(day)}>
@@ -66,6 +67,7 @@ function Tile({ track: { day, name, map, steps }, isOwned }: { track: PastTrack,
         <TrackMap points={map} width={100} height={92} road={10} isQuiet={!isDriven} label="" className="size-full" />
       </span>
       <span className="mt-1.5 block text-base font-bold leading-tight">{name}</span>
+      {isDriven ? <Stars held={starsFor(steps, stars)} size="size-5" className="mt-1 text-you" /> : null}
       <span className="block text-base leading-tight">{isDriven ? lapWords(steps) : 'Not driven'}</span>
     </Link>
   )

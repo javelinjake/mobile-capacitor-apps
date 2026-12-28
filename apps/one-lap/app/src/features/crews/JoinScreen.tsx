@@ -1,4 +1,4 @@
-import type { DayTable } from '@ld/one-lap-core'
+import type { TrackTable } from '@ld/one-lap-core'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -10,7 +10,7 @@ import { useCrewChanges, useInvite } from '@/lib/race/use-crews'
 import { peopleWords } from '@/lib/words'
 
 /** What the link to a group opens. It says which one before it asks for anything. */
-export function JoinScreen({ code, table, onBack }: { code: string, table: DayTable, onBack: () => void }) {
+export function JoinScreen({ code, table, onBack }: { code: string, table: TrackTable, onBack: () => void }) {
   const navigate = useNavigate()
   const { data: crew, error, refetch } = useInvite(code)
   const { join } = useCrewChanges()

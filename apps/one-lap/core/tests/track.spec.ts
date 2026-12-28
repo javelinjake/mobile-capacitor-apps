@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bendAt, cornersOf, cornerSteps, driveWithRobot, kindFor, makeTrack, roundPoints, trailOf } from '../src'
+import { bendAt, cornersOf, cornerSteps, driveWithRobot, feelOf, KINDS, makeTrack, roundPoints, trailOf } from '../src'
 import { harbourHairpins } from './tracks'
 
 describe('making a track', () => {
@@ -9,7 +9,7 @@ describe('making a track', () => {
   })
 
   it('knows what each day of the week is like', () => {
-    const feels = ['2026-12-21', '2026-12-22', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].map(day => kindFor(day).feel)
+    const feels = ['2026-12-21', '2026-12-22', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].map(day => feelOf(day))
     expect(feels).toEqual(['Quick and open', 'Mixed', 'Mixed', 'Short and fiddly', 'Long', 'Long and fiddly'])
   })
 })
@@ -34,7 +34,7 @@ describe('corners', () => {
 
   it('finds some on every kind of track', () => {
     for (const day of ['2026-12-21', '2026-12-25', '2026-12-26', '2026-12-27']) {
-      const track = { points: roundPoints(makeTrack(4, kindFor(day).kind)!.points) }
+      const track = { points: roundPoints(makeTrack(4, KINDS[feelOf(day)])!.points) }
       expect(cornersOf(track).length).toBeGreaterThan(4)
     }
   })

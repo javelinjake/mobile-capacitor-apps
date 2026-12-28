@@ -31,7 +31,7 @@ async function lastCall(ctx: Reads, crews: CrewWithMembers[], phones: Set<string
   const track = await trackOf(ctx, day, now)
   if (!track)
     return 0
-  const drove = new Set((await findAll(ctx.payload, { collection: 'laps', where: { day: { equals: day } }, select: { owner: true }, ...server, req: ctx.req })).map(lap => String(ownerOf(lap))))
+  const drove = new Set((await findAll(ctx.payload, { collection: 'laps', where: { track: { equals: day } }, select: { owner: true }, ...server, req: ctx.req })).map(lap => String(ownerOf(lap))))
   const waiting = new Map<string, number>()
   for (const crew of crews.filter(one => one.members.some(member => phones.has(member.userId) && !drove.has(member.userId)))) {
     for (const row of await crewWeek(ctx, crew, weekOf(day), 'normal', day)) {

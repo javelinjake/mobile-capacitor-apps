@@ -1,4 +1,4 @@
-import type { Crew, CrewResponse, DayTable, Me, Pace } from '@ld/one-lap-core'
+import type { Crew, CrewResponse, Me, Pace, TrackTable } from '@ld/one-lap-core'
 import type { QueryClient } from '@tanstack/react-query'
 import { isApiError } from '@ld/api-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -9,8 +9,8 @@ import { raceApi } from './race-api'
 import { raceKeys } from './race-keys'
 
 /** Who you are and which groups you are in, wherever a table has been kept. */
-function changeTables(client: QueryClient, change: (table: DayTable) => Partial<DayTable>) {
-  client.setQueriesData<DayTable>({ queryKey: raceKeys.all }, old => (old && 'crews' in old && 'me' in old ? { ...old, ...change(old) } : old))
+function changeTables(client: QueryClient, change: (table: TrackTable) => Partial<TrackTable>) {
+  client.setQueriesData<TrackTable>({ queryKey: raceKeys.all }, old => (old && 'crews' in old && 'me' in old ? { ...old, ...change(old) } : old))
 }
 
 function takeCrews(client: QueryClient, crews: Crew[]) {

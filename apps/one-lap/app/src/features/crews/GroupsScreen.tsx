@@ -1,4 +1,4 @@
-import type { Crew, DayTable } from '@ld/one-lap-core'
+import type { Crew, TrackTable } from '@ld/one-lap-core'
 import type { FormEvent } from 'react'
 import { CREW_NAME_LENGTH, placeWords } from '@ld/one-lap-core'
 import { useToast } from '@ld/ui'
@@ -18,7 +18,7 @@ import { CrewSheet } from './CrewSheet'
 const HEADING = 'font-race text-3xl font-extrabold text-you'
 
 /** Start a group, join one, and the ones you are in. */
-export function GroupsScreen({ table, onBack }: { table: DayTable, onBack: () => void }) {
+export function GroupsScreen({ table, onBack }: { table: TrackTable, onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const { crews, me } = table
   const [myName, setMyName] = useState('')
@@ -106,13 +106,13 @@ function JoinOne({ myName, canGo }: Going) {
 }
 
 /** `7 people, you’re 2nd`, on today's track. */
-function crewLine(table: DayTable, crew: Crew, pace: 'normal' | 'slower'): string {
+function crewLine(table: TrackTable, crew: Crew, pace: 'normal' | 'slower'): string {
   const { rows } = standingsOf(table, crew, pace)
   const mine = rows.find(row => row.isMe)
   return `${peopleWords(crew.members.length)}${mine && rows.length > 1 ? `, you’re ${placeWords(mine.place)}` : ''}`
 }
 
-function Yours({ table, onOpen }: { table: DayTable, onOpen: (id: string) => void }) {
+function Yours({ table, onOpen }: { table: TrackTable, onOpen: (id: string) => void }) {
   const { pace } = useSettings()
   return (
     <section>

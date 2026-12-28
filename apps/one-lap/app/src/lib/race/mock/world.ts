@@ -1,4 +1,4 @@
-import type { ColourId, Crew, RaceLap } from '@ld/one-lap-core'
+import type { ColourId, Crew, RaceLap, TrackId } from '@ld/one-lap-core'
 import type { Mate } from './mates'
 import { raceDay, weekOf } from '@ld/one-lap-core'
 import { addDays } from '@ld/utils/date/local-time'
@@ -10,7 +10,7 @@ import { PADDOCK, WORK_LOT } from './mates'
 export const MY_ID = 'guest'
 
 export type MockCrew = Omit<Crew, 'winners'>
-export type MockLap = RaceLap & { day: string }
+export type MockLap = RaceLap & { track: TrackId }
 
 export interface World {
   me: { name: string | null, colour: ColourId, seasons: string[] }
@@ -44,7 +44,11 @@ function newWorld(): World {
 
 export function readWorld(): World {
   const kept = mockStorage().getItem(MOCK_WORLD_KEY)
-  return kept ? JSON.parse(kept) as World : newWorld()
+  if (!kept)
+    return newWorld()
+  const world = JSON.parse(kept) as Omit<World, 'laps'> & { laps: Array<Omit<MockLap, 'track'> & { track?: string, day?: string }> }
+  // The first playtest build kept a lap by its day. Those laps still count.
+  return { ...world, laps: world.laps.map(({ day, ...lap }) => ({ ...lap, track: lap.track ?? day ?? '' })) }
 }
 
 export function changeWorld(change: (world: World) => World): World {

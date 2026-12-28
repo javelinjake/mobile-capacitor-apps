@@ -25,9 +25,11 @@ description, which was written with the game.
 > • A new track at midnight, UK time, and yesterday’s is closed
 > • A group for your mates, by link. The quickest lap wins the day, and the most points wins the week and a gold wing
 > • Your own ghost to chase, and up to three mates’
+> • Three stars to win on every track, with a pace car to beat when nobody else is about
+> • 50 more tracks that never close, in five cups. Win stars to open the next, and see which mates got there first
 > • Slide with one thumb, a map that stays still, a slower car with its own table, and kerbs in black and yellow
 >
-> Today’s track is free, every day, for good. A season is one payment, with no renewal, for the days you missed: all 90
+> Today’s track and all 50 levels are free, for good. A season is one payment, with no renewal, for the days you missed: all 90
 > tracks to drive whenever you like, corner-by-corner times against any mate, and four more car colours. Nothing for sale
 > makes the car faster. No adverts.
 

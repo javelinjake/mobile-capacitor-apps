@@ -1,6 +1,6 @@
 import type { PastResponse } from '@ld/one-lap-core'
 import { defineAction, findAll, serverNow } from '@ld/backend'
-import { raceDay, seasonById, seasonOf } from '@ld/one-lap-core'
+import { raceDay, seasonById, seasonOf, starTimes } from '@ld/one-lap-core'
 import { seasonsOf } from '../race/racers'
 import { asking, me, server } from '../race/shared'
 import { finishedTracks, roughMap } from '../race/tracks'
@@ -24,14 +24,14 @@ export const pastAction = defineAction({
     const tracks = await finishedTracks(ctx, season, now)
     const mine = await findAll(ctx.payload, {
       collection: 'laps',
-      where: { and: [{ owner: { equals: me(ctx) } }, { pace: { equals: 'normal' } }, { day: { greater_than_equal: season.from } }, { day: { less_than_equal: season.to } }] },
-      select: { day: true, steps: true },
+      where: { and: [{ owner: { equals: me(ctx) } }, { pace: { equals: 'normal' } }, { track: { greater_than_equal: season.from } }, { track: { less_than_equal: season.to } }] },
+      select: { track: true, steps: true },
       ...server,
       req: ctx.req,
     })
     const best = new Map<string, number>()
-    for (const { day, steps } of mine)
-      best.set(day, Math.min(steps, best.get(day) ?? Number.POSITIVE_INFINITY))
+    for (const { track, steps } of mine)
+      best.set(track, Math.min(steps, best.get(track) ?? Number.POSITIVE_INFINITY))
 
     const seasons = [...new Set([current.id, ...owned])].map(id => seasonById(id)!).sort((a, b) => (a.from < b.from ? 1 : -1))
     const body: PastResponse = {
@@ -39,7 +39,7 @@ export const pastAction = defineAction({
       season,
       isOwned: owned.includes(season.id),
       seasons,
-      tracks: tracks.map(({ day, name, points }) => ({ day, name, map: roughMap(points), steps: best.get(day) ?? null })),
+      tracks: tracks.map(({ id, name, points, quick }) => ({ day: id, name, map: roughMap(points), steps: best.get(id) ?? null, stars: starTimes(quick.normal.steps) })),
     }
     return { body }
   },

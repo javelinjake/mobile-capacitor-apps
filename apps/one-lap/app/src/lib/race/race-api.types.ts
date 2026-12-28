@@ -1,9 +1,9 @@
 import type { NotificationPrefs, NotificationPrefsPatch } from '@ld/api-client'
-import type { ColourId, CrewPreview, CrewResponse, LapResponse, Me, Pace, PastResponse, SharedResponse, SteerChange, TodayResponse, TrackResponse, WeekResponse } from '@ld/one-lap-core'
+import type { ColourId, CrewPreview, CrewResponse, LapResponse, LevelsResponse, Me, Pace, PastResponse, SharedResponse, SteerChange, TodayResponse, TrackId, TrackResponse, WeekResponse } from '@ld/one-lap-core'
 
-/** What your thumbs did on one day's track. There is no time in it: the server works that out. */
+/** What your thumbs did on one track. There is no time in it: the server works that out. */
 export interface DrivenLap {
-  day: string
+  track: TrackId
   pace: Pace
   changes: SteerChange[]
 }
@@ -11,7 +11,8 @@ export interface DrivenLap {
 /** Everything the app asks the server. The mock answers the same way. */
 export interface RaceApi {
   today: () => Promise<TodayResponse>
-  track: (day: string) => Promise<TrackResponse>
+  track: (id: TrackId) => Promise<TrackResponse>
+  levels: () => Promise<LevelsResponse>
   sendLap: (lap: DrivenLap) => Promise<LapResponse>
   past: (season?: string) => Promise<PastResponse>
   saveMe: (change: { name?: string, colour?: ColourId }) => Promise<{ now: number, me: Me }>

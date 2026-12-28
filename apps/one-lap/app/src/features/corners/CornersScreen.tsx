@@ -32,8 +32,8 @@ export function CornersScreen({ race, onBack }: { race: Race, onBack: () => void
   const { track } = race
   const { pace } = useSettings()
   const crew = useChosenCrew(race.crews)
-  const mates = standingsOf(race, crew, pace, useSender(track.day)).rows.filter(row => !row.isMe)
-  const picked = useRival(track.day)
+  const mates = standingsOf(race, crew, pace, useSender(track.id)).rows.filter(row => !row.isMe)
+  const picked = useRival(track.id)
   const rival = mates.find(row => row.id === picked) ?? mates[0]
   const best = myBest(race, pace)
   const rows = useCornerRows(race, pace, best, rival?.lap)
@@ -83,13 +83,13 @@ export function CornersScreen({ race, onBack }: { race: Race, onBack: () => void
                       ))}
                     </tbody>
                   </table>
-                  {mates.length > 1 ? <Others mates={mates} rival={rival!} day={track.day} /> : null}
+                  {mates.length > 1 ? <Others mates={mates} rival={rival!} track={track.id} /> : null}
                 </>
               )}
         </div>
       </ScreenBody>
       <ScreenActions>
-        <button type="button" className="btn btn-primary btn-go" onClick={() => void navigate(`/drive/${track.day}`)}>
+        <button type="button" className="btn btn-primary btn-go" onClick={() => void navigate(`/drive/${track.id}`)}>
           <span className="truncate">{rival && best ? `Race ${whose(rival.name)} ghost` : 'Drive'}</span>
         </button>
       </ScreenActions>
@@ -103,13 +103,13 @@ function Between({ steps }: { steps: number }) {
   return <span className={`inline-block rounded-lg px-2 text-base font-bold ${steps < 0 ? 'bg-up' : 'bg-down'}`}>{`${gapWords(steps, 2)} ${steps < 0 ? 'up' : 'down'}`}</span>
 }
 
-function Others({ mates, rival, day }: { mates: readonly Row[], rival: Row, day: string }) {
+function Others({ mates, rival, track }: { mates: readonly Row[], rival: Row, track: string }) {
   return (
     <div className="mt-5" role="group" aria-label="Compare with">
       <p className="mb-2 font-semibold">Somebody else?</p>
       <div className="flex flex-wrap gap-2">
         {mates.map(({ id, name }) => (
-          <button key={id} type="button" aria-pressed={id === rival.id} className="btn min-h-11 border-0 bg-tile text-paper aria-pressed:bg-you aria-pressed:text-tarmac" onClick={() => chooseRival(day, id)}>{name}</button>
+          <button key={id} type="button" aria-pressed={id === rival.id} className="btn min-h-11 border-0 bg-tile text-paper aria-pressed:bg-you aria-pressed:text-tarmac" onClick={() => chooseRival(track, id)}>{name}</button>
         ))}
       </div>
     </div>

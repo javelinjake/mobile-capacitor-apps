@@ -1511,8 +1511,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "day": {
-          "name": "day",
+        "key": {
+          "name": "key",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
@@ -1525,6 +1525,12 @@
         },
         "points": {
           "name": "points",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quick": {
+          "name": "quick",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
@@ -1545,11 +1551,11 @@
         }
       },
       "indexes": {
-        "tracks_day_idx": {
-          "name": "tracks_day_idx",
+        "tracks_key_idx": {
+          "name": "tracks_key_idx",
           "columns": [
             {
-              "expression": "day",
+              "expression": "key",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1788,8 +1794,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "day": {
-          "name": "day",
+        "track": {
+          "name": "track",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
@@ -1951,8 +1957,8 @@
           "method": "btree",
           "with": {}
         },
-        "owner_day_pace_isAfter_idx": {
-          "name": "owner_day_pace_isAfter_idx",
+        "owner_track_pace_isAfter_idx": {
+          "name": "owner_track_pace_isAfter_idx",
           "columns": [
             {
               "expression": "owner_id",
@@ -1961,7 +1967,7 @@
               "nulls": "last"
             },
             {
-              "expression": "day",
+              "expression": "track",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1984,11 +1990,11 @@
           "method": "btree",
           "with": {}
         },
-        "day_owner_idx": {
-          "name": "day_owner_idx",
+        "track_owner_idx": {
+          "name": "track_owner_idx",
           "columns": [
             {
-              "expression": "day",
+              "expression": "track",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3142,7 +3148,7 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": true,
-          "default": 1798143172186
+          "default": 1798485326441
         },
         "updated_at": {
           "name": "updated_at",
@@ -4476,6 +4482,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "49d2b90f-3f44-4f45-ad66-01ad8ebfcb31",
+  "id": "d01a61f8-5266-429a-84cc-04afa115834d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

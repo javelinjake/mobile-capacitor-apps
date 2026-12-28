@@ -87,13 +87,13 @@ describe('a group\'s table', () => {
     const monday = at(WEEK[0]!)
     const crew = await startCrew(leah, 'Points', monday)
     await joinCrew(kofi, crew.code, monday)
-    await sendLap(leah, 'quick', { day: WEEK[0], at: monday })
-    await sendLap(kofi, 'ordinary', { day: WEEK[0], at: monday })
+    await sendLap(leah, 'quick', { track: WEEK[0], at: monday })
+    await sendLap(kofi, 'ordinary', { track: WEEK[0], at: monday })
     // Drives on Monday, and joins on Wednesday: that lap is hers and not the group's.
-    await sendLap(sana, 'quick', { day: WEEK[0], at: monday })
+    await sendLap(sana, 'quick', { track: WEEK[0], at: monday })
     await joinCrew(sana, crew.code, at(WEEK[2]!))
-    await sendLap(sana, 'quick', { day: WEEK[2], at: at(WEEK[2]!) })
-    await sendLap(leah, 'ordinary', { day: WEEK[2], at: at(WEEK[2]!) })
+    await sendLap(sana, 'quick', { track: WEEK[2], at: at(WEEK[2]!) })
+    await sendLap(leah, 'ordinary', { track: WEEK[2], at: at(WEEK[2]!) })
 
     const { json } = await ask(kofi, '/crew/week', { crewId: crew.id }, at(THURSDAY))
     expect(json).toMatchObject({ week: WEEK[0], days: WEEK, today: THURSDAY, last: null })

@@ -15,7 +15,7 @@ test('buying the season opens every track it has had so far', async ({ page }) =
   const day = new URL(page.url()).pathname.split('/').at(-1)!
   await driveLap(page, writtenLap(day))
   await expect(page.getByRole('button', { name: 'Past tracks' })).toBeVisible()
-  await expect.poll(async () => (await world(page))?.laps).toMatchObject([{ day, isAfter: true }])
+  await expect.poll(async () => (await world(page))?.laps).toMatchObject([{ track: day, isAfter: true }])
 })
 
 test('a season can be restored, and an empty shop account says there is nothing', async ({ page }) => {

@@ -51,6 +51,8 @@ export function listNames(names: readonly string[], most = 4): string {
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
+/** `one star`, `two stars`. */
+export const starsWords = (count: number) => `${numberWords(count)} ${count === 1 ? 'star' : 'stars'}`
 export const peopleWords = (count: number) => `${count} ${count === 1 ? 'person' : 'people'}`
 /** `Leah’s`. */
 export const whose = (name: string) => `${name}’s`

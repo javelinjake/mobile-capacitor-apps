@@ -102,7 +102,7 @@ describe('owner isolation', () => {
     const mine = (await payload.find({ collection: 'laps', where: { owner: { equals: alice.user!.id } }, overrideAccess: true, depth: 0 })).docs[0]!
     expect((await alice.patch(`/api/laps/${mine.id}`, { steps: 1 })).status).toBe(403)
     expect((await alice.delete(`/api/laps/${mine.id}`)).status).toBe(403)
-    expect((await alice.post('/api/laps', { day: THURSDAY, pace: 'normal', steps: 1, changes: [], setAt: new Date().toISOString() })).status).toBe(403)
+    expect((await alice.post('/api/laps', { track: THURSDAY, pace: 'normal', steps: 1, changes: [], setAt: new Date().toISOString() })).status).toBe(403)
     expect((await alice.post('/api/racers', { name: 'Two of me', colour: 'grape' })).status).toBe(403)
 
     const bobs = (await payload.find({ collection: 'crews', where: { name: { equals: 'Bobs crew' } }, overrideAccess: true })).docs[0]!

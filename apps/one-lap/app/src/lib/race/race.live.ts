@@ -5,8 +5,9 @@ const ask = <T>(path: string, body: object = {}, key?: string) => getApi().actio
 
 export const liveRaceApi: RaceApi = {
   today: () => ask('/race/today'),
-  track: day => ask('/race/track', { day }),
-  sendLap: ({ day, pace, changes }) => ask('/race/lap', { day, pace, changes }),
+  track: track => ask('/race/track', { track }),
+  levels: () => ask('/race/levels'),
+  sendLap: ({ track, pace, changes }) => ask('/race/lap', { track, pace, changes }),
   past: season => ask('/race/past', season ? { season } : {}),
   saveMe: change => ask('/race/me', change),
   shareLap: lap => ask('/race/share', lap),

@@ -1,4 +1,4 @@
-import type { Crew, DayTable, WeekResponse } from '@ld/one-lap-core'
+import type { Crew, TrackTable, WeekResponse } from '@ld/one-lap-core'
 import { Link } from 'react-router'
 import { CarPicture } from '@/components/CarPicture'
 import { CrewSwitch } from '@/components/CrewSwitch'
@@ -17,7 +17,7 @@ const ROOM_FOR_TODAY = 3
 const MOST_CARS = 5
 
 /** A group's points since Monday. */
-export function WeekScreen({ table, onBack }: { table: DayTable, onBack: () => void }) {
+export function WeekScreen({ table, onBack }: { table: TrackTable, onBack: () => void }) {
   const crew = useChosenCrew(table.crews)
   const { pace } = useSettings()
   const { data: week, error, refetch } = useWeek(crew?.id, pace)

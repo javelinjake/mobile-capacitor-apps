@@ -2,6 +2,7 @@ import type { SharedResponse } from '@ld/one-lap-core'
 import { randomBytes } from 'node:crypto'
 import { defineAction, serverNow } from '@ld/backend'
 import { raceDay } from '@ld/one-lap-core'
+import { isDayKey } from '@ld/utils/date/local-time'
 import { pairs } from '../race/pairs'
 import { driversOf, requireName } from '../race/racers'
 import { asking, me, ownerOf, refuse, server } from '../race/shared'
@@ -15,9 +16,11 @@ export const shareAction = defineAction({
   handler: async (ctx) => {
     await requireName(ctx, ctx.body.name)
     const pace = ctx.body.pace === 'slower' ? 'slower' : 'normal'
+    // Only a day's lap has a link: what it opens talks about a day.
+    const day = isDayKey(ctx.body.day) ? ctx.body.day : ''
     const found = await ctx.payload.find({
       collection: 'laps',
-      where: { and: [{ owner: { equals: me(ctx) } }, { day: { equals: String(ctx.body.day) } }, { pace: { equals: pace } }, { isAfter: { equals: false } }] },
+      where: { and: [{ owner: { equals: me(ctx) } }, { track: { equals: day } }, { pace: { equals: pace } }, { isAfter: { equals: false } }] },
       limit: 1,
       ...server,
       req: ctx.req,
@@ -50,11 +53,11 @@ export const sharedAction = defineAction({
     const body: SharedResponse = {
       now,
       driver: { name: driver!.name, colour: driver!.colour },
-      day: lap.day,
-      trackName: (await requireTrack(ctx, lap.day, now)).name,
+      day: lap.track,
+      trackName: (await requireTrack(ctx, lap.track, now)).name,
       pace: lap.pace,
       steps: lap.steps,
-      changes: lap.day === raceDay(now) ? pairs(lap.changes) : null,
+      changes: lap.track === raceDay(now) ? pairs(lap.changes) : null,
     }
     return { body }
   },

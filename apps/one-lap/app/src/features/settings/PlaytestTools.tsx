@@ -3,6 +3,7 @@ import { seasonOf } from '@ld/one-lap-core'
 import { addDays } from '@ld/utils/date/local-time'
 import { useQueryClient } from '@tanstack/react-query'
 import { mockNow, setMockNow } from '@/lib/race/mock/clock'
+import { openNextCup } from '@/lib/race/mock/levels'
 import { changeWorld } from '@/lib/race/mock/world'
 import { raceKeys } from '@/lib/race/race-keys'
 import { useToday } from '@/lib/race/use-race'
@@ -32,6 +33,13 @@ export function PlaytestTools() {
         label={hasSeason ? 'Give the season back' : 'Have the season'}
         onClick={() => {
           changeWorld(world => ({ ...world, me: { ...world.me, seasons: hasSeason ? [] : [seasonOf(today.day).id] } }))
+          refresh()
+        }}
+      />
+      <SettingsRow
+        label="Open the next cup"
+        onClick={() => {
+          openNextCup()
           refresh()
         }}
       />

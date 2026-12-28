@@ -1,6 +1,6 @@
 # Going live, and the next season
 
-Summary: What has to be set up before One Lap can go live, how to turn on messages, and how to make a season’s tracks.
+Summary: What has to be set up before One Lap can go live, how to turn on messages, and how to make a season’s tracks and more levels.
 
 ## The next season: before 1 March 2027
 
@@ -17,9 +17,25 @@ pnpm --filter @ld/one-lap-content make:season spring-2027
    `seed` there if you do not like its track. Run it again.
 3. Add the season to `SEASONS_MADE` in `content/src/index.ts`. The next deploy of the api loads it.
 
- A track somebody has already raced is never changed: the load refuses, and so does the build.
+A track somebody has already raced is never changed: the load refuses, and so does the build.
 
 Then sell it: add the product and the entitlement below for the new season.
+
+## More levels, and the star times
+
+There are 50 levels, in five cups of ten (`CUPS` in `core/src/levels/cups.ts`). They come from a different range of
+numbers from the seasons, so none is ever a day’s track too.
+
+```bash
+pnpm --filter @ld/one-lap-content make:levels
+```
+
+To add a cup, add it to the end of `CUPS`, with ten names in `content/names/levels.json`, and run that. The ones there
+already come out the same. A level nobody has driven can still be changed; one that somebody has cannot.
+
+**Settle the star times before anybody outside the test group plays.** `STAR_TIMES` in `core/src/stars/star-times.ts` is a
+guess from robot drivers: 1.5, 1.25 and 1.05 times the quick robot’s lap. Stars are worked out from times each time they
+are shown, and never stored, so changing those three numbers changes how many stars everybody has.
 
 ## The server
 

@@ -1,4 +1,4 @@
-import type { Car, Loop, Pace, Steer, SteerChange } from '../types'
+import type { Car, Loop, Pace, QuickLaps, Steer, SteerChange } from '../types'
 import { createRng } from '@ld/utils/random/rng'
 import { CARS } from '../car/numbers'
 import { startCar, stepCar } from '../car/step-car'
@@ -70,4 +70,12 @@ export function driveWithRobot(loop: Loop, robot: Robot = ROBOTS.quick, pace: Pa
       onSand++
   }
   return { steps: car.isDone ? car.t : null, changes, onSand: onSand / car.t }
+}
+
+/** The laps a track's star times and pace car come from, or null for one the quick robot cannot get round. */
+export function quickLapsOf(loop: Loop): QuickLaps | null {
+  const [normal, slower] = (['normal', 'slower'] as const).map(pace => driveWithRobot(loop, ROBOTS.quick, pace))
+  if (normal!.steps === null || slower!.steps === null)
+    return null
+  return { normal: { steps: normal!.steps, changes: normal!.changes }, slower: { steps: slower!.steps, changes: slower!.changes } }
 }

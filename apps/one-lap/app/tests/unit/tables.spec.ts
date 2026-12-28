@@ -23,7 +23,7 @@ describe('the day’s table', () => {
   })
 
   it('has room for a mate who sent you a lap, once', () => {
-    const sender: Sender = { day: '2026-12-24', name: 'Kofi', colour: 'grape', pace: 'normal', steps: 2600, changes: [] }
+    const sender: Sender = { track: '2026-12-24', name: 'Kofi', colour: 'grape', pace: 'normal', steps: 2600, changes: [] }
     expect(namesIn(table([lap('me', 2800)]), sender)).toEqual(['Kofi', 'You'])
     // The same lap, from somebody in the group already.
     expect(namesIn(table([lap('me', 2800), lap('leah', 2600)]), sender)).toEqual(['Leah', 'You'])
@@ -41,7 +41,7 @@ describe('the day’s table', () => {
 })
 
 describe('a lap still on the phone', () => {
-  const waiting = (steps: number, more: Partial<WaitingLap> = {}): WaitingLap => ({ day: '2026-12-24', pace: 'normal', steps, changes: [[1, 1]], drivenAt: '2026-12-24T10:00:00.000Z', isAfter: false, ...more })
+  const waiting = (steps: number, more: Partial<WaitingLap> = {}): WaitingLap => ({ track: '2026-12-24', pace: 'normal', steps, changes: [[1, 1]], drivenAt: '2026-12-24T10:00:00.000Z', isAfter: false, ...more })
 
   it('takes the place of a slower one, and not of a quicker one', () => {
     const today = table([lap('me', 2800), lap('leah', 2700)])

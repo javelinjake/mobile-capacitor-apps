@@ -1,5 +1,6 @@
 import { lapWords } from '@ld/one-lap-core'
 import { expect, test } from '@playwright/test'
+import { writtenLap } from './driver'
 
 // Runs the app against the real api app and database. Start them first:
 //   pnpm db:dev    (or pnpm db:up)
@@ -66,4 +67,38 @@ test('two people in one group race a real lap, and the link opens it @live', asy
     await second.goto('/table')
     await expect(second.getByText('Nobody’s been round yet. You could be first.')).toBeVisible({ timeout: 2000 })
   }).toPass({ timeout: 20_000 })
+})
+
+test('a star on the real server opens the next level, and a mate finds you on it @live', async ({ page, browser, baseURL }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Race your mates' }).click()
+  await page.getByLabel('What do your mates call you?').fill('Hedy')
+  await page.getByLabel('What’s it called?').fill('Levels lot')
+  await page.getByRole('button', { name: 'Send the link' }).click()
+  await page.getByRole('button', { name: /^Levels lot/ }).click()
+  const code = (await page.locator('strong').filter({ hasText: /^levels-/i }).textContent())!
+
+  // The steering of a quick lap, sent the way the app sends one. The live app has nothing in it that can steer for a test.
+  const send = (track: string) => page.evaluate(async ({ track, changes }) => {
+    const answer = await fetch('/api/race/lap', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ track, pace: 'normal', changes }) })
+    return answer.status
+  }, { track, changes: writtenLap(track).changes })
+  expect(await send('village-2')).toBe(403)
+  expect(await send('village-1')).toBe(200)
+  expect(await send('village-2')).toBe(200)
+  await page.goto('/levels')
+  await expect(page.getByRole('listitem').filter({ hasText: '2. The Green' }).getByRole('img', { name: '3 of 3 stars' })).toBeVisible()
+  await page.getByRole('button', { name: 'Drive Phone Box Bend' }).click()
+  await page.getByRole('button', { name: 'Got it' }).click()
+  await expect(page.getByText('Village Cup 3, lap 1')).toBeVisible()
+
+  const second = await (await browser.newContext({ baseURL: baseURL! })).newPage()
+  await second.goto(`/join/${code}`)
+  await second.getByLabel('What do your mates call you?').fill('Joan')
+  await second.getByRole('button', { name: 'Join' }).click()
+  await second.getByRole('link', { name: 'Levels' }).click()
+  await expect(second.getByRole('listitem').filter({ hasText: '2. The Green' })).toContainText('Hedy has driven it')
+  await second.getByRole('button', { name: 'Drive Church Lane' }).click()
+  await second.getByRole('button', { name: 'Got it' }).click()
+  await expect(second.getByRole('listitem').filter({ hasText: 'Hedy' })).toContainText(lapWords(writtenLap('village-1').steps))
 })

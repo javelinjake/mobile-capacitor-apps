@@ -28,7 +28,7 @@ test('a link opens today’s track against the ghost of whoever sent it', { tag:
   await expect(page.getByRole('heading', { name: 'Kofi did it in' })).toBeVisible()
   await page.getByRole('button', { name: 'Race Kofi' }).click()
   await expect(page).toHaveURL(new RegExp(`/drive/${TODAY}`))
-  await expect(page.getByRole('listitem').first()).toContainText('Kofi')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Kofi' })).toBeVisible()
 
   await driveLap(page, ordinary)
   await expect(page.getByText(/^You’re 2nd of 2\. Kofi is/)).toBeVisible()
@@ -111,7 +111,7 @@ test('a lap that crosses midnight counts for the day it began, and then there is
   await steerWith(page, quick, 3)
   await page.keyboard.press('Space')
   await expect(page.getByText('It’s gone midnight, and it still counts.')).toBeVisible({ timeout: 15_000 })
-  await expect.poll(async () => (await world(page))?.laps).toMatchObject([{ day: TODAY, isAfter: false }])
+  await expect.poll(async () => (await world(page))?.laps).toMatchObject([{ track: TODAY, isAfter: false }])
 
   await page.getByRole('button', { name: 'Drive the new track' }).click()
   await expect(page).toHaveURL(/\/drive\/2026-12-25/)

@@ -16,16 +16,16 @@ export const racersCollection = ownedCollection({
 })
 
 /**
- * Somebody's best lap of a day's track, at one pace. A quicker lap replaces it and a slower one is thrown away. What is
+ * Somebody's best lap of a track, at one pace. A quicker lap replaces it and a slower one is thrown away. What is
  * kept is the steering, and the time the server worked out by driving it again.
  */
 export const lapsCollection = ownedCollection({
   slug: 'laps',
   writes: 'server',
-  admin: { defaultColumns: ['day', 'owner', 'pace', 'steps', 'setAt'] },
-  indexes: [{ fields: ['owner', 'day', 'pace', 'isAfter'], unique: true }, { fields: ['day', 'owner'] }],
+  admin: { defaultColumns: ['track', 'owner', 'pace', 'steps', 'setAt'] },
+  indexes: [{ fields: ['owner', 'track', 'pace', 'isAfter'], unique: true }, { fields: ['track', 'owner'] }],
   fields: [
-    { name: 'day', type: 'text', required: true },
+    { name: 'track', type: 'text', required: true, admin: { description: 'The day, YYYY-MM-DD, or the level: village-3.' } },
     { name: 'pace', type: 'select', options: ['normal', 'slower'], required: true },
     { name: 'steps', type: 'number', required: true, admin: { description: 'Divide by 120 for seconds.' } },
     { name: 'changes', type: 'json', required: true, admin: { description: 'A step, then where they steered from it (-1 left, 0 straight, 1 right), and so on.' } },

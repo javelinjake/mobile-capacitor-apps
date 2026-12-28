@@ -23,3 +23,6 @@ export function placeWords(place: number): string {
 }
 
 export const pointsWords = (points: number) => `${points} ${points === 1 ? 'point' : 'points'}`
+
+/** A star's time, `34.8`. They are whole tenths of a second, so nothing is lost. */
+export const starTimeWords = (steps: number) => lapWords(steps).slice(0, -2)

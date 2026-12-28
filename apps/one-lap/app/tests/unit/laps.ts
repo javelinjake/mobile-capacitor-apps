@@ -1,11 +1,12 @@
 import type { RaceLap, SentTrack, Steer, SteerChange, TodayResponse } from '@ld/one-lap-core'
 import { SEASONS_MADE } from '@ld/one-lap-content'
+import { starTimesOf } from '@ld/one-lap-core'
 
 // Tracks, laps and tables for the tests to use.
 
 const made = SEASONS_MADE['winter-2026']!
 
-export const TRACK: SentTrack = { day: '2026-12-24', name: made[0]!.name, feel: 'Mixed', points: made[0]!.points }
+export const TRACK: SentTrack = { id: '2026-12-24', name: made[0]!.name, feel: 'Mixed', points: made[0]!.points, quick: made[0]!.quick, stars: starTimesOf(made[0]!.quick) }
 
 /** Steering written down before, handed out a step at a time. */
 export function steeringFrom(changes: readonly SteerChange[]) {
@@ -26,7 +27,7 @@ const NAMES = { me: 'Jo', leah: 'Leah', marcus: 'Marcus', dad: 'Dad', sam: 'Sam'
 export function table(laps: RaceLap[]): TodayResponse {
   return {
     now: 0,
-    day: TRACK.day,
+    day: TRACK.id,
     closesAt: 0,
     track: TRACK,
     me: { id: 'me', name: 'Jo', colour: 'marigold', seasons: [] },

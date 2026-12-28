@@ -139,9 +139,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "tracks" (
   	"id" serial PRIMARY KEY NOT NULL,
-  	"day" varchar NOT NULL,
+  	"key" varchar NOT NULL,
   	"name" varchar NOT NULL,
   	"points" jsonb NOT NULL,
+  	"quick" jsonb NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -160,7 +161,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"owner_id" integer NOT NULL,
   	"client_mutation_id" varchar,
-  	"day" varchar NOT NULL,
+  	"track" varchar NOT NULL,
   	"pace" "enum_laps_pace" NOT NULL,
   	"steps" numeric NOT NULL,
   	"changes" jsonb NOT NULL,
@@ -257,7 +258,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"key" varchar NOT NULL,
   	"count" numeric NOT NULL,
-  	"last_request" numeric DEFAULT 1798143172186 NOT NULL,
+  	"last_request" numeric DEFAULT 1798485326441 NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -403,7 +404,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "app_bundles_created_at_idx" ON "app_bundles" USING btree ("created_at");
   CREATE INDEX "appId_nativeVersion_idx" ON "app_bundles" USING btree ("app_id","native_version");
   CREATE UNIQUE INDEX "appId_version_idx" ON "app_bundles" USING btree ("app_id","version");
-  CREATE UNIQUE INDEX "tracks_day_idx" ON "tracks" USING btree ("day");
+  CREATE UNIQUE INDEX "tracks_key_idx" ON "tracks" USING btree ("key");
   CREATE INDEX "tracks_updated_at_idx" ON "tracks" USING btree ("updated_at");
   CREATE INDEX "tracks_created_at_idx" ON "tracks" USING btree ("created_at");
   CREATE INDEX "racers_owner_idx" ON "racers" USING btree ("owner_id");
@@ -418,8 +419,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "laps_updated_at_idx" ON "laps" USING btree ("updated_at");
   CREATE INDEX "laps_created_at_idx" ON "laps" USING btree ("created_at");
   CREATE UNIQUE INDEX "owner_clientMutationId_3_idx" ON "laps" USING btree ("owner_id","client_mutation_id");
-  CREATE UNIQUE INDEX "owner_day_pace_isAfter_idx" ON "laps" USING btree ("owner_id","day","pace","is_after");
-  CREATE INDEX "day_owner_idx" ON "laps" USING btree ("day","owner_id");
+  CREATE UNIQUE INDEX "owner_track_pace_isAfter_idx" ON "laps" USING btree ("owner_id","track","pace","is_after");
+  CREATE INDEX "track_owner_idx" ON "laps" USING btree ("track","owner_id");
   CREATE UNIQUE INDEX "crews_code_idx" ON "crews" USING btree ("code");
   CREATE INDEX "crews_updated_at_idx" ON "crews" USING btree ("updated_at");
   CREATE INDEX "crews_created_at_idx" ON "crews" USING btree ("created_at");

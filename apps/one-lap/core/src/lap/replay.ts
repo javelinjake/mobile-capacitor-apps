@@ -87,3 +87,19 @@ export function placeAt(trail: Trail, step: number): Place {
   const { places } = trail
   return { x: places[at]!, y: places[at + 1]!, hx: places[at + 2]!, hy: places[at + 3]! }
 }
+
+/**
+ * The same lap driven more slowly, to take this many steps from start to finish. It is how the pace car gets round in
+ * exactly a star's time.
+ */
+export function slowed(trail: Trail, steps: number): Trail {
+  const rate = trail.steps / steps
+  const places = new Float32Array((steps + 1) * NUMBERS_A_STEP)
+  for (let step = 0; step <= steps; step++) {
+    const whole = Math.floor(step * rate)
+    const [before, after] = [placeAt(trail, whole), placeAt(trail, whole + 1)]
+    const mid = (a: number, b: number) => a + (b - a) * (step * rate - whole)
+    places.set([mid(before.x, after.x), mid(before.y, after.y), mid(before.hx, after.hx), mid(before.hy, after.hy)], step * NUMBERS_A_STEP)
+  }
+  return { steps, places, reached: trail.reached.map(step => Math.round(step / rate)) }
+}

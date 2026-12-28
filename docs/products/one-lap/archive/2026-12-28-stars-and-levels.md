@@ -1,10 +1,11 @@
 # Stars and levels: something to beat when nobody else has driven
 
-Status: proposed
+Status: built
 Size: large
 Summary: Three star times on every track with a pace car to chase, and a set of tracks to work through at any time, with mates’ ghosts on the ones they have driven.
 
-From the [playtest of 28 December](../playtests/2026-12-28.md).
+From the [playtest of 28 December](../playtests/2026-12-28.md). The owner chose levels beside today’s track, not in place of
+it (“Build both”), and it was built the same day on `claude/vibrant-einstein-a307kp`.
 
 ## Why
 
@@ -57,3 +58,31 @@ puts the game beside its nearest rival, Hot Lap League, which the spec says alre
 - Stars are worked out by the server from the steering, like the time
 - A mate’s ghost is on every level they have driven, and nobody outside your groups can be seen
 - A level can be driven with no signal once it has been opened
+
+## What was built, and where it differs
+
+| Part | Where |
+| --- | --- |
+| Star times, and the next one to go for | `core/src/stars/star-times.ts` |
+| The pace car: the quick robot’s lap, slowed | `slowed` in `core/src/lap/replay.ts`, `lineUp` in `app/src/features/drive/line-up.ts` |
+| Cups, and what opens what | `core/src/levels/` |
+| The 50 tracks | `content/data/levels.json`, from `make:levels`; easiest first in each cup |
+| The list, the locks and who has driven what | `api/cms/race/levels.ts`, `api/cms/actions/levels.ts` |
+| The screens | `app/src/features/levels`, `app/src/features/drive/star-news.ts` and `after-lap.ts` |
+
+- **Every quick lap is saved with its track**, at both speeds, and checked when it is loaded. Star times come from it, so
+  the phone, the server and the pace car can never disagree.
+- **Stars are not stored.** They are worked out from your best time each time. Either car’s stars count, against its own
+  times, and the better of the two is the one shown.
+- **In the first cup an ordinary robot driver earns a star on every track**, so nobody should be stuck at the start. It
+  earns one on about half of the rest.
+- **A level belongs to no one group.** Everybody in any of your groups is in its table and can be raced.
+- **The phone fetches the next level while you are on this one**, so with no signal you can win a star and carry on. The
+  laps are sent in order when there is some.
+- **A level can be looked at before it is open** by somebody who asks the server directly. That is on purpose: it is what
+  lets the phone have the next one ready. A lap of it is refused.
+
+## Still to find out
+
+Whether the star times are right for people. They were set with robots. A driver much clumsier than the ordinary robot
+takes about twice the quick lap, which is not enough for one star.

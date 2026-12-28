@@ -21,7 +21,7 @@ export default createViteConfig({
   apiProxy: process.env.VITE_API_PROXY ?? 'http://localhost:3001',
   // Strings found only in development and playtest code (a `window` hook's name, a playtest tool's label): a live
   // build that still holds one fails (docs/native-release.md, "Release builds hold no development code").
-  devOnly: ['__oneLapPlaytest', 'Playtest tools', 'Bartholomew', 'Harbour Hairpins'],
+  devOnly: ['__oneLapPlaytest', 'Playtest tools', 'Bartholomew', 'Harbour Hairpins', 'Post Office Corner'],
   // The icons brand:build put in public/ are linked and listed by themselves (docs/brand.md).
   meta: { name: appMeta.name, description: appMeta.description, themeColor: appMeta.themeColor, hostname: appMeta.hostname },
   pwa: buildTarget === 'web'
@@ -33,8 +33,8 @@ export default createViteConfig({
         backgroundColor: appMeta.backgroundColor,
         devEnabled: process.env.VITE_PWA_DEV === 'true',
         orientation: appMeta.orientation,
-        // The pretend server holds the whole season's tracks (about 700 KB). The live app never does, so it keeps the usual limit.
-        maxPrecacheKb: process.env.VITE_DATA_MODE === 'mock' ? 900 : undefined,
+        // The pretend server holds the whole season's tracks and the levels (about 1.5 MB). The live app never does, so it keeps the usual limit.
+        maxPrecacheKb: process.env.VITE_DATA_MODE === 'mock' ? 1700 : undefined,
       }
     : undefined,
 })

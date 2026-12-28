@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Row } from '@/lib/race/standings'
 import type { Today } from '@/lib/race/use-race'
-import { gapWords, lapWords, placeWords } from '@ld/one-lap-core'
+import { gapWords, lapWords, nextStar, placeWords, starsFor, starTimeWords } from '@ld/one-lap-core'
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CarPicture } from '@/components/CarPicture'
@@ -9,6 +9,7 @@ import { SettingsIcon } from '@/components/icons'
 import { LapRows } from '@/components/LapRows'
 import { Logo } from '@/components/Logo'
 import { Screen } from '@/components/Screen'
+import { Stars } from '@/components/Stars'
 import { TrackMap } from '@/components/TrackMap'
 import { useChosenCrew } from '@/lib/race/crew-choice'
 import { useLapsDriven } from '@/lib/race/lap-count'
@@ -18,7 +19,7 @@ import { myBest, shortTable, standingsOf } from '@/lib/race/standings'
 import { useToday } from '@/lib/race/use-race'
 import { useSettings } from '@/lib/settings'
 import { count } from '@/lib/telemetry/counts'
-import { longDate, timeLeft } from '@/lib/words'
+import { longDate, starsWords, startWithCapital, timeLeft } from '@/lib/words'
 
 const ICON_BUTTON = 'btn btn-ghost size-12 shrink-0 border-0 p-0'
 const MAP = { width: 340, height: 296 }
@@ -79,8 +80,11 @@ function TodaysTrack({ today, name, now }: { today: Today, name: string, now: nu
   const laps = useLapsDriven(today.day)
   const { rows } = standingsOf(today, crew, pace, sender)
   const best = myBest(today, pace)
-  const place = placeLine(rows)
-  const { points, feel } = today.track!
+  const { points, feel, stars } = today.track!
+  const next = nextStar(best?.steps ?? null, stars[pace])
+  const leader = best ? null : rows[0]
+  // Somebody to catch, if there is one, and if not a star to go for.
+  const aim = placeLine(rows) ?? (leader ? `${leader.name} did ${lapWords(leader.lap.steps)}` : next ? `${startWithCapital(starsWords(next.stars))} at ${starTimeWords(next.steps)}` : '')
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
@@ -97,15 +101,17 @@ function TodaysTrack({ today, name, now }: { today: Today, name: string, now: nu
       <section className="shrink-0 border-t-[6px] border-you bg-paper px-4.5 pt-4 text-tarmac short:pt-2.5" style={{ paddingBottom: 'calc(1.125rem + var(--safe-bottom))' }}>
         <div className="mb-2 flex min-h-16 items-end justify-between gap-3 short:mb-1 short:min-h-13">
           <p className="whitespace-nowrap font-race text-6xl font-extrabold leading-[0.9] short:text-5xl max-[350px]:text-[2.5rem]">{best ? lapWords(best.steps) : 'No lap yet'}</p>
-          <p className="text-right leading-snug">
+          <div className="text-right leading-snug">
+            <Stars held={best ? starsFor(best.steps, stars[pace]) : 0} size="size-5.5" className="align-top" />
             <span className="block font-semibold">{best ? (laps > 1 ? `Your best of ${laps} laps` : 'Your best') : feel}</span>
-            <span className="block text-[1.0625rem] font-bold">{place ?? (best || rows.length === 0 ? '' : `${rows[0]!.name} did ${lapWords(rows[0]!.lap.steps)}`)}</span>
-          </p>
+            <span className="block text-[1.0625rem] font-bold">{aim}</span>
+          </div>
         </div>
         <Mates hasCrew={crew !== null} rows={rows} />
         <div className="mt-3 flex flex-col gap-3 short:mt-2 short:gap-2">
           <button type="button" className="btn btn-neutral btn-go" onClick={() => void navigate(`/drive/${today.day}`)}>Drive</button>
           <div className="flex gap-2.5">
+            <Link to="/levels" className="btn btn-side">Levels</Link>
             <Link to="/week" className="btn btn-side">This week</Link>
             <Link to="/past" className="btn btn-side">Past tracks</Link>
           </div>

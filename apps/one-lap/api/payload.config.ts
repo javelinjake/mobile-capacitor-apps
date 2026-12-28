@@ -4,6 +4,7 @@ import { createAppBackend } from '@ld/backend'
 import { buildConfig } from 'payload'
 import { appMeta } from '../app/app.meta'
 import { createCrewAction, joinCrewAction, leaveCrewAction, previewCrewAction, weekAction } from './cms/actions/crews'
+import { levelsAction } from './cms/actions/levels'
 import { pastAction } from './cms/actions/past'
 import { lapAction, meAction, todayAction, trackAction } from './cms/actions/race'
 import { shareAction, sharedAction } from './cms/actions/share'
@@ -27,7 +28,7 @@ export default buildConfig(createAppBackend({
   // "Restore a purchase". Email is on here, and not in the app, for the administrator's own account.
   auth: { ...appMeta.auth, emailPassword: true },
   collections: [tracksCollection, racersCollection, lapsCollection, crewsCollection, crewMembersCollection],
-  endpoints: [todayAction, trackAction, lapAction, meAction, pastAction, shareAction, sharedAction, createCrewAction, previewCrewAction, joinCrewAction, leaveCrewAction, weekAction, raceTickCron],
+  endpoints: [todayAction, trackAction, lapAction, meAction, levelsAction, pastAction, shareAction, sharedAction, createCrewAction, previewCrewAction, joinCrewAction, leaveCrewAction, weekAction, raceTickCron],
   onOwnerLeaving: leaveEveryCrew,
   purchases: { onEvent: seasonPaidOrRefunded },
   // One a day at most. The quiet hours start late, so "two hours left" can go out at ten.

@@ -2,7 +2,7 @@ import type { RenderLoop } from '@ld/game'
 import type { ColourId, Loop, Pace, SteerChange } from '@ld/one-lap-core'
 import type { LapUnderWay } from './lap-under-way'
 import type { LineUp } from './line-up'
-import type { Paints, Road } from './paint'
+import type { PaintedCar, Paints, Road } from './paint'
 import type { View } from '@/lib/settings'
 import { createRenderLoop } from '@ld/game'
 import { placeAt } from '@ld/one-lap-core'
@@ -96,16 +96,16 @@ export function useDrive(setup: DriveSetup) {
     if (!element || !pen || !rig.current || element.clientWidth === 0)
       return
     const { lap, road, paints, turned } = rig.current
-    const { lineUp: { best, mates }, me, view, showsNames, hasMap } = latest.current
+    const { lineUp: { best, mates, paceCar }, me, view, showsNames, hasMap } = latest.current
     const dpr = Math.min(MOST_DPR, globalThis.devicePixelRatio || 1)
     const [width, height] = [element.clientWidth, element.clientHeight]
     const [wide, high] = [Math.round(width * dpr), Math.round(height * dpr)]
     if (element.width !== wide || element.height !== high)
       Object.assign(element, { width: wide, height: high })
     const { car, marks } = lap
-    const ghosts = mates.map(({ trail, name, ...mate }) => ({ ...mate, place: placeAt(trail, car.t), opacity: 0.6, ...(showsNames ? { tag: name } : {}) }))
+    const ghosts: PaintedCar[] = [...(paceCar ? [paceCar] : []), ...mates].map(({ trail, name, colour, hasGoldWing }) => ({ colour, hasGoldWing, place: placeAt(trail, car.t), opacity: 0.6, ...(showsNames ? { tag: name } : {}) }))
     if (best)
-      ghosts.push({ id: 'me', ...me, place: placeAt(best, car.t), opacity: 0.38 })
+      ghosts.push({ ...me, place: placeAt(best, car.t), opacity: 0.38 })
     paintScene(pen, paints, { road, marks, ghosts, view, turned, car: { ...me, place: lap.place(), vx: car.vx, vy: car.vy, opacity: 1 } }, width, height, dpr, hasMap)
   }, [])
 

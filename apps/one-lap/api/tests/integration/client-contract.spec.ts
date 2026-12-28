@@ -49,10 +49,10 @@ describe.each([
     const { client } = make()
     const me = await client.auth.signInAnonymously()
     const day = await client.action<TodayResponse>('/race/today')
-    expect(day).toMatchObject({ day: today, track: { day: today }, me: { id: me.id, name: null }, laps: [] })
+    expect(day).toMatchObject({ day: today, track: { id: today }, me: { id: me.id, name: null }, laps: [] })
 
     const { steps, changes } = lapBy('ordinary', today)
-    const answer = await client.action<LapResponse>('/race/lap', { day: today, pace: 'normal', changes })
+    const answer = await client.action<LapResponse>('/race/lap', { track: today, pace: 'normal', changes })
     expect(answer).toMatchObject({ steps, isKept: true, laps: [{ userId: me.id, steps, changes }] })
   })
 
