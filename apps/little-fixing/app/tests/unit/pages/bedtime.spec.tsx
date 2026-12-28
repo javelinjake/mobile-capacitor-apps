@@ -183,6 +183,17 @@ describe('an empty day', () => {
     expect(asksToday(village, save).map(({ who }) => who)).toContain('Bex')
   })
 
+  it('does not say that nothing was on when you have been mending things since seven', () => {
+    // 1. Set up: the same day, with the gate handle fitted this morning and paid for
+    const today: Save['today'] = [{ what: 'mended', count: 1, money: 5 }]
+
+    // 2. Do one thing: go to bed, with nobody left who needs you
+    openBedtime({ ...empty, today })
+
+    // 3. Check: there is nothing else on, which is not the same
+    screen.getByRole('dialog', { name: 'Nothing else on today.' })
+  })
+
   it('is not called empty while there is a box to print, only one that will keep', () => {
     // 1. Set up: the same day, with one box on the only printer and another nobody has begun on
     const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 90, takes: 90, for: 'box-1' }

@@ -10,14 +10,14 @@ export const parts: Record<string, PartWords> = {
   'table-feet': {
     thing: 'the café tables',
     carry: 'the table feet',
-    where: 'outside the café',
+    where: 'outside the Spirit Level',
     broken: 'Tables with no feet on. When you walk past, they come with you. They seem to think you’re the waiter.',
     asks: [
       dot('It’s the tables. They slide. I put down one cup of tea yesterday, and it did three people.'),
       dot('I don’t mind. It’s Stan. Stan goes very pale. I think that’s what it is. It might be flour.'),
     ],
     waiting: 'They’re outside the café. If they aren’t, they’re at the other end. They’ll be back.',
-    measured: 'Only the leg. It wants to grip, and it wants a bit of squash in it. I’m talking about the table.',
+    measured: 'Only the leg. It wants to grip, and it wants a bit of squash in it. The table does, that is.',
     fitted: [dot('Look at that. It’s stopped. I said “stay” to it out of habit, and it did.')],
     mended: 'The café tables, with their feet dug in. There’s a cup of tea on one, and it’s nearly full.',
     cracked: 'One of the feet’s gone flat. The table went past the window twice at lunch. Could you do some more?',
@@ -25,7 +25,7 @@ export const parts: Record<string, PartWords> = {
   'coat-hooks': {
     thing: 'the coat rail',
     carry: 'the coat hooks',
-    where: 'in the café',
+    where: 'in the Spirit Level',
     broken: 'A row of holes, with no hooks in. All the coats are on the floor. They go up and down it together.',
     asks: [
       stan('The coat hooks have come off. When we lean that way, the coats go that way. Then we all go and get them.'),
@@ -47,7 +47,7 @@ export const parts: Record<string, PartWords> = {
       morwenna('Hop in the car, and have a look. It’s perfectly safe. It hardly sways at all. Hmm hmm hmm.'),
     ],
     waiting: 'It’s right up at the top. Hop in the car. I was only going to go up and down anyway.',
-    measured: 'The pedal, and the post. It’s all gears in there. There’s half a mint in as well. I’d leave it.',
+    measured: 'The pedal, and the post. It’s all gears in there. There’s half a mint in as well. You leave it.',
     fitted: [morwenna('Oh, it opens like a curtain! I’ve half a mind to go through it. I’ve nothing to do on the other side.')],
     mended: 'A gate with a pedal. You step on it, and it swings open, and you feel very welcome.',
     cracked: 'It’s stuck again. There’s been a person stood at it since ten. They’re being ever so patient. More gears?',
@@ -85,14 +85,14 @@ export const parts: Record<string, PartWords> = {
   'cocoa-tap': {
     thing: 'the cocoa urn',
     carry: 'the tap',
-    where: 'in the café',
+    where: 'in the Spirit Level',
     broken: 'An urn of cocoa, with a cork in it. There’s a note on the cork that says “PLEASE”.',
     asks: [
       dot('The tap’s gone on the cocoa. There’s eleven pints in there, boiling, and one cork between it and us.'),
       dot('I’m quite calm. Stan’s been standing behind the door with a tray.'),
     ],
     waiting: 'It’s on the side, in the café. Don’t look straight at the cork. I think it can tell.',
-    measured: 'The pipe that it goes on. That’s boiling, all of that. I’d like a tap that isn’t frightened of it.',
+    measured: 'The pipe that it goes on. That’s boiling, all of that. It wants a tap that isn’t frightened of it.',
     fitted: [dot('Cocoa. No cocoa. Cocoa. No cocoa. Oh, that’s lovely. I could do this all day. I’m going to.')],
     mended: 'An urn of cocoa, with a tap. The cork’s been retired. It’s up on the shelf, on a small cushion.',
     cracked: 'It’s dripping. I’ve put a mug under it, and a marshmallow in the mug. Could I have another tap?',
@@ -100,14 +100,14 @@ export const parts: Record<string, PartWords> = {
   'telescope-clamp': {
     thing: 'the telescope',
     carry: 'the clamp',
-    where: 'outside the café',
+    where: 'outside the Spirit Level',
     broken: 'A telescope on a post, looking straight down at its own foot. There’s nothing to hold it up.',
     asks: [
       stan('It’s the telescope. You put your eye to it, and it nods off. All I’ve ever seen in it is the deck.'),
       stan('I only want to look at the top. I’d go up tomorrow, but it’d leave Dot down here, being brave.'),
     ],
     waiting: 'It’s by the rail, outside the café. It looks a bit low. It is a bit low.',
-    measured: 'Round the telescope, and round the post. It’s out here in the wind, and so’s my hat. That’s it, there.',
+    measured: 'Round the telescope, and round the post. It’s out here in the wind, and so’s somebody’s hat. That’s it, there.',
     fitted: [stan('That’s the top! It isn’t moving. None of it. There’s a seat up there, with room for two. Huh.')],
     mended: 'A telescope, looking at the top of the mountain. There’s a ring on the rail, where a mug goes.',
     cracked: 'It’s nodded off again. I’d just got as far as the seat. Could I have another clamp?',
@@ -130,7 +130,7 @@ export const parts: Record<string, PartWords> = {
   'picnic-box-latch': {
     thing: 'the picnic box',
     carry: 'the latch',
-    where: 'in the café',
+    where: 'in the Spirit Level',
     broken: 'A picnic box that won’t stay shut. It’s got two mugs in it, two plates, and thirty years of dust.',
     asks: [
       dot('That box won’t shut. It’s for picnics. We’ve never been on one. I keep it ready, in case Stan feels up to it.'),
@@ -145,7 +145,7 @@ export const parts: Record<string, PartWords> = {
   'stilt-braces': {
     thing: 'the big stilt',
     carry: 'the braces',
-    where: 'at the front of the café’s deck',
+    where: 'on the deck of the Spirit Level',
     broken: 'The top of the biggest stilt. There are holes in it for two braces. There’s a mop, doing its best.',
     asks: [
       stan('It’s the big stilt. It ought to have braces on. That’s why we lean. I’ve known since I was nine.'),

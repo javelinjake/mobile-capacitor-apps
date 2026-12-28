@@ -43,14 +43,19 @@ export function untilItGoes({ minute }: Pick<Save, 'minute'>): Next {
   return { words: `The railcar goes ${minute < railcar.from ? '' : 'again '}at ${clockWords(railcar.from)}`, to: null }
 }
 
+/** Most of an hour's walk from your printers to the yard. There is no sense setting off for one that will have gone. */
+const WALK = 60
+
+const isWorthSettingOff = ({ minute }: Pick<Save, 'minute'>) => railcarIsGoing({ minute }) && railcarIsGoing({ minute: minute + WALK })
+
 /** Somewhere to go for the day, when they are all waiting for you or there is something to do that is not in your notebook yet. */
 export function dayOut(village: Village, save: Save): Next | null {
   const open = villages.filter(({ id }) => canGo(save, id))
   const waiting = open.find(({ id }) => sceneAhead(village, save, id))
-  if (waiting && railcarIsGoing(save))
+  if (waiting && isWorthSettingOff(save))
     return { words: `They’re waiting for you at ${waiting.name}`, to: itsRailcar(null) }
   const next = open.find(one => whatIsNext(save, one).length > 0 && !whatIsNext(save, one).some(part => save.asked.includes(part)))
-  if (!next || !railcarIsGoing(save))
+  if (!next || !isWorthSettingOff(save))
     return null
   return { words: hasBeenTo(save, next.id) ? `There’s more to mend at ${next.name}` : `The railcar goes to ${next.name}`, to: itsRailcar(null) }
 }

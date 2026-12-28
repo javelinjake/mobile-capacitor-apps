@@ -19,6 +19,70 @@ function wakeOn(day: number, changes: Partial<Save> = {}) {
 /** The first day of this weather in some village, after the days that are always dry. */
 const dayOf = (weather: string, seed: number) => Array.from({ length: 82 }, (_, index) => index + 3).find(day => weatherOn({ seed, day }) === weather)!
 
+describe('the morning after the light, when it came back on Bonfire Night', () => {
+  it('says why there were no fireworks, and says nothing about it to anybody who went or on any other day', () => {
+    // 1. Set up: the Friday in November the last piece went in, then the same with Bonfire Night been to first, and then the Thursday before
+    const friday = 47
+    const night = (day: number, bigDays: Save['bigDays'] = {}) => {
+      const evening = saveWith({ day, minute: 22 * 60, hasTicket: true, open: everywhere, fitted: { ...fitted(...village.parts.map(({ id }) => id)), 'lens-gear': { day, plastic: 'Nylon', pieces: 8 } }, bigDays, seen: ['the-light', 'last-tram', ...allHeard(village)] })
+      return wake(village, evening, sleep(village, evening), 'slept').says.map(({ words }) => words)
+    }
+
+    // 2. Do one thing: wake up after each
+    const mornings = [night(friday), night(friday, { 'bonfire-night': { year: 1, went: 'most' } }), night(friday - 1)]
+
+    // 3. Check: only when you missed it for the light
+    expect([dayName(friday), monthOf(friday)]).toEqual(['Friday', 'November'])
+    expect(mornings.map(says => says.includes(told.lightInstead('Bonfire Night')[0]!.words))).toEqual([true, false, false])
+  })
+})
+
+describe('something in the wrong plastic, as you wake up', () => {
+  it('is said by name on the morning it has gone, with the reason only the first time', () => {
+    // 1. Set up: Len’s radio knob and the cup hooks, both in a plastic that will not last, and the nights before each of them goes
+    const inThe = (day: number, ...ids: string[]) => ({ asked: ids, cracks: [], day })
+    const night = (seen: string[], ...gone: string[]) => {
+      const evening = saveWith({ day: 3, minute: 21 * 60, seen: ['first-morning', 'first-order', ...allHeard(village), ...seen], fitted: { ...fitted('gate-handle'), ...Object.fromEntries(gone.map(id => [id, { day: 1, plastic: 'TPU' as const, pieces: 1 }])) } })
+      return wake(village, evening, { ...sleep(village, evening), ...inThe(4, ...gone) }, 'slept').says.map(({ words }) => words)
+    }
+
+    // 2. Do one thing: wake up to one for the first time, then to another, then to both at once
+    const mornings = [night([], 'radio-knob'), night(['first-crack'], 'cup-hooks'), night(['first-crack'], 'radio-knob', 'cup-hooks')]
+
+    // 3. Check: each is told by name, and why only the first time
+    expect(mornings.map(says => says[1])).toEqual([
+      'The radio knob has given way. The wrong plastic does. Nobody minds. Print it again.',
+      'The cup hooks have given way in the night.',
+      'The radio knob and one other thing have given way in the night.',
+    ])
+  })
+})
+
+describe('what is said over and over', () => {
+  it('is not the same thing on the same day of the week, when somebody is given another of something', () => {
+    // 1. Set up: three Tuesdays running
+    const tuesdays = [58, 65, 72]
+
+    // 2. Do one thing: hand another one over, on each of them
+    const said = tuesdays.map(told.anotherGiven)
+
+    // 3. Check: three different things
+    expect(new Set(said).size).toBe(3)
+  })
+
+  it('is something new for every piece of the light, all the way up the stairs', () => {
+    // 1. Set up: seven still to come, down to the last one
+    const left = [7, 6, 5, 4, 3, 2, 1]
+
+    // 2. Do one thing: put each piece in
+    const said = left.flatMap(told.pieceIn).map(({ words }) => words)
+
+    // 3. Check: it counts down properly, and never puts it the same way twice
+    expect(said.every((words, at) => words.includes(left[at] === 1 ? 'One more to go' : `${left[at]} more to go`))).toBe(true)
+    expect(new Set(said.map(words => words.split('to go')[1])).size).toBe(7)
+  })
+})
+
 describe('the weather, as you wake up', () => {
   it('is one line when there is some, and nothing at all when it is dry', () => {
     // 1. Set up: the first windy, wet, foggy, snowy and dry mornings in one village

@@ -18,7 +18,7 @@ export const joining: Scene[] = [
     when: helps('Bex'),
     says: [
       bex('You can’t be in here and out there. I’ve watched you try.'),
-      bex('I’ll do the till. I’ve had an apron in my bag since Tuesday.'),
+      bex('I’ll do the till. I’ve had an apron in my bag all week.'),
       tell('Bex minds the shop now, and puts your next plate on when a printer’s done.'),
     ],
   },

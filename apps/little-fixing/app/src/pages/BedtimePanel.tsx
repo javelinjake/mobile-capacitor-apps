@@ -21,7 +21,7 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
   return (
     <PicturePage
       name="bedroom"
-      title={isLate ? `That’s ${dayName(save.day)} done.` : keeps ? 'Nothing that won’t keep.' : 'Nothing on today.'}
+      title={isLate ? `That’s ${dayName(save.day)} done.` : keeps ? 'Nothing that won’t keep.' : takingsLines(save).length > 0 ? 'Nothing else on today.' : 'Nothing on today.'}
       picture={(
         <>
           <Bedroom save={save} />

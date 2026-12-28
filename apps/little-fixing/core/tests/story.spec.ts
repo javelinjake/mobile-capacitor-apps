@@ -50,7 +50,7 @@ const tries: Record<string, () => Line[][]> = {
   mendedAgain: () => carries.map(told.mendedAgain),
   anotherPlease: () => carries.flatMap(carry => TEN_DAYS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
   anotherGiven: () => TEN_DAYS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
-  pieceIn: () => [1, 7].map(told.pieceIn),
+  pieceIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],
   stallPacked: () => [0, 9999].map(money => told.stallPacked(money, who)),
@@ -71,6 +71,8 @@ const tries: Record<string, () => Line[][]> = {
   stepEarlyForIt: () => [told.stepEarlyForIt(1439, 1439)],
   stepEarly: () => [told.stepEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
+  gaveWay: () => [told.gaveWay([longest(everyJob.map(({ name }) => name))], true), told.gaveWay([longest(everyJob.map(({ name }) => name))], false), told.gaveWay([longest(everyJob.map(({ name }) => name)), ...Array.from({ length: 12 }, () => 'Gate handle')], true)],
+  lightInstead: () => [told.lightInstead(longest(bigDays.map(({ name }) => name)))],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }

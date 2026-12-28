@@ -50,7 +50,7 @@ export const hello: QuestWords = {
       says: [arthur('HELLO. Yes. I’ve been saying it for years. It would be rude to change the subject.')],
       ends: [
         arthur('You can read that from the bend. I’ve been to the bend. I read it out loud.'),
-        arthur('Somebody waved, on the two o’clock. The whole carriage. I waved back with both flags.'),
+        arthur('Somebody waved, from the train. The whole carriage did. I waved back with both flags.'),
       ],
       after: 'HELLO, in tall white letters. Everybody on the train says it back. You can see their mouths go.',
       called: 'the letters',

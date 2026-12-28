@@ -3,6 +3,7 @@ import type { Next } from './guide'
 import type { Outcome } from './outcome'
 import { awayLetter, openedFromAway, toMeasureFromAway } from '../rules/away'
 import { aboutWhat, readLetter, unread } from '../rules/letters'
+import { chapterStories } from '../story/chapters'
 import { partWords } from '../story/parts'
 import { tell } from './outcome'
 
@@ -33,6 +34,14 @@ export function letterRead(save: Save, id: string): Outcome {
     return { save: after, says: [] }
   const { job } = awayLetter(Number(aboutWhat(id).about))
   return { save: after, says: tell(partWords[job]!.broken), ...unread(after).length === 0 ? { then: { kind: 'measure', part: job } } : {} }
+}
+
+/** What they are asking you to come and see: the first scene of the chapter it is about. */
+const hasBeenToSee = ({ seen }: Save, chapter: string) => seen.includes(chapterStories[chapter]?.scenes[0]?.id ?? '')
+
+/** Somebody in the village has written to ask you to come, so it is read before you go. Once you have been it is old news, and keeps until you are home. */
+export function hasInvitation(save: Save): boolean {
+  return unread(save).map(({ id }) => aboutWhat(id)).some(({ kind, about }) => kind === 'chapter' && !hasBeenToSee(save, about))
 }
 
 /** For the line at the bottom. */

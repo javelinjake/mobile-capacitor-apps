@@ -79,7 +79,7 @@ export const parts: Record<string, PartWords> = {
       osk('People clap. I don’t like to tell them.'),
     ],
     waiting: 'It’s down at the end, in the water. Mind the sock. It’s the last of a pair.',
-    measured: 'How thick the oar is. It’s in the pond from breakfast, and so are the ends of my sleeves.',
+    measured: 'How thick the oar is. It’s in the pond from breakfast, and so are the ends of your sleeves.',
     fitted: [
       osk('Straight as a ruler. That’s eleven yards again. It was nearer nineteen, with the circle.'),
       tell('Out on the pond, a frog stops clapping.'),

@@ -25,7 +25,7 @@ export const cushionWords: { things: Record<CushionThing, { name: string, says: 
     rock: { name: 'a stick of rock', says: len('Stick of rock, that is. It says ROCK all the way through. That’s how you know.') },
     hammer: { name: 'a toffee hammer', says: len('Toffee hammer, that is. Big one. You should have seen the toffee.') },
   },
-  eye: len('You’ve got an eye by now. I’ve pencilled it in.'),
+  eye: len('You’ve got an eye by now. I’ve pencilled on the ruler where it’s looking.'),
   won: len('That’s nearest, that is. By eye. I’ve known tapes do worse.'),
   lost: len('Not far off. You’re not a tape. Somebody’s got to be a person.'),
 }

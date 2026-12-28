@@ -4,6 +4,11 @@ import { expect, test } from '@playwright/test'
 /** The one file the whole game comes in. */
 const GAME = '**/app/the-game*'
 const start = (page: Page) => page.getByRole('button', { name: 'Start' })
+/**
+ * The rest of the game is here. The development server sends it as some 1,500 files, and the first time it has to make them
+ * all, so this waits as long as the whole test may take: none of these is about how long.
+ */
+const theGameToCome = (page: Page) => start(page).waitFor()
 const nameAt = async (page: Page) => (await page.getByRole('heading', { level: 1 }).boundingBox())!
 
 for (const [way, turn] of [['upright', false], ['sideways', true]] as const) {
@@ -24,7 +29,7 @@ for (const [way, turn] of [['upright', false], ['sideways', true]] as const) {
 
     // 2. Do one thing: let the rest of the game come
     arrive()
-    await expect(start(page)).toBeVisible()
+    await theGameToCome(page)
 
     // 3. Check: it has not moved
     expect(await nameAt(page)).toEqual(before)
@@ -46,5 +51,5 @@ test('with no signal there are words and a button, and it opens when the signal 
   await page.getByRole('button', { name: 'Try again' }).click()
 
   // 3. Check: the title page
-  await expect(start(page)).toBeVisible()
+  await theGameToCome(page)
 })

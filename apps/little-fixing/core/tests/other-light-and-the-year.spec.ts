@@ -1,6 +1,6 @@
-import type { Save } from '../src'
+import type { RoomId, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { bigDayOn, chapterStories, DAYS_IN_A_YEAR, guide, labelFor, messageWaiting, messageWords, monthOf, MONTHS, press, rooms, sceneIn, scenes, sleep, storySoFar, village, villages, wake, weatherOn, whereIs, whoIsIn } from '../src'
+import { bigDayOn, chapterStories, DAYS_IN_A_YEAR, decodeSave, guide, labelFor, messageWaiting, messageWords, monthOf, MONTHS, press, rooms, sceneIn, scenes, sleep, storySoFar, village, villages, wake, wayOn, weatherOn, whereIs, whoIsIn } from '../src'
 import { canWaitForTheDark, properlyDark } from '../src/rules/after-dark'
 import { isMonday } from '../src/rules/calendar'
 import { BOAT_IN, FOR_THE_SKERRY, MEETING_MERRIN } from '../src/rules/other-light'
@@ -23,6 +23,52 @@ const somethingToRead = (day: number, changes: Partial<Save> = {}): Save => ({ .
 const wrenWantsAGo = (day: number, changes: Partial<Save> = {}): Save => ({ ...somethingToRead(day), seen: afterTheLight(50, 0, { seen: ['another-light'] }).seen, ...changes })
 const isOffered = (save: Save) => labelFor(village, save, { thing: light }) === 'Read the light'
 const met = (day: number, minute: number): Save => ({ ...somethingToRead(day, { minute }), seen: scenes.map(({ id }) => id), fitted: upTo('mooring-ring', FOR_THE_SKERRY) })
+
+describe('ida’s letter about it', () => {
+  it('is what you are sent to first, wherever you are, because it asks you up to see what you would by then have seen', () => {
+    // 1. Set up: the first morning of it, out at the works, with her letter on the mat, and then with it read
+    const morning = { ...afterTheLight(50, 7), minute: TEN, letters: [{ id: 'chapter:other-light', day: 57 }] } as Save
+    const read = { ...morning, letters: [{ id: 'chapter:other-light', day: 57, isRead: true }] } as Save
+
+    // 2. Do one thing: ask what is next
+    const next = [morning, read].map(save => guide(village, save, null, 'works').words)
+
+    // 3. Check: the letter, and then the lens room
+    expect(next).toEqual(['There’s a letter on the mat', 'Wren’s seen something from the lens room'])
+  })
+
+  it('finds somebody who saved the evening before it comes, and somebody with no room on the mat for it goes up without', () => {
+    // 1. Set up: the evening before the first morning of it, saved and opened again: with nothing on the mat, and with two letters there already
+    const evening = { ...afterTheLight(50, 6), minute: 21 * 60 }
+    const full = { ...evening, letters: ['away:1', 'away:2'].map(id => ({ id, day: 55 })) }
+    const opened = [evening, full].map((save) => {
+      const read = decodeSave(village, JSON.parse(JSON.stringify(save)))
+      return read.ok ? read.value : expect.fail('it would not open')
+    })
+
+    // 2. Do one thing: go to bed, and read the line at the bottom from the works
+    const mornings = opened.map(save => sleep(village, save))
+    const next = mornings.map(save => wayOn(village, save, { following: null, isLed: false, here: 'works' }).words)
+
+    // 3. Check: the letter is there for the first, with one from away, and is said first, and the second is sent straight up to the lens room
+    expect(mornings.map(({ letters }) => letters.some(({ id }) => id === 'chapter:other-light'))).toEqual([true, false])
+    expect(next).toEqual(['There are two letters on the mat', 'Wren’s seen something from the lens room'])
+  })
+
+  it('is old news once you have been up there, so it keeps until you are home, and nobody down the line is told about it', () => {
+    // 1. Set up: her letter still on the mat, out at the works when Wren wants a go of the shutter, and at Much Rattling before you have been up at all
+    const unread = [{ id: 'chapter:other-light', day: 57 }]
+    const been = wrenWantsAGo(57, { letters: unread })
+    const away = { ...afterTheLight(50, 7), minute: TEN, letters: unread }
+    const look = (save: Save, here: RoomId) => wayOn(village, save, { following: null, isLed: false, here }).words
+
+    // 2. Do one thing: read the line at the bottom, out and about and then in your own kitchen
+    const lines = [look(been, 'works'), guide(village, been, null, 'works').words, look(away, 'tea-room'), look(been, 'kitchen')]
+
+    // 3. Check: only your own kitchen has the letter in it
+    expect(lines.map(words => words === 'There’s a letter on the mat')).toEqual([false, false, false, true])
+  })
+})
 
 describe('the other light, on a day with something else on', () => {
   it.each([['the Pancake Race', PANCAKE_RACE], ['the Egg Hunt', EGG_HUNT]])('waits until you have been to %s, and is there as soon as you have', (_, day) => {
