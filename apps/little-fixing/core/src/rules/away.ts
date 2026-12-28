@@ -70,7 +70,7 @@ export function awayLetter(number: number): AwayLetter {
   }
 }
 
-const AWAY = 'away'
+export const AWAY = 'away'
 const POSTCARD = 'postcard'
 
 /** Of a letter that there is. One that came with a newer version of the game than this is not. */

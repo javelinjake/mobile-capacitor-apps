@@ -1,6 +1,6 @@
 import type { LetterKind } from './letter-kinds'
 import type { PlasticId, Save, Village } from './types'
-import { awayLetter, postcardsRead } from './away'
+import { AWAY, awayLetter, postcardsRead } from './away'
 import { createDice } from './dice'
 import { aboutWhat } from './letter-kinds'
 import numbers from './sending.json'
@@ -8,8 +8,9 @@ import { bank } from './takings'
 
 /**
  * A printer for somebody else. Once a postcard has come home, the ferry hut writes to ask how you do it, and Pat puts a map
- * up. From then on you can pay for a printer to go to anywhere that has written to you, with a spool or two of whatever you
- * think they will want. They write and say what they made first, then again, and some of them send you something they made.
+ * up. Somebody who never mends anything for anywhere else hears from them too, a few weeks after the first letter. From then
+ * on you can pay for a printer to go to anywhere that has written to you, with a spool or two of whatever you think they will
+ * want. They write and say what they made first, then again, and some of them send you something they made.
  *
  * Nowhere is ever finished with. After two, a place hands the next one on to somebody it knows, and that goes on for ever.
  * Nothing is late and nothing is lost: the wrong plastic only makes for a different first thing.
@@ -46,12 +47,16 @@ const hasRead = ({ letters }: Letters, kind: string, about: string) => letters.s
 /** Whether Pat’s map is on the wall: from when you have read the letter that asks. */
 export const isFarMapUp = (save: Letters): boolean => hasRead(save, IDEA, HOW_DO_YOU)
 
-/** Two mornings after you first read a postcard, or as soon after that as there is room on the mat. */
+/**
+ * Two mornings after you first read a postcard, or as soon after that as there is room on the mat. With no postcard it is three
+ * weeks after the first letter from away that you have read, so that nobody has to mend a thing to hear about the map.
+ */
 export const theIdea: LetterKind = {
   kind: IDEA,
   due: (_village, save) => {
-    const first = postcardsRead(save).length > 0 ? save.letters.find(({ id, isRead }) => isRead && aboutWhat(id).kind === 'postcard') : undefined
-    return first && save.day >= first.day + numbers.ideaAfter ? [HOW_DO_YOU] : []
+    const first = (kind: string) => save.letters.find(({ id, isRead }) => isRead && aboutWhat(id).kind === kind)?.day ?? Infinity
+    const from = Math.min(postcardsRead(save).length > 0 ? first('postcard') + numbers.ideaAfter : Infinity, first(AWAY) + numbers.ideaAnyway)
+    return save.day >= from ? [HOW_DO_YOU] : []
   },
   isKnown: about => about === HOW_DO_YOU,
 }

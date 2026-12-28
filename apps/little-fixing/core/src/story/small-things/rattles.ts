@@ -11,7 +11,7 @@ export const rattles: Record<string, RattleWords> = {
   'rattle-cafe': {
     hint: 'Something’s buzzing in the café',
     did: 'stopped the buzz in the café',
-    names: ['the cakes', 'the board', 'the corner table', 'the plant', 'the umbrellas', 'the window seat'],
+    names: ['the cakes', 'the board', 'the tea table', 'the plant', 'the umbrellas', 'the window seat'],
     mended: 'Sunita stands with her head on one side. Nothing. “I’d thought it was me,” she says.',
   },
   'rattle-cottage': {
@@ -35,7 +35,7 @@ export const rattles: Record<string, RattleWords> = {
   'rattle-dome': {
     hint: 'Something’s shaking up in the dome',
     did: 'stopped the shaking in the dome',
-    names: ['the telescope', 'the cups', 'the pan', 'the clocks', 'the armchair', 'the drawer'],
+    names: ['the telescope', 'the cups', 'the pan', 'the clocks', 'the armchair', 'the bed'],
     mended: 'Ida looks through the telescope. “Saturn’s stopped wobbling,” she says. “I was about to write to somebody.”',
   },
   'rattle-flats': {

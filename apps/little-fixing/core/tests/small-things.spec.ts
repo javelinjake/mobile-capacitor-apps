@@ -1,7 +1,7 @@
 import type { Save, SmallThing } from '../src'
 import type { Kind } from '../src/simulate/kinds'
 import { describe, expect, it } from 'vitest'
-import { bigDayOn, book, createDice, decodeSave, EVENING_FROM, eveningOver, find, guide, isFree, labelFor, lineCovered, monthOf, oneLine, press, rooms, sleep, sleepsInUntil, smallThing, smallThings, smallThingsDone, smallThingToday, smallWords, talkLabel, talkTo, thinkingOf, village, walkTo, whatsOn } from '../src'
+import { bigDayOn, book, createDice, decodeSave, EVENING_FROM, eveningOver, find, guide, isFree, labelFor, lineCovered, monthOf, oneLine, press, rooms, sleep, sleepsInUntil, smallThing, smallThings, smallThingsDone, smallThingToday, smallWords, talkLabel, talkTo, targetOn, thinkingOf, village, walkTo, whatsOn } from '../src'
 import { checkSmallThings } from '../src/check/small-things'
 import { finishSmallThing, noSmallThings, SMALL_THINGS_IN_THE_BOOK, whatRattles } from '../src/rules/small-things'
 import { roughWalks } from '../src/simulate'
@@ -76,6 +76,21 @@ describe('something small to see to, from January to March', () => {
 
     // 3. Check: until tomorrow, because there is something then as well
     expect(until).toBe(save.day + 1)
+  })
+
+  it('is not mentioned after three in a row are let go by, until Monday or until you do one', () => {
+    // 1. Set up: a Thursday with the high street to grit, when the last two, the last three, and the last three but one were let go by
+    const came = { 'line-pier': 141, 'rattle-post': 142, 'evening-len': 143 }
+    const thursday = (small: Partial<Save['small']>, day = 144) => withOne('line-street', { day }, { day, came: { ...came, 'line-street': day }, ...small })
+    const [two, three] = [thursday({ came: { 'line-pier': 142, 'rattle-post': 143, 'line-street': 144 } }), thursday({})]
+    const didOne = thursday({ done: { 'rattle-post': 142 } })
+
+    // 2. Do one thing: read the line at the bottom on each, and the Monday after
+    const isMentioned = [two, three, didOne, thursday({}, 148)].map(save => guide(village, save, 'bedroom').words === smallWords.hintFor('line-street'))
+
+    // 3. Check: only the third Thursday running goes without, and the street can still be gritted then
+    expect(isMentioned).toEqual([true, false, true, true])
+    expect(press(village, three, { thing: thingIn('street', 'line-street') }, 0).then).toEqual({ kind: 'one-line', thing: 'line-street' })
   })
 
   it('is on the calendar, today and once it is done', () => {
@@ -327,6 +342,26 @@ describe('something rattling', () => {
     expect(said.slice(0, -1).flat().every(words => heard.includes(words))).toBe(true)
     expect(said.at(-1)).toEqual([smallWords.itIs(names[right]!), mended])
     expect(smallThingsDone(now)).toBe(1)
+  })
+
+  it('is never behind something else, whatever side quests you have done', () => {
+    // 1. Set up: every room with a rattle in it, with every side quest done and with none begun
+    const saves = [quiet(141), quiet(141, { quests: {} })]
+    const hidden = { ...smallThing('rattle-cafe')!, looks: ['cakes', 'menu', 'corner-table', 'plant', 'umbrellas', 'window-seat'] } as SmallThing
+
+    // 2. Do one thing: walk up to each thing in it that could be the one, from the way in
+    const missed = saves.flatMap(save => all('rattle').flatMap(({ id, room, looks }) => looks.filter((look) => {
+      const thing = thingIn(room, look)
+      const from = Object.values(rooms[room].entrances)[0]!.at
+      return !thing.at.some((tile) => {
+        const target = targetOn(rooms[room], save, tile, [])
+        return target && 'thing' in target && target.thing === thing && walkTo(rooms[room], save, from, tile, []).then === 'press'
+      })
+    }).map(look => `${id}: ${look}`)))
+
+    // 3. Check: A gets you every one, and the check finds the café’s corner table, which a side quest stands in front of
+    expect(missed).toEqual([])
+    expect(checkSmallThings([hidden])).toContain('“rattle-cafe” listens to “corner-table”, and something else can be in front of it')
   })
 
   it('leaves the clock in every other room alone', () => {

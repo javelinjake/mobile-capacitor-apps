@@ -36,6 +36,19 @@ describe('a printer for somebody else', () => {
     expect([...mornings, june].map(isFarMapUp)).toEqual([false, true, false])
   })
 
+  it('is asked about three weeks after the first letter, for somebody who never mends a thing for anywhere else', () => {
+    // 1. Set up: somebody who read the ferry hut’s letter on day 64 and left it at that, and somebody who never opened it
+    const [letter, unopened] = [{ id: 'away:1', day: 64, isRead: true as const }, { id: 'away:1', day: 64 }]
+    const night = (letters: Save['letters'], day: number) => nextMorning(afterTheLight(50, day - 51, { letters: [...read('chapter:other-light'), ...letters] }))
+
+    // 2. Do one thing: wake up the morning before three weeks are up, and on the morning they are
+    const mornings = [night([letter], 84), night([letter], 85), night([unopened], 85)]
+
+    // 3. Check: only the last day brings it, with the ferry hut to send one to, and an envelope nobody opens brings nothing
+    expect(mornings.map(save => about(save, 'idea'))).toEqual([[], ['printers'], []])
+    expect(hasWritten(mornings[1]!).map(({ id }) => id)).toEqual(['ferry'])
+  })
+
   it('can go to anywhere that has written to you, and nowhere else', () => {
     // 1. Set up: the map up, with letters from the ferry hut and the bakery
     const save = withTheMap()

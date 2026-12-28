@@ -1,5 +1,7 @@
+import type { Rattle } from '../rules/small-things'
 import type { Said } from './words'
 import { FACTS } from '../games/thinking-of'
+import { same } from '../places/looking'
 import { rooms } from '../places/rooms'
 import { findItem } from '../rules/items'
 import { SMALL_THINGS_IN_THE_BOOK, smallThings } from '../rules/small-things'
@@ -8,6 +10,13 @@ import { blown, clueWords, evenings, eveningWords, HEARD, hintFor, itIs, lineWor
 
 /** A gate or a door that is out of the way once it works is nothing you can go up to. */
 const isWalkedOver = (part: string) => Object.values(rooms).some(({ things }) => things.some(({ use, clearedBy }) => use.kind === 'part' && use.part === part && clearedBy !== undefined))
+
+/** Whether something else stands in front of the whole of it, now or later: a side quest’s table is on the same tiles as the table. Not on a big day, which has nothing small on it. */
+function isBehindSomething(thing: Rattle, id: string): boolean {
+  const { things } = rooms[thing.room]
+  const index = things.findIndex(one => one.id === id)
+  return index >= 0 && things[index]!.at.every(tile => things.slice(0, index).some(({ at, use }) => use.kind !== 'big-day' && at.some(other => same(other, tile))))
+}
 
 /** The small things from January to March: each has its words, each is of something there is, and there are enough for two years of them. */
 export function checkSmallThings(all = smallThings): string[] {
@@ -25,7 +34,7 @@ export function checkSmallThings(all = smallThings): string[] {
       if (thing.kind !== 'rattle')
         return []
       const missing = thing.looks.filter(id => !rooms[thing.room].things.some(one => one.id === id && one.use.kind === 'look'))
-      return [...missing.map(id => `“${thing.id}” listens to “${id}”, and there is nothing to look at called that`), ...thing.looks.length === rattles[thing.id]?.names.length ? [] : [`“${thing.id}” has a different number of things and names`]]
+      return [...missing.map(id => `“${thing.id}” listens to “${id}”, and there is nothing to look at called that`), ...thing.looks.filter(id => isBehindSomething(thing, id)).map(id => `“${thing.id}” listens to “${id}”, and something else can be in front of it`), ...thing.looks.length === rattles[thing.id]?.names.length ? [] : [`“${thing.id}” has a different number of things and names`]]
     }),
   ]
 }

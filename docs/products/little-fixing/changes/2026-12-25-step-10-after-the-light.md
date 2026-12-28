@@ -112,7 +112,7 @@ Word gets about. From the first Monday after the light, a letter a week from som
 
 After the last plan there was nothing worth having for the £400 or £500 a day that still comes in. Now there is always one more thing: you can pay for a small printer to go to anywhere that has written to you.
 
-- Two mornings after the first postcard, the ferry hut writes to ask how you do it, and Pat puts a map up on an easel. It is never there before the light. You pick a place that has written, and one or two spools to go with it. It costs £1,000 to £1,800, by how far it has to go, which is two to four days' takings.
+- Two mornings after the first postcard, the ferry hut writes to ask how you do it, and Pat puts a map up on an easel. Somebody who never mends anything for anywhere else hears from them three weeks after the first letter from away that they read. It is never there before the light. You pick a place that has written, and one or two spools to go with it. It costs £1,000 to £2,200, by how far it has to go, which is two to four days' takings.
 - A few days later they write and say what they made first. It is what they had hoped for if you sent the plastic it wants, and something else, just as good, if you did not. They write twice more after that, over the next month.
 - Eight of the 24 send you something small they printed, for your own shelf.
 - **It never finishes.** You can send a place a second. After two it hands the next on to somebody it knows, and tells you who and what they made.
@@ -122,7 +122,7 @@ After the last plan there was nothing worth having for the £400 or £500 a day 
 
 **Built.** The rules are `core/src/rules/small-things.ts` with every number and every place in `small-things.json`, and the words are `core/src/story/small-things/`.
 
-The Other Light has a job or a message now and then, and the days between were a box or another repair. On every ordinary day of January, February and March after the light there is now something small as well. It is nobody's job, pays nothing, takes a minute or two, and is gone the next morning without a word.
+The Other Light has a job or a message now and then, and the days between were a box or another repair. On every ordinary day of January, February and March after the light there is now something small as well. It is nobody's job, pays nothing, takes a minute or two, and is gone the next morning without a word. Somebody who lets three in a row go by only sees Monday's in the line at the bottom, until they do one.
 
 | Kind | What you do |
 | --- | --- |

@@ -6,7 +6,7 @@ import type { Outcome } from './outcome'
 import { ROOM_OF } from '../places/people'
 import { rooms } from '../places/rooms'
 import { smallSpot } from '../places/small-things'
-import { EVENING_FROM, finishSmallThing, hasTheFlask, isStillHot, pickUpBlown, smallThingToday, takeTheFlask, whatRattles } from '../rules/small-things'
+import { EVENING_FROM, finishSmallThing, hasTheFlask, isStillHot, pickUpBlown, smallThingToday, smallThingToMention, takeTheFlask, whatRattles } from '../rules/small-things'
 import * as words from '../story/small-things'
 import { quietly, tell } from './outcome'
 
@@ -102,7 +102,7 @@ const frozenThing = (part: string) => rooms[ROOM_OF[part]!].things.find(({ use }
 
 /** For the line at the bottom. An evening is only said when it is one, and until then there is nowhere to walk to. */
 export function smallThingAhead(save: Save): Next | null {
-  const today = smallThingToday(save)
+  const today = smallThingToMention(save)
   if (!today)
     return null
   const hint = words.hintFor(today.id)
@@ -117,6 +117,6 @@ export function smallThingAhead(save: Save): Next | null {
 
 /** The same while it is still only the afternoon, for when there is nothing else to say. */
 export function eveningAhead(save: Save): Next | null {
-  const today = smallThingToday(save)
+  const today = smallThingToMention(save)
   return today?.kind === 'evening' && save.minute < EVENING_FROM ? { words: words.thisEvening(today.who), to: null } : null
 }

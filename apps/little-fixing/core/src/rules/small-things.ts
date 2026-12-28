@@ -2,7 +2,7 @@ import type { RoomId } from '../places/types'
 import type { Month } from './calendar'
 import type { Save, Who } from './types'
 import { bigDayOn } from './big-days'
-import { monthOf } from './calendar'
+import { isMonday, monthOf } from './calendar'
 import { createDice } from './dice'
 import { isAfterTheLight } from './other-light'
 import numbers from './small-things.json'
@@ -115,6 +115,17 @@ export function smallThingToday(save: HasThem): SmallThing | null {
 
 /** Today’s, if it is this one and there is something to do about it. */
 export const isOnToday = (save: HasThem, id: string): boolean => smallThingToday(save)?.id === id
+
+/**
+ * Today’s, if it is worth a word at the bottom. Somebody who has let the last few go by would sooner be left
+ * alone: they hear about the one on a Monday, and the rest are there to be come across. Doing any of them starts it again.
+ */
+export function smallThingToMention(save: HasThem): SmallThing | null {
+  const { came, done } = save.small
+  const since = Math.max(save.day - numbers.lately, 0, ...Object.values(done))
+  const letGo = Object.values(came).filter(day => day > since && day < save.day).length
+  return letGo < numbers.letGoBy || isMonday(save.day) ? smallThingToday(save) : null
+}
 
 /** The one you did on a day. */
 export const smallThingDoneOn = (save: Pick<Save, 'small'>, day: number): SmallThing | null => smallThings.find(({ id }) => isDoneOn(save, id, day)) ?? null

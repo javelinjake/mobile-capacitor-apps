@@ -3,6 +3,8 @@
   "apart": 2,
   "sooner": 5,
   "forTheBook": 12,
+  "letGoBy": 3,
+  "lately": 14,
   "eveningFrom": 1020,
   "staysHot": 45,
   "things": {
@@ -43,11 +45,11 @@
     "evening-arthur": { "kind": "evening", "who": "Arthur" },
 
     "rattle-post": { "kind": "rattle", "who": "Pat", "room": "post-office", "looks": ["clock", "pigeonholes", "pile", "kettle", "sacks", "postcards"] },
-    "rattle-cafe": { "kind": "rattle", "who": "Sunita", "room": "cafe", "looks": ["cakes", "menu", "corner-table", "plant", "umbrellas", "window-seat"] },
+    "rattle-cafe": { "kind": "rattle", "who": "Sunita", "room": "cafe", "looks": ["cakes", "menu", "tea-table", "plant", "umbrellas", "window-seat"] },
     "rattle-cottage": { "kind": "rattle", "who": "Len", "room": "cottage", "looks": ["fire", "tram-wall", "lamp", "jigsaw", "timetables", "fern"] },
     "rattle-chandlery": { "kind": "rattle", "who": "Dov", "room": "chandlery", "looks": ["rope", "oilskins", "boots", "sheet", "stuffed"] },
     "rattle-arcade": { "kind": "rattle", "who": "Mr Cole", "room": "arcade", "looks": ["gulls", "tram-game", "out-of-order", "lucky-dip", "fortune", "notice"] },
-    "rattle-dome": { "kind": "rattle", "who": "Ida", "room": "dome", "looks": ["telescope", "cups", "soup", "clocks", "armchair", "postcards"] },
+    "rattle-dome": { "kind": "rattle", "who": "Ida", "room": "dome", "looks": ["telescope", "cups", "soup", "clocks", "armchair", "bed"] },
     "rattle-flats": { "kind": "rattle", "who": "Marta", "room": "flats", "looks": ["toast", "drawers", "suitcase", "fire-bucket", "clocks", "bicycles"] },
     "rattle-works": { "kind": "rattle", "who": "Tomasz", "room": "works", "looks": ["drawing-board", "lockers", "coat-hooks", "press", "crates", "dominoes"] }
   }
