@@ -45,6 +45,8 @@ export interface Kind {
   buildsPlans?: true
   /** Stays on after the ending, and sends a printer to everywhere that writes, when there is the money for one. */
   sendsPrinters?: true
+  /** Sees to whatever small thing there is from January to March. */
+  seesToSmallThings?: true
   /** Makes everybody the thing they would love, once there is a drawing of it, and sees to every card on the notice board. */
   givesThings?: true
   /** Stays until there is nothing left to fill in, however long that is. */
@@ -128,7 +130,7 @@ export const BUILDS_THE_PLANS: Kind = { ...everything, name: 'Builds all twelve 
 export const BUILDS_THEM_SLOWLY: Kind = { ...BUILDS_THE_PLANS, name: 'Builds the plans on two boxes a week', boxes: 'two a week' }
 
 /** Everything there is, for as long as there is any of it: the villages, the favours, the beach, the pier, the kerb, the board, the next chapter and the plans. */
-export const DOES_THE_LOT: Kind = { ...GIVES_THINGS_AWAY, name: 'Does the lot', travels: true, quests: 'first', followsChapters: true, buildsPlans: true, sendsPrinters: true }
+export const DOES_THE_LOT: Kind = { ...GIVES_THINGS_AWAY, name: 'Does the lot', travels: true, quests: 'first', followsChapters: true, buildsPlans: true, sendsPrinters: true, seesToSmallThings: true }
 
 /** Everything there is, for as long as it takes. One of them always gives the first answer to a side quest, and one always the second. */
 export const FILLS_THE_BOOK: Kind[] = (['first', 'second'] as const).map((quests): Kind => ({
@@ -142,6 +144,7 @@ export const FILLS_THE_BOOK: Kind[] = (['first', 'second'] as const).map((quests
   followsChapters: true,
   buildsPlans: true,
   sendsPrinters: true,
+  seesToSmallThings: true,
   givesThings: true,
   fillsTheBook: true,
 }))

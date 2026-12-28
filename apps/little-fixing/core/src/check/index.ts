@@ -23,6 +23,7 @@ import { checkPuzzles } from './puzzles'
 import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
 import { checkSending } from './sending'
+import { checkSmallThings } from './small-things'
 import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
@@ -74,6 +75,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkChapters(),
     ...checkAway(),
     ...checkSending(),
+    ...checkSmallThings(),
     ...checkCustomers([...customers, ...villageCustomers]),
     ...checkGames(village),
     ...checkPresents(village),

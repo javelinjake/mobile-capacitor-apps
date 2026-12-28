@@ -17,6 +17,7 @@ import { BOAT_IN, hasMetMerrin, isWaitingForTheBoat, messageWaiting } from '../r
 import { partyDay } from '../rules/party'
 import { questOf, underWay } from '../rules/quests'
 import { PARTY_OPENS, regularsFor } from '../rules/rewards'
+import { smallThingDoneOn, smallThingToday } from '../rules/small-things'
 import { pitchToday } from '../rules/stall'
 import { isUnsigned } from '../story/parts'
 import { isDownTheLine } from './down-the-line'
@@ -44,6 +45,8 @@ export type OnADay
     | { kind: 'quests', going: string[] }
   /** Kerb day: something is outside somebody’s door, or was until you took it home. */
     | { kind: 'kerb', youTookIt: boolean }
+  /** Something small, from January to March, and nobody’s job. */
+    | { kind: 'small', id: string, isDone: boolean }
     | { kind: 'after-a-word', who: Who[] }
   /** `keeps` when somebody has a side quest to ask about that you have told them can wait, or there are orders to print. */
     | { kind: 'quiet', until: number, keeps?: true, isKerbDay?: true }
@@ -145,6 +148,13 @@ function kerb(save: Save, day: number, here: RoomId | null): OnADay[] {
   return youTookIt || (day >= save.day && isKerbDay(save, day)) ? [{ kind: 'kerb', youTookIt }] : []
 }
 
+/** Today’s, and what you did on a day that is over. What tomorrow’s will be is nobody’s to say. */
+function small(save: Save, day: number): OnADay[] {
+  const done = smallThingDoneOn(save, day)
+  const id = done?.id ?? (day === save.day ? smallThingToday(save)?.id : undefined)
+  return id ? [{ kind: 'small', id, isDone: done !== null }] : []
+}
+
 function mended(village: Village, save: Save, day: number): OnADay[] {
   const wentIn = everyPart(village).filter(({ id }) => save.fitted[id]?.day === day && isDone(village, save, id))
   const parts = wentIn.filter(({ id }) => !questOf(village, id)).map(({ id }) => id)
@@ -186,6 +196,7 @@ export function whatsOn(village: Village, save: Save, day: number, here: RoomId 
     ...market(save, day),
     ...stall(save, day),
     ...kerb(save, day, here),
+    ...small(save, day),
     ...(day === save.day ? today(village, save, here) : []),
     ...mended(village, save, day),
   ]

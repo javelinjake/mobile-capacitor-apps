@@ -40,9 +40,9 @@ describe('the book', () => {
     // 2. Do one thing: add it all up
     const { lines, done, noTop } = book(village, save)
 
-    // 3. Check: none of anything, and fourteen lines, each with its words
+    // 3. Check: none of anything, and fifteen lines, each with its words
     expect([done, noTop]).toEqual([0, []])
-    expect(lines.map(({ id }) => id)).toEqual(['repairs', 'neat', 'house', 'quests', 'villages', 'presents', 'designs', 'finds', 'ducks', 'big-days', 'postcards', 'printers', 'plans', 'chapters'])
+    expect(lines.map(({ id }) => id)).toEqual(['repairs', 'neat', 'house', 'quests', 'villages', 'presents', 'designs', 'finds', 'ducks', 'big-days', 'postcards', 'printers', 'plans', 'chapters', 'small-things'])
     expect(Object.keys(bookWords)).toEqual(lines.map(({ id }) => id))
   })
 
@@ -54,7 +54,7 @@ describe('the book', () => {
     const { lines, done, of } = book(village, save)
 
     // 3. Check: how many there are of each, every line full, and nothing in the total that is not a line
-    expect(Object.fromEntries(lines.map(line => [line.id, line.of]))).toEqual({ 'repairs': 60, 'neat': 60, 'house': 12, 'quests': village.quests.list.length, 'villages': 33, 'presents': 20, 'designs': 20, 'finds': 24, 'ducks': 9, 'big-days': 13, 'postcards': LETTERS_IN_A_LAP, 'printers': LETTERS_IN_A_LAP, 'plans': 12, 'chapters': 13 })
+    expect(Object.fromEntries(lines.map(line => [line.id, line.of]))).toEqual({ 'repairs': 60, 'neat': 60, 'house': 12, 'quests': village.quests.list.length, 'villages': 33, 'presents': 20, 'designs': 20, 'finds': 24, 'ducks': 9, 'big-days': 13, 'postcards': LETTERS_IN_A_LAP, 'printers': LETTERS_IN_A_LAP, 'plans': 12, 'chapters': 13, 'small-things': 12 })
     expect(lines.filter(line => line.done !== line.of)).toEqual([])
     expect(done).toBe(of)
     expect(of).toBe(bookRows.reduce((sum, row) => sum + row.of(village), 0))
@@ -115,8 +115,8 @@ describe('the book', () => {
     const [blank, after] = [none, one].map(save => book(village, save).lines.filter(({ isBlank }) => isBlank).map(({ id }) => id))
 
     // 3. Check: only what nobody has told you about, and never a line with something in it
-    expect(blank).toEqual(['villages', 'presents', 'ducks', 'postcards', 'printers', 'plans'])
-    expect(after).toEqual(['villages', 'ducks', 'postcards', 'printers', 'plans'])
+    expect(blank).toEqual(['villages', 'presents', 'ducks', 'postcards', 'printers', 'plans', 'small-things'])
+    expect(after).toEqual(['villages', 'ducks', 'postcards', 'printers', 'plans', 'small-things'])
   })
 })
 
@@ -361,7 +361,7 @@ describe('when something is added to the game', () => {
     const after = countUp(bigger, { ...before, day: before.day + 1 })
 
     // 3. Check: one short, told that there is more, with all four plastics and nobody at the gate. Done, they all come again
-    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([343, 344])
+    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([355, 356])
     expect(howFull(bigger, after)).toBe('more-now')
     expect(bookShells(bigger, after).every(({ isYours }) => isYours)).toBe(true)
     expect(isEverybodyAtTheGate(after)).toBe(false)

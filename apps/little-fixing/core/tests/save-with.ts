@@ -15,6 +15,7 @@ import { wishers } from '../src/rules/presents'
 import { newSave } from '../src/rules/save'
 import { farPlaces } from '../src/rules/sending'
 import { placeSets } from '../src/rules/sets'
+import { SMALL_THINGS_IN_THE_BOOK, smallThings } from '../src/rules/small-things'
 import { village } from '../src/rules/village'
 import { arriving, isVillage, villages } from '../src/rules/villages'
 import { messageWords } from '../src/story/chapters'
@@ -99,6 +100,7 @@ export function allOfIt(changes: Partial<Save> = {}, notNeat = 0): Save {
     bigDays: Object.fromEntries(bigDays.map(({ id }) => [id, { year: 1, went: Object.keys(setUps[id]!.ends).at(-1)! }])),
     letters: [...Array.from({ length: LETTERS_IN_A_LAP }, (_, index) => `postcard:${index + 1}:neat:1`), 'idea:printers', ...farPlaces.map(({ id }) => `print:${id}:1:hoped`)].map(id => ({ id, day: 60, isRead: true as const })),
     sent: farPlaces.map(({ id, wants }) => ({ place: id, day: 58, spools: [wants] })),
+    small: { ...newSave(1).small, done: Object.fromEntries(smallThings.slice(0, SMALL_THINGS_IN_THE_BOOK).map(({ id }, index) => [id, 57 + index])) },
     plans: allPlans('done'),
     flashes: lightAnswered,
     rewards: ['home-shelf', 'airing-cupboard', 'housewarming', ...placeSets.map(({ reward }) => reward), ...villages.map(({ gives }) => gives.reward), ...village.presents.thanks.map(({ reward }) => reward)],

@@ -67,7 +67,7 @@ export function startToGive(village: Village, save: Save, { givesThings }: Kind)
 }
 
 /** Beside something of theirs: anywhere that is a walk to the same person. */
-const besideThem = ({ parts }: Village, who: Who) => `ask-${parts.find(part => part.who === who)!.id}` as const
+export const besideThem = ({ parts }: Village, who: Who) => `ask-${parts.find(part => part.who === who)!.id}` as const
 
 export function thingsToGive(village: Village, save: Save, { givesThings }: Kind): Errand[] {
   if (!givesThings)

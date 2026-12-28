@@ -27,6 +27,7 @@ import { thanksFor } from './plans'
 import { lettingItSlip, presentGiven, presentLabel } from './presents'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
+import { hasSomethingSmall, smallTalkLabel, talkSmall } from './small-things'
 
 /** Talking to somebody: a scene that is due, hello at a party, what they are waiting for, what they would like mended, or the weather. */
 
@@ -37,7 +38,7 @@ export function handingOver(village: Village, save: Save, who: Who): string | nu
 
 export function talkLabel(village: Village, save: Save, who: Who): string {
   const gift = handingOver(village, save, who)
-  return gift ? `Give ${who} ${partWords[gift]!.carry}` : questGiveLabel(village, save, who) ?? presentLabel(village, save, who) ?? `Talk to ${who}`
+  return gift ? `Give ${who} ${partWords[gift]!.carry}` : questGiveLabel(village, save, who) ?? presentLabel(village, save, who) ?? smallTalkLabel(save, who) ?? `Talk to ${who}`
 }
 
 const aboutIt = (id: string) => `about-${id}`
@@ -58,6 +59,11 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const present = questGiveLabel(village, save, who) ? null : presentGiven(village, save, who)
   if (present)
     return present
+
+  // Something hot goes cold, and an evening is only an evening.
+  const small = talkSmall(save, who)
+  if (small)
+    return small
 
   const scene = sceneWith(village, save, who)
   if (scene)
@@ -153,10 +159,10 @@ export function callsForYou(village: Village, save: Save): Who[] {
   return [...new Set([...needsYou(village, save), ...questsToMention(village, save).map(({ who }) => who)])]
 }
 
-/** Everybody, whether or not you have said that it can wait, whoever runs a big day that is waiting for you, and anybody with something to say to you at one: they have a little bubble over their head. */
+/** Everybody, whether or not you have said that it can wait, whoever runs a big day that is waiting for you, whoever has a hot flask for you or the evening free, and anybody with something to say to you at one: they have a little bubble over their head. */
 export function wantsYou(village: Village, save: Save): Who[] {
-  const host = bigDayToDo(save)?.setUp.host
-  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...(host ? [host] : []), ...stillToHear(village, save)])]
+  const others = [bigDayToDo(save)?.setUp.host, hasSomethingSmall(save)].filter(who => who != null)
+  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...others, ...stillToHear(village, save)])]
 }
 
 /** Somebody has something for you, there is a box to lay out or a plate in the queue, or something at home has gone and you have not been to look, and none of it minds waiting. `here` is the room you are in. */

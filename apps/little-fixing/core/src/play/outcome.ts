@@ -64,6 +64,9 @@ export type Page
     | { kind: 'light' }
     /** The board of village plans, and one of them, when that is what you came to see to. */
     | { kind: 'plans', plan?: PlanId }
+    /** A patch to cover in one line, and an evening of guessing, from January to March. */
+    | { kind: 'one-line', thing: string }
+    | { kind: 'evening', thing: string }
     /** Pat’s map, and a printer for somewhere on it. */
     | { kind: 'far-map' }
     /** The chapters so far, out of the notebook. */

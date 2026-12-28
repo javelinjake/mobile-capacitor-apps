@@ -23,6 +23,7 @@ import { inTheBooksWords } from './book'
 import { inTheChapters } from './chapters'
 import { inTheTin } from './daily'
 import { inThePrintLetters } from './sending'
+import { inTheSmallThings } from './small-things'
 import { yoursToGive } from './yours-to-give'
 
 /** One thing somebody says, and where it was written. */
@@ -185,6 +186,7 @@ export function villageWords(village: Village): Words {
       ...inTheChapters(),
       ...inTheLetters(),
       ...inThePrintLetters(),
+      ...inTheSmallThings(),
       ...inTheTin(),
       ...onTheBoard(),
       ...onTheWay(),

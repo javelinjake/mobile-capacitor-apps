@@ -82,6 +82,8 @@ export type Use
     | { kind: 'tin' } | { kind: 'postcards' }
   /** The board of village plans in the post office, and the place where each of them goes up. */
     | { kind: 'plans' } | { kind: 'plan', plan: PlanId }
+  /** Something small, there for the day, from January to March. `spot` says which, when there are a few. */
+    | { kind: 'small', thing: string, spot: number }
   /** Pat’s map of everywhere that has written to you, and where a printer for one of them is paid for. */
     | { kind: 'far-map' }
 

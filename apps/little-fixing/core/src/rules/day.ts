@@ -14,6 +14,7 @@ import { clearUp } from './party'
 import { runPrinters } from './printing'
 import { sellFromTheWindow, whatComesToday } from './regulars'
 import { rewarded } from './sets'
+import { smallThingComes } from './small-things'
 
 /** Time only ever passes here, in village minutes: never from the phone's own clock. */
 
@@ -61,12 +62,12 @@ function toMorning(village: Village, save: Save): Save {
 
 /**
  * What a morning brings by itself: whatever has given way, and after the ending, another of something. Then anything you are
- * owed for a place that was finished before there was a thank you for it, whoever comes on this day of the week, and the post.
+ * owed for a place that was finished before there was a thank you for it, whoever comes on this day of the week, the post, and from January to March something small.
  * Last of all somebody adds it all up.
  */
 export function withNewJobs(village: Village, morning: Save): Save {
   const today = whatComesToday(rewarded(village, somebodyWantsAnother(village, crackWrongOnes(village, clearUp(morning)))))
-  return countUp(village, lettersCome(village, boatComesIn(today)))
+  return countUp(village, smallThingComes(lettersCome(village, boatComesIn(today))))
 }
 
 /** A cracked part goes back in the notebook. It waits while its person already wants something else. */

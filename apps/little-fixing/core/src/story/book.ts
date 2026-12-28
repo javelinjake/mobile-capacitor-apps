@@ -29,6 +29,7 @@ export const bookWords: Record<RowId, RowWords> = {
   'printers': { name: 'Printers sent', gives: 'A map with wool all over it, and news.', full: 'There’s one everywhere. Pat’s run out of wool.' },
   'plans': { name: 'Village plans', gives: 'All of it out there, to walk past.', full: 'All built. People have started leaning on them.' },
   'chapters': { name: 'Chapters', gives: 'The whole story, so far.', full: 'All of the story there is, so far.' },
+  'small-things': { name: 'January to March', gives: 'Something to do on a dark morning.', full: 'You got everybody through it. It’s nearly light by six.' },
 }
 
 /** Where to go for more of a line that is not full: a place, a day or somebody, and never what you will find there. */
@@ -58,6 +59,7 @@ export const bookNext = {
   bigDay: (weekday: string, month: string) => `One you’ve not been to is on a ${weekday}, in ${month}.`,
   post: 'A letter comes on a Monday. Mend what’s in it, and post it at Pat’s.',
   plans: 'They’re on the board in the post office.',
+  smallThings: 'There’s something small most days, from January to March.',
   printers: 'Choose somewhere on Pat’s map. Then wait for the post.',
   printersLater: 'The rest haven’t written to you yet. They will.',
   story: 'The story so far says what’s next. It’s under the map.',

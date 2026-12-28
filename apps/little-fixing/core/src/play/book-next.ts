@@ -92,6 +92,7 @@ const NEXT: Record<RowId, (village: Village, save: Save) => string> = {
   'postcards': () => says.post,
   'printers': (_, save) => hasWritten(save).some(({ id }) => sentTo(save, id).length === 0) ? says.printers : says.printersLater,
   'plans': () => says.plans,
+  'small-things': () => says.smallThings,
   'chapters': () => says.story,
 }
 

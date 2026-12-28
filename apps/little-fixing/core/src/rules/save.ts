@@ -3,6 +3,7 @@ import type { Stored, Upgrade } from './upgrades'
 import { DAY_STARTS } from './calendar'
 import { everyPart } from './items'
 import { checksFor, tidy } from './save-checks'
+import { noSmallThings } from './small-things'
 import { UPGRADES } from './upgrades'
 import { rules } from './village'
 
@@ -68,6 +69,7 @@ export function newSave(seed: number): Save {
     letters: [],
     posted: [],
     sent: [],
+    small: noSmallThings(),
     flashes: { letters: '', said: {} },
     daily: { count: 0, done: [] },
     book: { counted: 0, day: 0 },

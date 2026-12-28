@@ -17,6 +17,7 @@ import { withPlansSprites } from './plans'
 import { withPresentSprites } from './presents'
 import { withQuestSprites } from './quests'
 import { railcar } from './railcar'
+import { withSmallThingSprites } from './small-things'
 import { station } from './station'
 import { street } from './street'
 import { streetInsides } from './street-insides'
@@ -25,4 +26,4 @@ import { villagePlaces } from './villages'
 import { works } from './works'
 
 /** How every place looks. */
-export const places: Record<RoomId, Place> = withPresentSprites(withBigDaySprites(withFarMapSprite(withPlansSprites(withOtherLightSprites(withKerbSprites(withHouseSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...beach, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces }))))))))
+export const places: Record<RoomId, Place> = withPresentSprites(withBigDaySprites(withSmallThingSprites(withFarMapSprite(withPlansSprites(withOtherLightSprites(withKerbSprites(withHouseSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...beach, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces })))))))))

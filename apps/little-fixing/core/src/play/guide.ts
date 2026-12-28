@@ -43,6 +43,7 @@ import { planToSeeTo } from './plans'
 import { boxesCanWait, boxesToPrint, couldStartPlateWith, plateWith } from './plates'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { isOnlyKerbDay, sleepsInUntil } from './sleeping-in'
+import { smallThingAhead } from './small-things'
 import { counterOf, isPatIn, nextPlace, snag } from './snags'
 import { isAnythingWaiting, isInReach, needsYou } from './talk'
 import { toTheStall } from './to-the-stall'
@@ -257,7 +258,7 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   // Nothing that is only for fun hides Len holding out the ticket, which there is no getting on without.
   const first = save.hasTicket ? [] : needsYou(village, save).filter(who => isInReach(village, save, who))
   // Something to look at while a print is on, and nobody’s job. It is there for the day, and a favour keeps.
-  const passing = isLate || first.includes('Len') ? null : kerbToday(save) ?? (here === 'bedroom' ? toTakeApart(save) : null)
+  const passing = isLate || first.includes('Len') ? null : kerbToday(save) ?? smallThingAhead(save) ?? (here === 'bedroom' ? toTakeApart(save) : null)
   if (passing)
     return passing
   // A new side quest is for when there is nothing better to do. Nobody who never wants one is told about it all day, or at

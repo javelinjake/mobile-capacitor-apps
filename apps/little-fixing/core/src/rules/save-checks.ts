@@ -112,6 +112,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     posted: listOf(shapeOf({ card: isText, day: isCount })),
     sent: listOf(shapeOf({ place: isText, day: isCount, spools: listOf(isPlastic) })),
+    small: shapeOf({ id: value => value === null || isText(value), day: isCount, got: listOf(isCount), since: isCount, came: recordOf(isCount), done: recordOf(isCount) }),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
     daily: shapeOf({ count: isCount, done: maybe(listOf(isRun)) }),
     book: shapeOf({ counted: isCount, day: isCount }),

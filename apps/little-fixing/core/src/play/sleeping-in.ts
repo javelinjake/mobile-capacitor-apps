@@ -12,6 +12,7 @@ import { unread } from '../rules/letters'
 import { FOR_THE_SKERRY, isWaitingForTheBoat, messageWaiting } from '../rules/other-light'
 import { isPartyTonight, PARTY } from '../rules/party'
 import { runPrinters } from '../rules/printing'
+import { smallThingToday } from '../rules/small-things'
 import { hasStallToCome, pitchToday } from '../rules/stall'
 import { lit, seen } from '../story/when'
 import { hasSomewhereToGo } from './quests'
@@ -62,10 +63,10 @@ function hasSomethingOn(village: Village, save: Save): boolean {
 }
 
 /**
- * Kerb day is worth waking up for, and it is nobody’s job: so the lie-in stops there, and if you would sooner turn over the
+ * Kerb day is worth waking up for, and so is something small from January to March, and they are nobody’s job: so the lie-in stops there, and if you would sooner turn over the
  * bed offers the rest of the week.
  */
-const isWorthWakingFor = (village: Village, morning: Save) => onTheKerb(morning) !== null || hasSomethingOn(village, morning)
+const isWorthWakingFor = (village: Village, morning: Save) => onTheKerb(morning) !== null || smallThingToday(morning) !== null || hasSomethingOn(village, morning)
 
 /** A morning from now, with what is on the printers done or further on, and whatever it puts in the notebook by itself. */
 function morningOf(village: Village, save: Save, day: number): Save {

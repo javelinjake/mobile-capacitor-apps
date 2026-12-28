@@ -22,6 +22,7 @@ import { goesBackwards } from '../story/mistakes'
 import { isUnsigned, partWords } from '../story/parts'
 import { SEE_THE_PLANS } from '../story/plans'
 import { sendingWords } from '../story/sending'
+import { PICK_IT_UP } from '../story/small-things'
 import * as told from '../story/told'
 import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
@@ -41,6 +42,7 @@ import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
 import { atTheFarMap } from './sending'
 import { sleepsInUntil } from './sleeping-in'
+import { pressSmallThing, smallThingLabel } from './small-things'
 import { talkLabel, talkTo } from './talk'
 import { firstTime } from './waking'
 
@@ -79,6 +81,9 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   if ('door' in target)
     return doorLabel(save, target.door)
   const { use } = target.thing
+  const small = smallThingLabel(save, target.thing)
+  if (small)
+    return small
   const quest = questThingLabel(village, save, target.thing)
   if (quest)
     return quest
@@ -113,6 +118,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'plans': return SEE_THE_PLANS
     case 'plan': return planLabel(save, use.plan)
     case 'far-map': return sendingWords.label
+    case 'small': return PICK_IT_UP
   }
 }
 
@@ -176,6 +182,9 @@ function atTheDoor(save: Save, door: Door): Outcome {
 
 function pressThing(village: Village, save: Save, thing: Thing, roll: number, people: readonly Neighbour[]): Outcome {
   const { use } = thing
+  const small = pressSmallThing(save, thing)
+  if (small)
+    return small
   const quest = pressQuestThing(village, save, thing, people)
   if (quest)
     return quest
@@ -199,7 +208,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'ferry': return takeTheFerry(village, save, use.to, people)
     case 'stall': return use.village === 'street' ? onTheStep(save) : use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
-    case 'quest': return { save, says: [] }
+    case 'quest':
+    case 'small': return { save, says: [] }
     case 'kerb': return atTheKerb(save, use.from)
     case 'workbench': return atTheWorkbench(save)
     case 'mat': return atTheMat(save)

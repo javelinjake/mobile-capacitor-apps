@@ -15,8 +15,9 @@ const NEW = ADDED_SINCE + 1
 const SUNDAY_NIGHT = { day: 175, minute: 22 * 60 }
 const cards = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `postcard:${index + 1}:neat:1`, day: 60, isRead: true as const }))
 const letters = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `away:${index + 1}`, day: 60, isRead: true as const }))
-const hasHad = (count: number): Save => allOfIt({ ...SUNDAY_NIGHT, letters: [{ id: 'chapter:other-light', day: 57, isRead: true }, ...letters(count), ...cards(count)] })
-const nextLetter = (save: Save) => fromAway.due(village, sleep(village, save)).concat(sleep(village, save).letters.slice(save.letters.length).map(({ id }) => id))
+const hasHad = (count: number): Save => allOfIt({ ...SUNDAY_NIGHT, letters: [{ id: 'chapter:other-light', day: 57, isRead: true }, ...allOfIt().letters.filter(({ id }) => /^(?:idea|print):/.test(id)), ...letters(count), ...cards(count)] })
+const isOneToMend = (id: string) => id.startsWith('away:')
+const nextLetter = (save: Save) => fromAway.due(village, sleep(village, save)).concat(sleep(village, save).letters.slice(save.letters.length).map(({ id }) => id)).filter(isOneToMend)
 
 describe('a letter from away that came with an update', () => {
   it.each([24, 40, 60])('opens the book again for somebody who has had %i of them, and leaves a gap for it', (count) => {

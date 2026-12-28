@@ -6,6 +6,7 @@ import { isOverForYou } from '../src/rules/big-day-prints'
 import { setUpOf } from '../src/rules/big-day-set-ups'
 import { bigDayOn } from '../src/rules/big-days'
 import { MEETING_MERRIN } from '../src/rules/other-light'
+import { finishSmallThing } from '../src/rules/small-things'
 import { downTheLine, everywhere, fitted, kerbOver, plenty, questsOver, saveWith, yourHouse } from './save-with'
 
 /** Somebody who has done everything else there is, and now plays The Other Light with nothing but A and the pages. */
@@ -66,6 +67,10 @@ export function playTheOtherLight(start: Save, answer: Answers = 0, isOver: (sav
     }
     else if (then.kind === 'measure') {
       save = measured(save, then.part).save
+    }
+    // Something small from January to March, which is on the way and nobody’s chapter.
+    else if (then.kind === 'one-line' || then.kind === 'evening') {
+      save = finishSmallThing(save)
     }
     else if (then.kind === 'finale') {
       note('Merrin')

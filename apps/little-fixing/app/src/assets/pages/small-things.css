@@ -1,0 +1,67 @@
+/* January to March: a patch to cover in one line, and an evening of guessing. */
+@layer components {
+  .lf-patch-mat {
+    cursor: pointer;
+  }
+  .lf-patch {
+    --lf-patch-before: #dff1fa;
+    --lf-patch-after: #c9a86a;
+  }
+  .lf-patch[data-look="line-shed"] {
+    --lf-patch-before: #d9b98c;
+    --lf-patch-after: #6faf4b;
+  }
+  .lf-patch[data-look="line-garden"] {
+    --lf-patch-before: #a2683a;
+    --lf-patch-after: #a9c97c;
+  }
+  .lf-patch[data-look="line-hill"] {
+    --lf-patch-before: #7fa38a;
+    --lf-patch-after: #f2b53a;
+  }
+  .lf-patch[data-look="line-beach"] {
+    --lf-patch-before: #ebcb7a;
+    --lf-patch-after: #6fa9c9;
+  }
+  .lf-patch-square {
+    position: absolute;
+    border: 2px solid #2a1f3d;
+    background-color: var(--lf-patch-before);
+    cursor: pointer;
+  }
+  .lf-patch-square[data-done] {
+    background-color: var(--lf-patch-after);
+  }
+  .lf-patch-square:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: -5px;
+  }
+  .lf-patch-line {
+    fill: none;
+    stroke: #2a1f3d;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lf-patch-end {
+    fill: #e8604e;
+    stroke: #2a1f3d;
+    stroke-width: 3;
+  }
+  .lf-evening-six {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.5rem;
+  }
+  .lf-evening-one {
+    width: 100%;
+    height: 100%;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  .lf-evening-one[data-out] {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-base-300);
+    text-decoration: line-through;
+  }
+}

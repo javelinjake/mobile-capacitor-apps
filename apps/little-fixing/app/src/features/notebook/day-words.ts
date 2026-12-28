@@ -1,5 +1,5 @@
 import type { MonthSoFar, OnADay, Pitch, Regular, RoomId, Save } from '@ld/little-fixing-core'
-import { areaName, bigDayInShort, bigDaysSoon, broughtTo, capital, clockWords, DAY_STARTS, dayName, find, forADay, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, toMakeForADay, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
+import { areaName, bigDayInShort, bigDaysSoon, broughtTo, capital, clockWords, DAY_STARTS, dayName, find, forADay, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, smallWords, told, toMakeForADay, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
@@ -92,6 +92,8 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
       return `${told.nothingUntil(save.day, thing.until, thing.keeps ?? false)}${thing.isKerbDay ? ', and that’s only kerb day' : ''}. You could sleep in.`
     case 'kerb':
       return thing.youTookIt ? 'Kerb day. You brought something home.' : 'Kerb day. People leave what’s broken outside, for anybody who wants it.'
+    case 'small':
+      return thing.isDone ? smallWords.didWords(thing.id) : `${smallWords.hintFor(thing.id)}.`
     case 'mended':
       return `You mended ${mendedList(thing.parts)}.`
     case 'made':
@@ -174,6 +176,7 @@ export function picturesOn(save: Save, day: number): string[] {
       case 'market':
       case 'stall': return [thing.kind]
       case 'kerb': return ['kerb-day']
+      case 'small': return ['small-thing']
       case 'mended': return thing.parts
       case 'made': return [thing.part]
       default: return []

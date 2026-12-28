@@ -6,6 +6,7 @@ import { inTheSkip, onTheKerb } from '../rules/kerb'
 import { unread } from '../rules/letters'
 import { messageWaiting } from '../rules/other-light'
 import { questsOffered, stepOf, underWay } from '../rules/quests'
+import { smallThingToday } from '../rules/small-things'
 import { pitchToday } from '../rules/stall'
 import { watched } from './quests'
 
@@ -65,6 +66,7 @@ function alsoOn(save: Save): string[] {
   const big = bigDayFor(save, save.day)?.big.id
   const [kerb, skip] = [onTheKerb(save), inTheSkip(save)]
   const message = messageWaiting(save)
+  const small = smallThingToday(save)
   return [
     ...firsts(save),
     ...big ? [`big-${big}`] : [],
@@ -72,6 +74,7 @@ function alsoOn(save: Save): string[] {
     ...skip ? [`skip-${save.day}`] : [],
     ...unread(save).map(({ id }) => `letter-${id}`),
     ...message ? [`message-${message.id}`] : [],
+    ...small ? [`small-${small.id}-${save.day}`] : [],
   ]
 }
 

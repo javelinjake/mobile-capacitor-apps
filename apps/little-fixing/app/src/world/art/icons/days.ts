@@ -300,4 +300,19 @@ export const DAYS: Record<string, readonly string[]> = {
     '....WWWWWWww',
     '....wwwwwww.',
   ],
+  // A flask with its cup on, steaming, for something small from January to March.
+  'small-thing': [
+    '..W...W.....',
+    '...W...W....',
+    '..W...W.....',
+    '...RRRR.....',
+    '...RRRr.WWW.',
+    '..zZZZZzW.W.',
+    '..TTTTTtW.W.',
+    '..TWTTTtWW..',
+    '..TWTTTt....',
+    '..TTTTTt....',
+    '..TTTTTt....',
+    '..zZZZZz....',
+  ],
 }

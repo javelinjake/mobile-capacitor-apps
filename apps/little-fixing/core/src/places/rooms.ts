@@ -15,6 +15,7 @@ import { withPlans } from './plans'
 import { withQuests } from './quests'
 import { railcarInside } from './railcar'
 import { withFarMap } from './sending'
+import { withSmallThings } from './small-things'
 import { station } from './station'
 import { street } from './street'
 import { cafe, cottage, flats, postOffice, shop } from './street-insides'
@@ -23,7 +24,7 @@ import { villageRooms } from './villages'
 import { works } from './works'
 
 /** Everywhere there is. */
-export const rooms: Record<RoomId, Room> = withBigDays(withFarMap(withPlans(withOtherLight(withKerb(withHouse(withQuests({
+export const rooms: Record<RoomId, Room> = withBigDays(withSmallThings(withFarMap(withPlans(withOtherLight(withKerb(withHouse(withQuests({
   bedroom,
   bathroom,
   kitchen,
@@ -51,4 +52,4 @@ export const rooms: Record<RoomId, Room> = withBigDays(withFarMap(withPlans(with
   'lens-room': lensRoom,
   'railcar': railcarInside,
   ...villageRooms,
-})))))))
+}))))))))

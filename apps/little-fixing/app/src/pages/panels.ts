@@ -12,6 +12,7 @@ import { CounterPanel } from './CounterPanel'
 import { DailyPanel } from './DailyPanel'
 import { DrawingsPanel } from './DrawingsPanel'
 import { EndingPanel } from './EndingPanel'
+import { EveningPanel } from './EveningPanel'
 import { FarMapPanel } from './FarMapPanel'
 import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
@@ -21,6 +22,7 @@ import { LettersPanel } from './LettersPanel'
 import { LightPanel } from './LightPanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
+import { OneLinePanel } from './OneLinePanel'
 import { OrderingPanel } from './OrderingPanel'
 import { ParcelPanel } from './ParcelPanel'
 import { PatsWindowPanel } from './PatsWindowPanel'
@@ -51,6 +53,8 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'plate': { room: 'whole', Page: PlatePanel },
   'plans': { room: 'whole', Page: PlansPanel },
   'far-map': { room: 'whole', Page: FarMapPanel },
+  'one-line': { room: 'whole', Page: OneLinePanel },
+  'evening': { room: 'whole', Page: EveningPanel },
   'printer': { room: 'side', Page: PrinterPanel },
   'counter': { room: 'side', Page: CounterPanel },
   'place': { room: 'side', Page: PlacePanel },

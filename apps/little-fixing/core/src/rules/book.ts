@@ -16,6 +16,7 @@ import { arePlansOut, tallyOfPlans } from './plans'
 import { presentsGiven, wishers } from './presents'
 import { farPlaces, isFarMapUp, printersOutThere } from './sending'
 import { isPutRight, isQuestPutRight, questsIn, repairsOf, tallyOf } from './sets'
+import { SMALL_THINGS_IN_THE_BOOK, smallThingsDone, smallThingToday } from './small-things'
 import { railcarRuns, villages } from './villages'
 
 /**
@@ -28,7 +29,7 @@ import { railcarRuns, villages } from './villages'
 
 export type RowId
   = | 'repairs' | 'neat' | 'house' | 'quests' | 'villages' | 'presents' | 'designs' | 'finds' | 'ducks' | 'big-days'
-    | 'postcards' | 'printers' | 'plans' | 'chapters'
+    | 'postcards' | 'printers' | 'plans' | 'chapters' | 'small-things'
 
 interface Row {
   id: RowId
@@ -61,6 +62,8 @@ export const bookRows: readonly Row[] = [
   { id: 'printers', of: () => farPlaces.length, done: (_, save) => printersOutThere(save), isOut: isFarMapUp },
   { id: 'plans', of: () => plans.length, done: (_, save) => tallyOfPlans(save).done, isOut: arePlansOut },
   { id: 'chapters', of: () => chapters.length, done: (village, save) => count(chapters, chapter => progressOf(village, save, chapter) === 'over') },
+  // A year has more of them than this, so nobody has to be about for every one.
+  { id: 'small-things', of: () => SMALL_THINGS_IN_THE_BOOK, done: (_, save) => Math.min(smallThingsDone(save), SMALL_THINGS_IN_THE_BOOK), isOut: save => smallThingsDone(save) > 0 || smallThingToday(save) !== null },
 ]
 
 /** What there is no such thing as all of, so the book only ever says how many, and is full without any of it. */
