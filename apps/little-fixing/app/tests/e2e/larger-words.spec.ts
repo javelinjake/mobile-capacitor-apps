@@ -35,6 +35,22 @@ test('on the smallest phone in large words, everybody who has asked for a firewo
   await allInSight(page)
 })
 
+test('on the smallest phone in large words, an evening has all six things in sight, whatever has been said', async ({ page }) => {
+  // 1. Set up: beside Len, who is thinking of something
+  await carryOn(page, 'an-evening')
+  await player(page).pressA('Spend the evening with Len')
+  await player(page).listen()
+
+  // 2. Do one thing: have every clue there is
+  const more = page.getByRole('button', { name: 'Go on' })
+  while (await more.isEnabled())
+    await more.click()
+
+  // 3. Check: six to choose from, and every button is whole with nothing to scroll
+  await expect(page.getByRole('list', { name: 'What am I thinking of?' }).getByRole('button')).toHaveCount(6)
+  await allInSight(page)
+})
+
 test('on the smallest phone in large words, what is under your arm is all in sight, and so is the way to put it back', async ({ page }) => {
   // 1. Set up: somebody carrying a present, with the notebook open
   await carryOn(page, 'a-present')
