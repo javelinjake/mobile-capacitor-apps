@@ -3,6 +3,7 @@ import type { Kind } from '../src/simulate/kinds'
 import { describe, expect, it } from 'vitest'
 import { bigDayOn, book, createDice, decodeSave, EVENING_FROM, eveningOver, find, guide, isFree, labelFor, lineCovered, monthOf, oneLine, press, rooms, sleep, sleepsInUntil, smallThing, smallThings, smallThingsDone, smallThingToday, smallWords, talkLabel, talkTo, targetOn, thinkingOf, village, walkTo, whatsOn } from '../src'
 import { checkSmallThings } from '../src/check/small-things'
+import { putOff } from '../src/rules/big-days'
 import { finishSmallThing, noSmallThings, SMALL_THINGS_IN_THE_BOOK, whatRattles } from '../src/rules/small-things'
 import { roughWalks } from '../src/simulate'
 import { smallErrands } from '../src/simulate/small-things'
@@ -31,6 +32,21 @@ describe('something small to see to, from January to March', () => {
     // 3. Check: one on each day that is not a big one, none in April, and none at all before the light
     expect(since.filter(save => idOf(save) !== null).map(({ day }) => day)).toEqual(since.map(({ day }) => day).filter(ordinary))
     expect(never.map(idOf)).toEqual(never.map(() => null))
+  })
+
+  it('leaves the evening alone that a big day was put off to, and is there on the one it was put off from', () => {
+    // 1. Set up: the first big day of the new year, which the light has put off to the day after
+    const day = [57, 58, 59, 60, 61, 62, 63].find(one => bigDayOn(one) !== null)!
+    const before = quiet(day - 1)
+    const putOffIt = { ...before, seen: [...before.seen, putOff(day)] }
+
+    // 2. Do one thing: sleep until that day, and until the one after
+    const first = nextMorning(putOffIt)
+    const second = nextMorning(first)
+
+    // 3. Check: the small thing goes by where the big day is, and not by the calendar
+    expect([first, second].map(save => idOf(save) !== null)).toEqual([true, false])
+    expect(idOf(nextMorning(before))).toBeNull()
   })
 
   it('is never the same kind of thing two days running, nor the same thing twice in two years', () => {

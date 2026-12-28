@@ -99,7 +99,7 @@ export const firstPlaces: Record<string, FarWords> = {
     hoped: 'The winder’s going again! We did a jumper’s worth in an hour. The sheep it came off stood there and watched.',
     other: 'The gear lasted till smoko, mate. We cut it up for ear tags. There’s nineteen sheep out there called Gear.',
     next: 'We’ve printed you a sheep, so you’ve got one. She’s number four hundred and one. The dog’s checked her.',
-    later: 'Lost a sheep on Sunday, found her by the printer. She likes the noise. They all do. It’s packed in there.',
+    later: 'Lost a sheep the other day, found her by the printer. She likes the noise. They all do. It’s packed in there.',
     second: 'The neighbours have got the second one. We go and look at it. It’s two hours each way, so we take lunch.',
   },
   'village-hall': {

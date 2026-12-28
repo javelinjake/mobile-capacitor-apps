@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { inThePrintLetters } from '../src/check/sending'
 import { inTheSmallThings } from '../src/check/small-things'
 import { partWords } from '../src/story/parts'
 import { questWords } from '../src/story/quests'
@@ -47,6 +48,20 @@ describe('the time of year', () => {
 
     // 3. Check: there is none
     expect(files.length).toBeGreaterThan(50)
+    expect(wrong).toEqual([])
+  })
+})
+
+describe('a letter about a printer, and a small thing to see to', () => {
+  it('never names a day, a season or the time, because it may come on any of them', () => {
+    // 1. Set up: every letter from everywhere, and everything said over a small thing
+    const said = [...inThePrintLetters(), ...inTheSmallThings()]
+
+    // 2. Do one thing: look for one in any of it
+    const wrong = said.filter(({ words }) => /\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?\b|\b(?:spring|summer|autumn|winter|noon|midnight|o’clock)\b/.test(words))
+
+    // 3. Check: there is a lot of it, and none has one
+    expect(said.length).toBeGreaterThan(200)
     expect(wrong).toEqual([])
   })
 })

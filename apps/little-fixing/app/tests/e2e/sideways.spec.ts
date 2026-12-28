@@ -34,3 +34,34 @@ test('in half of a split screen, a picture that will not start can still be trie
   // 3. Check: it was the button that heard it
   await expect(page.getByText('The picture won’t start.')).toBeHidden()
 })
+
+for (const [width, height] of [[844, 390], [740, 360]] as const) {
+  test(`a thumb that misses an arrow, or slides off one, never sends you off across the village at ${width} by ${height}`, async ({ page }) => {
+    // 1. Set up: sideways in your room, with the arrows where they begin
+    await page.setViewportSize({ width, height })
+    const { main, start } = player(page)
+    await start()
+    const up = (await page.getByRole('button', { name: 'Walk up' }).boundingBox())!
+    const left = (await page.getByRole('button', { name: 'Walk left' }).boundingBox())!
+    const right = (await page.getByRole('button', { name: 'Walk right' }).boundingBox())!
+    const stood = await main.getAttribute('data-at')
+
+    // 2. Do one thing: tap in the gaps all round them, and hold one while the thumb slides away into the picture
+    const gaps = [{ x: 4, y: left.y + 20 }, { x: 4, y: height - 4 }, { x: up.x, y: up.y - 28 }, { x: right.x + right.width + 28, y: right.y + 20 }]
+    for (const { x, y } of gaps)
+      await page.touchscreen.tap(x, y)
+    const afterTheGaps = await main.getAttribute('data-at')
+    await page.mouse.move(up.x + 20, up.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(width / 2, height / 2)
+    await page.mouse.move(width / 2, 60)
+    await page.mouse.up()
+    await page.waitForTimeout(500)
+    const whereItStopped = await main.getAttribute('data-at')
+    await page.waitForTimeout(1000)
+
+    // 3. Check: nobody moved for the gaps, and you stopped when the thumb lifted
+    expect(afterTheGaps).toBe(stood)
+    await expect(main).toHaveAttribute('data-at', whereItStopped!)
+  })
+}
