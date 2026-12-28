@@ -2,7 +2,7 @@ import type { GearId, PlaceId, Save } from '../rules/types'
 import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
-import { capital } from '../words'
+import { capital, inWords } from '../words'
 import { boardIsUp } from './plans'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
@@ -32,6 +32,16 @@ export function howLong(minutes: number): string {
 
 /** "is" or "are", for whatever you are carrying: the knob is, the hooks are. */
 export const isOrAre = (carry: string): 'is' | 'are' => /(?:s|feet)$/.test(carry) ? 'are' : 'is'
+
+/** Whatever has cracked in the night, by the name on the pegboard. The first time, it says why as well. */
+export function gaveWay([name = '', ...more]: string[], isFirst: boolean): Line[] {
+  const it = name.startsWith('The ') ? name : `The ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+  const what = more.length > 0 ? `${it} and ${more.length === 1 ? 'one other thing have' : `${inWords(more.length)} other things have`}` : `${it} ${isOrAre(name) === 'are' ? 'have' : 'has'}`
+  return [tell(isFirst ? `${what} given way. The wrong plastic does. Print it again.` : `${what} given way in the night.`)]
+}
+
+/** The morning after the light came back, when it came back on the evening of a big day. */
+export const lightInstead = (name: string): Line[] => [tell(`There was no ${name.replace(/^The /, '')} in the end. Everybody was looking at the light. It’ll be on next year.`)]
 
 // Bed, and the end of the day.
 export const bedSit: Line[] = [tell('You sit down for a minute.')]
@@ -175,6 +185,7 @@ const ANOTHERS = [
 /** The mornings after the ending: somebody wants another of something that is as good as new. */
 export const anotherPlease = (carry: string, day: number): string => ANOTHERS[day % ANOTHERS.length]!(carry)
 
+/** Never seven of them, or everybody would say the same thing every Tuesday. */
 const GIVEN = [
   'That’s it exactly. I don’t know how you do it. I do, you’ve told me, but still.',
   'Just like the first one. I’ll put it somewhere I won’t forget.',
@@ -183,12 +194,22 @@ const GIVEN = [
   'Two of them. I feel quite well off.',
   'You didn’t have to be that quick about it. I’m glad you were.',
   'I’ll wrap this one up. The first one can watch.',
+  'There. Now I can lose one, and I needn’t tell you.',
 ]
 export const anotherGiven = (day: number): string => GIVEN[day % GIVEN.length]!
 
 /** A piece of the lens gear, with this many still to come. The last one has words of its own. */
+const STILL_TO_COME = [
+  'One more to go. You take the stairs two at a time.',
+  '2 more to go. Your knees have stopped complaining, and gone quiet.',
+  '3 more to go. It’s beginning to look like something that turns.',
+  '4 more to go. That’s half of it, and half of the stairs.',
+  '5 more to go. You know which stair creaks.',
+  '6 more to go. The stairs haven’t got any shorter.',
+  '7 more to go, and all those stairs.',
+]
 export function pieceIn(left: number): Line[] {
-  return [tell(`Click. It’s in. ${left === 1 ? 'One more to go' : `${left} more to go`}, and all those stairs.`)]
+  return [tell(`Click. It’s in. ${STILL_TO_COME[left - 1]!}`)]
 }
 
 export function paid(who: string, money: number): Line[] {
@@ -281,7 +302,6 @@ export const first = {
   neat: [tell('The hook on your pegboard has gone brass. It does that when everything about a job was right.')],
   order: [tell('Somebody wants a box of your things. Print what’s in it, all together, and take it to Pat. There’s no rush.')],
   bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
-  crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],
   bench: [tell('Plug the travelling printer in here. It’s slower than the ones at home, and only does small things.')],
   tram: [tell('The tram goes to every stop with a sign. Pick one and sit down. People talk on it.')],
   ticket: [tell('One ticket, for good. It’s for the harbour and everywhere past it. The high street stays free.')],

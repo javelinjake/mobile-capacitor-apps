@@ -1,9 +1,11 @@
 import type { Save, Village } from '../rules/types'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
+import { haveBeenTo } from '../rules/big-day-prints'
 import { bigDayOn } from '../rules/big-days'
 import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
+import { find } from '../rules/items'
 import { hasCracked } from '../rules/jobs'
 import { aboutWhat } from '../rules/letters'
 import { isAfterTheLight } from '../rules/other-light'
@@ -15,6 +17,7 @@ import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import { heardAtHome } from '../story/parts/house'
 import { broughtRound } from '../story/rewards'
 import * as told from '../story/told'
+import { isNightOfTheLight } from '../story/when'
 import { bigDayMorning, bigDayOvernight } from './big-days'
 import { sceneIn } from './scenes'
 
@@ -54,14 +57,14 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
     return { save: morning, says: [] }
   const { save: slept, says: fromYesterday } = bigDayOvernight(village, morning)
   const changes = Object.entries(told.changes).filter(([id]) => morning.fitted[id]?.day === evening.day).flatMap(([, says]) => says)
-  const { save: explained, says: news } = changes.length > 0 ? { save: slept, says: changes } : somethingNew(village, slept)
+  const gone = morning.asked.filter(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
+  const { save: explained, says: news } = changes.length > 0 ? { save: slept, says: changes } : somethingNew(village, slept, gone)
   // A scene that starts the day speaks for itself. Nodding off has to be said: you are not where you were. So has sleeping in.
   const isScene = sceneIn(village, morning, 'bedroom') !== null
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
-  const hasGone = morning.asked.some(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
-  const ofTheBigDay = [...fromYesterday, ...bigDayMorning(morning), ...stallEarly(morning)]
-  const { save, says: heard } = isScene || hasGone || how.length + news.length + ofTheBigDay.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
+  const ofTheBigDay = [...fromYesterday, ...lightInstead(evening), ...bigDayMorning(morning), ...stallEarly(morning)]
+  const { save, says: heard } = isScene || gone.length > 0 || how.length + news.length + ofTheBigDay.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
   const post = morning.letters.slice(evening.letters.length)
   const besides = [
@@ -73,6 +76,16 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   ]
   const room = Math.max(0, MOST_BOXES - boxes.length)
   return { save, says: [...boxes, ...besides.slice(0, room)] }
+}
+
+/** Any big day that is over by then was over before anybody went up. */
+const IN_THE_DARK = 18 * 60
+
+/** The light came back on an evening that was to have been something else, and nobody was looking the other way. */
+function lightInstead(evening: Save): Line[] {
+  const big = bigDayOn(evening.day)
+  const isInstead = big && isNightOfTheLight(evening) && big.closes > IN_THE_DARK && !haveBeenTo(evening, big.id)
+  return isInstead ? told.lightInstead(big.name) : []
 }
 
 /** Where the stall is, on a day with something else on in the evening: straight after what that is, and never the name of it twice. */
@@ -103,12 +116,15 @@ function whoCame(evening: Save, morning: Save): Line[] {
   return regular && fresh.every(one => one !== null) ? broughtRound[regular.reward]! : told.vanCame
 }
 
+const FIRST_CRACK = 'first-crack'
 const FROM_THE_BOOK = ['wood', 'silk', 'glow'] as const
 const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id))
 
-function somethingNew(village: Village, save: Save): Outcome {
-  if (save.asked.some(id => hasCracked(village, save, id)) && !save.seen.includes('first-crack'))
-    return firstTime(save, 'crack')
+/** `gone` is what has cracked since you went to bed. Nobody comes to say so, and the line at the bottom only counts it. */
+function somethingNew(village: Village, save: Save, gone: string[]): Outcome {
+  const cracked = save.seen.includes(FIRST_CRACK) ? gone : save.asked.filter(id => hasCracked(village, save, id))
+  if (cracked.length > 0)
+    return { save: { ...save, seen: [...new Set([...save.seen, FIRST_CRACK])] }, says: told.gaveWay(cracked.map(id => find(village, id).name), !save.seen.includes(FIRST_CRACK)) }
   const pitch = pitchToday(save)
   // The rest keeps until a morning that does not have the stall’s hours to fit in as well.
   if (pitch && isAtHome(pitch) && isStallEarly(save.day))

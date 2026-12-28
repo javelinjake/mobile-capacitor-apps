@@ -73,7 +73,7 @@ export const parts: Record<string, PartWords> = {
     where: 'in the lane',
     broken: 'A lamp post. The lamp nods when a train goes over. It’s agreeing with something.',
     asks: [
-      cyril('That lamp’s come loose at the neck. It’s been nodding since the spring.'),
+      cyril('That lamp’s come loose at the neck. It’s been nodding since April.'),
       cyril('People have started nodding back.'),
     ],
     waiting: 'It’s the one that nods. You’ll know it. It’ll know you.',

@@ -57,7 +57,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'You’re doing all right. I’m not saying it twice.' },
     // Only at home, by the radio: he is out on the bench in between, and after the lever he is always at the tram.
     { when: all(after('radio-knob'), before('tram-lever'), not(between(10, 17))), says: 'Shh. Last over.' },
-    { when: all(after('tram-lever'), not(hasTicket)), says: 'Still in my pocket, that ticket. No rush. It’s a deep pocket.' },
+    { when: all(after('tram-lever'), not(hasTicket)), says: 'Still in my pocket, that ticket. No rush. Come and stand by the stop, and it’s yours.' },
     { when: all(after('tram-lever'), hasTicket), says: 'She pulls to the left past the post office. So do I, these days.' },
     { when: all(seen('last-tram'), daysAfter('lens-gear', 1)), says: 'That was my last run. So was yesterday’s. I’m having a few.' },
   ],
@@ -76,7 +76,7 @@ export const idle: Record<Who, Idle[]> = {
   'Wren': [
     { says: 'What’s inside a printer? I only want to look. I’ve got a screwdriver.' },
     { says: 'Do fish know about the tide, or do they think it’s the village that moves?' },
-    about('October', 'If you jump in every pile of leaves, there’s always one more pile. I’ve been checking since Monday.'),
+    about('October', 'If you jump in every pile of leaves, there’s always one more pile. I’ve been checking since they started.'),
     { when: before('star-map-pins'), says: 'I’ve got eleven broken things under my bed. I’m not ready to mend them yet.' },
     { when: daysAfter('missing-f', 1), says: 'I check the F every morning. It’s still there. I told it well done.' },
     { when: all(after('tram-lever'), not(lit)), says: 'Who turned the lighthouse off? When I ask, everybody has to go and do something.' },

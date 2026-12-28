@@ -119,7 +119,7 @@ export const firstTwelve: Record<string, AwayJob> = {
     measured: 'That’s right across the lid. The other half would be the same as this one, if there were one.',
     works: [
       'It opened the onions! It opened the jam! We got carried away. Everything’s open. Please come to supper.',
-      'Pop! That was the beetroot. We’ve waited since the summer to hear that. The curtains will wash.',
+      'Pop! That was the beetroot. We’ve waited since August to hear that. The curtains will wash.',
     ],
     wrong: 'It went round and round on the lid, and never got hold. The onions have seen it all now.',
     mistakes: { 'sticks-out': 'It works! There’s a bit that sticks out, and it’s just right for the lid of the mustard. Did you know?' },

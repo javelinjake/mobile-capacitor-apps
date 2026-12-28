@@ -35,6 +35,9 @@ export function letterRead(save: Save, id: string): Outcome {
   return { save: after, says: tell(partWords[job]!.broken), ...unread(after).length === 0 ? { then: { kind: 'measure', part: job } } : {} }
 }
 
+/** Somebody in the village has written to ask you to come, so it is read before you go. Afterwards it would be old news. */
+export const hasInvitation = (save: Save): boolean => unread(save).some(({ id }) => aboutWhat(id).kind === 'chapter')
+
 /** For the line at the bottom. */
 export function letterWaiting(save: Save): Next | null {
   const waiting = unread(save)

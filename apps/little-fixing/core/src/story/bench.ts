@@ -61,7 +61,7 @@ export const settleIt: Record<SkillId, (carry: string) => string> = {
 /** From whoever it was for, when the plastic and everything at the bench was right. A different one each time. */
 export const neatWords: Record<Who, readonly string[]> = {
   'Bex': [
-    'That’s not just mended, that’s done properly. I’m going to stand here and open and shut it.',
+    'That’s not just mended, that’s done properly. I’m going to stand here and be proud of it.',
     'You can’t see where it was ever broken. I’ve looked. I’m still looking.',
   ],
   'Len': ['That’s tidy work, that is. I did say I wouldn’t say it twice.'],

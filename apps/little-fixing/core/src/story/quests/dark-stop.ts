@@ -47,7 +47,7 @@ export const darkStop: QuestWords = {
     bench: {
       label: 'Over the bench',
       about: 'Somewhere to wait that looks waited in',
-      says: [dev('The bench. Then I could read. I’ve had a book in this pocket since the spring.')],
+      says: [dev('The bench. Then I could read. I’ve had a book in this pocket since March.')],
       ends: [
         dev('I’m on chapter four. I’ve missed two buses. I looked up, and they’d just gone round me.'),
         dev('There was a lady there last night, knitting. She doesn’t even get the bus.'),

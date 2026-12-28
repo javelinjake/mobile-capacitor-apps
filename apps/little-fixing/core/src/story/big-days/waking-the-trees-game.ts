@@ -18,7 +18,7 @@ export const treeWords: Record<TreeId, TreeWords> = {
     name: 'Fitz’s Slack-ma-Girdle',
     brings: 'She’s a Slack-ma-Girdle. That’s the real name. I’d nothing to do with it, and neither had she.',
     wakes: 'It wakes up all at once, and drops one leaf that it’s been keeping since October.',
-    liesIn: 'Ah, leave her be. She was up till all hours in the autumn, being picked.',
+    liesIn: 'Ah, leave her be. She was up till all hours in October, being picked.',
   },
   'peasgoods-nonsuch': {
     name: 'Pat’s Peasgood’s Nonsuch',
