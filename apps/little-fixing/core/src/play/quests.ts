@@ -7,6 +7,7 @@ import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
 import { canPutRight } from '../rules/kerb'
 import { answerQuest, answerTo, findQuest, finishMaking, finishStep, giftFor, isOver, leaveQuest, questOf, questsOffered, stepOf, stepsDone, takeQuest, timesLeft, underWay } from '../rules/quests'
+import { cardWith } from '../rules/stamps-given'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
 import { given } from '../story/quests/gifts'
@@ -41,7 +42,8 @@ const isIn = (people: readonly Neighbour[], who: Who) => people.some(person => p
 function carriedOn(village: Village, before: Save, after: Save, quest: Quest, people: readonly Neighbour[]): Pick<Outcome, 'says' | 'then'> {
   if (isOver(after, quest)) {
     const listening = people.length === 0 || isIn(people, quest.who) ? people : [...people, { who: quest.who, at: people[0]!.at }]
-    return { says: [...heard(chosen(after, quest)?.ends ?? [], listening), ...given(quest.who, giftFor(village, before, quest))] }
+    const gift = giftFor(village, before, quest)
+    return { says: [...heard(chosen(after, quest)?.ends ?? [], listening), ...given(quest.who, gift, cardWith(village, before, gift))] }
   }
   return stepOf(after, quest)?.kind === 'choose' && (people.length === 0 || isIn(people, quest.who)) ? { says: [], then: { kind: 'quest', quest: quest.id } } : { says: [] }
 }

@@ -18,6 +18,7 @@ import { setUpOf } from '../rules/big-day-set-ups'
 import { bigDays, isPutOffTo } from '../rules/big-days'
 import { dayName, yearOf } from '../rules/calendar'
 import { canGo } from '../rules/jobs'
+import { cardWith } from '../rules/stamps-given'
 import { canBeLeftOut, isStillOut } from '../rules/still-out'
 import { isVillage, railcarIsGoing } from '../rules/villages'
 import { bigDayWords } from '../story/big-days'
@@ -212,10 +213,10 @@ export function pressBigDayThing(village: Village, save: Save, day: string, thin
   return { save, says: tell(stays && isStillOut(save, day, thing) ? stays : isDone ? after : before) }
 }
 
-/** What you are given, in a line: "And from Mags, a spool of Silk." */
-export function bigDayGiven(who: Who, gifts: readonly Reward[]): Line[] {
+/** What you are given, in a line: "And from Mags, a spool of Silk." `before` is the save without it, for what is on Pat’s card. */
+export function bigDayGiven(who: Who, gifts: readonly Reward[], before?: { village: Village, save: Save }): Line[] {
   if (gifts.length < 2)
-    return gifts.flatMap(gift => given(who, gift))
+    return gifts.flatMap(gift => given(who, gift, before ? cardWith(before.village, before.save, gift) : null))
   return tell(`And from ${who}, ${listOf(gifts)}.`)
 }
 
@@ -238,7 +239,7 @@ export function bigDayDone(village: Village, save: Save, id: string, how: HowItW
     return quietly(save)
   const { host, endsAt } = setUpOf(id)!
   const isGoingOn = endsAt && (!endsAt.onlyFor || endsAt.onlyFor === how.went) && canGo(save, rooms[endsAt.room].area)
-  const says = [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(host, bigDayGifts(village, save, id, how.went))]
+  const says = [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(host, bigDayGifts(village, save, id, how.went), { village, save })]
   return isGoingOn
     ? { save: after, says, to: { room: endsAt.room, at: { x: endsAt.at[0], y: endsAt.at[1] }, facing: endsAt.facing } }
     : { save: after, says }
@@ -258,7 +259,7 @@ export function bigDayLeft(village: Village, save: Save, id: string): Outcome {
   if (half.isOver)
     return bigDayDone(village, save, id, how)
   const after = setUp.isAllOver ? save : finishBigDay(village, save, id, how, true)
-  return after === save ? quietly(save) : { save: after, says: [...bigDayWords[id]!.left, ...bigDayGiven(setUp.host, bigDayGifts(village, save, id, how.went))] }
+  return after === save ? quietly(save) : { save: after, says: [...bigDayWords[id]!.left, ...bigDayGiven(setUp.host, bigDayGifts(village, save, id, how.went), { village, save })] }
 }
 
 /** There is a way there, and if that is down the line, there is a railcar still to go. */

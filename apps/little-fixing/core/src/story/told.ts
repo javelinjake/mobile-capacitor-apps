@@ -114,6 +114,12 @@ const TAKES_ONE = [
   'I only read the label. And the back. There’s nothing on the back.',
   'It’s very light. I’m not asking. Would you tell me if I asked? I’m not asking.',
   'I’ll put it on top, where it can see. It’s got a long way to go.',
+  'Corners like that, you could cut yourself. I mean it kindly. It’s a lovely box.',
+  'I know that address. They’ve a blue door, and a dog that signs for things.',
+  'You’ve used just the right amount of tape. People don’t. People get carried away.',
+  'On the scale. Off the scale. There. That’s the whole job, and I still like it.',
+  'It rattled, a bit. I’m not saying I shook it. I’m saying I was standing near it.',
+  'I’ve given it the good stamp. The other ones have been in my pocket.',
 ]
 const TAKES_MORE = [
   (count: number) => `${count} parcels. They’ll be there tomorrow. I’ve only shaken the one.`,
@@ -121,6 +127,9 @@ const TAKES_MORE = [
   (count: number) => `${count} parcels. I haven’t looked who they’re for. One of them’s moved house.`,
   () => 'I’ll need the big sack. I’ve been hoping to need the big sack.',
   (count: number) => `${count} parcels, and every label straight. Somebody brought you up properly.`,
+  () => 'I’ll have to do two trips to the van. I’ll enjoy both of them.',
+  (count: number) => `${count} parcels. I’ve put them in order of size. Now I’ve put them in order of who’s nicest.`,
+  () => 'They’ve gone in like books on a shelf. I had a bit of a moment about it.',
 ]
 /** Pat takes your parcels, the first time in a day. A different line each day, so no two trips running are the same. */
 export function patTakes(count: number, day: number): Line[] {

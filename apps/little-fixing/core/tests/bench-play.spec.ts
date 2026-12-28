@@ -1,6 +1,7 @@
 import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
 import { describe, expect, it } from 'vitest'
 import { find, fit, goesBackwards, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
+import { neatly } from '../src/play/bench'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** At the works end of the day, with one job in the notebook, measured. */
@@ -178,6 +179,23 @@ describe('fitting it', () => {
     // 3. Check: how many there are to go, and then her, the once
     expect(snapped!.says).toEqual([...told.pieceIn(3), wentWrong['lens-gear']!.snapped])
     expect(held!.says).toEqual(told.pieceIn(3))
+  })
+
+  it('is praised in new words every time by everybody at home', () => {
+    // 1. Set up: everybody who asks for something at home, and everything they ask for, done neatly in the order of the book
+    const jobs = Map.groupBy(village.parts.filter(({ id }) => id !== 'lens-gear' && id !== 'telescope-focus-knob'), ({ who }) => who)
+
+    // 2. Do one thing: hear what they say as each goes in
+    const heard = [...jobs].map(([who, parts]) => parts.map(({ id }, index) => {
+      const after = saveWith({ fitted: Object.fromEntries(parts.slice(0, index + 1).map(part => [part.id, { day: 2, plastic: part.plastic, pieces: 1, isNeat: true as const }])) })
+      return neatly(village, after, id, { part: id, plastic: parts[index]!.plastic, skills: ['fit'], isNeat: true }).find(line => line.who === who)?.words
+    }))
+
+    // 3. Check: every one is something they have not said before
+    for (const said of heard) {
+      expect(said).not.toContain(undefined)
+      expect(new Set(said).size).toBe(said.length)
+    }
   })
 
   it('counts what is left of the lens gear only once your backpack is empty', () => {

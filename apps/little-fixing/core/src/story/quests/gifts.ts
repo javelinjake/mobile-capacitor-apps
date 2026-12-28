@@ -1,4 +1,5 @@
 import type { Reward } from '../../rules/quests'
+import type { CardNow } from '../../rules/stamps-given'
 import type { FinishId, PlasticId, Who } from '../../rules/types'
 import type { Line } from '../types'
 import { finishCalled } from '../../rules/finishes'
@@ -39,16 +40,23 @@ export function giftName(gift: Reward): string {
   return `${inWords(gift.stamps)} ${gift.stamps === 1 ? 'stamp' : 'stamps'} for your post office card`
 }
 
-function aboutIt(gift: Reward): string {
+/** What Pat’s card is for, the first time. After that you know, so it is how far on it is. */
+function aboutTheCard(card: CardNow | null): string {
+  if (!card)
+    return 'A full card gets you a free spool.'
+  return card.stamps >= card.holds ? 'That fills it, so the next spool’s free.' : `That makes ${inWords(card.stamps)}. It holds ${inWords(card.holds)}.`
+}
+
+function aboutIt(gift: Reward, card: CardNow | null): string {
   if ('finish' in gift)
     return ABOUT_A_FINISH[gift.finish]
   if ('design' in gift)
     return designWords[gift.design]!.about
-  return 'spool' in gift ? ABOUT_A_SPOOL[gift.spool] : 'A full card gets you a free spool.'
+  return 'spool' in gift ? ABOUT_A_SPOOL[gift.spool] : aboutTheCard(card)
 }
 
-/** Said once it is all done, in words that are true whether or not they could come to see it. A drawing has a line to itself. */
-export function given(who: Who, gift: Reward): Line[] {
+/** Said once it is all done, in words that are true whether or not they could come to see it. A drawing has a line to itself. `card` is only for stamps, once you know what they are for. */
+export function given(who: Who, gift: Reward, card: CardNow | null = null): Line[] {
   const from = `And from ${who}, ${giftName(gift)}.`
-  return 'design' in gift ? [tell(from), tell(aboutIt(gift))] : [tell(`${from} ${aboutIt(gift)}`)]
+  return 'design' in gift ? [tell(from), tell(aboutIt(gift, card))] : [tell(`${from} ${aboutIt(gift, card)}`)]
 }

@@ -95,7 +95,7 @@ export function neatly(village: Village, after: Save, part: string, print: Print
   if (isUnsigned(after, part))
     return bench.neatNote
   const count = Object.entries(after.fitted).filter(([id, { isNeat }]) => isNeat && find(village, id).who === who).length
-  return [{ who, words: bench.neatWords[who][count % bench.neatWords[who].length]! }]
+  return [{ who, words: bench.neatWords[who][(count - 1) % bench.neatWords[who].length]! }]
 }
 
 /** Something kind about a thing of theirs that did not come out right. Now and then, and never when they need something. */

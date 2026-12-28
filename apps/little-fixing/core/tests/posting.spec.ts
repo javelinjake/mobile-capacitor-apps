@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { payFor } from '../src/rules/boxes'
 import { boxUp, postParcels } from '../src/rules/parcels'
 import { village } from '../src/rules/village'
+import { patTakes } from '../src/story/told'
 import { boxOf, fitted, saveWith } from './save-with'
 
 const parts = (count: number) => village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && id !== 'belt-roller').slice(0, count)
@@ -85,5 +86,18 @@ describe('posting parcels', () => {
 
     // 3. Check: the very same save, both times
     expect(after.every(each => each === save)).toBe(true)
+  })
+})
+
+describe('what Pat says about a parcel', () => {
+  it('is something else every day for a week and more, for one or for several', () => {
+    // 1. Set up: eight days running
+    const days = Array.from({ length: 8 }, (_, day) => 20 + day)
+
+    // 2. Do one thing: hand over one parcel on each, and then three
+    const said = [1, 3].map(count => days.map(day => patTakes(count, day)[0]!.words))
+
+    // 3. Check: never the same twice
+    expect(said.map(words => new Set(words).size)).toEqual([8, 8])
   })
 })
