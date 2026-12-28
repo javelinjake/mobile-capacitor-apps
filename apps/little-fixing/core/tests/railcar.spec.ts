@@ -174,7 +174,7 @@ describe('the line at the bottom, with a railway in it', () => {
 
     // 3. Check: somewhere to go, more to do there, and then nothing at all until there is something to mend in the morning
     expect(words).toEqual(['The railcar goes to Much Rattling', 'There’s more to mend at Much Rattling', 'Nobody needs you until tomorrow. There’s bed'])
-    expect(dayOut(village, saves[2]!)).toBeNull()
+    expect(dayOut(village, saves[2]!, null)).toBeNull()
   })
 
   it('does not send you off for the day when the last railcar will have gone by the time you have walked there', () => {
@@ -182,10 +182,21 @@ describe('the line at the bottom, with a railway in it', () => {
     const saves = [12 * 60, 17 * 60 + 15, 19 * 60 + 30].map(minute => later([], { minute }))
 
     // 2. Do one thing: ask for a day out
-    const out = saves.map(save => dayOut(village, save)?.words ?? null)
+    const out = saves.map(save => dayOut(village, save, null)?.words ?? null)
 
     // 3. Check: only while there is time to walk to the station and catch it
     expect(out).toEqual(['The railcar goes to Much Rattling', null, null])
+  })
+
+  it('still tells you about the last railcar when you are standing next to it', () => {
+    // 1. Set up: the same empty day, at a quarter past five and at half past seven
+    const saves = [17 * 60 + 15, 19 * 60 + 30].map(minute => later([], { minute }))
+
+    // 2. Do one thing: ask for a day out in your kitchen and at the station
+    const out = saves.map(save => (['kitchen', 'station'] as const).map(here => dayOut(village, save, here)?.words ?? null))
+
+    // 3. Check: only at the station, and only while there is one
+    expect(out).toEqual([[null, 'The railcar goes to Much Rattling'], [null, null]])
   })
 
   it('takes you to a scene that is waiting in the village before it takes you home, and back there if you went without it', () => {

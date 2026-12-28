@@ -320,7 +320,7 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   if (isPartyTonight(save) && !save.seen.includes(PARTY))
     return { words: `Everybody’s coming round at ${clockWords(PARTY_OPENS)}`, to: null }
   // An empty day at home. Down the line there is something to do, and it is a day out, with money in it.
-  const out = dayOut(village, save)
+  const out = dayOut(village, save, here)
   if (out)
     return out
   const inBits = toTakeApart(save)
