@@ -67,6 +67,22 @@ describe('the railcar page', () => {
     expect(said).toEqual(['Much Rattling3 of 11 mended', 'Nether Creak0 of 11 mended', `Great Wobbling${villageStories['great-wobbling'].known.nobodyKnows}`, 'Stay here'])
   })
 
+  it('sits the stops closer together once there are three villages, and only then', () => {
+    // 1. Set up: a line that goes to all three, and one that only goes to the first two
+    const lines = [railcarSave(3, { day: 45 }), railcarSave(2, { day: 30 })]
+
+    // 2. Do one thing: open the page on each, and count the stops that are close together
+    const close = lines.map((save) => {
+      openRailcar(save)
+      const count = document.querySelectorAll('.lf-stop[data-tight]').length
+      cleanup()
+      return count
+    })
+
+    // 3. Check: home and all three of them, and then none at all
+    expect(close).toEqual([4, 0])
+  })
+
   it('will not go out after six, and says when it will', () => {
     // 1. Set up: a quarter past six, in the yard
     openRailcar(railcarSave(3, { minute: 18 * 60 + 15 }))
