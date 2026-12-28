@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aboutWhat, awayPlaces, book, canSend, decodeSave, farPlaces, farShort, farWords, firstMade, giftsCome, handedTo, hasWritten, isFarMapUp, isOnItsWay, letterWords, MOST_SPOOLS, press, printerSent, printerToSend, putOnShelf, readLetter, rooms, sendingCosts, sendPrinter, shelfChoices, sleep, unread, village } from '../src'
+import { aboutWhat, awayPlaces, book, canSend, decodeSave, farPlaces, farShort, farWords, firstMade, giftsCome, handedTo, hasWritten, isFarMapUp, isOnItsWay, letterWords, MOST_SPOOLS, press, printerSent, printersOutThere, printerToSend, putOnShelf, readLetter, rooms, sendingCosts, sendPrinter, shelfChoices, sleep, unread, village } from '../src'
 import { checkSending } from '../src/check/sending'
 import { afterTheLight } from './other-light-player'
 import { saveWith } from './save-with'
@@ -182,6 +182,18 @@ describe('a printer for somebody else', () => {
 
     // 3. Check: one, out of all twenty-four
     expect(line).toEqual({ id: 'printers', done: 1, of: 24, isBlank: false })
+  })
+
+  it('counts a place once, however many letters it has written, and only from a letter you have read', () => {
+    // 1. Set up: three letters from one place, the last of two from another, one still on the mat, and a second printer’s with no first
+    const save = withTheMap({ letters: [...read('print:ferry:1:hoped', 'print:ferry:1:next', 'print:ferry:1:later', 'print:bakery:1:next', 'print:lock:2:hoped'), { id: 'print:school:1:hoped', day: 60 }] })
+
+    // 2. Do one thing: count the places that have told you what they made, and ask each of them
+    const count = printersOutThere(save)
+    const each = farPlaces.filter(({ id }) => firstMade(save, id) !== null).map(({ id }) => id)
+
+    // 3. Check: only the ferry hut, both ways
+    expect([count, each]).toEqual([1, ['ferry']])
   })
 
   it('opens at the map in the post office, and is mentioned until you have sent one', () => {

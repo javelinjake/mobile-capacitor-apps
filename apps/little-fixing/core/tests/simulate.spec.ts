@@ -11,7 +11,7 @@ import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside,
 import { orderAhead } from '../src/simulate/by-van'
 import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
-import { gameOf, summaryOf } from './games'
+import { gameOf, mayOf, summaryOf } from './games'
 import { downTheLine, everywhere, fitted, saveWith } from './save-with'
 
 const walk = roughWalks(village)
@@ -231,7 +231,7 @@ describe('somebody who never misses a kerb day', () => {
     const [passer, taker] = kinds.map(kind => gameOf(kind, 1))
     const { designs, apart } = taker!.save
     // With Mending Morning in it as well, May is near the top of what it may take, so it is measured as `simulate` does: the middle of a few villages.
-    const may = summaryOf(TAKES_THINGS_APART, 5).may + readingInMay(village) / 60
+    const may = mayOf(TAKES_THINGS_APART, 5) + readingInMay(village) / 60
 
     // 3. Check: ten or more drawings, three in the jar for each, within three days of each other, and the free month still between 50 and 75 minutes
     expect([passer!.save.designs, designs.length >= 10, apart.jar]).toEqual([[], true, designs.length * 3])

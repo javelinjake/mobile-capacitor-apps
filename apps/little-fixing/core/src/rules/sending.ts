@@ -97,16 +97,22 @@ export const printLetters: LetterKind = {
   isKnown: about => readPrintLetter(about) !== null,
 }
 
-/** Everything about printers that you have read. */
-const printLettersRead = ({ letters }: Letters): PrintLetter[] => letters.filter(({ isRead }) => isRead).map(({ id }) => aboutWhat(id)).flatMap(({ kind, about }) => kind === PRINT ? readPrintLetter(about) ?? [] : [])
+/** Everything about printers that you have read, from everywhere or from the one place. There come to be a hundred letters, so only those are read again. */
+function printLettersRead({ letters }: Letters, place = ''): PrintLetter[] {
+  const from = place ? `${PRINT}:${place}:` : `${PRINT}:`
+  return letters.filter(({ id, isRead }) => isRead && id.startsWith(from)).flatMap(({ id }) => readPrintLetter(aboutWhat(id).about) ?? [])
+}
+
+/** What a letter says they made first, and not how it is going. */
+const isFirst = ({ go, news }: PrintLetter) => go === 1 && news !== 'next' && news !== 'later'
 
 /** What they made first, once you have read about it. Nothing until then. */
-export const firstMade = (save: Letters, place: string): News | null => printLettersRead(save).find(letter => letter.place === place && letter.go === 1 && letter.news !== 'next' && letter.news !== 'later')?.news ?? null
+export const firstMade = (save: Letters, place: string): News | null => printLettersRead(save, place).find(isFirst)?.news ?? null
 
 /** Gone, and they have not written about it yet, or you have not read it. */
 export function isOnItsWay(save: SoFar, place: string): boolean {
   const gone = sentTo(save, place).length
-  return gone > 0 && !printLettersRead(save).some(letter => letter.place === place && letter.go === gone)
+  return gone > 0 && !printLettersRead(save, place).some(({ go }) => go === gone)
 }
 
 /** Everywhere that has written to you, in the order the map has them. */
@@ -116,10 +122,13 @@ export function hasWritten(save: Letters): Far[] {
 }
 
 /** How many of the places have a printer, and have told you what they made. */
-export const printersOutThere = (save: Letters): number => farPlaces.filter(({ id }) => firstMade(save, id) !== null).length
+export const printersOutThere = (save: Letters): number => new Set(printLettersRead(save).filter(isFirst).map(({ place }) => place)).size
 
 /** What has come for your shelf. */
-export const giftsCome = (save: Letters): string[] => farPlaces.flatMap(({ id, gift }) => gift && hasRead(save, PRINT, `${id}:1:next`) ? [gift] : [])
+export function giftsCome({ letters }: Letters): string[] {
+  const read = new Set(letters.filter(({ isRead }) => isRead).map(({ id }) => id))
+  return farPlaces.flatMap(({ id, gift }) => gift && read.has(`${PRINT}:${id}:1:next`) ? [gift] : [])
+}
 
 /** The printer, the journey, and what goes in the crate with it. */
 export function sendingCosts({ plastics }: Village, place: string, spools: readonly PlasticId[]): number {

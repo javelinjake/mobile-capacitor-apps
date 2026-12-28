@@ -1,4 +1,5 @@
 import type { Kind, Played, Summary } from '../src/simulate'
+import { DAYS_IN_A_MONTH } from '../src/rules/calendar'
 import { village } from '../src/rules/village'
 import { playThrough, roughWalks, summarise } from '../src/simulate'
 
@@ -17,6 +18,9 @@ export function gameOf(kind: Kind, seed: number, lastDay?: number): Played {
 }
 
 /** What `simulate` says about somebody in this many villages. */
-export function summaryOf(kind: Kind, howMany: number): Summary {
-  return summarise(village, kind, Array.from({ length: howMany }, (_, seed) => gameOf(kind, seed + 1)))
+export function summaryOf(kind: Kind, howMany: number, lastDay?: number): Summary {
+  return summarise(village, kind, Array.from({ length: howMany }, (_, seed) => gameOf(kind, seed + 1, lastDay)))
 }
+
+/** The minutes that May takes them. It is over once they are up on the first of June, so nobody plays any further than that day. */
+export const mayOf = (kind: Kind, howMany: number): number => summaryOf(kind, howMany, DAYS_IN_A_MONTH + 1).may

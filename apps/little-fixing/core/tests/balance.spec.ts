@@ -4,7 +4,7 @@ import { DAYS_IN_A_MONTH } from '../src/rules/calendar'
 import { isCardDay } from '../src/rules/notice-board'
 import { village } from '../src/rules/village'
 import { ALWAYS_WRONG, BUILDS_THE_PLANS, DOES_EVERY_QUEST, GIVES_THINGS_AWAY, KINDS, ONLY_REPAIRS, readingInMay } from '../src/simulate'
-import { gameOf, summaryOf } from './games'
+import { gameOf, mayOf } from './games'
 
 /** The numbers in the config, held to what they are there for. */
 
@@ -27,9 +27,10 @@ describe('the numbers', () => {
     const kinds = [GIVES_THINGS_AWAY, DOES_EVERY_QUEST[0]!]
 
     // 2. Do one thing: add the reading to each of their Mays
-    const minutes = kinds.map(kind => summaryOf(kind, 5).may + readingInMay(village) / 60)
+    const minutes = kinds.map(kind => mayOf(kind, 5) + readingInMay(village) / 60)
 
-    // 3. Check: no more than a few minutes over the 75 that May is meant to take
+    // 3. Check: all of May was played, and it is no more than a few minutes over the 75 that it is meant to take
+    expect(Math.min(...minutes)).toBeGreaterThan(50)
     expect(Math.max(...minutes)).toBeLessThanOrEqual(79)
   })
 
