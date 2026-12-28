@@ -26,7 +26,7 @@ function theEnd(...unseen: string[]) {
 
 const longest = (words: string[]) => words.reduce((best, word) => word.length > best.length ? word : best, '')
 const names = [...everyJob, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
-const TEN_DAYS = Array.from({ length: 10 }, (_, day) => day)
+const A_FEW_WEEKS = Array.from({ length: 21 }, (_, day) => day)
 const carries = Object.values(partWords).map(({ carry }) => carry).sort((a, b) => b.length - a.length)
 const things = [...everyJob, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
 const name = longest(names)
@@ -43,13 +43,13 @@ const tries: Record<string, () => Line[][]> = {
   boxedUp: () => [1, 8].map(count => told.boxedUp(count, true)),
   packedForYou: () => [1, 8].map(told.packedForYou),
   postedAway: () => [1, 2, 3, 4, 5].flatMap(number => [true, false].flatMap(isPatHere => [[longest(awayPlaces.map(({ name: place }) => place))], ['one', 'other']].map(places => told.postedAway(places, isPatHere, number)))),
-  patTakes: () => [1, 8].flatMap(count => [0, 1, 2, 3, 4].map(day => told.patTakes(count, day))),
+  patTakes: () => [1, 8].flatMap(count => Array.from({ length: 11 }, (_, day) => told.patTakes(count, day))),
   letterCame: () => [[1, 0], [2, 0], [1, 1], [2, 1], [2, 2]].map(([count, cards]) => told.letterCame(count!, cards)),
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),
   posted: () => [told.posted(9999)],
   mendedAgain: () => carries.map(told.mendedAgain),
-  anotherPlease: () => carries.flatMap(carry => TEN_DAYS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
-  anotherGiven: () => TEN_DAYS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
+  anotherPlease: () => carries.flatMap(carry => A_FEW_WEEKS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
+  anotherGiven: () => A_FEW_WEEKS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
   pieceIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],
@@ -66,6 +66,7 @@ const tries: Record<string, () => Line[][]> = {
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
   sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
   nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stallLater: () => [told.stallLater('11:00am')],
   stepShut: () => [told.stepShut('12:30am to 12:30pm')],
   stallEarlyForIt: () => [told.stallEarlyForIt(1439, 1439)],
   stepEarlyForIt: () => [told.stepEarlyForIt(1439, 1439)],
@@ -368,9 +369,9 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, and the ones about the gate and about the top of the mountain are for before anybody has made it up
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, Fitz tells you about his maize in one of two ways (`rewards.spec.ts`), and the ones about the gate and about the top of the mountain are for before anybody has made it up
     // Those of The Other Light are played one after another in `other-light.spec.ts`, and the one at your gate, for when there is nothing left at all, in `book.spec.ts`.
-    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram', EVERYTHING]
+    const rare = ['reward-maize', 'reward-maize-in-jars', ...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram', EVERYTHING]
     const save = { ...theEnd('after-the-housewarming'), day: 44, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 

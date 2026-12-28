@@ -171,7 +171,7 @@ export const sunita: ToYou = {
     'cup-hooks': 'You did my twelve hooks. I’d been drinking out of the jug, love, and telling people it was French.',
     'canteen-urn-tap': 'You got Mum’s urn going. I stood by it a good long while, that first night. It was only making tea.',
   },
-  neat: it => `I show people ${it}, love. I say, “Go on, find the join.” I’ve had a man here an hour. He had two scones.`,
+  neat: it => `I show people ${it}, love. I say, “Find the join.” I’ve had a man here an hour. He had two scones.`,
   present: 'I’ve got your present by the till, and I’ve been asked how much it is. I said there isn’t enough money, love.',
   kind: [
     'You bring your cup back to the counter, love. Every time. You’ve no idea what that does for a person.',

@@ -3,6 +3,8 @@ import type { Save, Village, Who } from '../rules/types'
 import type { Scene } from '../story/types'
 import type { FinaleId, Outcome } from './outcome'
 import { haltFor } from '../places/route'
+import { haveBeenTo } from '../rules/big-day-prints'
+import { bigDayOn, putOff } from '../rules/big-days'
 import { passTime } from '../rules/day'
 import { ask, fit, measure } from '../rules/jobs'
 import { FOR_THE_SKERRY, goesToTheSkerry } from '../rules/other-light'
@@ -59,9 +61,13 @@ export function playScene(village: Village, save: Save, { id, says, opens, asks,
   return { save: asks && isByHeart ? measure(told, asks) : told, says, ...(opens ? { then: opens } : {}) }
 }
 
-/** The light has been round, and everybody has said what they had to say. */
+/** The light has been round, and everybody has said what they had to say. If they were to have had fireworks that evening, they have them the evening after. */
 export function endingOver(save: Save): Save {
-  return save.seen.includes('the-light') ? save : { ...save, seen: [...save.seen, 'the-light'] }
+  if (save.seen.includes('the-light'))
+    return save
+  const big = bigDayOn(save.day)
+  const waits = big?.waitsForTheLight && !haveBeenTo(save, big.id)
+  return { ...save, seen: [...save.seen, 'the-light', ...waits ? [putOff(save.day)] : []] }
 }
 
 /** A page has been closed. For the two that are a scene of their own, that is when they count as seen. */
@@ -85,7 +91,8 @@ export function isLastTramWaiting(village: Village, save: Save): boolean {
   return save.seen.includes('the-light') && sceneIn(village, save, 'tram')?.id === 'last-tram'
 }
 
-/** Whoever is carrying the other end of the next piece of the lens gear, up the lighthouse with you. */
-export function whoCarries(save: Save): Who | null {
-  return save.carrying.some(({ part }) => part === 'lens-gear') ? told.whoCarries(save.fitted['lens-gear']?.pieces ?? 0) : null
+/** Whoever is going up the lighthouse with you: one for each piece of the lens gear you have, in the order the pieces go in. */
+export function whoCarries({ carrying, fitted }: Save): Who[] {
+  const { pieces = 0 } = fitted['lens-gear'] ?? {}
+  return carrying.filter(({ part }) => part === 'lens-gear').flatMap((_, index) => told.whoCarries(pieces + index) ?? [])
 }

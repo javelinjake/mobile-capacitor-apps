@@ -13,7 +13,7 @@ const mended = { ...save, open: ['home', 'street'] as (typeof save)['open'], see
 
 function upstairs() {
   const cast = createCast(village)
-  cast.enter('bedroom', save, away, null)
+  cast.enter('bedroom', save, away, [])
   const pass = (seconds: number, you = away) => {
     for (let frame = 0; frame < seconds * 60; frame++)
       cast.advance(1 / 60, you)
@@ -80,7 +80,7 @@ describe('somebody on their way out by the door you are standing at', () => {
     const { at: beside, facing } = rooms.harbour.spots['by-lighthouse-door-handle']!
     const { at: door } = rooms.harbour.entrances['from-lighthouse']!
     const cast = createCast(village)
-    cast.enter('harbour', open, door, null, [{ who: 'Bex', at: beside, facing }])
+    cast.enter('harbour', open, door, [], [{ who: 'Bex', at: beside, facing }])
     const wait = (you: Tile) => {
       cast.send(open, you)
       for (let frame = 0; frame < 120; frame++)
@@ -106,7 +106,7 @@ describe('somebody whose own place you are standing in', () => {
     const cast = createCast(village)
 
     // 2. Do one thing: open it again
-    cast.enter(room, evening, you, null)
+    cast.enter(room, evening, you, [])
     const ways = waysFrom(rooms[room], tile => isFree(rooms[room], evening, tile, cast.people), you)
 
     // 3. Check: they are there, and you can still walk out
@@ -128,7 +128,7 @@ describe('somebody arriving while you are there', () => {
     const you: Tile = { x: 38, y: 9 }
     const later = atTwo(hasWorks)
     const cast = createCast(village)
-    cast.enter('station', { ...later, minute: 8 * 60 }, you, null)
+    cast.enter('station', { ...later, minute: 8 * 60 }, you, [])
     const before = cast.people.map(({ who }) => who)
 
     // 2. Do one thing: let two o'clock come
@@ -137,5 +137,27 @@ describe('somebody arriving while you are there', () => {
 
     // 3. Check: whoever it is has just come through that door
     expect(came?.at).toEqual(rooms.station.entrances[entrance]!.at)
+  })
+})
+
+describe('people going up the lighthouse with you', () => {
+  it('follow you in a line, each into the tile the one in front has left', () => {
+    // 1. Set up: through the lighthouse door, with a piece of the lens gear each for Bex and Len to help with
+    const cast = createCast(village)
+    const { at } = rooms.lighthouse.entrances['from-harbour']!
+    cast.enter('lighthouse', { ...mended, day: 40 }, at, ['Bex', 'Len'])
+    const step = (from: Tile, to: Tile) => {
+      cast.follow(from)
+      for (let frame = 0; frame < 60; frame++)
+        cast.advance(1 / 60, to)
+    }
+
+    // 2. Do one thing: walk four tiles along
+    for (let along = 0; along < 4; along++)
+      step({ x: at.x + along, y: at.y }, { x: at.x + along + 1, y: at.y })
+
+    // 3. Check: Bex is one behind you, and Len is one behind her
+    const where = (who: string) => cast.actors.find(actor => actor.who === who)?.at
+    expect([where('Bex'), where('Len')]).toEqual([{ x: at.x + 3, y: at.y }, { x: at.x + 2, y: at.y }])
   })
 })

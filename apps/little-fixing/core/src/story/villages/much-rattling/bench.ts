@@ -55,13 +55,20 @@ export const neat: Record<Extract<VillagePerson, 'Hilda' | 'Cyril' | 'Bea'>, rea
   Hilda: [
     'OH, THAT’S LOVELY! Sorry. I meant it, though. I’ll say it again quietly. That’s lovely.',
     'There isn’t a gap in it anywhere, love. I’ve had my glasses on and off twice, looking.',
+    'I’ve had a good look at that through the bottom of a jam jar. It’s perfect. The jar wasn’t.',
+    'LOOK AT THE EDGE ON THAT! Sorry. There was a train. No, there wasn’t. I was just pleased.',
   ],
   Cyril: [
     'That’s as neat as the inside of a clock. I’ve spent forty years inside one, so I’d know.',
     'I’d sign that, if I’d made it. I’d sign it where nobody would look, and then I’d show everybody.',
+    'I’ve listened to it, and I can’t hear a thing the matter with it. Then again, there was a train.',
+    'I shall wind it anyway. I know that it doesn’t wind. It’s how I say thank you.',
+    'If everything was made like that, I’d have nothing to do but wind. I do like to wind.',
   ],
   Bea: [
     'It’s so good it doesn’t look mended. It looks like it was never broken. That’s nearly cheating.',
     'I’d give it ten. I’d give it eleven, but then what would I do with the next one?',
+    'Can you do one a bit wrong next time? Then I’d have something to practise my face on.',
+    'I showed it to the pigeons. One of them said “coo”, and I think that it meant it.',
   ],
 }

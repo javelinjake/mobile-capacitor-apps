@@ -1,3 +1,4 @@
+import type { Save } from '../../rules/types'
 import type { Line, Scene } from '../types'
 import { monthOf } from '../../rules/calendar'
 import { rules } from '../../rules/village'
@@ -16,11 +17,17 @@ const darkBy = (day: number) => rules.daylight[monthOf(day)].blueFrom + 30
 const LAST_TRAM = 21 * 60 + 30
 
 /** They come up with you, so they need no spot of their own to stand on. */
+/** This piece, by how many go in before it: the next one, or the one after when you have two. */
+function isInYourArms({ carrying, fitted }: Save, before: number): boolean {
+  const { pieces = 0 } = fitted[GEAR] ?? {}
+  return before >= pieces && before < pieces + carrying.filter(({ part }) => part === GEAR).length
+}
+
 const carries: Scene[] = onTheStairs.map(([who, words], fittedAlready) => ({
   id: `carry-${fittedAlready + 1}`,
   rooms: ['lighthouse'],
   cast: [who],
-  when: (_, save) => save.carrying.some(print => print.part === GEAR) && (save.fitted[GEAR]?.pieces ?? 0) === fittedAlready,
+  when: (_, save) => isInYourArms(save, fittedAlready),
   says: [voice(who)(words)],
 }))
 

@@ -4,7 +4,7 @@ import { THINGS } from '../games/apart'
 import { inASentence } from '../places/names'
 import { finds, isSandbankOpen } from '../rules/beach'
 import { soFarWith } from '../rules/big-day-prints'
-import { bigDayOn } from '../rules/big-days'
+import { bigDayIn } from '../rules/big-days'
 import { dayName, DAYS_IN_A_YEAR, monthOf } from '../rules/calendar'
 import { waitingAtHome } from '../rules/house'
 import { areaName, asksToday, canFind, canGo } from '../rules/jobs'
@@ -72,7 +72,7 @@ function nextFindOf(save: Save): string {
 function nextBigDay(save: Save): string {
   const days = Array.from({ length: DAYS_IN_A_YEAR }, (_, ahead) => save.day + ahead)
   const day = days.find((one) => {
-    const big = bigDayOn(one)
+    const big = bigDayIn(save, one)
     return big !== null && soFarWith(save, big.id).year === 0
   }) ?? save.day
   return says.bigDay(dayName(day), monthOf(day))

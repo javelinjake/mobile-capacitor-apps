@@ -2,7 +2,7 @@ import type { BigDayPrint, SetUp } from './big-day-set-ups'
 import type { BigDay } from './big-days'
 import type { BigDaySoFar, Print, Save, Who } from './types'
 import { madeForADay, setUpOf } from './big-day-set-ups'
-import { bigDayOn } from './big-days'
+import { bigDayIn } from './big-days'
 import numbers from './big-days/numbers.json'
 import { yearOf } from './calendar'
 import { canGo } from './jobs'
@@ -24,7 +24,7 @@ export interface BigDayAt {
 
 /** The one on a day, if there is anything to it yet and you can get there. The rest go on without you, and nobody mentions them. */
 export function bigDayFor(save: Save, day: number): BigDayAt | null {
-  const big = bigDayOn(day)
+  const big = bigDayIn(save, day)
   const setUp = big && setUpOf(big.id)
   return big && setUp && canGo(save, big.area) ? { big, setUp, day } : null
 }
@@ -49,7 +49,7 @@ export const closesForYou = (save: Save, { id, closes }: BigDay): number => clos
 
 /** There is no more of it to do: you did your part, or it closed on you half way. Either way you were there. */
 export function isOverForYou(save: Save, id: string): boolean {
-  const big = bigDayOn(save.day)
+  const big = bigDayIn(save, save.day)
   const hasClosed = big?.id === id && save.minute >= closesForYou(save, big)
   return haveBeenTo(save, id) || (hasClosed && soFarWith(save, id).year === yearOf(save.day))
 }

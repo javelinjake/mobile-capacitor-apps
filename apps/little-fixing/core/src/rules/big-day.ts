@@ -4,7 +4,7 @@ import type { Reward } from './quests'
 import type { BigDaySoFar, Save, Village, Who } from './types'
 import { bigDayFor, closesForYou, halfDone, haveBeenTo, haveToldYou, soFarWith } from './big-day-prints'
 import { setUpOf } from './big-day-set-ups'
-import { bigDayOn } from './big-days'
+import { bigDayIn } from './big-days'
 import numbers from './big-days/numbers.json'
 import { yearOf } from './calendar'
 import { passTime } from './day'
@@ -75,7 +75,7 @@ export interface Overnight {
  * place, and nothing is lost if the game is shut in the middle of one either.
  */
 export function overnight(village: Village, save: Save): Overnight | null {
-  const [id = ''] = Object.keys(save.bigDays).filter(day => setUpOf(day) && soFarWith(save, day).isGoing && bigDayOn(save.day)?.id !== day)
+  const [id = ''] = Object.keys(save.bigDays).filter(day => setUpOf(day) && soFarWith(save, day).isGoing && bigDayIn(save, save.day)?.id !== day)
   const { isGoing, isOver, bookmark, ...soFar } = soFarWith(save, id)
   if (!isGoing || !soFar.went)
     return null
@@ -85,7 +85,7 @@ export function overnight(village: Village, save: Save): Overnight | null {
 }
 
 /** Your part can still be done today. It may be past closing by now: it was open when you started, and the clock is stopped while you play. */
-const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id && !haveBeenTo(save, id)
+const canStillBeDone = (save: Save, id: string) => bigDayIn(save, save.day)?.id === id && !haveBeenTo(save, id)
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
 function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern, told, about }: HowItWent, isGoing: boolean): Save {
@@ -145,6 +145,6 @@ export function finishBigDay(village: Village, save: Save, id: string, how: HowI
     return save
   const given = bigDayGifts(village, save, id, how.went).reduce<Save>((after, gift) => reward(village, after, gift), save)
   const { minutes } = setUpOf(id)!.takes
-  const beforeTheyGo = bigDayOn(save.day)!.closes + numbers.lingers - numbers.forAWord - save.minute
+  const beforeTheyGo = bigDayIn(save, save.day)!.closes + numbers.lingers - numbers.forAWord - save.minute
   return passTime(village, writeDown(given, id, how, false), Math.min(walkedOff ? Math.round(minutes / 2) : minutes, Math.max(0, beforeTheyGo)))
 }

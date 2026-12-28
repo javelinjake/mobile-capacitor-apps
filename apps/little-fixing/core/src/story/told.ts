@@ -114,6 +114,12 @@ const TAKES_ONE = [
   'I only read the label. And the back. There’s nothing on the back.',
   'It’s very light. I’m not asking. Would you tell me if I asked? I’m not asking.',
   'I’ll put it on top, where it can see. It’s got a long way to go.',
+  'Corners like that, you could cut yourself. I mean it kindly. It’s a lovely box.',
+  'I know that address. They’ve a blue door, and a dog that signs for things.',
+  'You’ve used just the right amount of tape. People don’t. People get carried away.',
+  'On the scale. Off the scale. There. That’s the whole job, and I still like it.',
+  'It rattled, a bit. I’m not saying I shook it. I’m saying I was standing near it.',
+  'I’ve given it the good stamp. The other ones have been in my pocket.',
 ]
 const TAKES_MORE = [
   (count: number) => `${count} parcels. They’ll be there tomorrow. I’ve only shaken the one.`,
@@ -121,6 +127,9 @@ const TAKES_MORE = [
   (count: number) => `${count} parcels. I haven’t looked who they’re for. One of them’s moved house.`,
   () => 'I’ll need the big sack. I’ve been hoping to need the big sack.',
   (count: number) => `${count} parcels, and every label straight. Somebody brought you up properly.`,
+  () => 'I’ll have to do two trips to the van. I’ll enjoy both of them.',
+  (count: number) => `${count} parcels. I’ve put them in order of size. Now I’ve put them in order of who’s nicest.`,
+  () => 'They’ve gone in like books on a shelf. I had a bit of a moment about it.',
 ]
 /** Pat takes your parcels, the first time in a day. A different line each day, so no two trips running are the same. */
 export function patTakes(count: number, day: number): Line[] {
@@ -181,6 +190,9 @@ const ANOTHERS = [
   (carry: string) => `My cousin’s seen ${carry}. She hasn’t said anything. She just keeps looking. One for her?`,
   (carry: string) => `Somebody I know has a birthday, and they’ve had their eye on ${carry}. Is there another?`,
   (carry: string) => `I’ve got so used to ${carry} that I’d feel better with a spare.`,
+  (carry: string) => `I’ve grown rather fond of ${carry}. Could there be two of it, do you think?`,
+  (carry: string) => `I lent somebody ${carry}, and I got it back so slowly that I think they’d like one.`,
+  (carry: string) => `I’ve been telling people about ${carry}. Now one of them wants to see it, and keep it.`,
 ]
 /** The mornings after the ending: somebody wants another of something that is as good as new. */
 export const anotherPlease = (carry: string, day: number): string => ANOTHERS[day % ANOTHERS.length]!(carry)
@@ -195,6 +207,13 @@ const GIVEN = [
   'You didn’t have to be that quick about it. I’m glad you were.',
   'I’ll wrap this one up. The first one can watch.',
   'There. Now I can lose one, and I needn’t tell you.',
+  'That’s the drawer sorted. It’s the only thing in there that isn’t string.',
+  'The same again, and I don’t mean that lightly. The first one was very good.',
+  'I’ll put them side by side for a bit, so that they can get to know each other.',
+  'I only wanted a spare. Now I shall have to decide which one it is.',
+  'Oh, good. I’d started being careful, and it doesn’t suit me.',
+  'You’d think you’d be sick of making those. Thank you for not being.',
+  'I shan’t need it for years, I hope. It’s just nice to know that it’s there.',
 ]
 export const anotherGiven = (day: number): string => GIVEN[day % GIVEN.length]!
 
@@ -211,6 +230,11 @@ const STILL_TO_COME = [
 export function pieceIn(left: number): Line[] {
   return [tell(`Click. It’s in. ${STILL_TO_COME[left - 1]!}`)]
 }
+
+/** With another of them still in your backpack. */
+export const pieceInAndOneMore: Line[] = [tell('Click. It’s in. The other one’s in your backpack, being heavy.')]
+/** In place of “the next piece”, when you pick up a pair. */
+export const twoPieces = 'the next two pieces'
 
 export function paid(who: string, money: number): Line[] {
   return [tell(`${who} pays you ${pounds(money)}.`)]
@@ -284,6 +308,8 @@ export const tramStopped: Line[] = [tell('The tram stop. There’s still a timet
 /** The railcar, before it goes anywhere. */
 export const railcarSheeted: Line[] = [tell('Something under a sheet, in Arthur’s yard. It’s got wheels, and a very small horn.')]
 export const stallShut: Line[] = [tell('Your stall. It’s for Saturday evenings. The rest of the week, it’s a table.')]
+/** On a Saturday, before it opens. */
+export const stallLater = (clock: string): Line[] => [tell(`Your stall. It opens at ${clock} today. Until then, it’s a table with plans.`)]
 export function stallPacked(money: number, by = 'Bex'): Line[] {
   return [tell(money > 0 ? `${by} packed up the stall. ${pounds(money)} in the tin.` : `${by} packed up the stall. Nobody, ${by === 'Bex' ? 'tonight' : 'today'}.`)]
 }
@@ -313,6 +339,7 @@ export const first = {
   step: [tell('It’s Saturday, and Pat’s lent you the step. Put some prints in the box, and come by this evening.')],
   lent: [tell('A note under the door. “Until you’ve got a pier, have my step on Saturdays. Bring what you’ve made. Pat.”')],
   haggle: [tell('See what they say, and how they hold it. Everybody’s after something. There’s no wrong answer.')],
+  backpack: [tell('Back again, for the one you couldn’t carry. Pat sells backpacks. They hold a lot more than you do.')],
   plans: [tell(boardIsUp)],
   wood: [tell('Nearly a quarter of the book’s filled in, so you can have the handheld in wood. It’s under Shells.')],
   silk: [tell('That’s a good part of the book. You can have the handheld in silk now. It’s very smooth. It’s under Shells.')],

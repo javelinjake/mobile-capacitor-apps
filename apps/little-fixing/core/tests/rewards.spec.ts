@@ -1,6 +1,7 @@
 import type { PlasticId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { spoolBought } from '../src/play/doing'
+import { talkTo } from '../src/play/talk'
 import { wake } from '../src/play/waking'
 import { whatsOn } from '../src/play/whats-on'
 import { addSpool } from '../src/rules/buying'
@@ -17,6 +18,7 @@ import { printsInASpool, shelfHolds, stallSells, windowHolds } from '../src/rule
 import { repairsOf } from '../src/rules/sets'
 import { village } from '../src/rules/village'
 import { railcar, rideTakes } from '../src/rules/villages'
+import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
 
@@ -310,5 +312,24 @@ describe('what comes on the same day every week', () => {
     // 3. Check: two Mondays and two Fridays, and nothing
     expect(theirs).toEqual([57, 61, 64, 68])
     expect(none).toEqual([])
+  })
+})
+
+describe('what Fitz does once there is nothing left to mend on the allotments', () => {
+  it('is plant maize, or keep it in jam jars until it is warm enough, and he tells you once', () => {
+    // 1. Set up: the maize is yours, in July and in December, and nobody else has anything to say
+    const others = scenes.map(({ id }) => id).filter(id => !id.startsWith('reward-maize'))
+    const saves = [16, 51].map(day => late({ day, minute: 600, rewards: ['maize'], seen: others }))
+
+    // 2. Do one thing: let him tell you, and walk up to him again half a year later
+    const told = saves.map(save => talkTo(village, save, 'Fitz'))
+    const again = told.map(({ save }) => talkTo(village, { ...save, day: save.day + 42 }, 'Fitz'))
+    const words = told.map(({ says }) => says.map(line => line.words).join(' '))
+
+    // 3. Check: planted only in July, and never told again in the other half of the year
+    expect(words[0]).toContain('I have planted maize')
+    expect(words[1]).toContain('jam jars')
+    expect(words[1]).not.toContain('planted')
+    expect(again.flatMap(({ says }) => says).some(line => /maize\. It’s what|is to be maize/.test(line.words))).toBe(false)
   })
 })

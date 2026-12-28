@@ -126,6 +126,17 @@ describe('the housewarming', () => {
     expect(again.filter(({ says }, index) => says[0]?.words === atTheParty[EVERYBODY[index]!])).toEqual([])
   })
 
+  it('has nobody saying what day of the week it is, as it can be any of them', () => {
+    // 1. Set up: everybody’s line, and the words for a sort of day
+    const days = /week-?(?:day|night|end)|(?:mon|tues|wednes|thurs|fri|satur|sun)day/i
+
+    // 2. Do one thing: look for one in each of them
+    const said = Object.values(atTheParty).filter(line => days.test(line))
+
+    // 3. Check: nobody does
+    expect(said).toEqual([])
+  })
+
   it('has the line at the bottom count who is left to say hello to, and the footprints lead to them, until ten', () => {
     // 1. Set up: in the kitchen before Bex has said hers, after it, with one of them greeted, with all of them, and at ten
     const here = { following: null, isLed: false, here: 'kitchen' } as const
@@ -226,7 +237,7 @@ describe('the housewarming', () => {
 
   it('has nobody talking shop: what they have to tell you keeps until the morning', () => {
     // 1. Set up: Fitz with maize to tell you about, that afternoon, at the party, and the day after
-    const seen = [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY].filter(id => id !== 'reward-maize')
+    const seen = [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY].filter(id => !id.startsWith('reward-maize'))
     const at = (changes: Partial<Save>) => asked({ rewards: [...tuesday().rewards, 'maize'], seen, ...changes })
 
     // 2. Do one thing: talk to him at each

@@ -27,7 +27,7 @@ const EGGS = village.everyday.find(({ id }) => id === 'dragon-eggs')!.sells
 /** The first Saturday with the stall out in the evening when the first person at it, with this in the box, is somebody like this. */
 function saturdayWhen(isRight: (talker: Talker) => boolean, stock: Save['stock'] = { 'dragon-eggs': 1 }): number {
   const { save } = gameWith({ ...SATURDAY, stock }).getShown()
-  return Array.from({ length: 50 }, (_, week) => 6 + week * 7).find(day => !isStallEarly(day) && isRight(stallDay(village, { ...save, day }).talkers[0]!))!
+  return Array.from({ length: 50 }, (_, week) => 6 + week * 7).find(day => !isStallEarly({ ...save, day }) && isRight(stallDay(village, { ...save, day }).talkers[0]!))!
 }
 
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name })

@@ -35,7 +35,8 @@ export const wobblyTable: QuestWords = {
       kind: 'make',
       part: 'table-foot',
       thing: 'the corner table',
-      carry: 'the foot',
+      // One foot, or four, whichever you said.
+      carry: 'the footwear',
       where: 'in The Chipped Mug',
       broken: 'The corner table. It’s wobbling, and nobody’s even touched it.',
       waiting: 'Measure the short one, love. It’s the one that looks sorry.',

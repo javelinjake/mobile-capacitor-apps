@@ -47,7 +47,18 @@ export const cardEndings: string[] = [
   'Thank you. I’ve said it now, so I don’t forget.',
 ]
 
-export const endingOf = ({ note }: Pick<Card, 'note'>): string => cardEndings[note % cardEndings.length]!
+/** Wren is not old enough to have this much, so a card for it has to say where it is coming from. */
+const A_LOT_FOR_WREN = 20
+export const wrensMoney = [
+  'It’s all my birthday money, and next year’s. Mum’s signed for it.',
+  'I sold Fitz a frog. It was already his frog. He said it was worth it.',
+  'I’ve been saving since I was four. I was going to buy a horse.',
+]
+
+export function endingOf({ note, who, pays }: Pick<Card, 'note' | 'who' | 'pays'>): string {
+  const endings = who === 'Wren' && pays > A_LOT_FOR_WREN ? wrensMoney : cardEndings
+  return endings[note % endings.length]!
+}
 
 /** Everything else on it. Two of these are up on any day, and tomorrow it is another two. */
 const notices: string[] = [

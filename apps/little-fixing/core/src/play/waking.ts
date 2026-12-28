@@ -2,7 +2,7 @@ import type { Save, Village } from '../rules/types'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
 import { haveBeenTo } from '../rules/big-day-prints'
-import { bigDayOn } from '../rules/big-days'
+import { bigDayIn } from '../rules/big-days'
 import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
 import { find } from '../rules/items'
@@ -83,7 +83,7 @@ const IN_THE_DARK = 18 * 60
 
 /** The light came back on an evening that was to have been something else, and nobody was looking the other way. */
 function lightInstead(evening: Save): Line[] {
-  const big = bigDayOn(evening.day)
+  const big = bigDayIn(evening, evening.day)
   const isInstead = big && isNightOfTheLight(evening) && big.closes > IN_THE_DARK && !haveBeenTo(evening, big.id)
   return isInstead ? told.lightInstead(big.name) : []
 }
@@ -91,13 +91,13 @@ function lightInstead(evening: Save): Line[] {
 /** Where the stall is, on a day with something else on in the evening: straight after what that is, and never the name of it twice. */
 function stallEarly(save: Save): Line[] {
   const pitch = pitchToday(save)
-  if (!pitch || !isAtHome(pitch) || !isStallEarly(save.day))
+  if (!pitch || !isAtHome(pitch) || !isStallEarly(save))
     return []
   const isForIt = bigDayMorning(save).length > 0
   // The step may never have been mentioned until now, so this has to say whose it is.
   if (pitch.area === 'street')
-    return isForIt ? told.stepEarlyForIt(pitch.opens, pitch.closes) : told.stepEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
-  return isForIt ? told.stallEarlyForIt(pitch.opens, pitch.closes) : told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
+    return isForIt ? told.stepEarlyForIt(pitch.opens, pitch.closes) : told.stepEarly(bigDayIn(save, save.day)!.name, pitch.opens, pitch.closes)
+  return isForIt ? told.stallEarlyForIt(pitch.opens, pitch.closes) : told.stallEarly(bigDayIn(save, save.day)!.name, pitch.opens, pitch.closes)
 }
 
 /** Whatever has gone in the night, said once. */
@@ -127,7 +127,7 @@ function somethingNew(village: Village, save: Save, gone: string[]): Outcome {
     return { save: { ...save, seen: [...new Set([...save.seen, FIRST_CRACK])] }, says: told.gaveWay(cracked.map(id => find(village, id).name), !save.seen.includes(FIRST_CRACK)) }
   const pitch = pitchToday(save)
   // The rest keeps until a morning that does not have the stall’s hours to fit in as well.
-  if (pitch && isAtHome(pitch) && isStallEarly(save.day))
+  if (pitch && isAtHome(pitch) && isStallEarly(save))
     return { save, says: [] }
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')

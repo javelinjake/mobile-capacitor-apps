@@ -22,7 +22,7 @@ export const atTheParty: Record<Who, string> = {
   'Arthur': 'The party now standing in the kitchen is the six o’clock from everywhere. It is on time.',
   'Tomasz': 'I got here so early that nobody’d been asked yet! Bex gave me a biscuit and sent me home!',
   'Ines': 'I asked who lives here, and nine people said they did. I’ve written that down.',
-  'Olwen': 'A full house! On a WEEKNIGHT! I haven’t had one of those since the horse!',
+  'Olwen': 'A full house! And nobody’s PAID! I haven’t had one of those since the horse!',
   'Mr Cole': 'I’ve found a very dark corner. It’s marvellous. Do come and stand in it.',
   'Ida': 'It’s loud. I don’t mind it. You needn’t tell anybody I said so. Have you eaten?',
   'Hilda': 'OH, ISN’T IT QUIET! Sorry. It is, though. I put a cup down, and it stayed there.',

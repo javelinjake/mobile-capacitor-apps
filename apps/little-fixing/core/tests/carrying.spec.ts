@@ -1,8 +1,11 @@
 import type { Print, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { rooms } from '../src/places/rooms'
+import { press } from '../src/play/press'
 import { fit, pickUp } from '../src/rules/jobs'
 import { runPrinters } from '../src/rules/printing'
 import { village } from '../src/rules/village'
+import * as told from '../src/story/told'
 import { fitted, saveWith } from './save-with'
 
 const handle: Print = { part: 'gate-handle', plastic: 'ASA' }
@@ -23,17 +26,18 @@ describe('carrying', () => {
     expect(pickUp({ ...one, canCarry: 4 }, 'radio-knob').carrying).toHaveLength(2)
   })
 
-  it('takes the lens gear up one piece at a time, however big your backpack', () => {
-    // 1. Set up: eight pieces finished, and room for eight things
-    const save = saveWith({ asked: ['lens-gear'], shelf: Array.from({ length: 8 }, () => piece), canCarry: 8 })
+  it('takes the lens gear up one piece at a time, and two at a time once you have a bag', () => {
+    // 1. Set up: eight pieces finished, with your bare hands, with the backpack and with the bike
+    const saves = [1, 4, 8].map(canCarry => saveWith({ asked: ['lens-gear'], shelf: Array.from({ length: 8 }, () => piece), canCarry }))
 
-    // 2. Do one thing: pick up one, try for another, then fit the first and try again
-    const one = pickUp(save, 'lens-gear')
-    const two = pickUp(one, 'lens-gear')
-    const next = pickUp(fit(village, one, 'lens-gear', 0), 'lens-gear')
+    // 2. Do one thing: pick up as many as you can, fit one of them, and try again
+    const upAndUp = (save: Save) => [1, 2, 3].reduce(after => pickUp(after, 'lens-gear'), save)
+    const first = saves.map(upAndUp)
+    const next = first.map(save => upAndUp(fit(village, save, 'lens-gear', 0)))
 
-    // 3. Check: the second waits until the first is in
-    expect([one.carrying.length, two === one, next.carrying.length, next.shelf.length]).toEqual([1, true, 1, 6])
+    // 3. Check: one, or two however big the bag is, and one more for each that goes in
+    expect(first.map(({ carrying }) => carrying.length)).toEqual([1, 2, 2])
+    expect(next.map(({ carrying, shelf }) => [carrying.length, shelf.length])).toEqual([[1, 6], [2, 5], [2, 5]])
   })
 
   it('leaves behind anything nobody is waiting for, so your hands are never stuck full', () => {
@@ -96,5 +100,27 @@ describe('a spare copy', () => {
 
     // 3. Check: straight in the box
     expect([after.shelf, after.stock]).toEqual([[], { 'gate-handle': 1 }])
+  })
+
+  it('brings up the backpack the first time you walk back for something you had to leave', () => {
+    // 1. Set up: three jobs finished on the shelf, with bare hands and with a backpack
+    const three: Print[] = [knob, { part: 'letterbox-flap', plastic: 'PETG' }, { part: 'cup-hooks', plastic: 'PLA' }]
+    const [bare, bag] = [1, 4].map(canCarry => saveWith({ asked: three.map(({ part }) => part), shelf: three, canCarry, fitted: fitted('gate-handle') }))
+    const shelf = { thing: rooms.bedroom.things.find(({ id }) => id === 'shelf')! }
+    const [backpack] = told.first.backpack
+
+    // 2. Do one thing: pick up, put in, and come back, until the shelf is empty
+    const trips = [bare!, bag!].map((save) => {
+      const said: boolean[] = []
+      while (save.shelf.length > 0) {
+        const { save: up, says } = press(village, save, shelf, 0)
+        said.push(says.includes(backpack!))
+        save = up.carrying.reduce((after, { part }) => fit(village, after, part, 0), up)
+      }
+      return said
+    })
+
+    // 3. Check: the second time, and only then, and never to somebody who has one
+    expect(trips).toEqual([[false, true, false], [false]])
   })
 })

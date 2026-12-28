@@ -174,6 +174,27 @@ describe('the line at the bottom, when a job is held up', () => {
     expect(words).toEqual(['Bed. Print the knob in the morning', 'Print the knob'])
   })
 
+  it('has you look at your own house, and then fetch what you are out of, while a print is on', () => {
+    // 1. Set up: every job on a printer or waiting for one, the curtain down at home, and no TPU left. Then with the curtain up, then in May
+    const busy = lateOn(['radio-knob', 'cup-hooks'], [], {
+      day: 9,
+      asked: ['radio-knob', 'cup-hooks'],
+      measured: ['radio-knob', 'cup-hooks'],
+      printers: [{ id: 'printer-1', kind: 'small', job: { part: 'radio-knob', plastic: 'ASA', left: 90, takes: 90 } }],
+      spools: { PLA: 3, PETG: 3, TPU: 0, ASA: 3, Nylon: 3 },
+      cash: 60,
+      seen: [...scenes.map(({ id }) => id), 'heard-curtain-rail-end'],
+    })
+    const { 'curtain-rail-end': _, ...down } = { ...busy.fitted, ...fitted('kettle-lid-knob') }
+    const up = { ...down, ...fitted('curtain-rail-end') }
+
+    // 2. Do one thing: ask what is next
+    const next = [{ ...busy, fitted: down }, { ...busy, fitted: up }, { ...busy, fitted: down, day: 7 }].map(save => guide(village, save).words)
+
+    // 3. Check: home, then the counter, and in May only when the printer will be done
+    expect(next).toEqual(['Have a look at the curtain, in your room', 'You’ve no TPU left. Pat sells it', 'Printing the knob, ready at 3:30pm'])
+  })
+
   it('mentions Pat’s backpack once there are two parcels and one pair of hands', () => {
     // 1. Set up: two boxes finished, with and without the backpack
     const two = wheelGear({ shelf: [sold('box-1'), sold('box-2')], canCarry: 1 })

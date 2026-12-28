@@ -64,13 +64,19 @@ export const neat: Record<Extract<VillagePerson, 'Morwenna' | 'Stan' | 'Dot'>, r
   Morwenna: [
     'Well, look at that. I’ve hummed at a lot of things. I’ve never hummed at anything as good as that.',
     'I can’t see a thing wrong with it, and I’ve been up and down it twice. I go up and down everything.',
+    'I hummed the whole of the tune at it. I don’t do the last bit for just anybody.',
+    'That’s as straight as a cable. Straighter. Ours goes down a bit in the middle. Hmm hmm hmm.',
   ],
   Stan: [
     'That’s perfect. Even Dot couldn’t worry about that. I’ll go and see if Dot’s worrying about it.',
     'I’ve been all round it, looking for something to be nervous about. For Dot. There isn’t anything.',
+    'I’ve put it down on the table, and it stayed there out of respect. That table never lets anything stay.',
+    'It’s so good that I’ve been worrying what’s wrong with it. That’s me, that is. It isn’t the thing.',
   ],
   Dot: [
     'Oh, that’s beautiful. I shall sleep like a log tonight. So will Stan, which is the main thing.',
     'It’s so neat that I had to go and hold the counter. That was happiness. It wasn’t anything else.',
+    'I turned it over, to see what was wrong with the back. It’s got two fronts.',
+    'There. I’ve breathed out. I hadn’t noticed that I was holding it. Don’t tell Stan.',
   ],
 }

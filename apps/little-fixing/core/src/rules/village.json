@@ -263,7 +263,8 @@
     },
     "carrying": {
       "backpack": 4,
-      "bike": 8
+      "bike": 8,
+      "lensPieces": 2
     },
     "printers": {
       "nextSmallOneDearerBy": 16,

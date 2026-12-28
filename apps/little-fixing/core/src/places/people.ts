@@ -252,7 +252,8 @@ function onStage(village: Village, save: Save, who: Who): Whereabouts[] {
 
 /** They are up there already when the last piece of the lens gear comes, so nobody misses it. */
 function waitsForTheLight(village: Village, save: Save, who: Who): Whereabouts[] {
-  const isLast = save.fitted['lens-gear']?.pieces === find(village, 'lens-gear').pieces! - 1 && save.carrying.some(({ part }) => part === 'lens-gear')
+  const inHand = save.carrying.filter(({ part }) => part === 'lens-gear').length
+  const isLast = inHand > 0 && (save.fitted['lens-gear']?.pieces ?? 0) + inHand === find(village, 'lens-gear').pieces!
   return isLast ? calledTo('lens-room', 'scene-the-light', ['Len', 'Bex'].indexOf(who)) : []
 }
 

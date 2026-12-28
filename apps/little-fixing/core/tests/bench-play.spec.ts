@@ -1,6 +1,8 @@
 import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { find, fit, goesBackwards, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
+import { find, fit, goesBackwards, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, villages, wentWrong } from '../src'
+import { neatly } from '../src/play/bench'
+import { partsOf } from '../src/rules/villages'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** At the works end of the day, with one job in the notebook, measured. */
@@ -178,6 +180,51 @@ describe('fitting it', () => {
     // 3. Check: how many there are to go, and then her, the once
     expect(snapped!.says).toEqual([...told.pieceIn(3), wentWrong['lens-gear']!.snapped])
     expect(held!.says).toEqual(told.pieceIn(3))
+  })
+
+  it('is praised in new words every time by everybody at home', () => {
+    // 1. Set up: everybody who asks for something at home, and everything they ask for, done neatly in the order of the book
+    const jobs = Map.groupBy(village.parts.filter(({ id }) => id !== 'lens-gear' && id !== 'telescope-focus-knob'), ({ who }) => who)
+
+    // 2. Do one thing: hear what they say as each goes in
+    const heard = [...jobs].map(([who, parts]) => parts.map(({ id }, index) => {
+      const after = saveWith({ fitted: Object.fromEntries(parts.slice(0, index + 1).map(part => [part.id, { day: 2, plastic: part.plastic, pieces: 1, isNeat: true as const }])) })
+      return neatly(village, after, id, { part: id, plastic: parts[index]!.plastic, skills: ['fit'], isNeat: true }).find(line => line.who === who)?.words
+    }))
+
+    // 3. Check: every one is something they have not said before
+    for (const said of heard) {
+      expect(said).not.toContain(undefined)
+      expect(new Set(said).size).toBe(said.length)
+    }
+  })
+
+  it('is praised in new words every time down the line, as well', () => {
+    // 1. Set up: each village, and all eleven things in it done neatly, in the order they are asked for
+    const jobs = villages.flatMap(one => [...Map.groupBy(partsOf(one).map(part => find(village, part)), ({ who }) => who).values()])
+
+    // 2. Do one thing: hear what is said as each goes in
+    const heard = jobs.map(parts => parts.map(({ id, who, plastic }, index) => {
+      const after = saveWith({ fitted: Object.fromEntries(parts.slice(0, index + 1).map(part => [part.id, { day: 40, plastic: part.plastic, pieces: 1, isNeat: true as const }])) })
+      return neatly(village, after, id, { part: id, plastic, skills: ['fit'], isNeat: true }).find(line => line.who === who)?.words
+    }))
+
+    // 3. Check: nine people, and none of them ever says the same thing twice
+    expect(heard).toHaveLength(9)
+    expect(heard.filter(said => said.includes(undefined) || new Set(said).size !== said.length)).toEqual([])
+  })
+
+  it('counts what is left of the lens gear only once your backpack is empty', () => {
+    // 1. Set up: two pieces in, and two more in your backpack
+    const piece = { part: 'lens-gear', plastic: 'Nylon' as const, skills: ['way' as const] }
+    const save = job('lens-gear', { canCarry: 4, fitted: { ...fitted('gate-handle'), 'lens-gear': { day: 2, plastic: 'Nylon', pieces: 2 } }, carrying: [piece, piece] })
+
+    // 2. Do one thing: fit both, one after the other
+    const one = press(village, save, thing('lens-gear'), 0)
+    const both = press(village, one.save, thing('lens-gear'), 0)
+
+    // 3. Check: the other one first, and then how many there are to go
+    expect([one.says, both.says]).toEqual([told.pieceInAndOneMore, told.pieceIn(4)])
   })
 
   it('tells you what goes the wrong way when it goes in, and has something else to say when you look at it', () => {

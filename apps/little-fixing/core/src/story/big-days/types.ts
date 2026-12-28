@@ -36,6 +36,8 @@ export interface BigDayWords {
   news: Partial<Record<Who, readonly string[]>>
   /** One box as you wake up, on the day. */
   morning: string
+  /** That morning, when it is a day late because of the light. */
+  morningAfterTheLight?: string
   /** What A does to the thing that starts it: "Level the table". */
   starts: string
   /** The line at the bottom while it is on. */

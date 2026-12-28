@@ -72,8 +72,8 @@ export interface Rules {
   asking: { fewestMornings: number, mostMornings: number }
   /** A print in the wrong plastic gives way after this many days: anywhere from the one to the other. */
   plastic: { printsInASpool: number, printsForABigPart: number, wrongOneCracksFrom: number, wrongOneCracksBy: number }
-  /** How many things you can carry, once you have one. */
-  carrying: Partial<Record<GearId, number>>
+  /** How many things you can carry with each of these, and how many pieces of the lens gear go in a bag at once. */
+  carrying: Partial<Record<GearId, number>> & { lensPieces: number }
   /** Each small printer is this much dearer than the last. `travellingTakes` is 150 for half as long again. */
   printers: {
     nextSmallOneDearerBy: number

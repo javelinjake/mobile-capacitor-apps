@@ -1,7 +1,7 @@
 import type { RoomId } from '../places/types'
 import type { Month } from './calendar'
 import type { Save, Who } from './types'
-import { bigDayOn } from './big-days'
+import { bigDayIn } from './big-days'
 import { isMonday, monthOf } from './calendar'
 import { createDice } from './dice'
 import { isAfterTheLight } from './other-light'
@@ -58,7 +58,7 @@ type HasThem = Pick<Save, 'small' | 'day'>
 
 /** Whether a day has one at all, as far as anybody can tell. */
 export function isSmallThingDay(save: Pick<Save, 'day' | 'fitted' | 'seen'>, day: number): boolean {
-  return isAfterTheLight(save) && months.includes(monthOf(day)) && bigDayOn(day) === null
+  return isAfterTheLight(save) && months.includes(monthOf(day)) && bigDayIn(save, day) === null
 }
 
 /** Anything that has frozen up has to be something you mended. */

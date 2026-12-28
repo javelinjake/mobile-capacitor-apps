@@ -11,7 +11,7 @@ import { PATS_VAN } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
-import { everywhere, fitted, saveWith } from './save-with'
+import { everywhere, fitted, questsOver, saveWith } from './save-with'
 
 const allParts = village.parts.map(({ id }) => id)
 const everyScene = scenes.map(({ id }) => id)
@@ -157,6 +157,26 @@ describe('the line at the bottom, when you are finding your own way', () => {
     expect(words).toBe('Printing the knob, ready at 10:40am')
   })
 
+  it('ends with what is broken at home and what you are out of, once you have moved in and if there is room', () => {
+    // 1. Set up: a job for Len and nobody after a word, with the curtain down at home and no ASA left. In June, then with people after a word as well, then on the last day of May, then with some ASA, with no job, and at night
+    const { 'kettle-lid-knob': knob, ...mended } = fitted('gate-handle', 'vent-clips', 'kettle-lid-knob')
+    const june = outOfTheGate({ day: 9, asked: ['radio-knob'], fitted: { ...mended, 'kettle-lid-knob': knob! }, lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 9])), seen: [...everyScene, PATS_VAN, 'heard-curtain-rail-end'], spools: { PLA: 3, PETG: 3, TPU: 3, ASA: 0, Nylon: 0 }, quests: questsOver })
+    const saves = [june, { ...june, quests: {} }, { ...june, day: 7 }, { ...june, spools: { ...june.spools, ASA: 1 } }, { ...june, asked: [] }, { ...june, minute: 20 * 60 + 30 }]
+
+    // 2. Do one thing: read it each time
+    const words = saves.map(save => way(save).words)
+
+    // 3. Check: after the job, never in May, only what is so, nothing about plastic with nothing to print, and only bed at night
+    expect(words).toEqual([
+      '1 thing to mend, 1 broken at home, no ASA left',
+      '1 thing to mend, 2 people after a word, 1 broken at home',
+      '1 thing to mend',
+      '1 thing to mend, 1 broken at home',
+      expect.not.stringContaining('ASA'),
+      '1 thing to mend, or there’s bed',
+    ])
+  })
+
   it('still tells you the news that nobody else would', () => {
     // 1. Set up: the note under the works door, Bex gone on up to the lens, and the light about to come on
     // It is October before there is any word from Ida.
@@ -201,5 +221,22 @@ describe('a big day, for somebody finding their own way', () => {
     // 3. Check: that it is on, with no footprints, and then how much there is to do again
     expect(during).toEqual({ words: toTheBigDay(village, save)!.words, to: null })
     expect(after!.words).toMatch(/^1 thing to mend/)
+  })
+})
+
+describe('your stall, for somebody finding their own way', () => {
+  it('is on the line while it is open with something to put on it, by day and at bedtime, and not a minute more', () => {
+    // 1. Set up: a Saturday with a job in the notebook and two dragon eggs in the box, in the morning, the evening and at bedtime, and then with the box empty, an hour down the line, with the stall packed up, and on a Wednesday, when it is at Much Rattling
+    const morning = lateOn(['radio-knob'], [], { day: 27, minute: 9 * 60, asked: ['radio-knob'], stock: { 'dragon-eggs': 2 } })
+    const evening = { ...morning, minute: 18 * 60 }
+    const late = { ...morning, minute: 21 * 60 }
+
+    // 2. Do one thing: read each
+    const words = [way(morning), way(evening), way(late), way({ ...evening, stock: {} }), way(evening, { here: 'much-rattling' }), way({ ...evening, lastStall: 27 }), way({ ...morning, day: 31, minute: 13 * 60 })].map(({ words }) => words)
+
+    // 3. Check: only the evening and bedtime have it, and bed is still last
+    expect(words.map(line => line.includes('your stall’s open'))).toEqual([false, true, true, false, false, false, false])
+    expect(words[1]).toMatch(/^1 thing to mend, .*your stall’s open$/)
+    expect(words[2]).toBe('1 thing to mend, your stall’s open, or there’s bed')
   })
 })

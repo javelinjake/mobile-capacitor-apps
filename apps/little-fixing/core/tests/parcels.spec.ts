@@ -46,16 +46,16 @@ describe('pat’s counter', () => {
     expect(says).toEqual([['That’s £7, paid.'], ['That’s £7, paid.']])
   })
 
-  it.each([['one parcel', withOne], ['several', withTwo]])('never hears the same from Pat two days running: %s', (_, parcels) => {
+  it.each([['one parcel', withOne, 11], ['several', withTwo, 8]] as const)('never hears the same from Pat within a week: %s', (_, parcels, ways) => {
     // 1. Set up: a fortnight of mornings
     const mornings = Array.from({ length: 14 }, (_, index) => saveWith({ ...parcels, day: index + 1 }))
 
     // 2. Do one thing: go to Pat first thing on each
     const heard = mornings.map(save => press(village, save, counter, 0, [pat]).says[0]!.words)
 
-    // 3. Check: five things to say, and no two next to each other alike
-    expect(new Set(heard).size).toBe(5)
-    expect(heard.filter((words, index) => words === heard[index + 1])).toEqual([])
+    // 3. Check: everything Pat has to say, and never the same twice in seven days
+    expect(new Set(heard).size).toBe(ways)
+    expect(heard.filter((words, index) => heard.slice(index + 1, index + 7).includes(words))).toEqual([])
   })
 
   it('has the spare spool left out for you when Pat is up at the greenhouse', () => {

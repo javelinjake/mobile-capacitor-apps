@@ -1,7 +1,7 @@
 import type { DayName } from './calendar'
 import type { StallDay } from './haggling'
 import type { Answer, Save, Village, VillageId } from './types'
-import { bigDayOn } from './big-days'
+import { bigDayIn } from './big-days'
 import { dayName, isSaturday } from './calendar'
 import { copyKey } from './finishes'
 import { tellsAFriend, toPutOut, whatWent } from './haggling'
@@ -29,9 +29,9 @@ export interface Pitch {
 }
 
 /** Nobody can be at the Lantern Walk and at the stall. On a Saturday with a big day in the evening, the stall is out early. */
-export function isStallEarly(day: number): boolean {
-  const big = bigDayOn(day)
-  return isSaturday(day) && big !== null && big.opens < STALL_CLOSES && big.closes > STALL_OPENS
+export function isStallEarly(save: Pick<Save, 'day' | 'seen'>): boolean {
+  const big = bigDayIn(save, save.day)
+  return isSaturday(save.day) && big !== null && big.opens < STALL_CLOSES && big.closes > STALL_OPENS
 }
 
 /** Not down the line: on the pier, or on Pat’s step. */
@@ -40,7 +40,7 @@ export const isAtHome = ({ area }: Pick<Pitch, 'area'>): boolean => area === 'pi
 export function pitchToday(save: Save): Pitch | null {
   const isOnTheStep = hasStepStall(save) && save.day >= rules.stall.step.fromDay
   if ((hasPierStall(save) || isOnTheStep) && isSaturday(save.day))
-    return { area: isOnTheStep ? 'street' : 'pier', ...(isStallEarly(save.day) ? rules.stall.early : { opens: STALL_OPENS, closes: STALL_CLOSES }) }
+    return { area: isOnTheStep ? 'street' : 'pier', ...(isStallEarly(save) ? rules.stall.early : { opens: STALL_OPENS, closes: STALL_CLOSES }) }
   return stallsDownTheLine(save).find(({ day }) => day === dayName(save.day)) ?? null
 }
 

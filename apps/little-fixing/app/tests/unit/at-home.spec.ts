@@ -2,7 +2,7 @@ import type { RewardId, RoomId, Save } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
 import { find, houseParts, PARTY, PARTY_ASKED, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
-import { takingsLines, worthKnowing } from '@/features/board/bedtime-words'
+import { printingWords, takingsLines, worthKnowing } from '@/features/board/bedtime-words'
 import { rowsUp } from '@/features/board/peg-rows'
 import { pegStory, pegTitle } from '@/features/board/peg-words'
 import { dayWords, picturesOn } from '@/features/notebook/day-words'
@@ -236,6 +236,23 @@ describe('what somebody does for you every week', () => {
 
     // 3. Check: how many, where from and how much
     expect(lines).toEqual([{ words: '3 sold in Pat’s window', money: '+£14', isOut: false }])
+  })
+})
+
+describe('the end of the day', () => {
+  it('has two pieces of the lens as two pieces, and says so kindly when nothing went off the stall', () => {
+    // 1. Set up: a piece on each of two printers, on its own and with a gate handle on a third, and an evening when nobody bought anything
+    const piece = { part: 'lens-gear', plastic: 'Nylon' as const, left: 60, takes: 60 }
+    const two = saveWith({ day: 48, minute: 21 * 60, printers: [1, 2].map(id => ({ id: `printer-${id}`, kind: 'large' as const, job: piece })) })
+    const three = { ...two, printers: [...two.printers, { id: 'printer-3', kind: 'small' as const, job: { part: 'gate-handle', plastic: 'PETG' as const, left: 60, takes: 60, for: 'stall' } }] }
+
+    // 2. Do one thing: read what will be ready, and the money
+    const words = [two, three].map(printingWords)
+    const lines = takingsLines({ today: [{ what: 'stall', count: 0, money: 0 }] })
+
+    // 3. Check: “the next piece” is never said twice, and nobody is thanked for nothing
+    expect(words).toEqual(['The next two pieces will be ready when you wake.', 'The next two pieces and 1 other will be ready when you wake.'])
+    expect(lines).toEqual([{ words: 'Nothing sold on the stall', money: 'never mind', isOut: false }])
   })
 })
 

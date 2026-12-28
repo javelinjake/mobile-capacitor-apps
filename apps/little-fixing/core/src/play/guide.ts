@@ -16,7 +16,7 @@ import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
 import { onTheStep } from '../rules/deliveries'
 import { packsItself } from '../rules/helpers'
-import { waitingAtHome } from '../rules/house'
+import { isUnpacked, waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
 import { FOR_THE_SKERRY, isWaitingForTheBoat } from '../rules/other-light'
@@ -44,7 +44,7 @@ import { boxesCanWait, boxesToPrint, couldStartPlateWith, plateWith } from './pl
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { isOnlyKerbDay, sleepsInUntil } from './sleeping-in'
 import { smallThingAhead } from './small-things'
-import { counterOf, isPatIn, nextPlace, snag } from './snags'
+import { counterOf, isPatIn, nextPlace, snag, toTheCounter } from './snags'
 import { isAnythingWaiting, isInReach, needsYou } from './talk'
 import { toTheStall } from './to-the-stall'
 
@@ -246,6 +246,12 @@ function askingHere(village: Village, save: Save, here: RoomId | null): Next | n
   return somebody ? { words: `${somebody.who} is after a word`, to: { who: somebody.who } } : null
 }
 
+/** Something in your own house that you have heard go, and not looked at yet. */
+function lookAtHome(village: Village, save: Save): Next | null {
+  const id = waitingAtHome(village, save)
+  return id ? { words: `Have a look at ${partWords[id]!.thing}, ${partWords[id]!.where}`, to: { room: ROOM_OF[id]!, thing: thingOf(id, save) } } : null
+}
+
 /** Nothing that anybody is waiting for can be done this minute, so whatever can: a snag to see to, what sells, or bed. */
 function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boolean, here: RoomId | null): Next {
   const snags = stuck.find(({ to }) => to)
@@ -279,6 +285,10 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const stall = toTheStall(village, save, here)
   if (stall?.to && isOnThisSide(village, save, here, stall.to))
     return stall
+  // While you wait, once you have finished moving in: what has broken in your own house, and what you are out of. Nobody asked.
+  const forYourself = isLate || !isUnpacked(save) || isDownTheLine(here) ? null : lookAtHome(village, save) ?? toTheCounter(village, save)
+  if (forYourself)
+    return forYourself
   // A print on its way is worth waiting up for until ten. One that takes longer has you nodding off on the lighthouse stairs.
   const [printing] = save.asked.filter(id => jobState(save, id) === 'printing')
   if (printing && !(isLate && readyAt(save, printing) >= QUIET_FROM))
@@ -298,9 +308,9 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   if (teller)
     return { words: `${teller} is after a word`, to: { who: teller } }
   // You heard it go, and nobody is going to ask. It is something to do, on a day when there is nothing else.
-  const atHome = waitingAtHome(village, save)
+  const atHome = lookAtHome(village, save)
   if (atHome)
-    return { words: `Have a look at ${partWords[atHome]!.thing}, ${partWords[atHome]!.where}`, to: { room: ROOM_OF[atHome]!, thing: thingOf(atHome, save) } }
+    return atHome
   // It is on later today. Any stall left by now is an hour down the line, and it comes round again a good deal sooner.
   const bigDayToCome = bigDayLater(save)
   if (bigDayToCome)
@@ -311,7 +321,7 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   if (isPartyTonight(save) && !save.seen.includes(PARTY))
     return { words: `Everybody’s coming round at ${clockWords(PARTY_OPENS)}`, to: null }
   // An empty day at home. Down the line there is something to do, and it is a day out, with money in it.
-  const out = dayOut(village, save)
+  const out = dayOut(village, save, here)
   if (out)
     return out
   const inBits = toTakeApart(save)
