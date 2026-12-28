@@ -47,6 +47,10 @@
     stroke: #2a1f3d;
     stroke-width: 3;
   }
+  /* Room for all five things there are to say, so that what you are about to press never moves. */
+  .lf-evening-said {
+    min-height: 5lh;
+  }
   .lf-evening-six {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));

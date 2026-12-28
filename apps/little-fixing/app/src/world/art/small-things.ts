@@ -49,6 +49,25 @@ export function paintTub(tub: Tub) {
   })
 }
 
+/** Mags’s boat, upside down on two bits of wood, half painted, with the tin beside it. 46 by 24. */
+export function paintBoat() {
+  return picture(46, 24, (brush) => {
+    shade(brush, 1, 20, 44, 4)
+    for (const x of [5, 25])
+      outlined(brush, '#A2683A', x, 17, 4, 6)
+    for (let row = 0; row < 14; row++) {
+      const lean = row < 9 ? Math.floor((8 - row) * 0.8) : 0
+      box(brush, PLUM, lean, 4 + row, 34 - lean * 2, 1)
+      if (row > 0 && row < 13)
+        box(brush, row < 5 ? '#6FA9C9' : row === 5 ? CREAM : row > 10 ? '#A2683A' : '#C98622', lean + 1, 4 + row, 32 - lean * 2, 1)
+    }
+    outlined(brush, '#A2683A', 12, 2, 10, 3)
+    outlined(brush, '#D8D4DE', 35, 12, 10, 10)
+    box(brush, '#6FA9C9', 36, 13, 8, 2)
+    box(brush, '#6FA9C9', 38, 15, 2, 3)
+  })
+}
+
 /** Icicles, hanging off whatever it is. 14 by 9. */
 export function paintIce() {
   return picture(14, 9, (brush) => {

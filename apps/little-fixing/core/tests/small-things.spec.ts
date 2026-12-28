@@ -211,6 +211,17 @@ describe('one line', () => {
     expect(patches.every(({ patch, cells }) => patch.way.length === cells)).toBe(true)
   })
 
+  it('is never only a corridor', () => {
+    // 1. Set up: the eight patches, on a hundred days
+    const patches = all('line').flatMap(({ id, size, cells }) => Array.from({ length: 100 }, (_, day) => oneLine.makePatch(createDice({ seed: 11, day }, id), size, cells)))
+
+    // 2. Do one thing: count the squares in each with more than one way out besides the way in
+    const choices = patches.map(({ way }) => way.filter(square => way.filter(other => oneLine.areSideBySide(square, other)).length > 2).length)
+
+    // 3. Check: there is something to work out every time
+    expect(Math.min(...choices)).toBeGreaterThanOrEqual(6)
+  })
+
   it('never jumps or goes over itself, and goes back when you press where you have been', () => {
     // 1. Set up: a two by two patch, with one square drawn
     const [one, two, three, four] = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] as const

@@ -64,7 +64,7 @@ export function EveningPanel({ shown: { save }, page, style, play }: PageProps<'
         ? (
             <>
               <div role="status" className="lf-evening-said text-lg">
-                <p className="text-xl">{said}</p>
+                <p>{said}</p>
                 {round.clues.slice(0, heard).map(clue => <p key={clue}>{clueWords[clue](thinkingOf.FACTS[clue](village, round.answer))}</p>)}
               </div>
               <ul className="lf-evening-six" aria-label={eveningWords.question}>

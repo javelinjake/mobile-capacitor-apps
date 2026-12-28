@@ -30,12 +30,15 @@ function wander(dice: Rng, size: number, cells: number): Square[] {
   return way
 }
 
-/** A patch with this many squares in it, or as near as it came. */
+/** How many places there are to go wrong: squares that touch, and are not one after the other. */
+const turnings = (way: readonly Square[]) => way.flatMap((one, index) => way.slice(index + 2).filter(other => areSideBySide(one, other))).length
+
+/** A patch with this many squares in it, or as near as it came, and out of all the tries the one with the most ways to go. A plain corridor is nothing to work out. */
 export function makePatch(dice: Rng, size: number, cells: number): Patch {
   let best: Square[] = []
-  for (let go = 0; go < TRIES && best.length < cells; go++) {
+  for (let go = 0; go < TRIES; go++) {
     const way = wander(dice, size, cells)
-    if (way.length > best.length)
+    if (way.length > best.length || (way.length === best.length && turnings(way) > turnings(best)))
       best = way
   }
   return { size, way: best }
