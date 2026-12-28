@@ -20,6 +20,7 @@ import { yetToGreet } from './party'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
 import { ranOutOf } from './snags'
 import { callsForYou, isInReach, wantsYou } from './talk'
+import { toTheStall } from './to-the-stall'
 
 /** The line at the bottom for somebody finding their own way: how much there is to do, and never which of it to do first. */
 
@@ -43,8 +44,19 @@ function counted(village: Village, save: Save, here: RoomId | null): string {
   const quests = underWay(village, save).length
   // Bed is only ever offered: nobody has to go.
   const bed = isLate && jobs + quests > 0 ? ['or there’s bed'] : []
-  const counts = [...some(jobs, 'thing to mend', 'things to mend'), ...jobs + quests > 0 && printed > 0 ? [`${printed} printed`] : [], ...some(quests, 'side quest', 'side quests'), ...some(people, 'person after a word', 'people after a word'), ...bed]
-  return counts.length === 0 || isLate ? counts.join(', ') : forYourself(village, save, here).reduce((line, more) => `${line}, ${more}`.length <= TWO_LINES ? `${line}, ${more}` : line, counts.join(', '))
+  const counts = [...some(jobs, 'thing to mend', 'things to mend'), ...jobs + quests > 0 && printed > 0 ? [`${printed} printed`] : [], ...some(quests, 'side quest', 'side quests'), ...some(people, 'person after a word', 'people after a word')]
+  // With nothing at all to count, whatever is next says it better.
+  if (counts.length === 0)
+    return ''
+  const yours = [...stallOpen(village, save, here), ...isLate ? [] : forYourself(village, save, here)]
+  const withBed = (line: string[]) => [...line, ...bed].join(', ')
+  return withBed(yours.reduce((line, more) => withBed([...line, more]).length <= TWO_LINES ? [...line, more] : line, counts))
+}
+
+/** Your own table, in the few hours that it is out for: everything else there is to count will still be here afterwards. */
+function stallOpen(village: Village, save: Save, here: RoomId | null): string[] {
+  const stall = toTheStall(village, save, here)
+  return stall?.to && isOnThisSide(village, save, here, stall.to) ? ['your stall’s open'] : []
 }
 
 /**

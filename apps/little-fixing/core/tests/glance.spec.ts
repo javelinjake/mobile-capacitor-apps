@@ -223,3 +223,20 @@ describe('a big day, for somebody finding their own way', () => {
     expect(after!.words).toMatch(/^1 thing to mend/)
   })
 })
+
+describe('your stall, for somebody finding their own way', () => {
+  it('is on the line while it is open with something to put on it, by day and at bedtime, and not a minute more', () => {
+    // 1. Set up: a Saturday with a job in the notebook and two dragon eggs in the box, in the morning, the evening and at bedtime, and then with the box empty, an hour down the line, and with the stall packed up
+    const morning = lateOn(['radio-knob'], [], { day: 27, minute: 9 * 60, asked: ['radio-knob'], stock: { 'dragon-eggs': 2 } })
+    const evening = { ...morning, minute: 18 * 60 }
+    const late = { ...morning, minute: 21 * 60 }
+
+    // 2. Do one thing: read each
+    const words = [way(morning), way(evening), way(late), way({ ...evening, stock: {} }), way(evening, { here: 'much-rattling' }), way({ ...evening, lastStall: 27 })].map(({ words }) => words)
+
+    // 3. Check: only the evening and bedtime have it, and bed is still last
+    expect(words.map(line => line.includes('your stall’s open'))).toEqual([false, true, true, false, false, false])
+    expect(words[1]).toMatch(/^1 thing to mend, .*your stall’s open$/)
+    expect(words[2]).toBe('1 thing to mend, your stall’s open, or there’s bed')
+  })
+})
