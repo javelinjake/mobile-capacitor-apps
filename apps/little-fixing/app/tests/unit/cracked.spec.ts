@@ -49,7 +49,7 @@ afterEach(() => void vi.restoreAllMocks())
 
 describe('a part in the wrong plastic', () => {
   it('looks broken again once it has cracked, wherever there is a job to do on it', () => {
-    // 1. Set up: all sixty of them, all nineteen the side quests make and everything down the line, and every room where you can go up to one
+    // 1. Set up: all sixty of them, all twenty the side quests make and everything down the line, and every room where you can go up to one
     const jobs = everyPlace.flatMap(([room]) => rooms[room].things.flatMap(({ use }) => use.kind === 'part' && use.part !== FOR_THE_SKERRY ? [{ room, part: use.part }] : []))
     const seen = (room: RoomId, part: string, save: Save) => JSON.stringify(pictures.filter(picture => picture.room === room && picture.part === part).map(({ name }) => watch(room, name, save)))
 

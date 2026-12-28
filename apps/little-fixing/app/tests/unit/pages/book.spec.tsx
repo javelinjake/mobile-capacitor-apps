@@ -51,7 +51,7 @@ describe('the book', () => {
     expect(screen.getByText(`${bookRows.length - known.length} more lines are blank. They fill in when their time comes.`)).toBeDefined()
   })
 
-  it('has all thirteen, and what still changes, when there is nothing left', () => {
+  it('has all fifteen, and what still changes, when there is nothing left', () => {
     // 1. Set up: the morning after all of it, with some puzzles done as well
     const save = { ...played('all-of-it'), daily: { count: 41, done: [] } }
 

@@ -3,7 +3,7 @@
 Status: building
 Size: large
 Priority: 7
-Summary: Eight more jobs for your own house, 19 side quests with choices you can see, a notice board, a present for everybody, and a reward for finishing each set.
+Summary: Eight more jobs for your own house, 20 side quests with choices you can see, a notice board, a present for everybody, and a reward for finishing each set.
 
 From the owner, 25 December 2026: "there could be side quests and rewards for completing all the 3D printing things you need in your house", and "because you fixed all those aspects" for the same in each place.
 
@@ -45,7 +45,7 @@ How they work:
 
 ## Side quests
 
-19 of them, one or two things to do each, mostly with two good answers. **The village shows which you chose for ever, and nobody ever says the other would have been better.** The first two are in May, which is free. None is needed for the story, and one that follows from the story waits for it: the postcards for meeting Ida, the last ticket for the light. You can say "Not now" and they ask again another day. "From" is the first day it can come up.
+20 of them, one or two things to do each, mostly with two good answers. **The village shows which you chose for ever, and nobody ever says the other would have been better.** The first two are in May, which is free. None is needed for the story, and one that follows from the story waits for it: the postcards for meeting Ida, the last ticket for the light. You can say "Not now" and they ask again another day. "From" is the first day it can come up.
 
 | Side quest | Who | From | What goes on | You make | The choice |
 | --- | --- | --- | --- | --- | --- |
@@ -65,6 +65,7 @@ How they work:
 | Twenty two years of postcards | Ida | 52 | One a week to Bex, never sent, in a drawer | A rack. PLA. Filling the plate | In order for Bex to read, or all over the wall |
 | The icy steps | Noor | 59 | The harbour steps are lethal and there is a form about it | Grips. TPU. Filling the plate | Waves, or fish |
 | The sledge | Marta | 57 | One runner gone, and it has just snowed | A runner. Nylon. Which way up: pull length, props width | Fast, or one that steers |
+| The biscuit trolley | Sunita | 66, and only in February | Round biscuits, and a jam jar for a cutter | A biscuit cutter. PETG | The biscuits are the café cat, or the tram |
 | Five minutes | Tomasz | 71 | A new strap for the watch he never looks at | A buckle. Nylon. The fit: turns | Set it right, or five minutes fast |
 | The guest book | Ines | 65 | Her visitor's book has come apart | Rings. PETG. The fit: turns | Her page says VISITOR, or it does not |
 | The last ticket | Len | 78 | A punch for one last ticket | A punch. Nylon. First layer | The hole is a tram, or a lighthouse |
@@ -92,6 +93,7 @@ Each pays for the work, and gives one thing as well. The two together climb from
 | The sledge | 57 | £26 | A spool of TPU |
 | The icy steps | 59 | £28 | A design: the paper clip the size of a shoe |
 | The guest book | 65 | £30 | A finish: Silk |
+| The biscuit trolley | 66 | £30 | A spool of PETG |
 | Five minutes | 71 | £34 | 5 stamps |
 | The last ticket | 78 | £30 | A finish: Wood |
 
@@ -125,7 +127,7 @@ interface Quest {
 
 - What it makes is an ordinary part in `core/src/rules/parts/quests.json`, with `set: 'quests'` and `comesFrom: 'quest'`. Asking, measuring, printing, carrying, fitting and cracking all work as they do for a repair. None of the 19 needs the large printer: the sledge runner is two halves.
 - What it makes asks the same of you at the bench as a repair does, and can come out wrong in the same ways: too tight, too loose, across the layers, a bit sticking out, or drooping in the wrong plastic. It goes in, it counts, and the quest carries on and pays the same whatever happened. You see it on the thing, and are told once, after what you chose. That needs a `fitClue` in `quests.json` for anything with a fit, and two lines for each mistake it can have in `core/src/story/mistakes/quests.ts`. `check` lists any that are missing, for this set and for any other.
-- A neat one is praised, with sparks, and gets a brass hook. Side quests have a row of 19 hooks of their own on the pegboard, under the sixty, from the first one that asks you to make something. An empty hook never says whose it is. One that was not neat can be done again from there, like any other job, unless somebody has gone off with it.
+- A neat one is praised, with sparks, and gets a brass hook. Side quests have a row of 20 hooks of their own on the pegboard, under the sixty, from the first one that asks you to make something. An empty hook never says whose it is. One that was not neat can be done again from there, like any other job, unless somebody has gone off with it.
 - What it looks like is one line in `app/src/world/places/quests.ts` and a drawing in `app/src/world/art/quests/`: broken, and one look for each answer. An icon goes in `art/icons/quests.ts`. Out of doors it is painted in the month's colours and gets snow on it. Anything only painted green goes in `KEPT` in `app/src/world/dress.ts`, and anything snow would not lie on goes in `SHELTERED`.
 - Saying yes, and choosing, is one small page (`QuestPanel`). A never chooses for you, and "Let me think" is always there.
 
@@ -240,7 +242,7 @@ With the drawings, the presents, the notice board and the new stall in as well, 
 - `core/src/story/parts/house.ts`, `core/src/story/scenes/rewards.ts` (the ten scenes), `core/src/story/party.ts` (everybody's line), `core/src/story/rewards.ts` (the hint and the thank you on each page).
 - `app/src/pages/SetPanel.tsx` (a place's page: `PlacePanel` is for buying a bigger workshop), `HomeShelfPanel.tsx`, `PatsWindowPanel.tsx`, `BoardPanel.tsx`. The side quests share one page, `QuestPanel.tsx`.
 - `app/src/world/places/house.ts` (what the house looks like), `app/src/game/house-noises.ts` and `app/src/lib/sound/small-house.ts` (what it sounds like).
-- Art: 8 things in the house, two looks for each of 19 quests, 20 small designs, the shelf.
+- Art: 8 things in the house, two looks for each of 20 quests, 20 small designs, the shelf.
 
 About 600 lines of writing, in the same voice and 110 characters at most. `check` reads them all.
 
