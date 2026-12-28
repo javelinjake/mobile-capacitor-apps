@@ -206,6 +206,7 @@ export const chandlery: Room = {
     { id: 'cat', at: tiles(3, 6), use: cat.cat! },
     { id: 'sorting-tubs', at: tiles(0, 5, 3), use: { kind: 'sorting' } },
   ],
+  counters: tiles(7, 2, 5, 2),
   doors: [{ at: tiles(5, 9), name: 'The harbour', to: { room: 'harbour', entrance: 'from-chandlery' } }],
   entrances: { 'from-harbour': { at: { x: 5, y: 8 }, facing: 'up' } },
   spots: {

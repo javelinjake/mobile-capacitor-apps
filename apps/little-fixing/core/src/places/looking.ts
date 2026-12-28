@@ -7,6 +7,8 @@ import { printerAt } from './stands'
 
 /** What is on a tile, and where a tap takes you. */
 
+const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' } as const
+
 export const same = (a: Tile, b: Tile) => a.x === b.x && a.y === b.y
 const has = (tiles: readonly Tile[] | undefined, tile: Tile) => tiles?.some(at => same(at, tile)) ?? false
 
@@ -63,6 +65,43 @@ export function targetOn(room: Room, save: Save, tile: Tile, people: readonly Ne
   return door?.shut?.(save) ? { door } : null
 }
 
+/** A counter is two tiles deep at the most. Along one is not over it. */
+const DEEP = 2
+
+/** The tile on the other side of a counter that is right in front of this one, if there is one that way. */
+function over(room: Room, at: Tile, direction: Direction): Tile | null {
+  let tile = ahead(at, direction)
+  let deep = 0
+  while (deep <= DEEP && has(room.counters, tile)) {
+    tile = ahead(tile, direction)
+    deep++
+  }
+  return deep > 0 && deep <= DEEP ? tile : null
+}
+
+/** Whoever is straight across the counter from you. */
+export function acrossFrom(room: Room, at: Tile, direction: Direction, people: readonly Neighbour[]): Who | null {
+  const there = over(room, at, direction)
+  return there && (people.find(person => same(person.at, there))?.who ?? null)
+}
+
+/** Only there to be looked at, so it gives way to somebody standing behind it. What you came to mend does not, nor does a shop. */
+function isOnlyToLookAt(save: Save, { use }: Thing): boolean {
+  return use.kind === 'look' || (use.kind === 'part' && save.fitted[use.part] !== undefined && !save.carrying.some(isForJob(use.part)))
+}
+
+/**
+ * What A is for, standing here and facing this way. It is whatever is on the next tile, or somebody straight across the
+ * counter from you. `meant` is whoever you tapped, and then it is them, whatever is on the counter between you.
+ */
+export function targetFrom(room: Room, save: Save, at: Tile, direction: Direction, people: readonly Neighbour[], meant: Who | null = null): Target | null {
+  const next = targetOn(room, save, ahead(at, direction), people)
+  const who = acrossFrom(room, at, direction, people)
+  if (!who || (next && 'who' in next))
+    return next
+  return who === meant || !next || ('thing' in next && isOnlyToLookAt(save, next.thing)) ? { who } : next
+}
+
 const WALL = '#'
 const UNDERFOOT = { ',': 'grass', '=': 'planks', ':': 'path', ';': 'indoors', '~': 'sand' } as const
 export type Underfoot = typeof UNDERFOOT[keyof typeof UNDERFOOT]
@@ -111,7 +150,8 @@ export function walkTo(room: Room, save: Save, from: Tile, tapped: Tile, people:
   const ways = waysFrom(room, tile => isFree(room, save, tile, people), from)
   const target = tappedTarget(room, save, tapped, people)
   if (target) {
-    const walk = beside(ways, tilesOf(room, save, target, people))
+    const at = tilesOf(room, save, target, people)
+    const walk = 'who' in target ? toTalkTo(room, ways, at) : beside(ways, at)
     return walk ? { ...walk, then: 'press' } : nearestTo(ways, tapped)
   }
   const door = tappedDoor(room, save, tapped)
@@ -162,6 +202,20 @@ export function beside(ways: Ways, at: readonly Tile[]): Omit<Walk, 'then'> | nu
       const path = ways.to(stand)
       if (path && (!best || path.length < best.path.length))
         best = { path, turn: facing(stand, tile) }
+    }
+  }
+  return best
+}
+
+/** The shortest walk to somebody: right beside them, or to the front of the counter they are behind. */
+export function toTalkTo(room: Room, ways: Ways, at: readonly Tile[]): Omit<Walk, 'then'> | null {
+  let best = beside(ways, at)
+  for (const tile of at) {
+    for (const direction of ['up', 'down', 'left', 'right'] as const) {
+      const front = over(room, tile, direction)
+      const path = front && ways.to(front)
+      if (path && (!best || path.length < best.path.length))
+        best = { path, turn: OPPOSITE[direction] }
     }
   }
   return best

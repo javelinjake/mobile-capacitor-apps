@@ -123,6 +123,7 @@ export const pier: Room = {
     ...Array.from({ length: 5 }, () => wall),
   ],
   things: [...rides, ...yours, ...theShore, ...underTheWheel, ...alongTheMiddle, ...towardsTheSea],
+  counters: tiles(33, 11, 3, 2),
   doors,
   entrances: {
     'from-harbour': { at: { x: 2, y: 9 }, facing: 'right' },

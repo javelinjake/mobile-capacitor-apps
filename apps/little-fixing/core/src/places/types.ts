@@ -142,6 +142,8 @@ export interface Room {
    */
   map: string[]
   things: Thing[]
+  /** The tiles of a counter, that whoever is behind it can be talked to over. */
+  counters?: Tile[]
   doors: Door[]
   /** Where you come in, by where you came from. */
   entrances: Record<string, Standing>
@@ -155,6 +157,8 @@ export interface Stay {
   from: number
   room: RoomId
   spot: string
+  /** Somebody who does not stand still all day: the spots they go round, ten village minutes at each. */
+  paces?: readonly string[]
   when?: (save: Save, village: Village) => boolean
 }
 

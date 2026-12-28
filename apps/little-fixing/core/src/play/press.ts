@@ -75,7 +75,11 @@ function shelfLabel(village: Village, save: Save): string {
   return packsItself(village, save) ? 'Pick up the parcels' : 'Tape up the boxes'
 }
 
-export function labelFor(village: Village, save: Save, target: Target): string {
+/** Whoever keeps a counter is in, so there is somebody to talk to at it. */
+const isServing = (seller: Seller, people: readonly Neighbour[]) => people.some(({ who }) => who === seller)
+
+/** The words for what A will do. `people` are whoever is in the room. */
+export function labelFor(village: Village, save: Save, target: Target, people: readonly Neighbour[] = []): string {
   if ('who' in target)
     return talkLabel(village, save, target.who)
   if ('door' in target)
@@ -93,7 +97,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'printer': return printerLabel(save, printerAt(save, use.slot)!)
     case 'shelf': return shelfLabel(village, save)
     case 'bench': return benchLabel(save, use.bench)
-    case 'counter': return use.seller === 'Pat' ? patsLabel(save) : 'See what’s for sale'
+    case 'counter': return counterLabel(save, use.seller, isServing(use.seller, people))
     case 'for-sale': return `Look at ${village.places.find(({ id }) => id === use.place)!.name.toLowerCase()}`
     case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
@@ -122,11 +126,13 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   }
 }
 
-function patsLabel(save: Save): string {
-  if (save.carrying.some(print => print.for))
+function counterLabel(save: Save, seller: Seller, isIn: boolean): string {
+  if (seller === 'Pat' && save.carrying.some(print => print.for))
     return 'Post the parcels'
-  const [away] = toPostAway(save)
-  return away ? `Post ${partWords[away.part]!.carry}` : 'See what’s for sale'
+  const [away] = seller === 'Pat' ? toPostAway(save) : []
+  if (away)
+    return `Post ${partWords[away.part]!.carry}`
+  return isIn ? `Talk to ${seller}, or buy` : 'See what’s for sale'
 }
 
 function bedLabel(village: Village, save: Save): string {
@@ -396,11 +402,11 @@ function atTheBench(save: Save, bench: BenchId): Outcome {
 function atTheCounter(village: Village, save: Save, seller: Seller, people: readonly Neighbour[]): Outcome {
   const away = seller === 'Pat' ? toPostAway(save) : []
   if (seller !== 'Pat' || (away.length === 0 && !save.carrying.some(print => print.for)))
-    return { save, says: [], then: { kind: 'counter', seller } }
+    return { save, says: [], then: { kind: isServing(seller, people) ? 'served' : 'counter', seller } }
   const sent = postAway(village, save)
   const after = postParcels(sent)
   const count = sent.carrying.length - after.carrying.length
-  const isPatHere = people.some(({ who }) => who === 'Pat')
+  const isPatHere = isServing('Pat', people)
   const taken = isPatHere ? told.patTakes(count, save.day) : told.leftOnTheScale(count)
   const answered = away.map(({ part }) => letterFor(save, part)!)
   const goingFar = answered.length > 0 ? told.postedAway(answered.map(placeCalled), isPatHere, answered[0]!.number) : []

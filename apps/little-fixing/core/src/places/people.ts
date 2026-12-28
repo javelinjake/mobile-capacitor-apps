@@ -67,7 +67,7 @@ const days: Record<Who, Stay[]> = {
     { from: 0, room: 'street', spot: 'tram', when: isIn('tram-lever') },
   ],
   'Pat': [
-    { from: 0, room: 'post-office', spot: 'counter' },
+    { from: 0, room: 'post-office', spot: 'counter', paces: ['counter', 'counter', 'at-the-pile', 'counter', 'counter', 'at-the-pigeonholes'] },
     { from: at(17.5), room: 'allotments', spot: 'greenhouse', when: isIn('vent-clips') },
     { from: 0, room: 'street', spot: 'stall-pat', when: isMindingTheStep },
   ],
@@ -200,6 +200,8 @@ export interface Whereabouts extends Standing {
 
 const PEOPLE = Object.keys(days) as Who[]
 
+const pacing = ({ spot, paces }: Stay, minute: number) => paces ? paces[Math.floor(minute / 10) % paces.length]! : spot
+
 /**
  * Where somebody is, or null when nobody could find them. Whoever asked for the part you are carrying goes on ahead to
  * watch it go in. Asked only as you walk into a place and as the hours pass, so nobody vanishes in front of you.
@@ -229,7 +231,7 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   const outing = !isWorking && canGo(save, rooms[stay.room].area) ? placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)) : null
   if (outing?.isHost)
     return outing
-  return besideIt(village, save, who) ?? outing ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
+  return besideIt(village, save, who) ?? outing ?? { room: stay.room, ...rooms[stay.room].spots[pacing(stay, save.minute)]! }
 }
 
 /** The spot for one of the people called to something, by their place in the list. Nothing for somebody who is not in it. */

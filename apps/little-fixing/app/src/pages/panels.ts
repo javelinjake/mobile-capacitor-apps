@@ -36,6 +36,7 @@ import { PostcardsPanel } from './PostcardsPanel'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
+import { ServedPanel } from './ServedPanel'
 import { SetPanel } from './SetPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
@@ -58,6 +59,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'evening': { room: 'whole', Page: EveningPanel },
   'printer': { room: 'side', Page: PrinterPanel },
   'counter': { room: 'side', Page: CounterPanel },
+  'served': { room: 'side', Page: ServedPanel },
   'place': { room: 'side', Page: PlacePanel },
   'notebook': { room: 'side', Page: NotebookPanel },
   'drawings': { room: 'side', Page: DrawingsPanel },
