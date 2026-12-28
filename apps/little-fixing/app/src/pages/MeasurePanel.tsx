@@ -5,7 +5,7 @@ import { find, measure, measured, nextToSettle, village } from '@ld/little-fixin
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { openBench } from '@/features/bench/open'
-import { benchFor, readingAt } from '@/features/measuring/bench'
+import { benchFor, mostPast, readingAt, SNAP } from '@/features/measuring/bench'
 import { BenchPicture } from '@/features/measuring/BenchPicture'
 import { Slider } from '@/features/measuring/Slider'
 import { thingFor } from '@/features/measuring/things'
@@ -20,12 +20,12 @@ import { useCalm } from '@/lib/use-calm'
 const ORDINARY = { width: 374, height: 420 }
 /** Seconds to look at the last size you wrote down before the page goes. */
 const LAST_LOOK = 0.9
-const SAYINGS: Saying[] = ['start', 'touching', 'guess', 'done']
+const SAYINGS: Saying[] = ['start', 'touching', 'guess', 'over', 'done']
 
 /**
- * Slide the callipers until both jaws touch, and write the size down, for each size of the part. There is no wrong
- * answer: the jaws stop when they touch, and until then there is nothing to write. A part that has to fit something asks
- * how much room to leave straight after, on a page like this one.
+ * Slide the callipers until both jaws touch, and write the size down, for each size of the part. They can go too far, and
+ * they snap to the right place with a bleep when they are near it. There is no wrong answer: anywhere else there is
+ * nothing to write. A part that has to fit something asks how much room to leave straight after, on a page like this one.
  */
 export function MeasurePanel({ page: { part: id }, shown: { save }, style, play }: PageProps<'measure'>) {
   const { sizes } = find(village, id)
@@ -49,12 +49,15 @@ export function MeasurePanel({ page: { part: id }, shown: { save }, style, play 
     [box, pixel, thing, size],
   )
   const { how } = bench
+  const least = mostPast(bench)
   const { gap, isTouching, slideTo, reset, handlers } = useSlide({
     travel: bench.open * pixel,
+    snap: SNAP / Math.abs(bench.open),
+    least,
     isCalm,
     onTouch() {
       haptics.tick('light')
-      sound.play('callipers')
+      sound.play('spot-on')
     },
   })
   const next = nextToSettle(village, save, id, 'measuring')
@@ -92,7 +95,7 @@ export function MeasurePanel({ page: { part: id }, shown: { save }, style, play 
     return (across - bench.left - bench.span) / bench.open
   }
 
-  const saying: Saying = isDone ? 'done' : isTouching ? 'touching' : guess === gap ? 'guess' : 'start'
+  const saying: Saying = isDone ? 'done' : isTouching ? 'touching' : gap < 0 ? 'over' : guess === gap ? 'guess' : 'start'
   const longest = useMemo(() => longestSaying(id, sizes), [id, sizes])
   const isReady = isDone || isTouching
   const tool = how === 'tape' ? 'Tape measure' : 'Callipers'
@@ -121,6 +124,7 @@ export function MeasurePanel({ page: { part: id }, shown: { save }, style, play 
         label={tool}
         describedBy={sayingId}
         gap={gap}
+        least={least}
         isOpenOnTheRight={how === 'outside'}
         spoken={`${reading(readingAt(bench, size.mm, gap), how)} millimetres`}
         onSlide={slideTo}

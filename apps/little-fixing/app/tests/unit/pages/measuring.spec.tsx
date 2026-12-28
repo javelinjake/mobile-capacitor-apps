@@ -2,10 +2,11 @@ import type { Session } from '@/game/session'
 import { everyPart, find, partWords, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { benchFor, jawAt, readingAt } from '@/features/measuring/bench'
+import { benchFor, jawAt, mostPast, readingAt, SNAP } from '@/features/measuring/bench'
 import { isDrawn, thingFor } from '@/features/measuring/things'
 import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { sound } from '@/lib/sound'
 import { FingerEvent } from '../finger'
 import { openPage } from '../page'
 
@@ -33,29 +34,47 @@ const said = () => screen.getByRole('status').textContent
 const written = () => within(screen.getByRole('list', { name: 'Sizes' })).getAllByRole('listitem').map(item => item.textContent)
 const writeDown = () => fireEvent.click(screen.getByRole('button', { name: 'Write it down' }))
 const thumb = (x: number, pointerId = 1) => ({ clientX: x, clientY: 300, pointerId })
-/** Slides it as far as it goes, away from the end it starts at. */
+/** Slides it with a key, away from the end it starts at. It stops at the right place, wherever that is. */
 const slideAllTheWay = () => fireEvent.change(slider(), { target: { value: slider().value === '0' ? '100' : '0' } })
 
 const withSizes = everyPart(village).filter(({ sizes }) => sizes.length > 0)
 const everySize = everyPart(village).flatMap(({ id, sizes }) => sizes.map(size => ({ id, size })))
 
 describe('sliding the callipers', () => {
-  it('stops when both jaws touch, however far the thumb goes', () => {
+  it('snaps to the right place when the thumb is near it', () => {
     // 1. Set up: a thumb on the callipers, open round what is left of the tram lever, which is 14 mm across
     measuring('tram-lever')
     const open = reading()
     fireEvent.pointerDown(bench(), thumb(300))
 
-    // 2. Do one thing: slide in, a little and then a long way too far
+    // 2. Do one thing: slide in, a little and then to within a few points of the lever
     fireEvent.pointerMove(bench(), thumb(270))
     const half = reading()
-    fireEvent.pointerMove(bench(), thumb(-400))
+    fireEvent.pointerMove(bench(), thumb(224))
 
-    // 3. Check: the reading ran down as they closed, and stopped at 14
+    // 3. Check: the reading ran down as they closed, and they went the last bit by themselves, to 14 exactly
     expect(open).toBeGreaterThan(half)
     expect(half).toBeGreaterThan(14)
     expect(reading()).toBe(14)
     expect(said()).toBe('Touching both sides. Write it down.')
+  })
+
+  it('goes too far if you do, says so, and will not write that down', () => {
+    // 1. Set up: a thumb on the callipers, open round the 14 mm lever
+    measuring('tram-lever')
+    fireEvent.pointerDown(bench(), thumb(300))
+
+    // 2. Do one thing: slide a long way too far, and press the button
+    fireEvent.pointerMove(bench(), thumb(-400))
+    writeDown()
+
+    // 3. Check: it reads less than the lever is, it says to come back, and nothing is on the page
+    expect(reading()).toBeLessThan(14)
+    expect(said()).toBe('Too far. That’s a squeeze. Back a bit.')
+    expect(written()[0]).toMatch(/not written down yet$/)
+    // And back again is all it takes.
+    fireEvent.pointerMove(bench(), thumb(216))
+    expect(reading()).toBe(14)
   })
 
   it('opens the jaws out to the sides of a hole', () => {
@@ -65,11 +84,16 @@ describe('sliding the callipers', () => {
     fireEvent.pointerDown(bench(), thumb(100))
 
     // 2. Do one thing: slide out
+    const { open } = benchFor(187, 210, thingFor('gate-handle', find(village, 'gate-handle').sizes[0]!), 8)
+    fireEvent.pointerMove(bench(), thumb(100 - 2 * open - 3))
+    const there = reading()
     fireEvent.pointerMove(bench(), thumb(500))
 
-    // 3. Check: it started small and stopped at 8
+    // 3. Check: it started small, snapped to 8, and went on past it when the thumb did
     expect(shut).toBeLessThan(8)
-    expect(reading()).toBe(8)
+    expect(there).toBe(8)
+    expect(reading()).toBeGreaterThan(8)
+    expect(said()).toBe('Too far. That’s a stretch. Back a bit.')
   })
 
   it('leaves the jaws where they were when a call takes the thumb away', () => {
@@ -106,37 +130,59 @@ describe('sliding the callipers', () => {
     expect(reading()).toBe(open)
   })
 
-  it('buzzes once as they touch, and not again until they have been opened', () => {
+  it('buzzes and bleeps once as they touch, and not again until they have been moved off it', () => {
     // 1. Set up: a thumb on the callipers
     const buzz = vi.spyOn(haptics, 'tick').mockImplementation(() => {})
+    const bleep = vi.spyOn(sound, 'play').mockImplementation(() => {})
     measuring('tram-lever')
     fireEvent.pointerDown(bench(), thumb(300))
 
-    // 2. Do one thing: close them, tremble at the edge, open them wide, and close them again
-    fireEvent.pointerMove(bench(), thumb(100))
+    // 2. Do one thing: close them, tremble at the edge of it, go too far, and come back
+    fireEvent.pointerMove(bench(), thumb(225))
     const atFirst = buzz.mock.calls.length
-    fireEvent.pointerMove(bench(), thumb(212))
-    fireEvent.pointerMove(bench(), thumb(100))
+    fireEvent.pointerMove(bench(), thumb(228))
+    fireEvent.pointerMove(bench(), thumb(225))
     const trembling = buzz.mock.calls.length
-    fireEvent.pointerMove(bench(), thumb(300))
-    fireEvent.pointerMove(bench(), thumb(100))
+    fireEvent.pointerMove(bench(), thumb(180))
+    fireEvent.pointerMove(bench(), thumb(214))
 
-    // 3. Check: one, still one, then two
+    // 3. Check: one, still one, then two, and a bleep with each
     expect([atFirst, trembling, buzz.mock.calls.length]).toEqual([1, 1, 2])
+    expect(bleep.mock.calls).toEqual([['spot-on'], ['spot-on']])
   })
 })
 
 describe('measuring without sliding', () => {
-  it('closes on the thing when you tap it', () => {
-    // 1. Set up: the callipers open round the lever
+  it('goes to where you tap, and snaps if that is near enough', () => {
+    // 1. Set up: the callipers open round the lever, whose far side is 148 points across
+    measuring('tram-lever')
+    const { left, span } = benchFor(187, 210, thingFor('tram-lever', find(village, 'tram-lever').sizes[0]!), 14)
+    const tap = (x: number) => {
+      fireEvent.pointerDown(bench(), thumb(x))
+      fireEvent.pointerUp(bench(), thumb(x))
+      return reading()
+    }
+
+    // 2. Do one thing: tap the middle of the lever, and then its side
+    const read = [tap(2 * left + span), tap(2 * (left + span) + 5)]
+
+    // 3. Check: too far, and then touching
+    expect(read[0]).toBeLessThan(14)
+    expect(read[1]).toBe(14)
+  })
+
+  it('stops at the right place on the way past with a key, which cannot feel the snap', () => {
+    // 1. Set up: the callipers, wide open
     measuring('tram-lever')
 
-    // 2. Do one thing: tap the lever
-    fireEvent.pointerDown(bench(), thumb(80))
-    fireEvent.pointerUp(bench(), thumb(80))
+    // 2. Do one thing: press Home, which is all the way to the other end, twice
+    fireEvent.change(slider(), { target: { value: '0' } })
+    const once = reading()
+    fireEvent.change(slider(), { target: { value: '0' } })
 
-    // 3. Check: touching
-    expect(reading()).toBe(14)
+    // 3. Check: at 14 the first time, and past it only if you go on
+    expect(once).toBe(14)
+    expect(reading()).toBeLessThan(14)
   })
 
   it('moves a tenth of the way for each press of a key or swipe of a screen reader, and says the reading', () => {
@@ -181,7 +227,7 @@ describe('writing it down', () => {
 
     // 3. Check: 14 mm is on the page, the other way round is next, and the part is not measured yet
     expect(written()).toEqual(['Across14 mm', 'Front to back?not written down yet'])
-    expect(said()).toBe('Good. Now front to back. Slide the jaws in until they touch.')
+    expect(said()).toBe('Good. Now front to back. Slide the jaws in until they just touch.')
     expect(reading()).toBeGreaterThan(9)
     expect(session.getShown().save.measured).toEqual([])
   })
@@ -356,13 +402,27 @@ describe('the bench', () => {
       const made = benchFor(width / 2, height / 2, thing, size.mm)
 
       // 2. Do one thing: slide from the start until it touches
-      const [start, end] = [jawAt(made, 1), jawAt(made, 0)]
+      const [start, end, past] = [jawAt(made, 1), jawAt(made, 0), jawAt(made, mostPast(made))]
 
-      // 3. Check: at least 24 points to slide, all of the housing in sight, and the right reading at the end
+      // 3. Check: at least 24 points to slide, room to go past it, all of the housing in sight, and the right reading there
       expect(Math.abs(start - end), `${id} ${size.name}`).toBeGreaterThanOrEqual(12)
-      expect(Math.max(start, end) + 58, `${id} ${size.name}`).toBeLessThanOrEqual(width / 2)
-      expect(Math.min(start, end), `${id} ${size.name}`).toBeGreaterThan(0)
+      expect(Math.abs(past - end), `${id} ${size.name}`).toBeGreaterThan(SNAP * 1.6)
+      expect(Math.max(start, end, past) + 58, `${id} ${size.name}`).toBeLessThanOrEqual(width / 2)
+      expect(Math.min(start, end, past), `${id} ${size.name}`).toBeGreaterThan(0)
       expect(readingAt(made, size.mm, 0)).toBe(size.mm)
     }
+  })
+  it('has the right place somewhere different along the slider from one thing to the next', () => {
+    // 1. Set up: every size there is, on an ordinary phone
+    const benches = everySize.map(({ id, size }) => benchFor(187, 210, thingFor(id, size), size.mm))
+
+    // 2. Do one thing: see how far along the right place is, from where it starts to as far as it goes
+    const places = benches.map(bench => 1 / (1 - mostPast(bench)))
+
+    // 3. Check: never at the end, never hard by the start, and not where the last one was more often than not
+    expect(Math.max(...places)).toBeLessThan(0.95)
+    expect(Math.min(...places)).toBeGreaterThan(0.5)
+    const moved = places.filter((place, index) => index === 0 || Math.abs(place - places[index - 1]!) > 0.03)
+    expect(moved.length / places.length).toBeGreaterThan(0.6)
   })
 })

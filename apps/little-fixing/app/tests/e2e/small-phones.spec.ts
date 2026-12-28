@@ -32,6 +32,26 @@ for (const [way, width, height] of [['upright', 320, 568], ['sideways', 667, 375
   })
 }
 
+for (const [way, width, height] of [['upright', 320, 568], ['sideways', 667, 375]] as const) {
+  test(`${way} on the smallest phone, nothing you slide to measure starts at the edge of the screen`, async ({ page }) => {
+    // 1. Set up: the sixth day, in front of the coffee machine, with its knob asked for and not measured
+    await page.setViewportSize({ width, height })
+    await keep(page, 'day-six.json', { minute: 700, asked: ['steam-tap-knob'], measured: [], carrying: [], fitted: { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } } }, { room: 'cafe', at: { x: 7, y: 4 }, facing: 'up' })
+    await page.goto('/')
+    await page.getByRole('button', { name: /^Carry on/ }).click()
+
+    // 2. Do one thing: start to measure it
+    await player(page).pressA('Measure')
+    const slider = page.getByRole('slider', { name: 'Callipers' })
+    await expect(slider).toBeVisible()
+
+    // 3. Check: both ends of the slider are 40 points or more from the sides, where Android takes a slide for Back
+    const { x, width: wide } = (await slider.boundingBox())!
+    expect(x).toBeGreaterThanOrEqual(40)
+    expect(width - x - wide).toBeGreaterThanOrEqual(40)
+  })
+}
+
 for (const words of ['normal', 'large'] as const) {
   test(`on the smallest phone in ${words} words, no name on the map is on top of another`, async ({ page }) => {
     // 1. Set up: a December morning, with the tram running, the sandbank open and most places mended

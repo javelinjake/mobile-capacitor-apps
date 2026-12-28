@@ -3,46 +3,47 @@ import { useEffect, useRef, useState } from 'react'
 
 /** A thumb that moves no further than this before it lifts was a tap. */
 const TAP = 8
-/** Nearer than this and it touches: less than half a pixel of the picture. */
-const NEAR = 0.012
-/** How far the jaws have to open again before touching counts as touching again. A thumb that trembles is one touch. */
-const LET_GO = 0.12
+/** Once it has snapped it holds on for a little longer than it takes to get there, so a thumb that trembles is one touch. */
+const HOLDS_ON = 1.6
 /** Seconds to slide all the way by itself. */
 const GLIDE = 0.45
-
-const clamp = (gap: number) => gap < NEAR ? 0 : Math.min(1, gap)
 
 interface Options {
   /** Points the jaw travels from its start until it touches. Less than 0 when it moves to the right. */
   travel: number
+  /** Nearer than this to the right place, and it snaps to it. */
+  snap: number
+  /** As far past it as it goes, which is less than 0. */
+  least: number
   /** Goes straight there, for anyone who would rather things did not move by themselves. */
   isCalm: boolean
   onTouch: () => void
 }
 
 /**
- * How far open the callipers are: 1 to begin with, and 0 when they touch, which is as far as they go. A thumb slides
- * them from wherever it comes down on the picture, so it need not cover the reading, and a tap sends them to it.
+ * How far open the callipers are: 1 to begin with, 0 when they touch, and less when they have gone past. They snap to 0
+ * when they are near it. A thumb slides them from wherever it comes down on the picture, so it need not cover the
+ * reading, and a tap sends them to it.
  */
-export function useSlide({ travel, isCalm, onTouch }: Options) {
+export function useSlide({ travel, snap, least, isCalm, onTouch }: Options) {
   const [gap, setGap] = useState(1)
   const now = useRef(1)
-  const hasTouched = useRef(false)
   const held = useRef<{ pointer: number, startX: number, startGap: number, isTap: boolean } | null>(null)
   const frame = useRef(0)
 
   const rest = () => cancelAnimationFrame(frame.current)
 
+  function put(gapNow: number) {
+    now.current = gapNow
+    setGap(gapNow)
+  }
+
   function moveTo(to: number) {
-    const next = clamp(to)
-    now.current = next
-    setGap(next)
-    if (next > LET_GO)
-      hasTouched.current = false
-    if (next === 0 && !hasTouched.current) {
-      hasTouched.current = true
+    const isOnIt = now.current === 0
+    const isNear = Math.abs(to) <= (isOnIt ? snap * HOLDS_ON : snap)
+    put(isNear ? 0 : Math.max(least, Math.min(1, to)))
+    if (isNear && !isOnIt)
       onTouch()
-    }
   }
 
   /** Slides there by itself. */
@@ -51,14 +52,17 @@ export function useSlide({ travel, isCalm, onTouch }: Options) {
     if (isCalm)
       return moveTo(to)
     const from = now.current
-    const seconds = Math.max(0.12, Math.abs(to - from) * GLIDE)
+    const end = Math.max(least, Math.min(1, to))
+    const seconds = Math.max(0.12, Math.abs(end - from) * GLIDE)
     let start: number | null = null
     const step = (time: number) => {
       start ??= time
       const through = Math.min(1, (time - start) / 1000 / seconds)
-      moveTo(from + (to - from) * through * (2 - through))
-      if (through < 1)
-        frame.current = requestAnimationFrame(step)
+      // Only where it stops counts: on the way to somewhere else it goes straight over the right place.
+      if (through === 1)
+        return moveTo(end)
+      put(from + (end - from) * through * (2 - through))
+      frame.current = requestAnimationFrame(step)
     }
     frame.current = requestAnimationFrame(step)
   }
@@ -67,9 +71,7 @@ export function useSlide({ travel, isCalm, onTouch }: Options) {
   function reset() {
     rest()
     held.current = null
-    hasTouched.current = false
-    now.current = 1
-    setGap(1)
+    put(1)
   }
 
   // A thumb on the picture as the phone turns is holding it in a place that has gone. The jaws stay as they were.
