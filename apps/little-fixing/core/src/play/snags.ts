@@ -14,6 +14,7 @@ import { ownPrinters } from '../rules/printers'
 import { isQuiet } from '../rules/printing'
 import { partWords } from '../story/parts'
 import { capital } from '../words'
+import { jobState } from './job-state'
 import { couldOrder, isOnTheStep, onItsWay, PARCEL_WAITING } from './ordering'
 
 /** What stands between you and a print, and what to do about it: a bigger printer, more room, plastic, or waiting. */
@@ -112,6 +113,26 @@ export function needsMore(village: Village, save: Save, plastic: PlasticId): Nex
     return { words: `You need more ${plastic}. ${soldBy} sells it${orOrder(village, save, plastic)}`, to: counterOf(soldBy) }
   // Dov has none until his reel is mended, and the van has it all the same.
   return couldOrder(village, save, plastic) ? { words: `You need more ${plastic}. Order some from your notebook`, to: null } : null
+}
+
+/**
+ * What you have been using and have none left of, with something in the notebook still to print, and none of it on its way.
+ * It is only what your shelf looks like. Whether a job wants that one or another is for you to work out.
+ */
+export function ranOutOf(village: Village, save: Save): PlasticId[] {
+  if (!save.asked.some(id => ['asked', 'measured'].includes(jobState(save, id))))
+    return []
+  const used = new Set(Object.values(save.fitted).map(({ plastic }) => plastic))
+  return village.plastics.map(({ id }) => id).filter(id => used.has(id) && save.spools[id] < 1 && !isOnTheStep(save, id) && !onItsWay(save, id))
+}
+
+/** Where to get one of those, if you have the money for it. */
+export function toTheCounter(village: Village, save: Save): Next | null {
+  const plastic = ranOutOf(village, save).find(id => !whyNotSpool(village, save, id))
+  if (!plastic)
+    return null
+  const { soldBy } = village.plastics.find(({ id }) => id === plastic)!
+  return { words: `You’ve no ${plastic} left. ${soldBy} sells it`, to: counterOf(soldBy) }
 }
 
 /**
