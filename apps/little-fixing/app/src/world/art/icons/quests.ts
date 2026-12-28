@@ -238,6 +238,21 @@ export const QUESTS: Record<string, readonly string[]> = {
     'R...WWWWWWWw',
     '....wwwwwwww',
   ],
+  // The outside of a cat, from above, with a handle over it.
+  'biscuit-cutter': [
+    '.AA......AA.',
+    '.AAA....AAA.',
+    '.A.AAAAAA.A.',
+    '.A........A.',
+    '.A.CCCCCC.A.',
+    '.A.CccccC.A.',
+    '.A.CCCCCC.A.',
+    '.A........A.',
+    '.AA......AA.',
+    '..AA....AA..',
+    '...AAAAAA...',
+    '....AAAA....',
+  ],
   'watch-buckle': [
     '....ZZZZ....',
     '....ZKZz....',

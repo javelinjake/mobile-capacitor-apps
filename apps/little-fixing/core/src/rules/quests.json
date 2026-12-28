@@ -250,6 +250,23 @@
       "gives": { "finish": "silk" }
     },
     {
+      "id": "biscuit-cutter",
+      "who": "Sunita",
+      "from": 66,
+      "month": "February",
+      "needs": ["cup-hooks"],
+      "steps": [
+        { "kind": "hear" },
+        { "kind": "look", "at": "biscuit-trolley" },
+        { "kind": "choose" },
+        { "kind": "make", "part": "biscuit-cutter" }
+      ],
+      "answers": ["cat", "tram"],
+      "things": [{ "id": "biscuit-trolley", "room": "cafe", "at": [3, 2, 1, 1], "part": "biscuit-cutter" }],
+      "stands": { "biscuit-cutter": { "x": 3, "y": 3, "facing": "up" } },
+      "gives": { "spool": "PETG" }
+    },
+    {
       "id": "five-minutes",
       "who": "Tomasz",
       "from": 71,

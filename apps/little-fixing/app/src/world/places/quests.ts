@@ -1,7 +1,7 @@
 import type { Quest, QuestThing, RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
 import { answerTo, findQuest, isDone, isOver, isShown, village } from '@ld/little-fixing-core'
-import { paintVisitorsBook } from '../art/quests/cafe'
+import { paintBiscuitTrolley, paintVisitorsBook } from '../art/quests/cafe'
 import { paintChessSet, paintSecondDrum } from '../art/quests/flats'
 import { paintBottle, paintBottleOnSand, paintGullAtWork, paintPageNine, paintPerch, paintShopBell, paintSteps } from '../art/quests/harbour'
 import { paintDarkCorner, paintGhostGlow, paintPostcardRack, paintPostcardWall } from '../art/quests/indoors'
@@ -88,6 +88,7 @@ function comesOf(questId: string, answer: string, name: string, x: number, feet:
 const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
   cafe: [
     made('visitors-book', 187, 90, { broken: () => paintVisitorsBook('broken'), mended: () => paintVisitorsBook('mended'), visitor: () => paintVisitorsBook('visitor'), blank: () => paintVisitorsBook('blank') }),
+    made('biscuit-trolley', 43, 47, { broken: () => paintBiscuitTrolley('broken'), cat: () => paintBiscuitTrolley('cat'), tram: () => paintBiscuitTrolley('tram') }),
   ],
   flats: [
     made('chess-set', 29, 143, { broken: () => paintChessSet('broken'), copy: () => paintChessSet('copy'), cat: () => paintChessSet('cat') }),

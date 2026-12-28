@@ -374,5 +374,26 @@
     "block": [3, 1, 1],
     "set": "quests",
     "comesFrom": "quest"
+  },
+  {
+    "id": "biscuit-cutter",
+    "number": 120,
+    "name": "Biscuit cutter",
+    "who": "Sunita",
+    "area": "street",
+    "clue": "Pressed into dough, and washed in hot water after",
+    "plastic": "PETG",
+    "sizes": [
+      { "name": "biscuit", "mm": 70 },
+      { "name": "wall", "mm": 1 }
+    ],
+    "minutes": 40,
+    "big": false,
+    "pays": 30,
+    "sells": 0,
+    "needs": [],
+    "block": [2, 2, 1],
+    "set": "quests",
+    "comesFrom": "quest"
   }
 ]

@@ -50,6 +50,7 @@ export const questsLook: Record<string, Looks> = {
     'droops': 'The rings are sagging. The pages lean over to one side, as if they’re reading each other.',
     'too-tight': 'The rings squeak when you turn a page. There’s a mallet next to the pen. Nobody’s signed it.',
   },
+  'biscuit-cutter': { droops: 'The cutter’s started to droop. The biscuits have all got a bit of a lean on.' },
   'watch-buckle': {
     'droops': 'The buckle’s gone soft. The strap’s hanging down as if it’s had a long day.',
     'too-tight': 'The buckle squeaks on its pin. There’s a mallet next to the watch, which is keeping very still.',

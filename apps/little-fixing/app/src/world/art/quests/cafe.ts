@@ -1,5 +1,5 @@
 import { line } from '../kit/shapes'
-import { box, CORAL, CREAM, outlined, picture, PLUM, shade, YELLOW } from '../paint'
+import { box, CORAL, CREAM, outlined, picture, PLUM, shade, stamp, YELLOW } from '../paint'
 
 /** The visitors’ book on its stand, 20 by 28. In bits it is held together with string. On its rings it lies open, with a label or a pen. */
 export function paintVisitorsBook(look: 'broken' | 'mended' | 'visitor' | 'blank') {
@@ -38,6 +38,34 @@ export function paintVisitorsBook(look: 'broken' | 'mended' | 'visitor' | 'blank
       outlined(brush, '#4B6BE0', 14, 9, 6, 5)
       box(brush, CREAM, 15, 10, 4, 1)
       line(brush, PLUM, 16, 9, 19, 4)
+    }
+  })
+}
+
+/** What each biscuit is cut into, six dots by five. */
+const BISCUITS = {
+  broken: ['.BBBB.', 'BBBBBB', 'BBBBBB', 'BBBBBB', '.BBBB.'],
+  cat: ['B....B', 'BBBBBB', 'BKBBKB', 'BBBBBB', '.BBBB.'],
+  tram: ['BBBBBB', 'BWBWBW', 'BWBWBW', 'BBBBBB', '.K..K.'],
+}
+
+/** The biscuit trolley, 26 by 27: two shelves of biscuits on wheels, with the jam jar on the end until there is something better. */
+export function paintBiscuitTrolley(look: 'broken' | 'cat' | 'tram') {
+  return picture(26, 27, (brush) => {
+    shade(brush, 1, 23, 24, 4)
+    for (const x of [2, 21]) {
+      outlined(brush, '#8A8F9C', x, 4, 3, 19)
+      outlined(brush, PLUM, x, 22, 3, 4)
+    }
+    for (const y of [1, 13]) {
+      outlined(brush, CREAM, 0, y, 26, 9)
+      box(brush, '#E6D9B8', 1, y + 7, 24, 1)
+      for (const x of [2, 10, 18])
+        stamp(brush, BISCUITS[look], { B: '#D9A15B', K: PLUM, W: CREAM }, x, y + 2)
+    }
+    if (look === 'broken') {
+      outlined(brush, '#BFE6F7', 18, 0, 6, 8)
+      box(brush, CORAL, 19, 1, 4, 1)
     }
   })
 }

@@ -1,5 +1,6 @@
 import type { PartWords } from '../types'
 import type { QuestWords } from './types'
+import { biscuitCutter } from './biscuit-cutter'
 import { darkStop } from './dark-stop'
 import { fairsFair } from './fairs-fair'
 import { fiveMinutes } from './five-minutes'
@@ -41,6 +42,7 @@ export const questWords: Record<string, QuestWords> = {
   'the-sledge': theSledge,
   'icy-steps': icySteps,
   'guest-book': guestBook,
+  'biscuit-cutter': biscuitCutter,
   'five-minutes': fiveMinutes,
   'last-ticket': lastTicket,
 }
