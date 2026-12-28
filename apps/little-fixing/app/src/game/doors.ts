@@ -27,25 +27,25 @@ export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Ar
 
   let cameFrom: RoomId | null = null
 
-  function goTo(to: RoomId, place: Standing) {
+  function goTo(to: RoomId, place: Standing, isOnFoot = false) {
     cameFrom = now.room.id
     now.room = rooms[to]
     walker.put(place)
     // Not one meant for something in the last room.
     now.wantsPress = false
-    cast.enter(to, now.save, place.at, now.room.area === 'lighthouse' ? whoCarries(now.save) : [], tram.riders)
+    cast.enter(to, now.save, place.at, now.room.area === 'lighthouse' ? whoCarries(now.save) : [], tram.riders, isOnFoot)
     look()
     playDue()
   }
 
-  function enter({ room, entrance }: Door['to']) {
-    goTo(room, rooms[room].entrances[entrance]!)
+  function enter({ room, entrance }: Door['to'], isOnFoot = false) {
+    goTo(room, rooms[room].entrances[entrance]!, isOnFoot)
   }
 
   return {
     fadeThrough,
-    goTo,
-    enter,
+    goTo: (to: RoomId, place: Standing) => goTo(to, place),
+    enter: (to: Door['to']) => enter(to),
 
     isWayBack: (tile: Tile): boolean => cameFrom !== null && doorOn(now.room, now.save, tile)?.to.room === cameFrom,
 
@@ -54,7 +54,7 @@ export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Ar
       const door = doorOn(now.room, now.save, tile)
       if (!door || door.shut?.(now.save))
         return false
-      fadeThrough(() => enter(door.to))
+      fadeThrough(() => enter(door.to, true))
       return true
     },
   }

@@ -140,6 +140,87 @@ describe('somebody arriving while you are there', () => {
   })
 })
 
+describe('somebody you have only just left in the last room', () => {
+  const { at: doorway } = rooms.kitchen.entrances['from-bedroom']!
+  /** You mend the gate, and Bex belongs in the kitchen from then on. She is still by your bed when you go down. */
+  function downTheStairs() {
+    const cast = createCast(village)
+    cast.enter('bedroom', save, away, [])
+    cast.enter('kitchen', mended, doorway, [], [], true)
+    const wait = (seconds: number, you: Tile) => {
+      for (let half = 0; half < seconds * 2; half++) {
+        cast.send(mended, you)
+        for (let frame = 0; frame < 30; frame++)
+          cast.advance(1 / 60, you)
+      }
+    }
+    const bex = () => cast.people.find(({ who }) => who === 'Bex')?.at
+    return { cast, wait, bex }
+  }
+
+  it('is not there before you, and walks in by the same door once they have had time to', () => {
+    // 1. Set up: straight down the stairs, and out of the way of them
+    const { cast, wait, bex } = downTheStairs()
+    const atFirst = [bex(), cast.isComing('Bex')]
+    const steps: (Tile | undefined)[] = []
+
+    // 2. Do one thing: wait, a little at a time
+    for (let half = 0; half < 24; half++) {
+      wait(0.5, { x: 9, y: 5 })
+      steps.push(bex())
+    }
+
+    // 3. Check: nobody at first, then in at the foot of the stairs, and then by the kettle
+    const seen = steps.filter(at => at !== undefined)
+    expect(atFirst).toEqual([undefined, true])
+    expect(steps[0]).toBeUndefined()
+    expect(Math.abs(seen[0]!.x - doorway.x) + Math.abs(seen[0]!.y - doorway.y)).toBeLessThanOrEqual(2)
+    expect(seen.at(-1)).toEqual(rooms.kitchen.spots.kettle!.at)
+    expect(cast.isComing('Bex')).toBe(false)
+  })
+
+  it('still gets in when you have stopped in the doorway', () => {
+    // 1. Set up: straight down the stairs
+    const { wait, bex } = downTheStairs()
+
+    // 2. Do one thing: stay where you are for as long as it takes them
+    wait(12, doorway)
+
+    // 3. Check: they got past you
+    expect(bex()).toEqual(rooms.kitchen.spots.kettle!.at)
+  })
+
+  it('is where you left them if you turn straight round', () => {
+    // 1. Set up: down the stairs, before Bex has moved
+    const { cast } = downTheStairs()
+
+    // 2. Do one thing: go straight back up, on a morning when Bex has no reason to go down
+    cast.enter('bedroom', save, rooms.bedroom.entrances['from-kitchen']!.at, [], [], true)
+
+    // 3. Check: still by the bed
+    expect(cast.people).toEqual([expect.objectContaining({ who: 'Bex', at: byTheBed })])
+  })
+
+  it('is already there when you have been long enough, or came by tram or in the night', () => {
+    // 1. Set up: you leave Bex by your bed
+    const slowly = createCast(village)
+    const overnight = createCast(village)
+    for (const cast of [slowly, overnight])
+      cast.enter('bedroom', save, away, [])
+
+    // 2. Do one thing: come to the kitchen through the garden after a minute, and in the other game not on foot at all
+    slowly.enter('garden', save, rooms.garden.entrances['from-kitchen']!.at, [], [], true)
+    for (let second = 0; second < 60; second++)
+      slowly.advance(1, away)
+    slowly.enter('kitchen', mended, doorway, [], [], true)
+    overnight.enter('kitchen', mended, doorway, [])
+
+    // 3. Check: by the kettle both times
+    const places = [slowly, overnight].map(cast => cast.people.find(({ who }) => who === 'Bex')?.at)
+    expect(places).toEqual([rooms.kitchen.spots.kettle!.at, rooms.kitchen.spots.kettle!.at])
+  })
+})
+
 describe('people going up the lighthouse with you', () => {
   it('follow you in a line, each into the tile the one in front has left', () => {
     // 1. Set up: through the lighthouse door, with a piece of the lens gear each for Bex and Len to help with

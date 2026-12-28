@@ -1,5 +1,7 @@
 import type { Direction, Neighbour, RoomId, Save, Tile, Village, Who } from '@ld/little-fixing-core'
+import type { Coming } from './last-seen'
 import { ahead, comesByTrain, doorTowards, facing, isFree, railcarRuns, rooms, waysFrom, whereIs, whoIsIn } from '@ld/little-fixing-core'
+import { createLastSeen } from './last-seen'
 
 /** Tiles a second. They are in no hurry. */
 const STROLL = 2.6
@@ -18,6 +20,11 @@ function waysInAndOut(id: RoomId, save: Save): Tile[] {
   return names.flatMap(name => entrances[name]?.at ?? [])
 }
 
+/** Just inside the door they come in by. You may still be standing in it, and then it is the tile beside you. */
+function comeInAt(door: Tile, free: (tile: Tile) => boolean): Tile | undefined {
+  return [door, ...(['up', 'down', 'left', 'right'] as const).map(way => ahead(door, way))].find(free)
+}
+
 export interface Actor extends Neighbour {
   /** The tile they are coming from, and how far along they are, from 0 to 1. */
   from: Tile
@@ -32,8 +39,9 @@ export interface Actor extends Neighbour {
 }
 
 /**
- * Everybody in the room with you. They are put where they belong as you walk in, and after that they walk: to another
- * spot as the hours pass, or out of the nearest door. They step round you, and wait when there is no way.
+ * Everybody in the room with you. They are put where they belong as you walk in, unless you have only just left them
+ * somewhere else, and then they come in after you. From then on they walk: to another spot as the hours pass, or out of
+ * the nearest door. They step round you, and wait when there is no way.
  */
 export function createCast(village: Village) {
   let room: RoomId = 'bedroom'
@@ -46,16 +54,36 @@ export function createCast(village: Village) {
   let waiting: Who | null = null
   /** Whoever is on the ferry at Nether Creak, and does not count as being anywhere for now. */
   let aboard: Who | null = null
+  const lastSeen = createLastSeen(STROLL)
+  /** Whoever should be here and is still on their way, by the door they will come in at. */
+  let coming = new Map<Who, Coming>()
 
   const stand = ({ who, at, facing: way }: Neighbour & { facing: Direction }): Actor =>
     ({ who, at, from: at, along: 1, facing: way, settles: way, steps: 0, path: [], isLeaving: false })
 
   const others = (actor: Actor) => actors.filter(other => other !== actor)
 
-  function enter(id: RoomId, save: Save, you: Tile, withYou: readonly Who[], extras: (Neighbour & { facing: Direction })[] = []) {
+  /** `isOnFoot`: through a door, a moment after the last room, and not on a tram or after a night. */
+  function enter(id: RoomId, save: Save, you: Tile, withYou: readonly Who[], extras: (Neighbour & { facing: Direction })[] = [], isOnFoot = false) {
+    if (isOnFoot)
+      lastSeen.saw(room, actors)
+    else
+      lastSeen.forget()
     room = id
-    const here = [...extras, ...whoIsIn(village, save, id)]
+    const theirs = whoIsIn(village, save, id)
+    const late = theirs.flatMap(({ who }) => {
+      const after = withYou.includes(who) || extras.some(extra => extra.who === who) ? null : lastSeen.comingTo(id, save, who)
+      return after ? [[who, after] as const] : []
+    })
+    coming = new Map(late)
+    const here = [...extras, ...theirs.filter(({ who }) => !coming.has(who))]
     actors = here.filter(({ who }, index) => !withYou.includes(who) && here.findIndex(other => other.who === who) === index).map(stand)
+    // Back before they have moved: they are where you left them, and walk from there.
+    for (const actor of actors) {
+      const at = extras.some(({ who }) => who === actor.who) ? null : lastSeen.stillIn(id, actor.who)
+      if (at && !others(actor).some(other => isSame(other.at, at)))
+        actor.at = actor.from = at
+    }
     // Somebody whose spot you are standing on stands beside you instead.
     for (const actor of actors.filter(({ at }) => at.x === you.x && at.y === you.y))
       actor.at = actor.from = besideYou(save, you, others(actor)) ?? actor.at
@@ -77,13 +105,19 @@ export function createCast(village: Village) {
   /** Anybody who should be here by now walks in, by the way in nearest to where they are going. */
   function letIn(save: Save, you: Tile) {
     for (const { who, at, facing: settles } of whoIsIn(village, save, room)) {
-      if ([...companions, ...actors].some(actor => actor.who === who))
+      const following = coming.get(who)
+      if ([...companions, ...actors].some(actor => actor.who === who) || (following && following.after > 0))
         continue
       const free = (tile: Tile) => !isSame(tile, you) && isFree(rooms[room], save, tile, actors)
-      const ways = comesByTrain(save, who) ? [rooms.station.entrances['off-the-train']!.at] : waysInAndOut(room, save)
-      const path = free(at) && shortest(ways.filter(free).map(door => waysFrom(rooms[room], free, door).to(at)?.toSpliced(0, 0, door)))
-      if (path)
+      const doorway = following && comeInAt(following.door, free)
+      const ways = doorway ? [doorway] : comesByTrain(save, who) ? [rooms.station.entrances['off-the-train']!.at] : waysInAndOut(room, save)
+      // Whoever comes in after you does not wait at the door because you are in their place.
+      const place = following && isSame(at, you) ? besideYou(save, you, actors) ?? at : at
+      const path = free(place) && shortest(ways.filter(free).map(door => waysFrom(rooms[room], free, door).to(place)?.toSpliced(0, 0, door)))
+      if (path) {
         actors = [...actors, { ...stand({ who, at: path[0]!, facing: settles }), path: path.slice(1) }]
+        coming.delete(who)
+      }
     }
   }
 
@@ -153,6 +187,8 @@ export function createCast(village: Village) {
   return {
     enter,
     send,
+    /** They belong in this room, and have not walked in yet. */
+    isComing: (who: Who) => coming.has(who),
     /** Everybody you can talk to. */
     get people(): readonly Neighbour[] { return actors },
     /** Everybody who is standing about. Somebody on the move, or walking with you, is never in your way. */
@@ -164,6 +200,9 @@ export function createCast(village: Village) {
       const standsOn = ({ x, y }: Tile) => actors.find(({ at }) => at.x === x && at.y === y)
       return (standsOn(tile) ?? standsOn(ahead(tile, 'down')))?.who ?? null
     },
+
+    /** Whoever you tapped, until you have been to them or thought better of it. */
+    get waitingFor() { return waiting },
 
     /** You are on your way to somebody, who stops where they are until you have been. Nobody, once you have not. */
     waitFor(who: Who | null) {
@@ -204,6 +243,9 @@ export function createCast(village: Village) {
 
     /** True when somebody has just got to where they were going. */
     advance(seconds: number, you: Tile): boolean {
+      lastSeen.pass(seconds)
+      for (const one of coming.values())
+        one.after -= seconds
       const walking = actors.filter(({ path, along }) => path.length > 0 || along < 1)
       for (const actor of actors)
         walk(actor, seconds, STROLL, tile => isSame(tile, you) || others(actor).some(({ at }) => at.x === tile.x && at.y === tile.y))
