@@ -18,6 +18,22 @@ function authOf(payload: Payload) {
   return auth
 }
 
+interface CookieRecipe { name: string, attributes: { path?: string, domain?: string, sameSite?: string, secure?: boolean, httpOnly?: boolean, partitioned?: boolean } }
+
+/** A `Set-Cookie` that takes one of Better Auth's cookies out of the browser: it must match how the cookie was set. */
+function expired({ name, attributes }: CookieRecipe): string {
+  return [
+    `${name}=`,
+    'Max-Age=0',
+    `Path=${attributes.path ?? '/'}`,
+    attributes.domain && `Domain=${attributes.domain}`,
+    attributes.httpOnly && 'HttpOnly',
+    attributes.secure && 'Secure',
+    attributes.sameSite && `SameSite=${attributes.sameSite}`,
+    attributes.partitioned && 'Partitioned',
+  ].filter(Boolean).join('; ')
+}
+
 function unauthorized() {
   return Response.json({ errors: [{ message: 'You must be signed in.' }] }, { status: 401 })
 }
@@ -29,6 +45,9 @@ const SERVER_OWNED = ['entitlements', 'idempotency-keys'] as const
  * `DELETE /api/account`: removes the signed-in user and everything they own. App Store rules require an in-app
  * way to delete an account once accounts exist. Owned data goes first, in one transaction, so a failure leaves
  * the account intact. Better Auth then removes the user, their sessions and linked sign-ins. Safe to retry.
+ *
+ * The browser's session cookies go too. Better Auth clears a cookie it finds dead, and does it after setting the new
+ * one: a guest who starts again straight after deleting would be signed in and out by the same response.
  */
 export const deleteAccountEndpoint: Endpoint = {
   path: '/account',
@@ -57,7 +76,11 @@ export const deleteAccountEndpoint: Endpoint = {
     const context = await authOf(payload).$context
     await context.internalAdapter.deleteUser(String(user.id))
 
-    return Response.json({ deleted: true })
+    const headers = new Headers()
+    const { sessionToken, sessionData, dontRememberToken } = context.authCookies
+    for (const cookie of [sessionToken, sessionData, dontRememberToken])
+      headers.append('Set-Cookie', expired(cookie as CookieRecipe))
+    return Response.json({ deleted: true }, { headers })
   },
 }
 

@@ -182,6 +182,24 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "one-lap",
+      "packageName": "@ld/app-one-lap",
+      "path": "apps/one-lap/app",
+      "api": {
+        "packageName": "@ld/api-one-lap",
+        "path": "apps/one-lap/api"
+      },
+      "core": {
+        "packageName": "@ld/one-lap-core",
+        "path": "apps/one-lap/core"
+      },
+      "web": "playtest",
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
     }
   ]
 }

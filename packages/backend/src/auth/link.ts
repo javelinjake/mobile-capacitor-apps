@@ -3,6 +3,7 @@ import { createLocalReq } from 'payload'
 import { ownedCollectionSlugs } from '../collections/owned'
 import { findAll } from '../find-all'
 import { assertBulk, asSlug, toPayloadId } from '../loose'
+import { moveEntitlements } from '../purchases/entitlements'
 import { recordCarried, standingPurchases } from '../purchases/standing'
 import { withTransaction } from '../transactions'
 
@@ -83,25 +84,6 @@ export async function discardOwned(payload: Payload, ownerId: Id, req?: PayloadR
   return removed
 }
 
-/** An entitlement row, as far as choosing between two goes. */
-interface Held {
-  active: boolean
-  expiresAt?: string | null
-}
-
-/**
- * Which of two entitlements of the same name gives more right now: one in force (active, and not past its expiry)
- * beats one that is not; between two in force, permanent access beats an expiry, and a later expiry an earlier one.
- * Ties keep the account's own (`kept`).
- */
-export function strongerEntitlement<T extends Held>(kept: T, incoming: T, now: number): T {
-  const until = (row: Held) => (!row.active ? -1 : row.expiresAt ? Date.parse(row.expiresAt) : Number.POSITIVE_INFINITY)
-  const inForce = (row: Held) => until(row) > now
-  if (inForce(kept) !== inForce(incoming))
-    return inForce(incoming) ? incoming : kept
-  return until(incoming) > until(kept) ? incoming : kept
-}
-
 /**
  * What the server writes for a user outside the owned collections. It must leave the guest as well: its owner columns
  * cannot be empty, so while any of it is left Better Auth cannot delete the guest after the link, and the guest stays
@@ -138,28 +120,7 @@ export async function carryServerOwned(payload: Payload, fromId: Id, toId: Id, o
     assertBulk(await payload.delete({ collection: 'idempotency-keys', where: guestOnly, overrideAccess: true, depth: 0, ...inTx }), 'Deleting the guest\'s idempotency keys')
   }
 
-  const entitlements = await findAll(payload, { collection: 'entitlements', where: guestOnly, depth: 0, overrideAccess: true, ...inTx })
-  for (const entitlement of entitlements) {
-    const held = await payload.find({
-      collection: 'entitlements',
-      where: { and: [{ owner: { equals: to } }, { entitlement: { equals: entitlement.entitlement } }] },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-      ...inTx,
-    })
-    const kept = held.docs[0]
-    if (!kept) {
-      await payload.update({ collection: 'entitlements', id: entitlement.id, data: { owner: to } as never, overrideAccess: true, depth: 0, ...inTx })
-      continue
-    }
-    if (strongerEntitlement(kept as unknown as Held, entitlement as unknown as Held, now) !== (kept as unknown as Held)) {
-      const { active, expiresAt, productId, store, lastEventId } = entitlement
-      await payload.update({ collection: 'entitlements', id: kept.id, data: { active, expiresAt, productId, store, lastEventId }, overrideAccess: true, depth: 0, ...inTx })
-    }
-    await payload.delete({ collection: 'entitlements', id: entitlement.id, overrideAccess: true, depth: 0, ...inTx })
-  }
-
+  await moveEntitlements(payload, from, to, req, now)
   for (const purchase of await standingPurchases(payload, from, req))
     await recordCarried(payload, req, purchase, from, to)
 }

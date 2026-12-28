@@ -107,6 +107,19 @@ describe('one purchase, delivered more than once', () => {
     expect(await results('tx-own')).toEqual(['applied', 'owner-mismatch'])
   })
 
+  it('leaves gems in the club they were paid into when somebody else restores, and never refunds from the other', async () => {
+    const ada = await player()
+    const bea = await player()
+    const before = await gems(bea)
+    await deliver(ada, 'moved-buy', 'NON_RENEWING_PURCHASE', { transaction_id: 'tx-moved', entitlement_ids: ['gems'] })
+    const adaGems = await gems(ada)
+    await deliver(ada, 'moved-transfer', 'TRANSFER', { transferred_from: [String(ada.user!.id)], transferred_to: [String(bea.user!.id)] })
+    await refundOf(bea, 'moved-refund', 'tx-moved', { entitlement_ids: ['gems'] })
+    expect(await gems(ada)).toBe(adaGems)
+    expect(await gems(bea)).toBe(before)
+    expect(await results('tx-moved')).toEqual(['applied', 'owner-mismatch'])
+  })
+
   it('keeps a sandbox transaction apart from a production one with the same id', async () => {
     const ada = await player()
     const before = await gems(ada)

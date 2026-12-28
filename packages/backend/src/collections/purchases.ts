@@ -40,7 +40,7 @@ export const purchaseEventsCollection: CollectionConfig = {
      * (nothing at all was changed), `already-paid` (another event for a transaction paid already), `not-purchased` (a
      * refund of a purchase that was never paid, or was refunded already), `not-refunded` (a reversal of a refund that
      * never happened), `refunded-first` (a payment whose refund arrived before it), `owner-mismatch` (a refund or
-     * reversal for a user who does not hold the purchase), or what the app said (`no-club`, `unknown-product`).
+     * reversal for a user who does not hold the purchase), `transferred` (restored by another user), or what the app said (`no-club`, `unknown-product`).
      */
     { name: 'result', type: 'text', required: true },
     /** What the app paid for it, as the app wrote it down, so a refund takes back exactly that. */
