@@ -51,7 +51,7 @@ How they work:
 | --- | --- | --- | --- | --- | --- |
 | The wobbly table | Sunita | 3 | One table leg has always been short | A foot. TPU | Level the table, or give all four a foot and make it the tallest in the room |
 | The missing knight | Dev | 5 | His chess set has a knight missing and nobody knows what it looked like | A knight. PLA. First layer | Copy the other one, or make it a cat |
-| The swap shelf | Pat | 11 | Books people have finished with, in a wet box | Brackets. ASA | By the post office, or by the allotment gate |
+| The swap shelf | Pat | 9 | Books people have finished with, in a wet box | Brackets. ASA | By the post office, or by the allotment gate |
 | The gull | Kit | 16 | A gull is stealing chips, and it has a system | A bird. ASA | An owl to frighten it, or another gull for company |
 | The bottle | Mags | 19 | A bottle on the sand with a letter in it, and the stopper gone | A stopper. TPU. The fit: stays | Send it on its way, or keep it on the boat |
 | HELLO | Arthur | 23 | He has painted HELLO in stones for years. He would like letters | Letters. ASA. No hole to measure: the photograph | HELLO, or STAY A BIT |
@@ -78,7 +78,7 @@ Each pays for the work, and gives one thing as well. The two together climb from
 | --- | --- | --- | --- |
 | The wobbly table | 3 | £12 | A spool of PLA |
 | The missing knight | 5 | £8 | A finish: Wood |
-| The swap shelf | 11 | £16 | 3 stamps |
+| The swap shelf | 9 | £16 | 3 stamps |
 | The gull | 16 | £18 | A spool of ASA |
 | The bottle | 19 | £14 | A spool of TPU |
 | HELLO | 23 | £24 | 3 stamps |
@@ -266,3 +266,5 @@ About 600 lines of writing, in the same voice and 110 characters at most. `check
 ## Done when
 
 In a playtest, somebody does a side quest while there is a paid repair waiting.
+
+**Not yet, 28 December 2026.** Everything on this page is built. No player has been watched doing it: the robots do side quests with repairs waiting, but they do them because they are told to. It wants a playtest with a person.

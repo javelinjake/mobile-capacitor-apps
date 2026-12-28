@@ -180,3 +180,13 @@ To count something else, add a line to `bookRows` in `core/src/rules/book.ts` an
 ## Done when
 
 A robot that has done everything still has something new to do on six days out of seven, for ever.
+
+**Not quite, 28 December 2026.** Everything on this page is built. A robot that had filled the whole book (day 219) went on for the 201 days after it, to the end of the fifth year:
+
+| Days with | Share |
+| --- | --- |
+| A letter, a big day or one of the small things from January to March | 70% |
+| Any of those, or a new card on the notice board | 99% |
+| Somebody who wants another of something | Every day |
+
+So there is always something to do, and it is new on six days out of seven only if a new card counts as new. By the simulator's own rule it does not, because there is one nearly every day. What there is on five days out of seven is the letters, mostly. The puzzle of the day is not counted: it goes by real days. January to March have something every day. April to June are the thin part, with something on about one day in two.

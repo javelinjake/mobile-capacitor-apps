@@ -12,19 +12,19 @@ describe('somebody who fills in the book', () => {
     // 1. Set up: a player who never lets anything go by
     const walk = roughWalks(village)
 
-    // 2. Do one thing: play until there is nothing left, and play the same game again but for the last day of it
-    const { save, finished, filled } = playThrough(village, walk, kind, 1, FOUR_YEARS)
-    const theDayBefore = playThrough(village, walk, kind, 1, save.day - 1).save
+    // 2. Do one thing: play until there is nothing left, and keep the village as it was on the last morning of it
+    const { save, lastMorning, finished, filled } = playThrough(village, walk, kind, 1, FOUR_YEARS)
     const nextMorning = sleep(village, { ...save, minute: 22 * 60 })
 
     // 3. Check: full, and the postcards are last, because there is one a week. Pat had never counted it all until the morning after, and then they are all at the gate
     expect([finished, howFull(village, save)]).toEqual([true, 'full'])
     expect(bookRows.map(({ id }) => id).filter((id: RowId) => filled[id] === undefined)).toEqual(['postcards'])
+    expect(lastMorning.day).toBe(save.day)
     expect(save.day).toBeGreaterThan(2 * DAYS_IN_A_YEAR)
     expect(save.day).toBeLessThan(3 * DAYS_IN_A_YEAR)
     expect(['Monday', 'Tuesday']).toContain(dayName(save.day))
-    expect(book(village, theDayBefore).done).toBeLessThan(book(village, theDayBefore).of)
-    expect([save, theDayBefore].map(one => one.book.counted)).toEqual([0, 0])
+    expect(book(village, lastMorning).done).toBeLessThan(book(village, lastMorning).of)
+    expect([save, lastMorning].map(one => one.book.counted)).toEqual([0, 0])
     expect(isEverybodyAtTheGate(nextMorning)).toBe(true)
   })
 })

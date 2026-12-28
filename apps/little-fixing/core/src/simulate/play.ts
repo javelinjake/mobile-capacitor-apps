@@ -76,6 +76,8 @@ export interface Played {
   emptyMornings: number
   /** For somebody filling in the book: the morning each line of it was first found full. */
   filled: Partial<Record<RowId, number>>
+  /** How the village was as they got up on the last day of it. */
+  lastMorning: Save
 }
 
 /**
@@ -89,7 +91,7 @@ const heardAlready = (village: Village, { ordersAhead, parts, fillsTheBook }: Ki
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
   const { diary, look, finished } = keepDiary(village)
   const parts = partsFor(village, kind)
-  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, diary, longestIdle: 0, emptyMornings: 0, filled: {} }
+  const played: Omit<Played, 'save' | 'finished' | 'lastMorning'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, diary, longestIdle: 0, emptyMornings: 0, filled: {} }
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
   const wants = whoAsks(village, new Set([...village.parts.map(({ id }) => id), ...chapterJobs(village)]))
@@ -99,6 +101,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   /** Part of a village minute not passed yet: the village only counts whole ones. */
   let spare = 0
   let today = save.day
+  let lastMorning = save
   /** Whether anything came of today: a repair moved on, or the bed said they could sleep in. */
   let isEmpty = false
   let empty = 0
@@ -181,6 +184,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     played.emptyMornings = Math.max(played.emptyMornings, empty)
     seeWhatIsOpen(today)
     today = save.day
+    lastMorning = save
     look(save)
     if (kind.fillsTheBook)
       book(village, save).lines.filter(({ done, of }) => done === of).forEach(({ id }) => played.filled[id] ??= today)
@@ -302,7 +306,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     else
       restOfTheDay()
   }
-  return { ...played, save, finished: isFinished() }
+  return { ...played, save, lastMorning, finished: isFinished() }
 }
 
 function nearestOf(all: Errand[], away: (to: Spot) => number): Errand | null {

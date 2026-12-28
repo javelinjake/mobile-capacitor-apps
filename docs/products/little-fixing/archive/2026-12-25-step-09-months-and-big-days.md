@@ -1,6 +1,6 @@
 # Step 9: months and big days
 
-Status: building
+Status: built
 Size: large
 Priority: 10
 Summary: The village changes with the month, every day of the week has something of its own, and each month has one day everybody turns up for.
@@ -257,3 +257,5 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 ## Done when
 
 You can tell the month, or the one next to it, from a screenshot with the words covered up, in every outdoor place.
+
+**Done, 28 December 2026.** Twelve outdoor places in all twelve months, on a Wednesday at one in the afternoon, with every word outside the picture hidden and the months shuffled. All 144 were named right. Two things to know: it was Claude looking and not a person, and the twelve pictures of a place were side by side, which makes it easier than one alone.

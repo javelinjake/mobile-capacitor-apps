@@ -87,14 +87,14 @@ Up at seven. Open whatever came on the step. Look at the calendar and the notice
 | Step | What | Size | Needs |
 | --- | --- | --- | --- |
 | 1 | [Room round the buttons](../archive/2026-12-25-step-01-room-round-the-buttons.md) | small | |
-| 2 | [The year](2026-12-25-step-02-the-year.md): months, daylight, who asks when, the free hour | medium | |
+| 2 | [The year](../archive/2026-12-25-step-02-the-year.md): months, daylight, who asks when, the free hour | medium | |
 | 3 | [The bench](../archive/2026-12-25-step-03-the-bench.md): the first layer, the fit, neat jobs, mistakes you can see | large | 2 |
 | 4 | [Filament and boxes](../archive/2026-12-25-step-04-filament-and-boxes.md): ordering online, filling the plate | large | 3 |
 | 5 | [Three more skills](../archive/2026-12-25-step-05-three-more-skills.md): which way up, no hole to measure, things that move | large | 3 |
 | 6 | [The house, sets and side quests](2026-12-25-step-06-house-sets-and-side-quests.md) | large | 4, 5 |
 | 7 | [Out and about](2026-12-25-step-07-out-and-about.md): the beach, taking things apart, the pier's games, the stall | large | 6 |
 | 8 | [Three villages](2026-12-25-step-08-three-villages.md) down the train line | large | 5, 6 |
-| 9 | [Months and big days](2026-12-25-step-09-months-and-big-days.md) | large | 2, 5 |
+| 9 | [Months and big days](../archive/2026-12-25-step-09-months-and-big-days.md) | large | 2, 5 |
 | 10 | [After the light](2026-12-25-step-10-after-the-light.md): chapters, The Other Light, the village plans, letters from away, the puzzle of the day, the book | large | 6, 8 |
 | 11 | [Finishing](2026-12-25-step-11-finishing.md): balance, access, sound, checks, notes for the stores | medium | all |
 
@@ -145,8 +145,11 @@ New fields on a part, all optional: `from`, `skills`, `fit`, `block`, `way`, `sh
 | Boxes are worth packing | A script on the real things, 25 boxes for each plastic |
 | The 12 gear boards | A script solved every one |
 | Near misses beside the buttons | In a browser, at four screen sizes |
+| The finished rules | 200 simulated games for each of 27 kinds of player. Every game finished, and every target held but one, missed once in the 5,400 |
+| Every journey in the browser tests | On the Android phone, the iPhone and the tablet, all in Chromium |
+| The months | 144 pictures with the words hidden. All named right, by Claude and not by a person |
 
-Not tried: whether any of it is fun, how long a year takes a real person, and anything on a phone.
+Not tried: whether any of it is fun, how long a year takes a real person, and anything on a phone. The last [health check](../health/2026-12-28.md) says what else.
 
 ## Not part of this
 

@@ -76,9 +76,9 @@ The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not
 
 | | Job | Who | Plastic, and why | Uses | Minutes | Pays |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Sluice handle | Perpetua | Nylon, gears in it | Things that move | 90 | 36 |
-| 2 | Ferry bell bracket | Osk | ASA, out in all weathers | Which way up: pull height, props length | 55 | 24 |
-| 3 | Bobbin ends | Jory | PLA, dry and light | Filling the plate | 60 | 22 |
+| 1 | Sluice handle | Perpetua | Nylon, gears in it | Things that move | 45 | 36 |
+| 2 | Ferry bell bracket | Osk | ASA, out in all weathers | Which way up: pull height, props length | 35 | 24 |
+| 3 | Bobbin ends | Jory | PLA, dry and light | Filling the plate | 40 | 22 |
 | 4 | Butter churn | Perpetua | Nylon, gears in it | Things that move | 85 | 36 |
 | 5 | Oar collar | Osk | PETG, in the water all day | The fit: turns | 50 | 24 |
 | 6 | Shutter dog | Jory | ASA, out in all weathers | No hole to measure: the other half | 45 | 22 |
@@ -167,3 +167,5 @@ About 700 lines of writing for the three. Build Much Rattling first and play it 
 ## Done when
 
 A playtester comes home from Much Rattling and plans what to print for going back.
+
+**Not yet, 28 December 2026.** All three villages are built, and the robots finish them. Nobody has come home from Much Rattling and planned anything, because no person has been. That wants a playtest.

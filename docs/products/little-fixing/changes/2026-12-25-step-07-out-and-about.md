@@ -140,3 +140,5 @@ You are never told off for a wrong one. `check` tests that each customer's words
 ## Done when
 
 The simulated player spends less than a third of the time walking, and a playtester goes to the beach on the way to something else.
+
+**Half of it, 28 December 2026.** Everything on this page is built, and somebody who does a bit of everything walks for less than a third of the time (`simulate`). Nobody has been watched going to the beach on the way to something else. That wants a playtest with a person.

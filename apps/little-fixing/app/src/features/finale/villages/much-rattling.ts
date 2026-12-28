@@ -12,21 +12,10 @@ import { paintTrainOver, TRAIN_OVER } from '@/world/art/villages/much-rattling/v
 import { lane } from '@/world/places/villages/much-rattling/lane'
 import { trainLight } from '@/world/places/villages/much-rattling/trains'
 import { onItsDay, setStill } from '@/world/still'
+import { ease, once } from '../set-room'
 import { wordsRoom } from '../types'
 
 /** The clock strikes, and Cyril hears it. The lane is the real one, and the rest is painted for this. */
-
-/** Paints a thing the first time it is wanted, and keeps it for as long as the film. */
-function once<Thing>(paint: () => Thing): () => Thing {
-  let kept: Thing | undefined
-  return () => kept ??= paint()
-}
-
-/** Slow to start and slow to stop. */
-function ease(part: number) {
-  const inside = Math.max(0, Math.min(1, part))
-  return inside * inside * (3 - 2 * inside)
-}
 
 // ---- The lane ----
 

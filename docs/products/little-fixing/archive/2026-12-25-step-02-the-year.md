@@ -1,6 +1,6 @@
 # Step 2: the year
 
-Status: building
+Status: built
 Size: medium
 Priority: 3
 Summary: Twelve English months of a week each, real English daylight, repairs spread through the year, weather, a calendar, a bed that skips the empty days, and a first month that is free.
@@ -57,12 +57,12 @@ Everything about light follows the month: the lamps, the sky up the hill, the wi
 | From day | Repairs |
 | --- | --- |
 | 6 (May) | Tram lever |
-| 8 to 14 (June) | Vent clips 8, queue post tops 11, tide clock hand 12, hive roof catch 14 |
-| 16 to 18 (July) | Big wheel gear 16, fender plugs 17, scarecrow's hand 18 |
-| 22 to 28 (August) | Station clock hand 22, marrow cradle 23, lantern clips 28 |
-| 29 to 34 (September) | Works door crank 29, suitcase wheel 29, fog bell pad 30, skylight catch 30, ghost train jaw 31, canteen urn tap 32, fair organ keys 34 |
-| 36 to 40 (October) | Telescope focus knob 36, belt roller 38, dome wheel 40 |
-| 43 to 44 (November) | Star map pins 43, walking stick foot 43, model train coupling 44 |
+| 8 to 14 (June) | Vent clips 8, water butt tap 11, hive roof catch 11, tide clock hand 12, queue post tops 14 |
+| 15 to 21 (July) | Fender plugs 15, big wheel gear 16, scarecrow's hand 18, helter skelter hooks 19, marrow cradle 21 |
+| 22 to 28 (August) | Station clock hand 22, candyfloss guard 23, bench end caps 25, fog bell pad 26, lantern clips 28 |
+| 29 to 35 (September) | Works door crank 29, suitcase wheel 29, skylight catch 30, canteen urn tap 32, fair organ keys 33, ghost train jaw 35 |
+| 36 to 42 (October) | Telescope focus knob 36, belt roller 37, dome wheel 39, model train coupling 40, star map pins 42 |
+| 43 (November) | Walking stick foot 43 |
 
 Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today. A job that was in somebody's notebook already stays there, however early it is.
 
@@ -143,3 +143,5 @@ Nothing it does has changed, and its tests are as they were.
 ## Done when
 
 `simulate` holds the months in the map page to within three days, and no kind of player waits more than two mornings running before sleeping in is offered.
+
+**Done, 28 December 2026.** In 200 games for each of the 27 kinds, every place opened within two days of its month, and nobody had more than two empty mornings running with no lie-in to be had.

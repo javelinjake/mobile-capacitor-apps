@@ -1,9 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
+import type { RoomShot } from '../set-room'
 import type { DrawFinale, FinaleMoment, View, VillageFinale } from '../types'
 import type { Brush } from '@/world/art/paint'
-import type { Look, Person } from '@/world/art/people'
-import type { Place, Sprite } from '@/world/places/types'
-import { lightAt, monthOf } from '@ld/little-fixing-core'
+import type { Look } from '@/world/art/people'
+import type { Sprite } from '@/world/places/types'
 import { wearing } from '@/world/art/kit/months'
 import { picture, shade } from '@/world/art/paint'
 import { paintPerson, paintPlayer } from '@/world/art/people'
@@ -11,56 +11,17 @@ import { FERRY, POND_PICTURE } from '@/world/art/villages/nether-creak/layout'
 import { BIG_FRAMES, FROG_DRAWING, paintBigFrog, paintBigWheel, paintFall, paintFrogDrawing, paintFrogWater, paintHill, paintLedge, paintOskHand, paintWheelSide, paintWire } from '@/world/art/villages/nether-creak/the-turning'
 import { dressOf } from '@/world/dress'
 import { netherCreak as places } from '@/world/places/villages/nether-creak'
-import { onItsDay, setStill } from '@/world/still'
+import { ease, once, setRoom, somebody } from '../set-room'
 import { wordsRoom } from '../types'
 
 /** The sluice goes up, and everything that ever turned joins in, one after another. The rooms are the real ones. The wheel, the frogs and the wire are painted for this. */
 
-/** Paints a thing the first time it is wanted, and keeps it for as long as the film. */
-function once<Thing>(paint: () => Thing): () => Thing {
-  let kept: Thing | undefined
-  return () => kept ??= paint()
-}
-
-/** Slow to start and slow to stop. */
-function ease(part: number) {
-  const inside = Math.max(0, Math.min(1, part))
-  return inside * inside * (3 - 2 * inside)
-}
-
-type Name = 'Perpetua' | 'Osk' | 'Jory' | null
-const paintSomebody = (who: Name): Person => who ? paintPerson(who) : paintPlayer()
-
 // ---- The real rooms ----
-
-interface Spot { x: number, feet: number }
 
 /** Until the third picture of it, the wheel is only wet. */
 const isStill = (shot: string) => shot === 'sluice' || shot === 'wheel'
 /** The same evening with the sluice shut, so that none of it has started. */
 const beforeIt = (save: Save): Save => ({ ...save, seen: save.seen.filter(id => id !== 'nether-creak-mended'), fitted: { ...save.fitted, 'mill-wheel': { ...save.fitted['mill-wheel']!, day: save.day } } })
-
-/** The top left of what is on screen, with this spot in the middle of it and clear of the words. A room smaller than the screen is in the middle of that. */
-function lookingAt(view: View, { picture: { x, y, width, height } }: Place, { x: middle, feet }: Spot) {
-  const seen = view.height - wordsRoom(view)
-  const inside = (at: number, from: number, room: number, screen: number) => room <= screen ? from - Math.round((screen - room) / 2) : Math.max(from, Math.min(from + room - screen, at))
-  return { x: inside(middle - view.width / 2, x, width, view.width), y: height <= seen ? y - Math.round((seen - height) / 2) : Math.max(y, Math.min(y + height - seen, feet - seen * 0.68)) }
-}
-
-interface RoomShot {
-  /** Where to look, and where to have got to by the end of it. */
-  from: Spot
-  to?: Spot
-  /** How long that takes. */
-  seconds?: number
-  /** Anybody who has been put there for this. */
-  people?: Sprite[]
-}
-
-function somebody(name: string, who: Name, way: Look, { x, feet }: Spot, at?: Sprite['at']): Sprite {
-  const person = once(() => paintSomebody(who))
-  return { name, x, feet, looks: { stand: () => person()[way].stand, blink: () => person()[way].blink }, now: ({ now, isCalm }) => !isCalm && way !== 'up' && (now + x) % 3.1 < 0.16 ? 'blink' : 'stand', at }
-}
 
 /** Once round in this many seconds, holding on. */
 const RIDE = 4.2
@@ -84,28 +45,17 @@ const CROSSING_SECONDS = 9
 const BY_THE_WHEEL = [somebody('Perpetua', 'Perpetua', 'up', { x: 448, feet: 116 }), somebody('Osk', 'Osk', 'up', { x: 468, feet: 120 }), somebody('Jory', 'Jory', 'up', { x: 489, feet: 116 }), somebody('you', null, 'up', { x: 509, feet: 120 })]
 const TALKING = [somebody('Perpetua', 'Perpetua', 'left', { x: 474, feet: 128 }), somebody('Osk', 'Osk', 'right', { x: 452, feet: 128 }), somebody('Jory', 'Jory', 'down', { x: 498, feet: 124 }), somebody('you', null, 'up', { x: 486, feet: 150 })]
 
-/** A room as it is at this minute, with somewhere to look and perhaps somewhere to look next. */
-function setRoom(view: View, save: Save, room: keyof typeof places, { from, to = from, seconds = 3, people = [] }: RoomShot): DrawFinale {
-  const light = lightAt(save.minute, monthOf(save.day))
-  const place = onItsDay(room, places[room], save)
-  const paint = once(() => setStill({ ...place, sprites: [...place.sprites, ...people] }, light))
-  const [start, end] = [lookingAt(view, place, from), lookingAt(view, place, to)]
-  const first = beforeIt(save)
-  return (brush, { shot, since, now, isCalm }) => {
-    const part = isCalm ? 1 : ease((since - 0.3) / seconds)
-    brush.save()
-    brush.translate(-Math.round(start.x + (end.x - start.x) * part - place.picture.x), -Math.round(start.y + (end.y - start.y) * part - place.picture.y))
-    paint()(brush, {
-      save: isStill(shot) ? first : save,
-      now,
-      isCalm,
-      lamps: light.lamps,
-      you: { x: 0, y: 0 },
+/** A room as it is at this minute. The first two pictures are from before any of it has started. */
+function roomIn(view: View, save: Save, room: keyof typeof places, shot: RoomShot): DrawFinale {
+  const first = once(() => beforeIt(save))
+  return setRoom(view, save, room, places[room], {
+    ...shot,
+    with: ({ shot: name, since, isCalm }) => ({
+      ...isStill(name) && { save: first() },
       // It sets off by itself, with nobody on it. It is having the time of its life.
-      ...shot === 'ferry' && { ferry: { x: FERRY.goes * (isCalm ? 0.5 : ease(since / CROSSING_SECONDS + 0.12)), y: 0 } },
-    })
-    brush.restore()
-  }
+      ...name === 'ferry' && { ferry: { x: FERRY.goes * (isCalm ? 0.5 : ease(since / CROSSING_SECONDS + 0.12)), y: 0 } },
+    }),
+  })
 }
 
 // ---- From close to ----
@@ -136,7 +86,7 @@ function setWheel(view: View, wears: Wears): DrawFinale {
   const back = once(() => wears(() => paintWheelSide(view.width, view.height, x, y, size)))
   const boards = once(() => paintLedge(view.width))
   const wheels = Array.from({ length: BIG_FRAMES }, (_, frame) => once(() => paintBigWheel(size, frame)))
-  const people = (['Perpetua', 'Osk', 'Jory', null] as const).map(who => once(() => paintSomebody(who)))
+  const people = (['Perpetua', 'Osk', 'Jory', null] as const).map(who => once(() => who ? paintPerson(who) : paintPlayer()))
   return (brush, { shot, since, now, isCalm }) => {
     brush.drawImage(back(), 0, 0)
     const frame = shot === 'turning' && !isCalm ? Math.floor(gone(since) * BIG_FRAMES) % BIG_FRAMES : 0
@@ -231,19 +181,19 @@ export const netherCreak: VillageFinale = {
     const wears: Wears = paint => wearing(dressOf('nether-creak', save), paint)
     const wheel = setWheel(view, wears)
     // From the duck on its post, over the water, to the wheel: on a phone held upright no one place has all of it in.
-    const village = setRoom(view, save, 'nether-creak', { from: { x: 160, feet: 225 }, to: { x: 500, feet: 130 }, seconds: 5, people: TALKING })
+    const village = roomIn(view, save, 'nether-creak', { from: { x: 160, feet: 225 }, to: { x: 500, feet: 130 }, takes: 5, people: TALKING })
     const shots: Record<string, DrawFinale> = {
-      sluice: setRoom(view, save, 'nether-creak', { from: { x: 482, feet: 116 }, people: BY_THE_WHEEL }),
+      sluice: roomIn(view, save, 'nether-creak', { from: { x: 482, feet: 116 }, people: BY_THE_WHEEL }),
       wheel,
       turning: wheel,
-      stones: setRoom(view, save, 'mill', { from: { x: 60, feet: 0 } }),
-      churn: setRoom(view, save, 'mill', { from: { x: 60, feet: 0 }, to: { x: 172, feet: 30 } }),
-      loom: setRoom(view, save, 'ferry-house', { from: { x: 206, feet: 0 } }),
-      gramophone: setRoom(view, save, 'ferry-house', { from: { x: 206, feet: 0 }, to: { x: 104, feet: 0 } }),
-      ferry: setRoom(view, save, 'nether-creak', { from: { x: 230, feet: 208 }, to: { x: 330, feet: 208 } }),
-      roundabout: setRoom(view, save, 'nether-creak', { from: { x: 584, feet: 250 }, people: [riding()] }),
+      stones: roomIn(view, save, 'mill', { from: { x: 60, feet: 0 } }),
+      churn: roomIn(view, save, 'mill', { from: { x: 60, feet: 0 }, to: { x: 172, feet: 30 } }),
+      loom: roomIn(view, save, 'ferry-house', { from: { x: 206, feet: 0 } }),
+      gramophone: roomIn(view, save, 'ferry-house', { from: { x: 206, feet: 0 }, to: { x: 104, feet: 0 } }),
+      ferry: roomIn(view, save, 'nether-creak', { from: { x: 230, feet: 208 }, to: { x: 330, feet: 208 } }),
+      roundabout: roomIn(view, save, 'nether-creak', { from: { x: 584, feet: 250 }, people: [riding()] }),
       village,
-      morning: setRoom(view, save, 'nether-creak', { from: { x: 500, feet: 130 }, people: TALKING }),
+      morning: roomIn(view, save, 'nether-creak', { from: { x: 500, feet: 130 }, people: TALKING }),
       frogs: setFrogs(view),
       frog: setDrawing(view, village),
       wire: setWire(view, wears),

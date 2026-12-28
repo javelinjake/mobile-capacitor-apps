@@ -2,7 +2,7 @@
 
 Summary: The files a big day needs, in the order to write them, what the frame does for you, and the one command that says what is still missing.
 
-Mending Morning and the Long Table were the first two, and the frame was built with them ([step 9](../changes/2026-12-25-step-09-months-and-big-days.md)). Copy how they are done. Nothing in the frame has to change for a new one: each is data, words, a small game, a page and pictures in files of its own, and a line in each list. The lists have the months in them as comments: put your line under its month, and two people adding two days never write on the same line.
+Mending Morning and the Long Table were the first two, and the frame was built with them ([step 9](../archive/2026-12-25-step-09-months-and-big-days.md)). Copy how they are done. Nothing in the frame has to change for a new one: each is data, words, a small game, a page and pictures in files of its own, and a line in each list. The lists have the months in them as comments: put your line under its month, and two people adding two days never write on the same line.
 
 All paths are under `apps/little-fixing/`. `<id>` is the day's name in `core/src/rules/big-days.json`, such as `long-table`. Its date, hours and place are in there already, and the calendar shows them.
 

@@ -37,7 +37,7 @@ Five of them say who they are about, because as first written they could not hol
 
 **There is nothing to spend money on after the last plan.** The village goes on paying £400 or £500 a day to somebody who does everything, for as long as they play. No price or number of boxes puts that right: it wants something worth paying for again and again. That is now a printer for somebody else, in [step 10](2026-12-25-step-10-after-the-light.md).
 
-In 200 games for each of the 27 kinds, every target but one was held. Somebody who always picks the wrong plastic was left, once, with nothing but jobs about the fit, on day 23. The bench ends at the station and the candyfloss guard changed places for that, days 25 and 23, and that player has been through 200 games since. Then the notice board and the missing knight went back to May, where they had always been, and the shelf for swapping books came forward to day 9. Everybody has been through 20 games since that. All 200 are to be played again at the very end.
+In 200 games for each of the 27 kinds, played on the last of the rules on 28 December 2026, fourteen of the fifteen targets were held, and one was missed once. That is 5,400 games. The miss was somebody who always picks the wrong plastic, who had nothing on day 6 but three jobs about the first layer. Coming to the curtain rail a day later cured that game and left two others the same way, so the days were left as they are: each change moves the odd one somewhere else.
 
 A real person takes longer than the simulator, which never gets lost. Time five real players for May, and for one month after it, and use that to say how long the game is. Do not guess it for the stores.
 
