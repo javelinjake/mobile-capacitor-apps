@@ -84,8 +84,8 @@ describe('the page with a choice on it', () => {
     // 2. Do one thing: measure them all
     const tall = choices.map(({ name, question, comesTo }) => ({ name, height: linesOf(name, 24) * 32 + linesOf(question, 32) * 26 + comesTo.reduce((sum, about) => sum + linesOf(about, 36) * 20, 0) }))
 
-    // 3. Check: none of the 19 has to be scrolled
-    expect(tall).toHaveLength(19)
+    // 3. Check: none of the 20 has to be scrolled
+    expect(tall).toHaveLength(20)
     expect(tall.filter(({ height }) => height > 178)).toEqual([])
   })
 

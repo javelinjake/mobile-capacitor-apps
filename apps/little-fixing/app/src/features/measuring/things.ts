@@ -125,6 +125,8 @@ const EXCEPT: Record<string, Thing> = {
   'telescope-focus-knob flat side': outside(flatted(steel, 'side')),
   // As tall as a train ticket is long, on a photograph.
   'platform-letters letter height': outside(letter),
+  'biscuit-cutter biscuit': outside(round(wood, rings)),
+  'biscuit-cutter wall': outside(slab(glass, shine)),
   'table-foot foot': outside(round(wood, rings)),
   'chess-knight across': outside(square(ivory)),
   'shelf-brackets shelf': lying(plank),

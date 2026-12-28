@@ -27,7 +27,7 @@ export const biscuitCutter: QuestWords = {
     },
     {
       kind: 'choose',
-      question: 'You could print a cutter in any shape there is. It ought to be something people would come out for.',
+      question: 'You can print a cutter in any shape. What would people come out for?',
       next: 'Tell Sunita what shape they should be',
       waiting: 'What’s it to be? I’ve got the oven on, and I’m only heating the kitchen.',
     },

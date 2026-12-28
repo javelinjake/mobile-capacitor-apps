@@ -51,7 +51,7 @@ describe('the Shells page', () => {
     // 3. Check: one for each share of it, and how far off each is by the book’s own count
     const { done } = book(village, shown().save)
     const [wood, silk, glow, brass] = bookShells(village, shown().save).map(({ at }) => `${done} of ${at}`)
-    expect(rows).toEqual([['Wood', 'A quarter of the book', wood], ['Silk', 'A good part of the book', silk], ['Glow', 'Most of the book', glow], ['Brass', 'All of the book', brass]])
+    expect(rows).toEqual([['Wood', 'Nearly a quarter of the book', wood], ['Silk', 'A good part of the book', silk], ['Glow', 'Most of the book', glow], ['Brass', 'All of the book', brass]])
   })
 
   it('dresses the real handheld while you look, and puts yours back when you leave', () => {

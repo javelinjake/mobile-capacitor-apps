@@ -263,7 +263,7 @@
       ],
       "answers": ["cat", "tram"],
       "things": [{ "id": "biscuit-trolley", "room": "cafe", "at": [3, 2, 1, 1], "part": "biscuit-cutter" }],
-      "stands": { "biscuit-cutter": { "x": 3, "y": 3, "facing": "up" } },
+      "stands": { "biscuit-cutter": { "x": 2, "y": 2, "facing": "right" } },
       "gives": { "spool": "PETG" }
     },
     {
