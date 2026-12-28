@@ -1,7 +1,7 @@
-import type { AreaId, BookShell, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
+import type { AreaId, BookShell, Month, PlasticId, Save, SkillId, SmallThing, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, BOAT_IN, book, bookShells, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, EVERYTHING, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howFull, howItSuits, isAllPutRight, isBookOut, isDone, isEverybodyAtTheGate, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { ahead, bigDayOn, bigDayToDo, BOAT_IN, book, bookShells, boxesToLay, canGo, canPlay, canRide, canSend, canSort, DAY_STARTS, doorOn, EVERYTHING, farPlaces, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howFull, howItSuits, isAllPutRight, isBookOut, isDone, isEverybodyAtTheGate, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, smallThingToday, stageOfPlan, talkLabel, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 import { mostWanted, toPrint } from '@/features/making/wanted'
 
 const EVENING = 17 * 60
@@ -69,6 +69,10 @@ export function isOnTheStage({ save }: Shown): boolean {
   const { stage } = rooms['nether-creak'].spots
   return osk?.room === 'nether-creak' && osk.at.x === stage!.at.x && osk.at.y === stage!.at.y
 }
+
+/** Two that everybody has. */
+export const TWO_SPOOLS: PlasticId[] = ['PLA', 'PETG']
+const isInJanuary = ({ save, line, page }: Shown, kind: SmallThing['kind']) => monthOf(save.day) === 'January' && smallThingToday(save)?.kind === kind && line === null && page === null
 
 /** On the day and while it is on, with none of it done yet, facing the first thing that starts it that there is a way to. */
 function readyForTheDay(id: string) {
@@ -141,6 +145,12 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
   'plans-board': shown => isAt(shown, 'plans') && Object.keys(shown.save.plans).length === 0 && shown.save.fitted['lens-gear']?.day === shown.save.day - 1,
+  'pats-map': shown => isAtThing(shown, 'far-map') && shown.save.sent.length === 0 && farPlaces.some(({ id }) => canSend(village, shown.save, id, TWO_SPOOLS)),
+  'they-wrote': shown => isFirstThing(shown) && unread(shown.save).some(({ id }) => id.startsWith('print:')),
+  'one-line': shown => isInJanuary(shown, 'line') && isAtThing(shown, shown.save.small.id!),
+  'an-evening': shown => isInJanuary(shown, 'evening') && smallThingToday(shown.save)!.who === 'Len' && shown.hint !== null && talkLabel(village, shown.save, 'Len') === shown.hint,
+  'a-rattle': shown => isInJanuary(shown, 'rattle') && shown.room === 'post-office' && shown.save.small.id === 'rattle-post',
+  'biscuits': shown => isAtThing(shown, 'biscuit-trolley') && carries(shown, 'biscuit-cutter'),
   'half-a-slide': shown => isAtThing(shown, 'plan-slide') && stageOfPlan(shown.save, 'slide') === 'half' && moneyToFind(shown.save, findPlan('slide')) === 0 && printsInYourBag(shown.save, findPlan('slide')) === printsToFind(shown.save, findPlan('slide')),
   'all-the-plans': shown => isFirstThing(shown) && tallyOfPlans(shown.save).done === tallyOfPlans(shown.save).of,
   'december': beginsIn('December'),
@@ -164,7 +174,8 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'regatta': readyForTheDay('regatta'),
   'marrow-show': readyForTheDay('marrow-show'),
   'lantern-walk': readyForTheDay('lantern-walk'),
-  'bonfire-night': readyForTheDay('bonfire-night'),
+  'bonfire-night': shown => readyForTheDay('bonfire-night')(shown) && bigDayOn(shown.save.day)?.id === 'bonfire-night',
+  'bonfire-put-off': shown => readyForTheDay('bonfire-night')(shown) && bigDayOn(shown.save.day - 1)?.id === 'bonfire-night' && shown.save.fitted['lens-gear']?.day === shown.save.day - 1,
   'longest-night': readyForTheDay('longest-night'),
   'christmas-dinner': readyForTheDay('christmas-dinner'),
   'waking-the-trees': readyForTheDay('waking-the-trees'),

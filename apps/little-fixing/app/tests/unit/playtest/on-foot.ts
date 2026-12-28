@@ -19,7 +19,7 @@ export function goAt(game: Player, minute: number, room: RoomId) {
 const TRIES = 10
 
 /** Beside any of these tiles and turned to face it, with A not pressed. A tap on the thing itself would press it. */
-function standBeside({ session, shown, pass }: Player, tilesNow: () => readonly Tile[]) {
+export function standBeside({ session, shown, pass }: Player, tilesNow: () => readonly Tile[]) {
   for (let tries = 0; tries < TRIES; tries++) {
     const { room, save, at } = shown()
     const walk = beside(waysFrom(rooms[room], tile => isFree(rooms[room], save, tile, session.actors), at), tilesNow())

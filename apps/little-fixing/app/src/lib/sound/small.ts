@@ -7,6 +7,7 @@ import type { HouseSound } from './small-house'
 import type { LightSound } from './small-light'
 import type { PierSound } from './small-pier'
 import type { PlateSound } from './small-plate'
+import type { RattleSound } from './small-rattle'
 import type { WobbleSound } from './small-wobble'
 import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
 import { addCall, addHush, away } from './draw'
@@ -19,6 +20,7 @@ import { HOUSE_DRAWINGS } from './small-house'
 import { LIGHT_DRAWINGS } from './small-light'
 import { PIER_DRAWINGS } from './small-pier'
 import { PLATE_DRAWINGS } from './small-plate'
+import { RATTLE_DRAWINGS } from './small-rattle'
 import { WOBBLE_DRAWINGS } from './small-wobble'
 
 /** Every short sound, drawn from arithmetic, so there is no file to load. None is as good as the click, on purpose. */
@@ -172,7 +174,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   sand: foot => step({ hertz: 110, gain: 0.015 }, { hertz: 1500, gain: 0.03, seconds: 0.08 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | WobbleSound | HouseSound | LightSound | PierSound | PlateSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | RattleSound | WobbleSound | HouseSound | LightSound | PierSound | PlateSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -195,6 +197,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...APART_DRAWINGS,
   ...BEACH_DRAWINGS,
   ...CREAK_DRAWINGS,
+  ...RATTLE_DRAWINGS,
   ...WOBBLE_DRAWINGS,
   ...HOUSE_DRAWINGS,
   ...LIGHT_DRAWINGS,

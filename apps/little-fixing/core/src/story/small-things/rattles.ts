@@ -54,9 +54,14 @@ export const rattles: Record<string, RattleWords> = {
 
 /** What you hear at something that is not it, by how near it is: right beside it, a bit nearer, and nowhere near. Two of each, in turn. */
 export const HEARD = {
-  close: ['It’s not this, but it’s very close. You can feel it in your teeth.', 'Ooh. Right beside this. You could nearly touch it.'],
-  nearer: ['Louder here. It’s not this, though.', 'You can hear it well enough from here. It’s not far off.'],
-  far: ['You can only just hear it from here.', 'Hardly a thing. It’s over the other side somewhere.'],
+  close: ['It’s very loud here. You can feel it in your teeth. It’s just', 'Ooh. Loud, and right beside this. It’s just'],
+  nearer: ['Louder here. It’s', 'You can hear it well enough from here. It’s'],
+  far: ['You can only just hear it. It’s a good way', 'Hardly a sound. It’s a good way'],
 } as const
+/** Which way it is coming from, after any of those. */
+export const FROM_WHERE = { left: 'to the left', right: 'to the right', up: 'up from here', down: 'down from here' } as const
+export const itSounds = (how: keyof typeof HEARD, from: keyof typeof FROM_WHERE, turn: number): string => `${HEARD[how][turn % 2]!} ${FROM_WHERE[from]}.`
+/** All there is to hear, for the checks. */
+export const everySound = (): string[] => (['close', 'nearer', 'far'] as const).flatMap(how => (['left', 'right', 'up', 'down'] as const).flatMap(from => HEARD[how].map((_, turn) => itSounds(how, from, turn))))
 export const listenTo = (name: string): string => `Listen to ${name}`
 export const itIs = (name: string): string => `It’s ${name}. You slip in a scrap of TPU, off the end of a spool, and it stops.`

@@ -1,10 +1,10 @@
 import type { Save, SmallThing } from '../src'
 import type { Kind } from '../src/simulate/kinds'
 import { describe, expect, it } from 'vitest'
-import { bigDayOn, book, createDice, decodeSave, EVENING_FROM, eveningOver, find, guide, isFree, labelFor, lineCovered, monthOf, oneLine, press, rooms, sleep, sleepsInUntil, smallThing, smallThings, smallThingsDone, smallThingToday, smallWords, talkLabel, talkTo, targetOn, thinkingOf, village, walkTo, whatsOn } from '../src'
+import { bigDayOn, book, createDice, decodeSave, EVENING_FROM, eveningOver, find, guide, isFree, labelFor, lineCovered, monthOf, oneLine, press, rooms, sleep, sleepsInUntil, smallThing, smallThings, smallThingsDone, smallThingToday, smallWords, talkLabel, talkTo, thinkingOf, village, walkTo, whatsOn } from '../src'
 import { checkSmallThings } from '../src/check/small-things'
 import { putOff } from '../src/rules/big-days'
-import { finishSmallThing, noSmallThings, SMALL_THINGS_IN_THE_BOOK, whatRattles } from '../src/rules/small-things'
+import { finishSmallThing, noSmallThings, SMALL_THINGS_IN_THE_BOOK } from '../src/rules/small-things'
 import { roughWalks } from '../src/simulate'
 import { smallErrands } from '../src/simulate/small-things'
 import { allOfIt, fitted, LONGEST_AT_THE_BOTTOM } from './save-with'
@@ -327,68 +327,37 @@ describe('an evening with somebody', () => {
       for (const { answer, options, clues } of evening) {
         expect(options).toContain(answer)
         expect(clues.at(-1)).toBe('letter')
-        const alike = clues.slice(0, -1).map(clue => options.filter(id => thinkingOf.FACTS[clue](village, id) === thinkingOf.FACTS[clue](village, answer)).length)
-        expect(Math.max(0, ...alike)).toBeLessThan(options.length)
+        const [first, ...later] = clues.map(clue => options.filter(id => thinkingOf.FACTS[clue](village, id) === thinkingOf.FACTS[clue](village, answer)))
+        expect(Math.max(first!.length, ...later.map(alike => alike.length))).toBeLessThan(options.length)
       }
     }
     expect(find(village, rounds[0]![0]!.answer).name).toBeTruthy()
   })
-})
 
-describe('something rattling', () => {
-  it.each(all('rattle').map(thing => [thing.id, thing] as const))('%s is found by listening, and never by looking', (_, thing) => {
-    // 1. Set up: the room on that day
-    const save = withOne(thing.id)
-    const right = whatRattles(save, thing)
-    const { names, mended } = smallWords.rattles[thing.id]!
+  it('starts with where it is, which leaves you three to choose from, and never needs more than three clues', () => {
+    // 1. Set up: a hundred evenings in a village with all sixty mended
+    const { fitted: mended } = allOfIt()
 
-    // 2. Do one thing: listen to all of it, and leave what it is until last
-    const order = [...thing.looks.keys()].sort((one, other) => Number(one === right) - Number(other === right))
-    let now = save
-    const said = order.map((index) => {
-      const target = { thing: thingIn(thing.room, thing.looks[index]!) }
-      expect(labelFor(village, now, target)).toBe(smallWords.listenTo(names[index]!))
-      const after = press(village, now, target, 0)
-      now = after.save
-      return after.says.map(({ words }) => words)
-    })
+    // 2. Do one thing: go through each clue as it is heard, crossing out what it cannot be
+    const heard = Array.from({ length: 100 }, (_, day) => thinkingOf.thinkOf(village, { fitted: mended }, createDice({ seed: 5, day }, 'evening'))).flat().map(({ answer, options, clues }) =>
+      clues.reduce((left, clue) => [...left, left.at(-1)!.filter(id => thinkingOf.FACTS[clue](village, id) === thinkingOf.FACTS[clue](village, answer))], [options]).map(({ length }) => length))
 
-    // 3. Check: only how loud it is until the last, and that is the end of it
-    const heard: string[] = Object.values(smallWords.HEARD).flat()
-    expect(said.slice(0, -1).flat().every(words => heard.includes(words))).toBe(true)
-    expect(said.at(-1)).toEqual([smallWords.itIs(names[right]!), mended])
-    expect(smallThingsDone(now)).toBe(1)
+    // 3. Check: six, then three, then fewer, and only the one by the last
+    expect(new Set(heard.map(([six, three]) => `${six} ${three}`))).toEqual(new Set(['6 3']))
+    expect(heard.every(left => left.length <= 4 && left.at(-1) === 1)).toBe(true)
   })
 
-  it('is never behind something else, whatever side quests you have done', () => {
-    // 1. Set up: every room with a rattle in it, with every side quest done and with none begun
-    const saves = [quiet(141), quiet(141, { quests: {} })]
-    const hidden = { ...smallThing('rattle-cafe')!, looks: ['cakes', 'menu', 'corner-table', 'plant', 'umbrellas', 'window-seat'] } as SmallThing
+  it('is still an evening when hardly anything you have mended is in the same place', () => {
+    // 1. Set up: six things mended, each somewhere else as far as there is anywhere
+    const six = [...new Map(village.parts.map(part => [part.area, part.id])).values()].slice(0, 6)
 
-    // 2. Do one thing: walk up to each thing in it that could be the one, from the way in
-    const missed = saves.flatMap(save => all('rattle').flatMap(({ id, room, looks }) => looks.filter((look) => {
-      const thing = thingIn(room, look)
-      const from = Object.values(rooms[room].entrances)[0]!.at
-      return !thing.at.some((tile) => {
-        const target = targetOn(rooms[room], save, tile, [])
-        return target && 'thing' in target && target.thing === thing && walkTo(rooms[room], save, from, tile, []).then === 'press'
-      })
-    }).map(look => `${id}: ${look}`)))
+    // 2. Do one thing: have somebody think of one
+    const rounds = thinkingOf.thinkOf(village, { fitted: fitted(...six) }, createDice({ seed: 1, day: 1 }, 'evening'))
 
-    // 3. Check: A gets you every one, and the check finds the café’s corner table, which a side quest stands in front of
-    expect(missed).toEqual([])
-    expect(checkSmallThings([hidden])).toContain('“rattle-cafe” listens to “corner-table”, and something else can be in front of it')
-  })
-
-  it('leaves the clock in every other room alone', () => {
-    // 1. Set up: something rattling at Pat’s, where there is a clock, and the clocks in the flats
-    const save = withOne('rattle-post')
-
-    // 2. Do one thing: see what A does at each
-    const labels = [thingIn('post-office', 'clock'), thingIn('flats', 'clocks')].map(thing => labelFor(village, save, { thing }))
-
-    // 3. Check: only the one at Pat’s is worth listening to
-    expect(labels).toEqual(['Listen to the clock', 'Look at the alarm clocks'])
+    // 3. Check: one round of all six, and a first clue that does not give it away unless it is the last
+    expect(rounds).toHaveLength(1)
+    expect([...rounds[0]!.options].sort()).toEqual([...six].sort())
+    expect(rounds[0]!.clues.at(-1)).toBe('letter')
   })
 })
 

@@ -3,7 +3,7 @@ import type { EveningWords } from './types'
 /** An evening in with somebody, guessing. */
 export const evenings: Record<string, EveningWords> = {
   'evening-len': {
-    hint: 'Len’s in, and there’s a game on',
+    hint: 'Len’s at the stop, and there’s a game on',
     did: 'spent the evening with Len',
     hello: 'Sit yourself down. I’m thinking of one of your bits and pieces. You say which. No looking at my face.',
     bye: 'I’d have gone on all night, only the tram won’t drive itself. It’s had a go.',

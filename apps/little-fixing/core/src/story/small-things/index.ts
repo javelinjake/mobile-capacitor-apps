@@ -7,7 +7,7 @@ import { rattles } from './rattles'
 import { warm } from './warm'
 
 export { blown, evenings, oneLines, rattles, warm }
-export { HEARD, itIs, listenTo } from './rattles'
+export { everySound, FROM_WHERE, HEARD, itIs, itSounds, listenTo } from './rattles'
 
 /** Every word about the small things there are to see to from January to March. What each of them is, is in `rules/small-things.json`. */
 
@@ -56,7 +56,7 @@ export const eveningWords = {
   question: 'What am I thinking of?',
   yes: ['That’s it!', 'Got it.', 'That’s the one.'],
   no: 'Not that one.',
-  more: 'Say a bit more',
+  more: 'Go on',
   next: 'Another one',
   last: 'Time to go',
 } as const
