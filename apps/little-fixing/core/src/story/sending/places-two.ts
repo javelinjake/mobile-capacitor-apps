@@ -67,7 +67,7 @@ export const secondPlaces: Record<string, FarWords> = {
     would: 'They’d like a cover for the letter box. It stands in the sun, and there’s a great deal of sun.',
     made: { hoped: 'a roof for the letter box', other: 'a slide, for lizards' },
     hoped: 'The letter box has a roof. In its shade there is now one letter box, two lizards and me. It is quite a crowd.',
-    other: 'The roof went soft by dinner time, and slid. The lizards go up one side of it and down the other. We all watch.',
+    other: 'The roof went soft in the sun, and slid. The lizards go up one side of it and down the other. We all watch.',
     next: 'We have made a stool, to go in the shade of the roof. Then a second. There is a word for this. It is a café.',
     later: 'The camel has seen the printer working. She sat down in front of it until it finished. That is praise.',
     second: 'The second one went on by camel, to the next well. They have made a stamp, and sent it back. It says “Hello”.',
