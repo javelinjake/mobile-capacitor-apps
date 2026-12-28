@@ -2,7 +2,6 @@ import type { QuestWords } from './types'
 import { tell, voice } from '../say'
 
 const sunita = voice('Sunita')
-const dev = voice('Dev')
 
 /** February, when it rains and nobody is out, so it is kept for then. */
 export const biscuitCutter: QuestWords = {
@@ -22,7 +21,7 @@ export const biscuitCutter: QuestWords = {
       next: 'Look at the biscuit trolley, in the café',
       waiting: 'It’s the trolley by the tea table. Go on. You can say it.',
       says: [
-        tell('Twelve round biscuits, and the jam jar they were cut out with. One’s got a bit of label on it.'),
+        tell('Six round biscuits, and the jam jar they were cut out with. One’s got a bit of label on it.'),
         tell('They taste very nice. They look like something that’s come off something.'),
       ],
     },
@@ -37,14 +36,13 @@ export const biscuitCutter: QuestWords = {
       part: 'biscuit-cutter',
       thing: 'the trolley',
       carry: 'the cutter',
-      where: 'by the tea table, in the café',
+      where: 'by the tea table, in the Chipped Mug',
       broken: 'A trolley of round biscuits, and a jam jar that’s doing its best.',
       waiting: 'Measure one of the round ones. If you eat it, measure another.',
       measured: 'As wide as a biscuit, and a wall thin enough to cut. It’ll go through the hot wash every night.',
-      watching: ['Dev'],
       fitted: [
-        tell('It goes down, and it comes up, and there’s a biscuit. Sunita does another eleven without saying anything.'),
-        dev('That’s not a biscuit. That’s a GOOD biscuit.'),
+        tell('It goes down, and it comes up, and there’s a biscuit. Sunita does another five without saying anything.'),
+        sunita('Now that’s not only a biscuit. That’s a reason to put your boots on.'),
       ],
       cracked: 'The cutter’s split, so I’ve gone back to the jar. There’s been a letter about it. Could you do another?',
     },
@@ -56,9 +54,9 @@ export const biscuitCutter: QuestWords = {
       says: [sunita('The cat! They’ll like that. I don’t know what the cat’ll say. Something short.')],
       ends: [
         sunita('There was a queue. In February. Everybody eats the tail first, and then says sorry to the cat.'),
-        dev('I bite the ears off so it can’t hear what’s coming. It’s kinder.'),
+        sunita('Dev has the ears off first, so it can’t hear what’s coming. He says it’s kinder.'),
       ],
-      after: 'Twelve biscuit cats, all looking at you. The real one’s sitting underneath, with its back to them.',
+      after: 'Six biscuit cats, all looking at you. The real one’s on the far side of the room, looking at the wall.',
     },
     tram: {
       label: 'The tram',
@@ -66,9 +64,9 @@ export const biscuitCutter: QuestWords = {
       says: [sunita('The tram. Oh, very good. Then they can say they came by it, and went home with it.')],
       ends: [
         sunita('Len had one with his tea. He counted the windows, and then he had to go and stand outside.'),
-        dev('If you line them up they’re a timetable. I had the ten past four.'),
+        sunita('Dev lines his up in a timetable. He always eats the last one home.'),
       ],
-      after: 'Twelve biscuit trams, nose to tail. One’s missing, and there’s a note: “Cancelled. Sorry. Len.”',
+      after: 'Six biscuit trams, nose to tail. There were seven, and there’s a note: “Cancelled. Sorry. Len.”',
     },
   },
 }

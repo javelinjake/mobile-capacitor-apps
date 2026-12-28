@@ -37,7 +37,7 @@ export const warm: Record<string, WarmWords> = {
   'warm-dome': {
     hint: 'The dome won’t turn. Mr Cole has a flask',
     did: 'thawed out the dome',
-    gives: 'Dr Ida’s dome has frozen. She’s had the same bit of sky since Monday. Take her this, with my regards.',
+    gives: 'Dr Ida’s dome has frozen. She’s had the same bit of sky for days. Take her this, with my regards.',
     take: 'Take the flask to the dome, before it cools',
     hot: 'The ice slides off the wheel all in one go, and the dome comes round. There’s a whole new bit of sky in it.',
     cool: 'It takes all of it, and some rubbing. Then the dome groans, and comes round. Ida waves at a star she knows.',

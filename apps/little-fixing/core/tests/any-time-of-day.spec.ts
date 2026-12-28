@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { inTheSmallThings } from '../src/check/small-things'
 import { partWords } from '../src/story/parts'
 import { questWords } from '../src/story/quests'
 import { scenes } from '../src/story/scenes'
@@ -24,8 +25,8 @@ describe('what is said as something goes in', () => {
 
 describe('something that has been going on for a while', () => {
   it('never says since which day of the week, because it could be that day', () => {
-    // 1. Set up: every scene and every side quest, which can come on any day. A big day is always on the same one, so it knows
-    const said = [...scenes.flatMap(({ says }) => says), ...Object.values(questWords).flatMap(({ asks, yes }) => [...asks, ...yes])]
+    // 1. Set up: every scene, side quest and small thing, which can come on any day. A big day is always on the same one, so it knows
+    const said = [...scenes.flatMap(({ says }) => says), ...Object.values(questWords).flatMap(({ asks, yes }) => [...asks, ...yes]), ...inTheSmallThings()]
 
     // 2. Do one thing: look for one
     const wrong = said.filter(({ words }) => /since (?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/.test(words))

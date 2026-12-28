@@ -18,7 +18,7 @@ export const rattles: Record<string, RattleWords> = {
     hint: 'Something’s ticking at Len’s, and it’s not the clock',
     did: 'stopped the ticking at Len’s',
     names: ['the fireplace', 'the wall', 'the lamp', 'the jigsaw', 'the timetables', 'the fern'],
-    mended: '“I’d been getting up in time with it,” says Len. The cat sits down for the first time since Sunday.',
+    mended: '“I’d been getting up in time with it,” says Len. The cat sits down for the first time in days.',
   },
   'rattle-chandlery': {
     hint: 'Something’s squeaking at Dov’s',

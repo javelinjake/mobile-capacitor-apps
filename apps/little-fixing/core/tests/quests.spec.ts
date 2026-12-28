@@ -321,7 +321,7 @@ describe('what you are given', () => {
   })
 
   it('is fair: they climb steadily from the first to the last, and none is much better than its neighbours', () => {
-    // 1. Set up: all 19, in the order they come up
+    // 1. Set up: all 20, in the order they come up
     const inOrder = [...list].sort((one, other) => one.from - other.from)
 
     // 2. Do one thing: add up the money and the present for each

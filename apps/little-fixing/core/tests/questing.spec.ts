@@ -231,7 +231,7 @@ describe('a year of saying yes to everybody', () => {
       save = sleep(village, { ...save, minute: 23 * 60, asked: save.asked.filter(id => find(village, id).comesFrom === 'quest') })
     }
 
-    // 3. Check: two at most, one a day at most, and all 19 done before the year comes round
+    // 3. Check: two at most, one a day at most, and all 20 done before the year comes round
     expect(Math.max(...most)).toBe(2)
     expect(Math.max(...begun)).toBe(1)
     expect(list.filter(quest => !isOver(save, quest)).map(({ id }) => id)).toEqual([])

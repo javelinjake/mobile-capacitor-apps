@@ -15,7 +15,7 @@ const news = (changed: Village) => checkVillage(changed, words).filter(problem =
 const gull = village.quests.list.find(({ id }) => id === 'the-gull')!
 
 describe('the check on side quests', () => {
-  it('finds nothing wrong with the 19 there are, and reads every word of them', () => {
+  it('finds nothing wrong with the 20 there are, and reads every word of them', () => {
     // 1. Set up: a line from each corner of a quest: asking, not now, a step, a button, an answer and what it says for good
     const lines = ['That gull’s stealing chips. It isn’t just grabbing them, either. It’s got a system.', 'No, that’s fair. It’s mostly the small chips.', 'Watch the gull', 'An owl, to frighten it', 'Two gulls, side by side. One of them’s plastic. The other one hasn’t mentioned it.']
 
@@ -24,7 +24,7 @@ describe('the check on side quests', () => {
 
     // 3. Check: all of it, and no quest is in the list of things to put right
     expect(read).toEqual(lines.map(() => true))
-    expect(village.quests.list).toHaveLength(19)
+    expect(village.quests.list).toHaveLength(20)
     expect(known.filter(problem => !/^(?:Dodgem corner|Guard’s whistle)/.test(problem))).toEqual([])
   })
 
