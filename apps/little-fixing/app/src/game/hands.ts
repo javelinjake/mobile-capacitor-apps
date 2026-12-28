@@ -78,6 +78,8 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
       apply(questLeft(village, now.save, page.quest))
     else if (page?.kind === 'big-day')
       apply(bigDayLeft(village, now.save, page.day))
+    else if (page?.kind === 'hello')
+      playDue()
     else
       inFront.look()
   }
