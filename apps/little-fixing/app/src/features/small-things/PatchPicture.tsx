@@ -26,6 +26,11 @@ export function PatchPicture({ patch, line, look, names, box, ref, onPress }: {
 }) {
   const { size, way } = patch
   const side = Math.min(BIGGEST, Math.floor((Math.min(box.width, box.height) - EDGE * 2) / size))
+  /** Few patches fill the whole of their square, so it moves over by half of what is left, and sits in the middle. */
+  const over = (along: 'x' | 'y') => {
+    const all = way.map(square => square[along])
+    return (size - 1 - Math.max(...all) - Math.min(...all)) / 2 * side
+  }
   const grid = useRef<HTMLDivElement>(null)
   const isSliding = useRef(false)
   /** The press that is a click as well has been seen to already. */
@@ -59,7 +64,7 @@ export function PatchPicture({ patch, line, look, names, box, ref, onPress }: {
 
   return (
     <div ref={ref} data-arrows data-haptics="none" className="lf-patch-mat grid size-full touch-none place-items-center overflow-hidden" onPointerDown={land} onPointerMove={slide} onPointerUp={lift} onPointerCancel={lift}>
-      <div ref={grid} role="group" aria-label={`A patch of ${way.length} squares`} className="lf-patch relative" data-look={look} style={{ width: side * size, height: side * size }}>
+      <div ref={grid} role="group" aria-label={`A patch of ${way.length} squares`} className="lf-patch relative" data-look={look} style={{ width: side * size, height: side * size, translate: `${over('x')}px ${over('y')}px` }}>
         {way.toSorted((one, other) => one.y - other.y || one.x - other.x).map((square) => {
           const isDone = line.some(one => rules.isSame(one, square))
           const isEnd = rules.isSame(end, square)

@@ -60,10 +60,12 @@ export function printWords(about: string): LetterWords | undefined {
   if (!letter)
     return undefined
   const { place, go, news } = letter
+  // They sign off once. By the next letter you know them, and it would be the very same words again.
+  const isFirst = go === 1 && news !== 'next' && news !== 'later'
   return {
     from: writer(place, go),
     about: go === 1 && news === 'next' ? 'What they made next' : go === 1 && news === 'later' ? 'How it’s all going' : go > KEEPS ? 'A printer that was handed on' : go === 1 ? 'The first thing they made' : 'Another printer',
-    says: [...bodyOf(place, go, news), sinceThen[place]!.bye],
+    says: [...bodyOf(place, go, news), ...isFirst ? [sinceThen[place]!.bye] : []],
   }
 }
 

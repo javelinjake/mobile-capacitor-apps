@@ -146,6 +146,18 @@ describe('a printer for somebody else', () => {
     expect(new Set(farPlaces.map(({ id }) => handedTo(id, 3).to)).size).toBeGreaterThan(5)
   })
 
+  it('never brings the same words twice from anywhere', () => {
+    // 1. Set up: every letter the first six printers to each place could bring, one of each kind
+    const news = ['hoped', 'next', 'later'] as const
+    const abouts = (place: string) => [...news.map(one => `${place}:1:${one}`), ...[2, 3, 4, 5, 6].map(go => `${place}:${go}:hoped`)]
+
+    // 2. Do one thing: read all of them, a place at a time
+    const read = farPlaces.map(({ id }) => abouts(id).flatMap(about => letterWords(`print:${about}`)!.says))
+
+    // 3. Check: nothing in any of them has been said before
+    expect(read.map(says => says.filter((words, index) => says.indexOf(words) !== index))).toEqual(farPlaces.map(() => []))
+  })
+
   it('sends a small thing for your shelf from eight of the places, which can go up and is never for sale', () => {
     // 1. Set up: a printer at the lighthouse, and its second letter read
     const save = withTheMap({ rewards: ['home-shelf'] }, 'print:lighthouse:1:next')
@@ -183,6 +195,19 @@ describe('a printer for somebody else', () => {
     // 3. Check: its page opens, and the line at the bottom goes from the map, to a place, to nothing
     expect(then).toEqual({ kind: 'far-map' })
     expect([save, looked, send(looked, 'bakery', ['PLA'])].map(one => printerToSend(village, one)?.words)).toEqual(['There’s a map up at Pat’s', 'You could send a printer to the ferry hut', undefined])
+  })
+
+  it('is never mentioned to somebody who has seen the map and has not the money', () => {
+    // 1. Set up: the cheapest printer there is, with the dearest spool, and somebody who has looked at the map
+    const cheapest = Math.min(...hasWritten(withTheMap()).map(({ id }) => sendingCosts(village, id, [])))
+    const dearest = Math.max(...village.plastics.map(({ costs }) => costs))
+    const withPounds = (cash: number) => withTheMap({ cash, seen: ['been-far-map'] })
+
+    // 2. Do one thing: read the line at the bottom with nothing, with a pound too little and with just enough
+    const lines = [0, cheapest + dearest - 1, cheapest + dearest].map(cash => printerToSend(village, withPounds(cash))?.words)
+
+    // 3. Check: nothing until there is enough, and then where it could go
+    expect(lines).toEqual([undefined, undefined, 'You could send a printer to the bakery'])
   })
 
   it('opens an old village with none sent, and lets go of a place it has never heard of', () => {

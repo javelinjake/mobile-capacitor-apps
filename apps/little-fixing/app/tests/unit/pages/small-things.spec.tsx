@@ -1,7 +1,8 @@
 import type { Save } from '@ld/little-fixing-core'
 import { createDice, EVENING_FROM, find, oneLine, smallThing, smallWords, thinkingOf, village } from '@ld/little-fixing-core'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { PatchPicture } from '@/features/small-things/PatchPicture'
 import { winterSave } from '../after-the-light'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
@@ -56,6 +57,17 @@ describe('the page with a patch on it', () => {
     // 3. Check: three squares done after the first few, and then all of it
     expect(half).toBe(smallWords.lineWords.left(patch.way.length - 3))
     expect(screen.getByRole('status').textContent).toBe(smallWords.lineWords.covered)
+  })
+
+  it('is in the middle of the picture, whichever way it goes', () => {
+    // 1. Set up: a patch that leaves out the last column and the first two rows of its square, on a page with 40 points for each
+    const way = [2, 3, 4].flatMap(y => [0, 1, 2, 3].map(x => ({ x, y })))
+
+    // 2. Do one thing: draw it
+    render(<PatchPicture patch={{ size: 5, way }} line={way.slice(0, 1)} look={STREET} names={{ before: 'ice', after: 'gritted' }} box={{ width: 224, height: 224 }} ref={{ current: null }} onPress={() => {}} />)
+
+    // 3. Check: it is moved over by half of the empty column, and up by both halves of the empty rows
+    expect(screen.getByRole('group').style.translate).toBe('20px -40px')
   })
 
   it('can be done by somebody who only ever asks to be shown', () => {
