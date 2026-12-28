@@ -360,9 +360,9 @@ function pickUpAll(save: Save, { bench, printer }: { bench?: BenchId, printer?: 
 
 const LEFT_ONE = 'left-one-behind'
 
-/** With one pair of hands, what you leave behind is another walk. The first time you come back for it, you hear of a backpack. */
+/** With one pair of hands, what you leave behind is another walk. The first time you come back for it, you hear of a backpack, unless Bex has told you. */
 function backForMore(save: Save, isLeavingOne: boolean): Outcome {
-  if (save.canCarry > 1 || save.seen.includes('first-backpack'))
+  if (save.canCarry > 1 || save.seen.includes('first-backpack') || save.seen.includes('bex-backpack'))
     return { save, says: [] }
   if (save.seen.includes(LEFT_ONE))
     return firstTime(save, 'backpack')
