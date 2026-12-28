@@ -5,7 +5,7 @@
     { "done": 12, "reward": "housewarming", "designs": ["lighthouse-night-light", "door-key-ring", "postcard-holder"] }
   ],
   "places": [
-    { "id": "street", "areas": ["street"], "quests": ["wobbly-table", "missing-knight", "swap-shelf", "dark-stop", "second-tune", "the-sledge", "guest-book", "last-ticket"], "reward": "pats-window" },
+    { "id": "street", "areas": ["street"], "quests": ["wobbly-table", "missing-knight", "swap-shelf", "dark-stop", "second-tune", "the-sledge", "guest-book", "biscuit-cutter", "last-ticket"], "reward": "pats-window" },
     { "id": "harbour", "areas": ["harbour"], "quests": ["the-gull", "the-bottle", "quiet-bell", "icy-steps"], "reward": "harbour" },
     { "id": "allotments", "areas": ["allotments"], "quests": ["owl-box", "fairs-fair"], "reward": "maize" },
     { "id": "pier", "areas": ["pier"], "quests": ["lost-tune", "ghosts-friend"], "reward": "painted-sign" },

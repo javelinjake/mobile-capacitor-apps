@@ -162,6 +162,10 @@ export const sunita: ToYou = {
       level: 'You put a foot on that table, and nobody’s worn their soup since. I’ve had to stop doing the free vests.',
       tall: 'You gave me the tallest table in the county, love. Mr Cole had to be helped down. He’s booked it for Friday.',
     },
+    'biscuit-cutter': {
+      cat: 'You made me that cutter, love. I’ve done a big tin of cats for tonight. The cat’s been round to check.',
+      tram: 'You made me that cutter, love. I’ve done a big tin of trams for tonight. Len’s directing them.',
+    },
   },
   mended: {
     'cup-hooks': 'You did my twelve hooks. I’d been drinking out of the jug, love, and telling people it was French.',
