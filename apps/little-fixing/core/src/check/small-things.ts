@@ -6,7 +6,7 @@ import { rooms } from '../places/rooms'
 import { findItem } from '../rules/items'
 import { SMALL_THINGS_IN_THE_BOOK, smallThings } from '../rules/small-things'
 import { village } from '../rules/village'
-import { blown, clueWords, evenings, eveningWords, HEARD, hintFor, itIs, lineWords, listenTo, oneLines, PICK_IT_UP, POUR_IT, rattles, spendTheEvening, thisEvening, warm } from '../story/small-things'
+import { blown, clueWords, evenings, eveningWords, everySound, hintFor, itIs, lineWords, listenTo, oneLines, PICK_IT_UP, POUR_IT, rattles, spendTheEvening, thisEvening, warm } from '../story/small-things'
 
 /** A gate or a door that is out of the way once it works is nothing you can go up to. */
 const isWalkedOver = (part: string) => Object.values(rooms).some(({ things }) => things.some(({ use, clearedBy }) => use.kind === 'part' && use.part === part && clearedBy !== undefined))
@@ -48,7 +48,7 @@ export function inTheSmallThings(): Said[] {
     ...Object.entries(blown).flatMap(([id, { did, found }]) => each(id, [did, ...found])),
     ...[warm, oneLines, evenings].flatMap(kind => Object.entries(kind)).flatMap(([id, words]) => each(id, Object.values(words))),
     ...Object.entries(rattles).flatMap(([id, { did, mended }]) => each(id, [did, mended])),
-    ...each('something rattling', [...names.flatMap(name => [listenTo(name), itIs(name)]), ...Object.values(HEARD).flat()]),
+    ...each('something rattling', [...names.flatMap(name => [listenTo(name), itIs(name)]), ...everySound()]),
     ...each('the small things', [PICK_IT_UP, POUR_IT, ...smallThings.flatMap(({ who }) => [spendTheEvening(who), thisEvening(who)])]),
     ...each('one line', Object.values(lineWords).flatMap(words => typeof words === 'string' ? words : [words(1), words(12)])),
     ...each('an evening', Object.values(eveningWords).flat()),

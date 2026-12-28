@@ -47,25 +47,38 @@
     stroke: #2a1f3d;
     stroke-width: 3;
   }
-  /* Room for all five things there are to say, so that what you are about to press never moves. */
+  /* Room for all four things there are to say, so that what you are about to press never moves. */
   .lf-evening-said {
-    min-height: 5lh;
+    min-height: 4lh;
   }
   .lf-evening-six {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 9.5rem), (100% - 1rem) / 3), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 6.25rem), (100% - 1rem) / 3), 1fr));
     gap: 0.5rem;
   }
-  .lf-evening-one {
+  /* The picture over the name, so that two go side by side on the smallest phone in large words, and all six are in sight. */
+  .lf-choice.lf-evening-one {
+    flex-direction: column;
+    justify-content: center;
     width: 100%;
     height: 100%;
-    gap: 0.5rem;
-    padding-inline: 0.5rem;
+    gap: 0.25rem;
+    padding: 0.25rem 0.125rem;
+    text-align: center;
     overflow-wrap: anywhere;
   }
   .lf-evening-one[data-out] {
     background-color: transparent;
     box-shadow: inset 0 0 0 2px var(--color-base-300);
     text-decoration: line-through;
+  }
+  /* Sideways there is more room across than down. */
+  @container page (max-height: 380px) {
+    .lf-choice.lf-evening-one {
+      flex-direction: row;
+      gap: 0.5rem;
+      padding-inline: 0.5rem;
+      text-align: left;
+    }
   }
 }

@@ -1,13 +1,16 @@
 import type { Save, SmallThing } from '@ld/little-fixing-core'
 import type { Moment } from '@/world/places/types'
-import { EVENING_FROM, guide, messageWords, smallThings, smallThingToday, smallWords, village } from '@ld/little-fixing-core'
+import { EVENING_FROM, guide, lastHeard, messageWords, press, rooms, smallThings, smallThingToday, smallWords, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dayWords, picturesOn } from '@/features/notebook/day-words'
+import { chapterNoises } from '@/game/chapter-noises'
+import { drawSmall } from '@/lib/sound/small'
 import { places } from '@/world/places'
 import { KITCHEN, UP_TO_THE_RING, winterSave } from './after-the-light'
 import { standInCanvas } from './canvas'
 import { gameWith } from './page'
 import { createRobot } from './robot'
+import { peakOf } from './sound-studio'
 
 beforeEach(() => standInCanvas())
 afterEach(() => vi.restoreAllMocks())
@@ -36,6 +39,28 @@ describe('a small thing, from January to March, by tapping', () => {
     expect(smallThingToday(robot.save())).toBeNull()
     expect(guide(village, robot.save()).words).not.toBe(smallWords.hintFor(thing.id))
   }, 60_000)
+})
+
+describe('a rattle, by ear', () => {
+  it('is quicker and louder the nearer you are, and only when you listen', () => {
+    // 1. Set up: Pat’s, with something rattling and the clock to put your ear to
+    const before = gameWith(withOne({ id: 'rattle-post', kind: 'rattle' }), KITCHEN).getShown().save
+    const clock = rooms['post-office'].things.find(({ id }) => id === 'clock')!
+    const saves = Array.from({ length: 30 }, (_, seed) => ({ ...before, seed }))
+
+    // 2. Do one thing: listen to it, in thirty villages where it is not always the same thing
+    const heard = saves.map((save) => {
+      const after = press(village, save, { thing: clock }, 0).save
+      return { how: lastHeard(after), noises: chapterNoises({ save, room: 'post-office' }, { save: after, room: 'post-office' }) }
+    })
+
+    // 3. Check: the sound goes with the words, nothing rattles once it is found, and near is quicker and louder than far
+    expect(heard.map(({ noises }) => noises)).toEqual(heard.map(({ how }) => how ? [`rattle-${how}`] : []))
+    expect(chapterNoises({ save: before, room: 'post-office' }, { save: before, room: 'post-office' })).toEqual([])
+    const loud = ['rattle-far', 'rattle-nearer', 'rattle-close'].map(name => peakOf(drawSmall(name)))
+    expect(loud).toEqual([...loud].sort((one, other) => one - other))
+    expect(new Set(heard.map(({ how }) => how)).size).toBeGreaterThan(2)
+  })
 })
 
 describe('how the small things are drawn', () => {

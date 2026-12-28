@@ -9,15 +9,10 @@ import { smallSpot } from '../places/small-things'
 import { EVENING_FROM, finishSmallThing, hasTheFlask, isStillHot, pickUpBlown, smallThingToday, smallThingToMention, takeTheFlask, whatRattles } from '../rules/small-things'
 import * as words from '../story/small-things'
 import { quietly, tell } from './outcome'
+import { mightRattle, soundsFrom, whichLook } from './rattle'
 
 /** The small things there are to see to from January to March: what A says it will do, what it does, and where they are for the line at the bottom. */
 
-/** How many tiles from it still counts as right beside it, and as nearer. */
-const [CLOSE, NEARER] = [3, 7]
-
-const lookIn = (thing: Rattle, index: number): Thing => rooms[thing.room].things.find(({ id }) => id === thing.looks[index])!
-/** Which of the things in the room this is, or -1. Two rooms can each have a clock, so it is the very same one. */
-const whichLook = (thing: Rattle, pressed: Thing): number => thing.looks.findIndex((_, index) => lookIn(thing, index) === pressed)
 /** The thing that is frozen, once you have something to pour on it. */
 const isFrozen = (save: Save, thing: SmallThing, { use }: Thing) => thing.kind === 'warm' && use.kind === 'part' && use.part === thing.part && hasTheFlask(save)
 
@@ -62,11 +57,10 @@ function listened(save: Save, thing: Rattle, index: number): Outcome | null {
   const right = whatRattles(save, thing)
   if (index === right)
     return { save: finishSmallThing(save), says: tell(words.itIs(names[index]!), mended) }
-  const { got } = save.small
-  const [here, there] = [index, right].map(which => lookIn(thing, which).at[0]!) as [{ x: number, y: number }, { x: number, y: number }]
-  const far = Math.hypot(here.x - there.x, here.y - there.y)
-  const how = far <= CLOSE ? 'close' : far <= NEARER ? 'nearer' : 'far'
-  return { save: got.includes(index) ? save : { ...save, small: { ...save.small, got: [...got, index] } }, says: tell(words.HEARD[how][index % 2]!) }
+  const { how, from } = soundsFrom(thing, index, right)
+  // The last one you listened to goes last, so that the same one can be listened to again.
+  const got = [...save.small.got.filter(heard => heard !== index), index]
+  return { save: { ...save, small: { ...save.small, got } }, says: tell(words.itSounds(how, from, index)) }
 }
 
 /** Whoever has something small for you now: a hot flask, or the evening free. */
@@ -111,7 +105,7 @@ export function smallThingAhead(save: Save): Next | null {
     case 'line': return { words: hint, to: { room: today.room, thing: today.id } }
     case 'evening': return save.minute >= EVENING_FROM ? { words: hint, to: { who: today.who } } : null
     case 'blown': return { words: hint, to: { room: today.room, thing: smallSpot(today.id, today.spots.findIndex((_, spot) => !save.small.got.includes(spot))) } }
-    case 'rattle': return { words: hint, to: { room: today.room, thing: today.looks.find((_, index) => !save.small.got.includes(index))! } }
+    case 'rattle': return { words: hint, to: { room: today.room, thing: today.looks[mightRattle(save, today)]! } }
   }
 }
 

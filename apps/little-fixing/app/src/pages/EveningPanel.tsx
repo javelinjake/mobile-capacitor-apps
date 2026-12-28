@@ -75,7 +75,7 @@ export function EveningPanel({ shown: { save }, page, style, play }: PageProps<'
                     <li key={id}>
                       <button type="button" className="lf-choice lf-evening-one" aria-pressed={isIt} aria-disabled={isOut || isRight || undefined} data-out={isOut || undefined} onClick={() => guess(id)}>
                         <Icon id={id} times={2} />
-                        <span className="min-w-0 flex-1 text-left">
+                        <span className="w-full min-w-0">
                           {find(village, id).name}
                           {isOut ? <span className="sr-only">, not that one</span> : null}
                         </span>
