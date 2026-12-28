@@ -1,8 +1,11 @@
 import type { Print, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { rooms } from '../src/places/rooms'
+import { press } from '../src/play/press'
 import { fit, pickUp } from '../src/rules/jobs'
 import { runPrinters } from '../src/rules/printing'
 import { village } from '../src/rules/village'
+import * as told from '../src/story/told'
 import { fitted, saveWith } from './save-with'
 
 const handle: Print = { part: 'gate-handle', plastic: 'ASA' }
@@ -97,5 +100,27 @@ describe('a spare copy', () => {
 
     // 3. Check: straight in the box
     expect([after.shelf, after.stock]).toEqual([[], { 'gate-handle': 1 }])
+  })
+
+  it('brings up the backpack the first time you walk back for something you had to leave', () => {
+    // 1. Set up: three jobs finished on the shelf, with bare hands and with a backpack
+    const three: Print[] = [knob, { part: 'letterbox-flap', plastic: 'PETG' }, { part: 'cup-hooks', plastic: 'PLA' }]
+    const [bare, bag] = [1, 4].map(canCarry => saveWith({ asked: three.map(({ part }) => part), shelf: three, canCarry, fitted: fitted('gate-handle') }))
+    const shelf = { thing: rooms.bedroom.things.find(({ id }) => id === 'shelf')! }
+    const [backpack] = told.first.backpack
+
+    // 2. Do one thing: pick up, put in, and come back, until the shelf is empty
+    const trips = [bare!, bag!].map((save) => {
+      const said: boolean[] = []
+      while (save.shelf.length > 0) {
+        const { save: up, says } = press(village, save, shelf, 0)
+        said.push(says.includes(backpack!))
+        save = up.carrying.reduce((after, { part }) => fit(village, after, part, 0), up)
+      }
+      return said
+    })
+
+    // 3. Check: the second time, and only then, and never to somebody who has one
+    expect(trips).toEqual([[false, true, false], [false]])
   })
 })

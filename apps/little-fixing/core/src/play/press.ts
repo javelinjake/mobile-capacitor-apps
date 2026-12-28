@@ -48,7 +48,7 @@ const travelling = (save: Save) => save.printers.find(({ kind }) => kind === 'tr
 const isHere = (bench?: BenchId) => (print: { bench?: BenchId }) => print.bench === bench
 /** Finished, for somebody who asked, and waiting here. */
 const partsReady = (save: Save, bench?: BenchId) => save.shelf.filter(print => !print.for && isHere(bench)(print))
-/** Of those, the ones you could take now. The lens gear is one piece to a trip, however many hands you have. */
+/** Of those, the ones you could take now. The lens gear is a piece or two to a trip, however many hands you have. */
 const partsToTake = (save: Save, bench?: BenchId) => partsReady(save, bench).filter(({ part }) => pickUp(save, part, bench) !== save)
 const boxesReady = (save: Save) => save.shelf.filter(print => print.for && !print.bench)
 /** After that you know the way, and Pat has said it. */
@@ -322,7 +322,19 @@ function pickUpAll(save: Save, bench?: BenchId): Outcome {
   const names = [...new Set(taken)].map(part => taken.filter(other => other === part).length > 1 ? told.twoPieces : partWords[part]!.carry)
   const isLeft = (print: Print) => after.shelf.includes(print)
   const hadProps = save.shelf.some(print => print.hasProps && !isLeft(print))
-  return { save: after, says: [...told.pickedUp(names), ...hadProps ? propsOff : []] }
+  const { save: now, says } = backForMore(after, partsToTake({ ...after, canCarry: after.canCarry + 1 }, bench).length > 0)
+  return { save: now, says: [...told.pickedUp(names), ...hadProps ? propsOff : [], ...says] }
+}
+
+const LEFT_ONE = 'left-one-behind'
+
+/** With one pair of hands, what you leave behind is another walk. The first time you come back for it, you hear of a backpack. */
+function backForMore(save: Save, isLeavingOne: boolean): Outcome {
+  if (save.canCarry > 1 || save.seen.includes('first-backpack'))
+    return { save, says: [] }
+  if (save.seen.includes(LEFT_ONE))
+    return firstTime(save, 'backpack')
+  return { save: isLeavingOne ? { ...save, seen: [...save.seen, LEFT_ONE] } : save, says: [] }
 }
 
 function atThePrinter(save: Save, printer: Printer): Outcome {

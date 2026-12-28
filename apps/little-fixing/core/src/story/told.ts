@@ -318,6 +318,7 @@ export const first = {
   step: [tell('It’s Saturday, and Pat’s lent you the step. Put some prints in the box, and come by this evening.')],
   lent: [tell('A note under the door. “Until you’ve got a pier, have my step on Saturdays. Bring what you’ve made. Pat.”')],
   haggle: [tell('See what they say, and how they hold it. Everybody’s after something. There’s no wrong answer.')],
+  backpack: [tell('Back again, for the one you couldn’t carry. Pat sells backpacks. They hold a lot more than you do.')],
   plans: [tell(boardIsUp)],
   wood: [tell('A quarter of the book’s filled in, so you can have the handheld in wood. It’s under Shells.')],
   silk: [tell('That’s a good part of the book. You can have the handheld in silk now. It’s very smooth. It’s under Shells.')],
