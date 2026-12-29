@@ -168,6 +168,34 @@ export function nearestPlacement(definition: PartDefinition, candidates: readonl
   return best
 }
 
+/**
+ * The next spot in one direction from the one showing: what the nudge arrows step to. Straight on beats off to the
+ * side, and staying level beats climbing. Returns `current` when there is nothing further that way.
+ */
+export function nudgePlacement(definition: PartDefinition, candidates: readonly PlacementCandidate[], current: number, step: readonly [number, number]): number {
+  const here = candidates[current]
+  if (!here)
+    return current
+  const from = contactPoint(definition, here)
+  let best = current
+  let bestScore = Infinity
+  candidates.forEach((candidate, index) => {
+    const at = contactPoint(definition, candidate)
+    const dx = at[0] - from[0]
+    const dz = at[2] - from[2]
+    const along = dx * step[0] + dz * step[1]
+    if (along < 0.25)
+      return
+    const across = Math.abs(dx * step[1] - dz * step[0])
+    const score = along + across * 2.5 + Math.abs(at[1] - from[1]) * 0.12
+    if (score < bestScore) {
+      best = index
+      bestScore = score
+    }
+  })
+  return best
+}
+
 /** Where a part's own cell lands once placed: handy for tests and for highlighting. */
 export function cellOf(instance: PartInstance, definition: PartDefinition, local: Cell): Cell {
   return add(instance.pos, rotateCell(local, definition.size, instance.yaw))

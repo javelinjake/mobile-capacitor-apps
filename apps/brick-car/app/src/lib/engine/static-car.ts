@@ -1,7 +1,7 @@
 import type { DefinitionLookup, PartInstance } from '@ld/brick-car-core'
 import { absoluteBoxes, getDefinition, PLATE_M, rotateAxle, STUD_M } from '@ld/brick-car-core'
 import * as THREE from 'three'
-import { carBodyGeometry, carMaterial } from './part-geometry'
+import { carBody } from './part-geometry'
 import { buildWheel } from './wheel-mesh'
 
 export interface StaticCar {
@@ -14,15 +14,9 @@ export interface StaticCar {
 /** The car as it sits in the editor, thumbnails and replays: lattice metres, no physics, wheels at rest. */
 export function buildStaticCar(instances: readonly PartInstance[], lookup: DefinitionLookup = getDefinition): StaticCar {
   const group = new THREE.Group()
-  const material = carMaterial()
-  const body = carBodyGeometry(instances, lookup)
-  const disposables: Array<{ dispose: () => void }> = [material]
-  if (body) {
-    disposables.push(body)
-    const mesh = new THREE.Mesh(body, material)
-    mesh.castShadow = true
-    group.add(mesh)
-  }
+  const body = carBody(instances, lookup)
+  const disposables: Array<{ dispose: () => void }> = [body]
+  group.add(body.group)
 
   // A part this version does not know stays in the car as a marked placeholder, so nothing is silently lost.
   for (const instance of instances) {
@@ -50,9 +44,6 @@ export function buildStaticCar(instances: readonly PartInstance[], lookup: Defin
     if (dx === 0)
       wheel.steer.rotation.y = Math.PI / 2
     wheel.steer.position.set((box.min[0] + box.size[0] / 2) * STUD_M, (box.min[1] + 0.5) * PLATE_M, (box.min[2] + box.size[2] / 2) * STUD_M)
-    wheel.steer.traverse((object) => {
-      object.castShadow = true
-    })
     group.add(wheel.steer)
   }
 
@@ -78,13 +69,6 @@ export function buildStaticCar(instances: readonly PartInstance[], lookup: Defin
   return {
     group,
     bounds,
-    dispose: () => {
-      for (const item of disposables)
-        item.dispose()
-      group.traverse((object) => {
-        if (object instanceof THREE.Mesh)
-          object.geometry.dispose()
-      })
-    },
+    dispose: () => disposables.forEach(item => item.dispose()),
   }
 }

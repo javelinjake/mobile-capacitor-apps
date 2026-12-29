@@ -1,9 +1,9 @@
 import { PALETTE } from '@ld/brick-car-core'
 
-/** Twelve big swatches. Colour is shown by name too, so it never depends on seeing the colour alone. */
+/** Every colour as a swatch: plastic, then metal, glass and glow. Each is named too, so it never depends on sight alone. */
 export function ColourPicker({ value, onPick }: { value: string, onPick: (id: string) => void }) {
   return (
-    <div className="panel grid grid-cols-6 gap-2 p-2" role="radiogroup" aria-label="Colour">
+    <div className="panel grid max-h-full grid-cols-8 gap-1.5 overflow-y-auto p-2" role="radiogroup" aria-label="Colour">
       {PALETTE.map(colour => (
         <button
           key={colour.id}
@@ -12,12 +12,23 @@ export function ColourPicker({ value, onPick }: { value: string, onPick: (id: st
           aria-checked={colour.id === value}
           aria-label={colour.label}
           onClick={() => onPick(colour.id)}
-          className={`grid h-11 w-11 place-items-center rounded-lg border-2 ${colour.id === value ? 'border-white' : 'border-black/30'}`}
-          style={{ background: colour.hex }}
+          className={`grid h-10 w-10 place-items-center rounded-lg border-2 ${colour.id === value ? 'border-white' : 'border-black/30'}`}
+          style={{ background: swatch(colour.hex, colour.finish) }}
         >
-          {colour.id === value && <span className="text-lg font-black text-black mix-blend-difference">✓</span>}
+          {colour.id === value && <span className="text-lg font-black text-white" style={{ textShadow: '0 0 3px #000, 0 0 3px #000' }}>✓</span>}
         </button>
       ))}
     </div>
   )
+}
+
+/** Metal shines, glass is half clear and glow has a bright middle, so the four kinds can be told apart. */
+function swatch(hex: string, finish = 'plastic') {
+  if (finish === 'metal')
+    return `linear-gradient(135deg, ${hex} 25%, #ffffffcc 48%, ${hex} 70%)`
+  if (finish === 'glass')
+    return `linear-gradient(135deg, ${hex}cc 45%, #ffffff66 50%, ${hex}88 100%)`
+  if (finish === 'glow')
+    return `radial-gradient(circle, #fff 10%, ${hex} 60%)`
+  return hex
 }

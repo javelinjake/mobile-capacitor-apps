@@ -21,6 +21,8 @@ export const PlayerPreferencesSchema = z.object({
   vibration: z.boolean().default(true),
   /** Ids of tutorial prompts already shown. */
   tutorialSeen: z.array(z.string()).default([]),
+  /** The parts placed most recently, newest first: they lead the quick tab. */
+  recentParts: z.array(z.string()).default([]),
   lastCarId: z.string().nullable().default(null),
   lastChallengeId: z.string().nullable().default(null),
 })

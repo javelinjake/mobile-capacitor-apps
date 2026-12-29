@@ -86,6 +86,18 @@ export function mirrorPlacement(
   return { defId: MIRROR_PART[instance.defId] ?? instance.defId, pos, yaw: MIRROR_YAW[instance.yaw] }
 }
 
+/**
+ * The matching spot on the car's other side for a piece about to go down, or null when there is none: the piece sits
+ * across the middle already, or something is in the way over there. The editor then places just the one.
+ */
+export function mirrorSpot(car: Pick<CarDocument, 'instances' | 'forward' | 'rootInstanceId'>, defId: string, spot: { pos: Cell, yaw: Yaw }, lookup: DefinitionLookup = getDefinition): { defId: string, pos: Cell, yaw: Yaw } | null {
+  const first: PartInstance = { id: '__first__', defId, defVersion: 1, pos: spot.pos, yaw: spot.yaw, colour: 'white', config: {} }
+  const mirrored = mirrorPlacement(first, car, lookup)
+  if (!mirrored)
+    return null
+  return validatePlacement({ ...first, ...mirrored, id: '__second__' }, [...car.instances, first], lookup).ok ? mirrored : null
+}
+
 /** Gives every wheel a group: it joins the group of wheels on the same axle line, or starts one with default roles. */
 function assignWheelGroups(car: CarDocument, lookup: DefinitionLookup): CarDocument {
   const [fx, fz] = car.forward

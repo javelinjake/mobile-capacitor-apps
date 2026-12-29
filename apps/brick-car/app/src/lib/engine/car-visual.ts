@@ -2,7 +2,7 @@ import type { CarDocument, CompiledVehicle, DefinitionLookup } from '@ld/brick-c
 import type { VehicleSnapshot } from '@/lib/sim/vehicle-sim'
 import { getDefinition } from '@ld/brick-car-core'
 import * as THREE from 'three'
-import { carBodyGeometry, carMaterial } from './part-geometry'
+import { carBody } from './part-geometry'
 import { buildWheel } from './wheel-mesh'
 
 /**
@@ -13,8 +13,7 @@ import { buildWheel } from './wheel-mesh'
 export class CarVisual {
   readonly root = new THREE.Group()
   private readonly wheels: Array<{ steer: THREE.Group, spin: THREE.Group }> = []
-  private readonly geometry: THREE.BufferGeometry | null
-  private readonly material = carMaterial()
+  private readonly body: { group: THREE.Group, dispose: () => void }
   private readonly previous = { position: new THREE.Vector3(), rotation: new THREE.Quaternion(), locals: [] as THREE.Vector3[] }
   private readonly current = { position: new THREE.Vector3(), rotation: new THREE.Quaternion(), locals: [] as THREE.Vector3[] }
   private readonly tmpQuat = new THREE.Quaternion()
@@ -44,23 +43,15 @@ export class CarVisual {
     const com = new THREE.Vector3(...vehicle.centreOfMass).applyMatrix4(turn)
     const matrix = new THREE.Matrix4().makeTranslation(-com.x, -com.y, -com.z).multiply(turn)
 
-    const instances = car.instances.filter(instance => members.has(instance.id))
-    this.geometry = carBodyGeometry(instances, lookup)
-    if (this.geometry) {
-      const body = new THREE.Mesh(this.geometry, this.material)
-      body.matrixAutoUpdate = false
-      body.matrix.copy(matrix)
-      body.castShadow = true
-      this.root.add(body)
-    }
+    this.body = carBody(car.instances.filter(instance => members.has(instance.id)), lookup)
+    this.body.group.matrixAutoUpdate = false
+    this.body.group.matrix.copy(matrix)
+    this.root.add(this.body.group)
 
     for (const wheel of vehicle.wheels) {
       const hub = car.instances.find(instance => instance.id === wheel.instanceId)
       const parts = buildWheel(wheel, hub?.colour ?? 'yellow')
       parts.steer.position.set(...wheel.position)
-      parts.steer.traverse((object) => {
-        object.castShadow = true
-      })
       this.root.add(parts.steer)
       this.wheels.push(parts)
       this.previous.locals.push(new THREE.Vector3(...wheel.position))
@@ -104,11 +95,6 @@ export class CarVisual {
   }
 
   dispose() {
-    this.geometry?.dispose()
-    this.material.dispose()
-    this.root.traverse((object) => {
-      if (object instanceof THREE.Mesh && object.geometry !== this.geometry)
-        object.geometry.dispose()
-    })
+    this.body.dispose()
   }
 }

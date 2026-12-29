@@ -44,7 +44,7 @@ export default function HelpPage() {
       <div className="flex min-h-0 flex-1 gap-3 px-3 pb-2">
         <div className="flex flex-col gap-2" role="tablist" aria-label="Help topics">
           {TABS.map(item => (
-            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`btn-nav !min-h-14 w-28 ${tab === item.id ? '!bg-secondary !text-secondary-content' : ''}`}>{item.label}</button>
+            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className="btn-nav !min-h-14 w-28">{item.label}</button>
           ))}
         </div>
         <div className="panel min-w-0 flex-1 overflow-y-auto p-4" role="tabpanel">

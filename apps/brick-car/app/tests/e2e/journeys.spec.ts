@@ -23,32 +23,67 @@ test.describe('building (AC02, AC04, AC06)', () => {
   test('every shipped part is in the tray', async ({ page }) => {
     await startFrom(page, 'Racer')
     let total = 0
-    for (const category of ['Bricks', 'Plates', 'Beams', 'Body', 'Chassis', 'Wheels', 'Details']) {
+    for (const category of ['Chassis', 'Wheels', 'Bricks', 'Plates', 'Slopes', 'Glass', 'Smooth', 'Power', 'Details', 'Beams']) {
       await page.getByRole('tab', { name: category }).click()
       total += await page.getByRole('option').count()
     }
-    expect(total).toBe(36)
+    expect(total).toBe(127)
   })
 
-  test('choosing a piece shows where it can go, and Place adds it; Undo takes it back', async ({ page }) => {
+  test('a piece jumps to where the car is touched, the arrows move it a stud, and Place clicks it on', async ({ page }) => {
     await startFrom(page, 'Racer')
+    await page.getByRole('tab', { name: 'Bricks' }).click()
     await page.getByRole('option', { name: 'Brick 2×2' }).click()
-    await expect(page.getByRole('status')).toContainText(/glowing/i)
+    const spot = () => page.evaluate(() => (window as unknown as { __builder: { placement: { focus: number } } }).__builder.placement.focus)
+    const first = await spot()
+    expect(first).toBeGreaterThanOrEqual(0)
+    await page.getByRole('button', { name: 'Move right' }).click()
+    await expect.poll(spot).not.toBe(first)
+    // Touch the car well away from the piece: it goes to the spot nearest the finger. (Touching the piece itself places it.)
+    const at = await page.evaluate(() => {
+      const stage = (window as unknown as { __builder: { placement: { focus: number, candidates: unknown[] }, screenOf: (i: number) => { x: number, y: number } } }).__builder
+      const here = stage.screenOf(stage.placement.focus)
+      const far = stage.placement.candidates.map((_, index) => stage.screenOf(index)).sort((a, b) => Math.hypot(b.x - here.x, b.y - here.y) - Math.hypot(a.x - here.x, a.y - here.y))
+      return far[0]!
+    })
+    const moved = await spot()
+    await page.mouse.click(at.x, at.y)
+    await expect.poll(spot).not.toBe(moved)
     await page.getByRole('button', { name: 'Place' }).click()
-    await expect(page.getByRole('button', { name: /Saving|Saved/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Place', exact: true })).toBeDisabled()
+    await page.getByRole('button', { name: 'Move left' }).click()
+    await expect(page.getByRole('button', { name: 'Place', exact: true })).toBeEnabled()
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled()
   })
 
-  test('there are tools to rotate, colour and mirror while placing', async ({ page }) => {
+  test('a piece pulled out of the tray goes on the car where the finger lets go', async ({ page }) => {
     await startFrom(page, 'Racer')
+    await page.getByRole('tab', { name: 'Bricks' }).click()
+    const card = (await page.getByRole('option', { name: 'Brick 2×2' }).boundingBox())!
+    const view = (await page.locator('canvas').boundingBox())!
+    await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(card.x + card.width / 2 + 40, card.y + card.height / 2, { steps: 4 })
+    await page.mouse.move(view.x + view.width / 2, view.y + view.height / 2, { steps: 8 })
+    await page.mouse.up()
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled()
+  })
+
+  test('there are tools to turn, colour and pair a piece while placing, and one on the car can be picked up', async ({ page }) => {
+    await startFrom(page, 'Racer')
+    await page.getByRole('tab', { name: 'Bricks' }).click()
     await page.getByRole('option', { name: 'Brick 1×2' }).click()
-    await page.getByRole('button', { name: 'Rotate' }).click()
+    await page.getByRole('button', { name: 'Turn' }).click()
     await page.getByRole('button', { name: 'Colour' }).click()
-    await expect(page.getByRole('radio', { name: 'Red' })).toBeVisible()
-    await page.getByRole('radio', { name: 'Red' }).click()
-    await page.getByRole('button', { name: /Mirror/ }).click()
-    await expect(page.getByRole('button', { name: /Mirror on/ })).toBeVisible()
+    await page.getByRole('radio', { name: 'Red', exact: true }).click()
+    await page.getByRole('switch', { name: 'Both sides' }).click()
+    await expect(page.getByRole('switch', { name: 'Both sides' })).toBeChecked()
+    await page.getByRole('button', { name: 'Put the piece away' }).click()
+    const view = (await page.locator('canvas').boundingBox())!
+    await page.mouse.click(view.x + view.width / 2, view.y + view.height / 2)
+    await page.getByRole('button', { name: 'Pick up' }).click()
+    await expect(page.getByRole('button', { name: 'Place', exact: true })).toBeVisible()
   })
 
   test('Free build shows the extra tools and keeps the same car', async ({ page }) => {

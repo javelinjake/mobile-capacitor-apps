@@ -90,7 +90,7 @@ export default function PlayPage() {
         end={(
           <div className="flex" role="tablist" aria-label="Place">
             {(['kitchen', 'garden'] as const).map(name => (
-              <button key={name} type="button" role="tab" aria-selected={place === name} onClick={() => changePlace(name)} className={`btn-nav !min-h-10 !px-3 !text-sm ${name === 'kitchen' ? '!rounded-r-none' : '!rounded-l-none'} ${place === name ? '!bg-secondary !text-secondary-content' : ''}`}>
+              <button key={name} type="button" role="tab" aria-selected={place === name} onClick={() => changePlace(name)} className={`btn-nav !min-h-10 !px-3 !text-sm ${name === 'kitchen' ? '!rounded-r-none' : '!rounded-l-none'}`}>
                 {name === 'kitchen' ? 'Kitchen' : 'Garden'}
               </button>
             ))}

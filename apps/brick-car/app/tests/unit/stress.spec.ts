@@ -2,7 +2,7 @@
 import type { CarDocument, PartInstance } from '@ld/brick-car-core'
 import { createEmptyCar, findPlacements, getDefinition, withDerivedConnections } from '@ld/brick-car-core'
 import { describe, expect, it } from 'vitest'
-import { carBodyGeometry } from '@/lib/engine/part-geometry'
+import { carGeometries } from '@/lib/engine/part-geometry'
 import { compile, DT, flatWorld } from './helpers'
 
 /** A car with about `parts` pieces: a long chassis, two axles with four wheels, and bricks stacked in four towers. */
@@ -39,9 +39,9 @@ describe('big cars (AC30 fixtures; real-device numbers are measured on hardware)
     const compileMs = performance.now() - started
 
     started = performance.now()
-    const geometry = carBodyGeometry(car.instances, getDefinition)
+    const geometries = carGeometries(car.instances, getDefinition)
     const geometryMs = performance.now() - started
-    const vertices = geometry?.getAttribute('position').count ?? 0
+    const vertices = geometries.reduce((sum, { geometry }) => sum + geometry.getAttribute('position').count, 0)
 
     const { world, car: sim } = await flatWorld(vehicle)
     sim.command = { steer: 0, throttle: 1, brake: 0 }

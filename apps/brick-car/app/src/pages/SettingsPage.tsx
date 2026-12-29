@@ -24,7 +24,7 @@ export default function SettingsPage() {
               value={(
                 <span className="flex" role="radiogroup" aria-label="Build mode">
                   {(['easy', 'free'] as const).map(mode => (
-                    <button key={mode} type="button" role="radio" aria-checked={prefs.buildMode === mode} onClick={() => update({ buildMode: mode })} className={`btn-nav !min-h-10 !px-4 !text-sm ${mode === 'easy' ? '!rounded-r-none' : '!rounded-l-none'} ${prefs.buildMode === mode ? '!bg-secondary !text-secondary-content' : ''}`}>
+                    <button key={mode} type="button" role="radio" aria-checked={prefs.buildMode === mode} onClick={() => update({ buildMode: mode })} className={`btn-nav !min-h-10 !px-4 !text-sm ${mode === 'easy' ? '!rounded-r-none' : '!rounded-l-none'}`}>
                       {mode === 'easy' ? 'Easy' : 'Free'}
                     </button>
                   ))}

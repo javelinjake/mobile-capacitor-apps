@@ -26,7 +26,7 @@ const studs = (metres: number) => (metres / STUD_M).toFixed(1)
 
 function Toggle({ on, label, onChange }: { on: boolean, label: string, onChange: (next: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`btn-nav !min-h-9 !px-2 !text-xs ${on ? '!bg-secondary !text-secondary-content' : ''}`}>
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="btn-nav !min-h-9 !px-2 !text-xs">
       {label}
     </button>
   )
@@ -61,7 +61,7 @@ export function FreePanel({ car, compiled, multi, onMulti }: { car: CarDocument,
     <div className="panel pointer-events-auto flex w-52 flex-col gap-2 p-2">
       <div className="flex gap-1" role="tablist">
         {(['move', 'info', 'wheels'] as const).map(id => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`btn-nav !min-h-8 flex-1 !px-1 !text-xs ${tab === id ? '!bg-secondary !text-secondary-content' : ''}`}>
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className="btn-nav !min-h-8 flex-1 !px-1 !text-xs">
             {id === 'move' ? 'Move' : id === 'info' ? 'Info' : 'Wheels'}
           </button>
         ))}
@@ -151,7 +151,7 @@ export function FreePanel({ car, compiled, multi, onMulti }: { car: CarDocument,
                   type="button"
                   aria-pressed={car.forward[0] === item.dir[0] && car.forward[1] === item.dir[1]}
                   onClick={() => editor.run({ type: 'set-forward', forward: item.dir })}
-                  className={`btn-nav !min-h-9 !px-0 !text-xs ${car.forward[0] === item.dir[0] && car.forward[1] === item.dir[1] ? '!bg-accent !text-accent-content' : ''}`}
+                  className="btn-nav !min-h-9 !px-0 !text-xs"
                 >
                   {item.label}
                 </button>

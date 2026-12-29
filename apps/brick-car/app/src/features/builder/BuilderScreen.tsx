@@ -1,19 +1,20 @@
-import type { BuilderPick, ViewPreset } from '@/lib/engine/builder-stage'
-import { compileVehicle, detachedByRemoving, findPlacements, getDefinition, looseInstanceIds } from '@ld/brick-car-core'
+import type { Tip } from './BuilderBars'
+import type { ScreenDirection } from '@/lib/engine/aim'
+import { compileVehicle, detachedByRemoving, getDefinition, looseInstanceIds, strengthReport } from '@ld/brick-car-core'
 import { useAppState } from '@ld/native/react'
 import { ConfirmDialog } from '@ld/ui'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Modal } from '@/components/Modal'
-import { play } from '@/lib/audio/sounds'
 import { createAutosave } from '@/lib/autosave'
 import { BuilderStage } from '@/lib/engine/builder-stage'
 import { buzz } from '@/lib/feedback'
 import { saveCar } from '@/lib/storage/db'
 import { useEditor } from '@/stores/editor.store'
 import { usePrefs } from '@/stores/prefs.store'
-import { BuilderBars } from './BuilderBars'
+import { BuilderBars, PAD_PX, TOP_BAR_PX } from './BuilderBars'
 import { PartTray } from './PartTray'
+import { usePlacement } from './use-placement'
 
 type Dialog
   = | { kind: 'blocked', problems: string[] }
@@ -23,7 +24,7 @@ type Dialog
     | null
 
 /** The structural pieces a child should not delete by accident. */
-const PROTECTED = new Set(['chassis_short', 'chassis_long', 'axle_beam', 'wheel_mount'])
+const PROTECTED = new Set(['chassis', 'axle_beam', 'mount'])
 
 /** Marks first-time tips as seen, reading the saved list fresh so two marks in a row never undo each other. */
 function markSeen(...ids: string[]) {
@@ -52,17 +53,15 @@ export function BuilderScreen() {
   const loose = useMemo(() => (car ? looseInstanceIds(car, getDefinition) : []), [car])
   // Blocking problems that name a part (a missing piece) are outlined in red just like warnings are.
   const warnings = useMemo(() => (compiled ? (compiled.ok ? compiled.warnings : compiled.problems.filter(problem => problem.instanceId)) : []), [compiled])
-  const chosenDefinition = editor.chosen ? getDefinition(editor.chosen) ?? null : null
-
-  const candidates = useMemo(() => {
-    if (!car || !chosenDefinition)
-      return []
-    return findPlacements(chosenDefinition, car.instances, getDefinition, chosenDefinition.wheel ? [0, 1, 2, 3] : [editor.yaw])
-  }, [car, chosenDefinition, editor.yaw])
+  const [weakShown, setWeakShown] = useState(false)
+  const settled = useDeferredValue(car)
+  const strength = useMemo(() => (settled && settled.instances.length > 1 ? strengthReport(settled, getDefinition) : null), [settled])
+  const placement = usePlacement(car)
+  const { definition: held, candidates, focus } = placement
 
   // The handlers read the latest values through a ref, so the stage is created once and never rebuilt for an edit.
-  const latest = useRef({ candidates, chosen: editor.chosen, car, multi, paired })
-  latest.current = { candidates, chosen: editor.chosen, car, multi, paired }
+  const latest = useRef({ car, multi, paired, placement })
+  latest.current = { car, multi, paired, placement }
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -70,35 +69,33 @@ export function BuilderScreen() {
       return
     const stage = new BuilderStage(canvas)
     stageRef.current = stage
-    stage.onPick = (pick: BuilderPick) => {
+    if (import.meta.env.DEV)
+      (window as unknown as { __builder?: BuilderStage }).__builder = stage
+    stage.onAim = (index) => {
+      latest.current.placement.aimAtSpot(index)
+      buzz('light')
+    }
+    stage.onConfirm = () => latest.current.placement.place()
+    stage.onSelect = (id) => {
       const state = useEditor.getState()
-      const { candidates: spots, chosen } = latest.current
-      if (pick.kind === 'candidate' && chosen) {
-        const spot = spots[pick.index]
-        if (spot) {
-          state.run({ type: 'place', defId: chosen, pos: spot.pos, yaw: spot.yaw, colour: state.colour, mirror: state.mirror })
-          play('snap')
-          buzz('light')
-        }
+      const { car: current, multi: several, paired: pair } = latest.current
+      const mode = usePrefs.getState().prefs.buildMode
+      const part = current?.instances.find(instance => instance.id === id)
+      setWeakShown(false)
+      setPickerOpen(false)
+      if (!id || !part) {
+        state.select([])
       }
-      else if (pick.kind === 'instance') {
-        const { car: current, multi: several, paired: pair } = latest.current
-        const mode = usePrefs.getState().prefs.buildMode
-        const part = current?.instances.find(instance => instance.id === pick.id)
-        if (mode === 'easy' && pair && part && getDefinition(part.defId)?.wheel) {
-          // Easy Build changes an axle's wheels together, so tapping one outlines the whole pair.
-          const group = current?.wheelGroups.find(candidate => candidate.instanceIds.includes(pick.id))
-          state.select(group ? group.instanceIds : [pick.id])
-        }
-        else if (mode === 'free' && several) {
-          state.select(state.selection.includes(pick.id) ? state.selection.filter(id => id !== pick.id) : [...state.selection, pick.id])
-        }
-        else {
-          state.select([pick.id])
-        }
+      else if (mode === 'easy' && pair && getDefinition(part.defId)?.wheel) {
+        // Easy Build changes an axle's wheels together, so tapping one outlines the whole pair.
+        const group = current?.wheelGroups.find(candidate => candidate.instanceIds.includes(id))
+        state.select(group ? group.instanceIds : [id])
+      }
+      else if (mode === 'free' && several) {
+        state.select(state.selection.includes(id) ? state.selection.filter(other => other !== id) : [...state.selection, id])
       }
       else {
-        state.select([])
+        state.select([id])
       }
     }
     return () => {
@@ -123,12 +120,13 @@ export function BuilderScreen() {
       return
     const warned = warnings.flatMap(warning => (warning.instanceId ? [warning.instanceId] : []))
     const issue = editor.issue?.instanceId ? [editor.issue.instanceId] : []
-    stageRef.current?.setHighlights({ selected: editor.selection, loose, warning: [...warned, ...issue] }, car)
-  }, [car, editor.selection, loose, warnings, editor.issue])
+    const weak = weakShown ? strength?.weakest ?? [] : []
+    stageRef.current?.setHighlights({ selected: editor.selection, loose, warning: [...warned, ...issue, ...weak] }, car)
+  }, [car, editor.selection, loose, warnings, editor.issue, weakShown, strength])
 
   useEffect(() => {
-    stageRef.current?.setPlacement(chosenDefinition && candidates.length > 0 ? { definition: chosenDefinition, colour: editor.colour, candidates, focus: Math.min(editor.focus, candidates.length - 1) } : null)
-  }, [chosenDefinition, candidates, editor.focus, editor.colour])
+    stageRef.current?.setPlacement(held && candidates.length > 0 ? { definition: held, colour: editor.colour, candidates, focus, pair: placement.pair } : null)
+  }, [held, candidates, focus, editor.colour, placement.pair])
 
   // Autosave: a moment after the last edit, and at once when leaving the screen or the app.
   useEffect(() => {
@@ -174,7 +172,7 @@ export function BuilderScreen() {
       return
     const parts = car.instances.filter(instance => ids.includes(instance.id))
     const detached = detachedByRemoving(car, ids, getDefinition)
-    if (parts.some(part => PROTECTED.has(part.defId)) || detached.length > 0) {
+    if (parts.some(part => PROTECTED.has(getDefinition(part.defId)?.shape ?? '')) || detached.length > 0) {
       setDialog({ kind: 'remove', ids, reason: detached.length > 0 ? `${detached.length} other ${detached.length === 1 ? 'piece' : 'pieces'} will come loose.` : 'This part holds the car together.' })
       return
     }
@@ -200,21 +198,59 @@ export function BuilderScreen() {
   const coach = prefs.buildMode !== 'easy'
     ? null
     : !seen.includes('pick')
-        ? 'Pick a piece from the tray below'
-        : !seen.includes('place')
-            ? 'Tap a glowing spot to put it there'
-            : !seen.includes('colour')
-                ? 'Tap Colour to paint a piece'
-                : !seen.includes('drive')
-                    ? 'Happy with it? Press Drive!'
-                    : null
+        ? 'Pick a piece on the left, or pull it onto the car'
+        : !seen.includes('colour') && seen.includes('place')
+            ? 'Tap a piece on the car to paint or move it'
+            : !seen.includes('drive') && seen.includes('place')
+                ? 'Happy with it? Press Drive!'
+                : null
 
-  const view = (preset: ViewPreset) => stageRef.current?.setView(preset)
+  const retrySave = () => {
+    autosave.flush().catch(() => {})
+  }
+  const tip: Tip | null = editor.issue
+    ? { text: editor.issue.message, tone: 'error' }
+    : editor.saveState === 'error'
+      ? { text: 'Couldn’t save. Your device may be full.', tone: 'error', action: { label: 'Retry save', run: retrySave } }
+      : held
+        ? { text: placement.hint }
+        : weakShown && strength
+          ? { text: strength.weakest.length > 0 ? 'The pieces outlined in red come off first in a crash. Tie them down with a plate across the join.' : 'Nothing here is likely to come off. Try a crash test!' }
+          : warnings[0]
+            ? { text: warnings[0].message }
+            : loose.length > 0
+              ? { text: 'Loose pieces are outlined in amber' }
+              : coach ? { text: coach, action: { label: 'Skip tips', run: () => markSeen('pick', 'place', 'colour', 'drive') } } : null
 
-  const cycle = (direction: 1 | -1) => {
-    const stack = stageRef.current?.stackAt(editor.focus) ?? [editor.focus]
-    const at = Math.max(0, stack.indexOf(editor.focus))
-    editor.setFocus(stack[(at + direction + stack.length) % stack.length] ?? editor.focus)
+  // The car stays in the middle of the space the controls leave.
+  const padShown = held !== null || editor.selection.length > 0
+  const tipShown = tip !== null
+  const framed = useRef(false)
+  useEffect(() => {
+    stageRef.current?.setInsets({ top: TOP_BAR_PX, right: padShown ? PAD_PX : 0, bottom: padShown || !tipShown ? TOP_BAR_PX : TOP_BAR_PX * 2, left: 0 }, framed.current)
+    framed.current = true
+  }, [padShown, tipShown])
+
+  /** A piece pulled out of the tray: choose it, then show it wherever the finger is over the car. */
+  const carry = (id: string, x: number, y: number) => {
+    if (useEditor.getState().chosen !== id)
+      editor.choose(id)
+    const index = stageRef.current?.aimAt(x, y) ?? -1
+    if (index >= 0)
+      placement.aimAtSpot(index)
+  }
+  const drop = (at: { x: number, y: number } | null) => {
+    const canvas = canvasRef.current?.getBoundingClientRect()
+    if (at && canvas && at.x > canvas.left && (stageRef.current?.aimAt(at.x, at.y) ?? -1) >= 0)
+      placement.place()
+  }
+
+  const nudge = (direction: ScreenDirection) => {
+    // After a piece goes down there is none showing: the first press brings the next one in beside it.
+    if (focus < 0)
+      placement.resume()
+    else
+      placement.aimAtSpot(stageRef.current?.nudge(direction) ?? focus)
   }
 
   if (!car) {
@@ -222,34 +258,28 @@ export function BuilderScreen() {
   }
 
   return (
-    <main className="relative flex h-full w-full flex-col overflow-hidden bg-base-300">
-      <div className="relative min-h-0 flex-1">
+    <main className="flex h-full w-full overflow-hidden bg-base-300">
+      <PartTray category={editor.category} onCategory={editor.setCategory} chosen={editor.chosen} onChoose={editor.choose} colour={editor.colour} recent={prefs.recentParts} onCarry={carry} onDrop={drop} />
+      <div className="bench-bg relative min-w-0 flex-1">
         {/* Turned and zoomed by touch; every edit made on it can also be made with the buttons around it. */}
         <canvas ref={canvasRef} role="img" aria-label={`${car.name} in 3D`} className="absolute inset-0 h-full w-full" />
         <BuilderBars
           car={car}
           compiled={compiled}
-          warnings={warnings}
-          loose={loose}
-          candidates={candidates.length}
+          strength={strength}
+          weakShown={weakShown}
+          onWeak={() => setWeakShown(!weakShown)}
+          tip={tip}
+          placing={held ? { ready: focus >= 0, side: placement.side, bothSides: placement.bothSides } : null}
           pickerOpen={pickerOpen}
           setPickerOpen={setPickerOpen}
           onBack={() => leaveTo('/')}
           onDrive={tryDrive}
-          onView={view}
+          onView={preset => stageRef.current?.setView(preset)}
           onRemove={remove}
-          onCycle={cycle}
-          onPlaceFocused={() => {
-            const spot = candidates[editor.focus]
-            if (spot && editor.chosen)
-              editor.run({ type: 'place', defId: editor.chosen, pos: spot.pos, yaw: spot.yaw, colour: editor.colour, mirror: editor.mirror })
-          }}
-          onRetrySave={() => {
-            autosave.flush().catch(() => {})
-          }}
+          onNudge={nudge}
+          onPlace={placement.place}
           buildMode={prefs.buildMode}
-          coach={coach}
-          onSkipTips={() => markSeen('pick', 'place', 'colour', 'drive')}
           onMode={mode => usePrefs.getState().update({ buildMode: mode })}
           multi={multi}
           onMulti={setMulti}
@@ -257,7 +287,6 @@ export function BuilderScreen() {
           onPaired={setPaired}
         />
       </div>
-      <PartTray category={editor.category} onCategory={editor.setCategory} chosen={editor.chosen} onChoose={editor.choose} colour={editor.colour} />
 
       {dialog?.kind === 'blocked' && (
         <Modal title="Can't drive yet" onClose={() => setDialog(null)} actions={<button type="button" className="btn-go" onClick={() => setDialog(null)}>Go back</button>}>

@@ -110,7 +110,7 @@ export default function ReplayPage() {
                   if (stageRef.current)
                     stageRef.current.camera = item.id
                 }}
-                className={`btn-nav !min-h-10 !px-3 !text-xs ${camera === item.id ? '!bg-secondary !text-secondary-content' : ''}`}
+                className="btn-nav !min-h-10 !px-3 !text-xs"
               >
                 {item.label}
               </button>
@@ -147,7 +147,7 @@ export default function ReplayPage() {
                 key={value}
                 type="button"
                 aria-pressed={rate === value}
-                className={`btn-nav !min-h-10 !px-3 !text-sm ${rate === value ? '!bg-secondary !text-secondary-content' : ''}`}
+                className="btn-nav !min-h-10 !px-3 !text-sm"
                 onClick={() => {
                   setRate(value)
                   if (stageRef.current)

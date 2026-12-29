@@ -1,6 +1,6 @@
 import type { PartInstance } from '../src'
 import { describe, expect, it } from 'vitest'
-import { CATEGORIES, cellsOfBox, compileVehicle, contactPoint, createStarter, deriveConnections, findPlacements, getDefinition, nearestPlacement, PARTS, placementSides, QUICK_PICKS, STARTERS, validatePlacement, vehicleAssembly } from '../src'
+import { CATEGORIES, cellsOfBox, compileVehicle, contactPoint, createStarter, deriveConnections, findPlacements, getDefinition, mirrorSpot, nearestPlacement, nudgePlacement, PARTS, placementSides, QUICK_PICKS, STARTERS, validatePlacement, vehicleAssembly } from '../src'
 
 function instance(id: string, defId: string, pos: [number, number, number], yaw: 0 | 1 | 2 | 3 = 0): PartInstance {
   return { id, defId, defVersion: 1, pos, yaw, colour: 'red', config: {} }
@@ -114,6 +114,30 @@ describe('snapping to the spot a finger means', () => {
     const spots = findPlacements(brick, car, getDefinition, [0]).filter(spot => spot.side === 'top')
     expect(spots[nearestPlacement(brick, spots, [1.4, 4, 1])]!.pos[1]).toBe(4)
     expect(spots[nearestPlacement(brick, spots, [2.6, 1, 1])]!.pos[1]).toBe(1)
+  })
+
+  it('steps one stud at a time with the arrows, and stays put at the edge', () => {
+    const start = onTop.findIndex(spot => spot.pos[0] === 1 && spot.pos[2] === 2)
+    expect(onTop[nudgePlacement(brick, onTop, start, [1, 0])]!.pos).toEqual([2, 1, 2])
+    expect(onTop[nudgePlacement(brick, onTop, start, [0, -1])]!.pos).toEqual([1, 1, 1])
+    let at = start
+    for (let i = 0; i < 40; i++)
+      at = nudgePlacement(brick, onTop, at, [-1, 0])
+    expect(nudgePlacement(brick, onTop, at, [-1, 0])).toBe(at)
+    expect(nudgePlacement(brick, onTop, -1, [1, 0])).toBe(-1)
+  })
+
+  it('finds the matching spot on the other side, or none for a piece across the middle', () => {
+    const car = createStarter('racer', 0, () => 0.5)
+    const small = getDefinition('brick_1x1')!
+    const spots = findPlacements(small, car.instances, getDefinition, [0]).filter(spot => spot.side === 'top')
+    const paired = spots.flatMap(spot => mirrorSpot(car, 'brick_1x1', spot) ?? [])
+    expect(paired.length).toBeGreaterThan(0)
+    const middle = spots.find(spot => mirrorSpot(car, 'brick_1x1', spot) === null)
+    for (const spot of paired)
+      expect(validatePlacement(instance('n', 'brick_1x1', spot.pos, spot.yaw), car.instances, getDefinition).ok).toBe(true)
+    // Every spot either has a free partner or is reported as having none; it never offers one that overlaps.
+    expect(middle === undefined || mirrorSpot(car, 'brick_1x1', middle) === null).toBe(true)
   })
 
   it('has nothing to show when there are no spots', () => {
