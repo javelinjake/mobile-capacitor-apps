@@ -11,12 +11,16 @@ pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
 pnpm --filter @ld/little-fixing-core simulate    # 27 kinds of player, 200 games each, against the targets
-pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. Can each thing off the kerb be taken to bits. And what a village down the line or a chapter is still missing
+pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. Can each thing off the kerb be taken to bits. And what a side quest, a big day, a village or a chapter is still missing, the drawings too
 ```
 
 On a keyboard: arrows or WASD to walk, Z for A, X for B.
 
 `tests/unit/playthrough.spec.ts` plays the whole game through the real session, from the first morning to the ending with all sixty parts fitted, by walking and pressing A. Change a map, a job or a scene and it says if somebody would get stuck.
+
+## Adding to it
+
+Start at [adding things](../../../docs/products/little-fixing/reference/adding-things.md): which files each kind of thing goes in, which guide to follow, what there already is to build a page from, and what has been drawn and never used. Then `check` says what is still missing. `tests/unit/nothing-missing.spec.ts` asks it the same, so nothing can be merged with a drawing left out.
 
 ## Where things are
 
@@ -33,7 +37,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 - `src/app`: what opens first. `Opening` is the whole of the first download, with `FirstScreen` in it: the title page without its picture, drawn before anything else is asked for. Everything else comes after it in one piece (`the-game.ts`), and Phaser and the world in another, asked for the moment the first is here (together, the title waits for all of Phaser). **Nothing that `Opening` imports may import the rules, the words, a page or any art**, or it all lands in the first download again: `tests/unit/first-download.spec.tsx` follows the imports, and the app's budget in `tooling/apps/apps.config.json` is a little over what it weighs. `index.html` holds the same first screen, for the moment before there is any JavaScript, and `opening.spec.tsx` keeps the two the same.
 - `src/assets`: `first.css` is the first screen's, `base.css` is the game's and comes with it, and `shared.css` is what they both need.
 - `src/pages`: React. `PlayPage` puts the village, the buttons and the words on the screen. Each `…Panel` is one page over it, and `panels.ts` lists them.
-- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, taking things apart, printing, laying out a plate, the notebook, the pegboard, the stall, reading the light across the water, the board of village plans and the ending. What two of them use is in `src/components`: the green mat, and the printer's plate you drag things about on (`components/plate`).
+- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, taking things apart, printing, laying out a plate, the notebook, the pegboard, the stall, reading the light across the water, the board of village plans and the ending. What two of them use is in `src/components`: the green mat, the last scene of a story, and the printer's plate you drag things about on (`components/plate`). `src/lib/use-picture.ts` is how any page puts a picture on itself.
 - `src/lib/sound`: every sound and tune, made from arithmetic. There are no audio files.
 - `src/lib/layout.ts`: where everything goes, both ways up. One art pixel is always a whole number of the phone's own pixels.
 - `src/lib/prefs.ts`: the Controls page's choices, kept on the phone.

@@ -382,7 +382,7 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 726 | Shared packages (112), game rules in each `core` (281 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
+| Unit | 727 | Shared packages (112), game rules in each `core` (281 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
 | End-to-end | 50 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 

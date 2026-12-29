@@ -46,6 +46,7 @@ How the documents here work: [product documents](../README.md).
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Little Fixing: code review, 29 December 2026](research/2026-12-29-code-review.md) | 2026-12-29 | The game is big but well set up, with almost nothing repeated. What was missing was a safe, quick way to add a side quest, and that is now there. How big it is, what was fixed, and what is left to decide. |
 | [Little Fixing: product review and direction, 25 December 2026](research/2026-12-25-direction-review.md) | 2026-12-25 | Pokémon or Stardew? Stardew's shape, with each new place teaching a new printing skill. The village is lovely, but almost all 60 repairs play the same way. |
 
 ## Reference
@@ -54,7 +55,9 @@ How the documents here work: [product documents](../README.md).
 | --- | --- | --- |
 | [Adding a big day](reference/adding-a-big-day.md) |  | The files a big day needs, in the order to write them, what the frame does for you, and the one command that says what is still missing. |
 | [Adding a chapter](reference/adding-a-chapter.md) |  | The files a new chapter of the story needs, in the order to write them, the one command that says what is still missing, and how letters get to the mat. |
+| [Adding a side quest](reference/adding-a-side-quest.md) |  | The files a side quest needs, in the order to write them, what each kind of step does, and the one command that says what is still missing. |
 | [Adding a village down the line](reference/adding-a-village.md) |  | The files a new village needs, in the order to write them, and the one command that says what is still missing. |
+| [Adding things](reference/adding-things.md) |  | Start here. What you might want to add to the game, which files it goes in, and which guide to follow. |
 
 ## Archive
 
