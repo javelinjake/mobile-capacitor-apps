@@ -26,6 +26,16 @@ describe('every challenge can be completed (AC17)', () => {
     expect(isEligible(run)).toBe(true)
   }, 60000)
 
+  it('slide Corner can be slid: Go and Brake together score points, and driving round it on grip scores none', async () => {
+    const definition = getChallenge('kitchen_drift')!
+    const hotrod = createStarter('hotrod', 0, seeded)
+    const slide = await execute(hotrod, definition, policyFor(definition), 15)
+    expect(slide.run.metrics.driftScore!).toBeGreaterThan(definition.greatRun)
+    const policy = policyFor(definition)
+    const grip = await execute(hotrod, definition, (...now) => ({ ...policy(...now), brake: 0 }), 15)
+    expect(grip.run.metrics.driftScore ?? 0).toBe(0)
+  }, 60000)
+
   it('the mud shows what tyres are for: the off-road buggy beats the road racer', async () => {
     const definition = getChallenge('garden_mud')!
     const racer = await execute(createStarter('racer', 0, seeded), definition, policyFor(definition), 45)

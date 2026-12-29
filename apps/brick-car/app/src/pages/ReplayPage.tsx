@@ -3,6 +3,7 @@ import { formatRunClock, getChallenge } from '@ld/brick-car-core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ENVIRONMENTS } from '@/lib/environments'
+import { drawSimply } from '@/lib/graphics'
 import { getRun, getSnapshot } from '@/lib/storage/db'
 import { getReplay } from '@/lib/storage/replays'
 import { usePrefs } from '@/stores/prefs.store'
@@ -28,6 +29,8 @@ export default function ReplayPage() {
   const [playing, setPlaying] = useState(true)
   const [rate, setRate] = useState(1)
   const [camera, setCamera] = useState<ReplayCamera>('auto')
+  const [filming, setFilming] = useState(false)
+  const [hasFilm, setHasFilm] = useState(false)
 
   useEffect(() => {
     let disposed = false
@@ -39,18 +42,24 @@ export default function ReplayPage() {
       const snapshot = run ? await getSnapshot(run.carSnapshotId) : null
       const definition = run ? getChallenge(run.challengeId) : null
       const canvas = canvasRef.current
-      if (disposed || !run || !replay || !snapshot || !definition || !canvas) {
+      // Places and challenges change. A run from before would be driving through walls that were not there then.
+      if (disposed || !run || !replay || !snapshot || !definition || !canvas || definition.version !== run.challengeVersion) {
         if (!disposed)
           setState('missing')
         return
       }
       const { ReplayStage: Stage } = await import('@/lib/engine/replay-stage')
-      stage = Stage.create(canvas, snapshot.car, ENVIRONMENTS[definition.environmentId]!, replay)
-      if (!stage || disposed) {
+      stage = await Stage.create(canvas, snapshot.car, ENVIRONMENTS[definition.environmentId]!, replay, { lowQuality: drawSimply(usePrefs.getState().prefs) })
+      if (disposed) {
         stage?.dispose()
+        return
+      }
+      if (!stage) {
         setState('missing')
         return
       }
+      stage.onFilm = setFilming
+      setHasFilm(replay.moment !== null)
       stage.reducedMotion = usePrefs.getState().prefs.reducedMotion
       stage.onTime = (value) => {
         setTime(value)
@@ -60,11 +69,14 @@ export default function ReplayPage() {
       stageRef.current = stage
       if (import.meta.env.DEV)
         (window as unknown as { __replay?: ReplayStage }).__replay = stage
-      setTitle(definition.name.replace(/^(Kitchen|Garden) /, ''))
+      setTitle(definition.name)
       setDuration(replay.duration)
       setState('ready')
       stage.start()
-    })()
+    })().catch(() => {
+      if (!disposed)
+        setState('missing')
+    })
     return () => {
       disposed = true
       stage?.dispose()
@@ -99,6 +111,11 @@ export default function ReplayPage() {
       {state === 'ready' && (
         <>
           <div className="absolute right-3 flex gap-1" style={{ bottom: 'calc(5rem + var(--safe-bottom))', right: 'max(0.75rem, var(--safe-right))' }} role="radiogroup" aria-label="Camera">
+            {hasFilm && (
+              <button type="button" className="btn-nav !min-h-10 !px-3 !text-xs" aria-pressed={filming} onClick={() => filming ? stageRef.current?.stopFilm() : stageRef.current?.playFilm()}>
+                {filming ? 'Stop slow motion' : 'Slow motion'}
+              </button>
+            )}
             {CAMERAS.map(item => (
               <button
                 key={item.id}
@@ -110,7 +127,7 @@ export default function ReplayPage() {
                   if (stageRef.current)
                     stageRef.current.camera = item.id
                 }}
-                className={`btn-nav !min-h-10 !px-3 !text-xs ${camera === item.id ? '!bg-secondary !text-secondary-content' : ''}`}
+                className="btn-nav !min-h-10 !px-3 !text-xs"
               >
                 {item.label}
               </button>
@@ -147,7 +164,7 @@ export default function ReplayPage() {
                 key={value}
                 type="button"
                 aria-pressed={rate === value}
-                className={`btn-nav !min-h-10 !px-3 !text-sm ${rate === value ? '!bg-secondary !text-secondary-content' : ''}`}
+                className="btn-nav !min-h-10 !px-3 !text-sm"
                 onClick={() => {
                   setRate(value)
                   if (stageRef.current)
@@ -161,11 +178,13 @@ export default function ReplayPage() {
         </>
       )}
 
+      {state === 'loading' && <div className="absolute inset-0 grid place-items-center bg-base-300" role="status"><span className="loading loading-spinner loading-lg" aria-label="Loading the replay" /></div>}
+
       {state === 'missing' && (
         <div className="absolute inset-0 grid place-items-center bg-base-300/80">
           <div className="panel flex max-w-sm flex-col items-center gap-3 p-6 text-center">
-            <h2 className="text-xl">Replay not kept</h2>
-            <p className="font-semibold">The picture of this run was cleared to make space. The result itself is still saved.</p>
+            <h2 className="text-xl">No replay for this run</h2>
+            <p className="font-semibold">It was cleared to make space, or the place has changed since. The result itself is still saved.</p>
             <Link to={`/results/${runId}`} className="btn-go">Back to results</Link>
           </div>
         </div>

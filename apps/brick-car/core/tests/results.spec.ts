@@ -96,16 +96,18 @@ describe('the words on a result', () => {
 
   it('says what a Great run needs in the metric\'s own direction and format', () => {
     expect(greatRunText(challenge('kitchen_sprint'))).toBe('Great run: 00:03.6 or quicker')
-    expect(greatRunText(challenge('kitchen_acceleration'))).toBe('Great run: 1.00 s or quicker')
+    expect(greatRunText(challenge('kitchen_acceleration'))).toBe('Great run: 0.70 s or quicker')
     expect(greatRunText(challenge('kitchen_braking'))).toBe('Great run: 1.20 m or less')
-    expect(greatRunText(challenge('kitchen_drift'))).toBe('Great run: 60 pts or more')
+    expect(greatRunText(challenge('kitchen_drift'))).toBe('Great run: 90 pts or more')
     expect(greatRunText(challenge('kitchen_coast'))).toBe('Great run: 2.30 m/s or more')
-    expect(greatRunText(challenge('garden_jump'))).toBe('Great run: 1.20 m or more')
+    expect(greatRunText(challenge('garden_jump'))).toBe('Great run: 0.90 m or more')
   })
 
   it('shows a time as a clock and other numbers with their unit', () => {
     expect(formatPrimary(sprint.primary, 65.34)).toBe('01:05.3')
     expect(formatPrimary(challenge('kitchen_drift').primary, 61.6)).toBe('62 pts')
+    expect(formatPrimary(challenge('garage_crash').primary, 6)).toBe('6 m/s')
+    expect(formatPrimary(challenge('garage_smash').primary, 31)).toBe('31 bricks')
     expect(formatPrimary(sprint.primary, undefined)).toBe('Not measured')
   })
 

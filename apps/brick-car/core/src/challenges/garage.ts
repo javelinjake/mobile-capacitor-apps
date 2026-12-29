@@ -1,0 +1,70 @@
+import type { ChallengeDefinition } from '../challenge'
+import { CRASH, DROP, SMASH, TOWERS } from '../places/garage'
+import { lane } from './shared'
+
+const roomy = (x: number, z: number) => ({ centre: [x, 0.9, z] as const, half: [1.1, 0.9, 1.2] as const })
+
+export const GARAGE_CHALLENGES: ChallengeDefinition[] = [
+  {
+    id: 'garage_crash',
+    version: 1,
+    environmentId: 'garage',
+    kind: 'crash',
+    name: 'Crash Test',
+    objective: 'No motor. The lab throws your car at a wall, faster every time, until a piece falls off. Then once more, flat out.',
+    power: 'gravity',
+    start: { ground: [CRASH.x, 0, CRASH.wallZ - 5], yaw: 0, pitch: 0 },
+    spawnClearance: roomy(CRASH.x, CRASH.wallZ - 5),
+    checkpoints: [],
+    finish: null,
+    outOfBounds: [],
+    fallBelow: -1,
+    rule: 'endurance',
+    endurance: { test: 'wall', target: [CRASH.x, 0, CRASH.wallZ] },
+    // Speeds in m/s. watchSeconds: how long to look at the bits. finale: the last throw,
+    // once the score is settled, just to see it.
+    params: { first: 2, step: 1, last: 15, finale: 14, stopSpeed: 0.3, stopHold: 0.25, minSeconds: 1.1, maxSeconds: 2.4, watchSeconds: 1.6 },
+    primary: { metric: 'survivedSpeed', better: 'higher', unit: 'm/s', label: 'Held together at' },
+    greatRun: 6,
+  },
+  {
+    id: 'garage_drop',
+    version: 1,
+    environmentId: 'garage',
+    kind: 'crash',
+    name: 'Drop Test',
+    objective: 'No motor. Your car is dropped from higher and higher until a piece falls off. Then once more, from the very top.',
+    power: 'gravity',
+    start: { ground: [DROP.x, 0, DROP.z], yaw: 0, pitch: 0 },
+    spawnClearance: roomy(DROP.x, DROP.z),
+    checkpoints: [],
+    finish: null,
+    outOfBounds: [],
+    fallBelow: -1,
+    rule: 'endurance',
+    endurance: { test: 'drop', target: [DROP.x, 0, DROP.z] },
+    // Heights in metres. tilt: how far the nose is tipped down, so it does not simply land on its wheels.
+    params: { first: 0.5, step: 0.5, last: 8, finale: 9, tilt: 0.3, stopSpeed: 0.3, stopHold: 0.35, minSeconds: 1, maxSeconds: 3, watchSeconds: 1.6 },
+    primary: { metric: 'survivedHeight', better: 'higher', unit: 'm', label: 'Survived a drop of' },
+    greatRun: 3,
+  },
+  {
+    id: 'garage_smash',
+    version: 1,
+    environmentId: 'garage',
+    kind: 'crash',
+    name: 'Tower Smash',
+    objective: 'Ten towers, 25 seconds. Knock down as many bricks as you can.',
+    power: 'powered',
+    start: { ground: [SMASH.x, 0, SMASH.startZ], yaw: 0, pitch: 0 },
+    spawnClearance: lane(SMASH.x, SMASH.startZ),
+    checkpoints: [],
+    finish: null,
+    outOfBounds: [],
+    fallBelow: -1,
+    rule: 'smash',
+    params: { timeLimit: 25, bricks: TOWERS.length },
+    primary: { metric: 'smashed', better: 'higher', unit: 'bricks', label: 'Bricks knocked over' },
+    greatRun: 30,
+  },
+]

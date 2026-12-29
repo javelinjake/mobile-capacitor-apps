@@ -1,6 +1,6 @@
-import type { CarDocument, CommandResult, EditCommand, History, Yaw } from '@ld/brick-car-core'
+import type { CarDocument, CommandResult, EditCommand, History, PlacementSide, Yaw } from '@ld/brick-car-core'
 import type { SaveState } from '@/lib/autosave'
-import { commit, createHistory, DEFAULT_COLOUR, perform, redo, undo } from '@ld/brick-car-core'
+import { commit, contactPoint, createHistory, DEFAULT_COLOUR, getDefinition, perform, redo, undo } from '@ld/brick-car-core'
 import { create } from 'zustand'
 import { idRandom } from '@/lib/ids'
 
@@ -11,6 +11,12 @@ export interface Issue {
   instanceId?: string
 }
 
+/** Where on the car the piece being placed is wanted, in studs and plates. */
+export type AimPoint = readonly [number, number, number]
+
+/** Pieces that nearly always come in twos, so the other side is filled in with them unless the player says not to. */
+const COMES_IN_PAIRS = new Set(['wheel', 'mount', 'mudguard', 'mirror', 'headlight', 'wing_left', 'wing_right', 'wedge_left', 'wedge_right'])
+
 interface EditorState {
   history: History | null
   selection: string[]
@@ -19,7 +25,15 @@ interface EditorState {
   colour: string
   yaw: Yaw
   mirror: boolean
-  focus: number
+  /** On top, underneath, or whichever suits the piece. */
+  side: PlacementSide | null
+  /**
+   * What the player last pointed at. `auto` is a sensible first spot, chosen for them; null hides the piece, so one
+   * just placed is not mistaken for two.
+   */
+  aim: AimPoint | 'auto' | null
+  /** Where the last piece went, so an arrow button carries on from there. */
+  lastAim: AimPoint | null
   category: string
   saveState: SaveState
   issue: Issue | null
@@ -30,10 +44,13 @@ interface EditorState {
   redo: () => void
   select: (ids: string[]) => void
   choose: (defId: string | null) => void
+  aimAt: (point: AimPoint) => void
+  setSide: (side: PlacementSide) => void
+  /** Takes a placed piece (or a matching pair) off the car and holds it, ready to go somewhere else. */
+  pickUp: (ids: string[]) => void
   setColour: (colour: string) => void
   rotatePending: () => void
   setMirror: (on: boolean) => void
-  setFocus: (index: number) => void
   setCategory: (category: string) => void
   setSaveState: (state: SaveState) => void
   clearIssue: () => void
@@ -46,11 +63,13 @@ export const useEditor = create<EditorState>((set, get) => ({
   colour: DEFAULT_COLOUR,
   yaw: 0,
   mirror: false,
-  focus: 0,
-  category: 'brick',
+  side: null,
+  aim: null,
+  lastAim: null,
+  category: 'quick',
   saveState: 'saved',
   issue: null,
-  load: car => set({ history: createHistory(car), selection: [], chosen: null, focus: 0, saveState: 'saved', issue: null }),
+  load: car => set({ history: createHistory(car), selection: [], chosen: null, side: null, aim: null, lastAim: null, saveState: 'saved', issue: null }),
   run(command) {
     const history = get().history
     if (!history)
@@ -66,7 +85,12 @@ export const useEditor = create<EditorState>((set, get) => ({
     const selection = command.type === 'place' || command.type === 'duplicate'
       ? result.created
       : get().selection.filter(id => alive.has(id))
-    set({ history: next, selection: command.type === 'place' ? [] : selection, issue: null, saveState: 'saving', focus: 0 })
+    set({ history: next, selection: command.type === 'place' ? [] : selection, issue: null, saveState: 'saving' })
+    if (command.type === 'place') {
+      // Wheels go straight on to the next bare axle; any other piece waits to be pointed somewhere.
+      const { aim, lastAim } = get()
+      set({ aim: getDefinition(command.defId)?.wheel ? 'auto' : null, lastAim: Array.isArray(aim) ? aim as unknown as AimPoint : lastAim })
+    }
     return result
   },
   replaceWithoutHistory(car) {
@@ -85,11 +109,31 @@ export const useEditor = create<EditorState>((set, get) => ({
       set({ history: redo(history), selection: [], issue: null, saveState: 'saving' })
   },
   select: ids => set({ selection: ids, chosen: ids.length > 0 ? null : get().chosen }),
-  choose: defId => set({ chosen: defId, selection: [], focus: 0, yaw: 0, issue: null }),
+  choose: defId => set({
+    chosen: defId,
+    selection: [],
+    yaw: 0,
+    side: null,
+    aim: defId ? 'auto' : null,
+    lastAim: null,
+    mirror: COMES_IN_PAIRS.has(getDefinition(defId ?? '')?.shape ?? ''),
+    issue: null,
+  }),
+  aimAt: point => set({ aim: point, issue: null }),
+  setSide: side => set({ side, aim: 'auto', issue: null }),
+  pickUp(ids) {
+    const car = get().history?.present
+    const piece = car?.instances.find(instance => instance.id === ids[0])
+    const definition = piece && getDefinition(piece.defId)
+    if (!piece || !definition)
+      return
+    get().run({ type: 'remove', ids })
+    get().choose(piece.defId)
+    set({ colour: piece.colour, yaw: piece.yaw, mirror: ids.length === 2, aim: contactPoint(definition, { pos: piece.pos, yaw: piece.yaw, side: definition.wheel ? 'axle' : 'top' }) })
+  },
   setColour: colour => set({ colour }),
-  rotatePending: () => set({ yaw: ((get().yaw + 1) % 4) as Yaw, focus: 0 }),
+  rotatePending: () => set({ yaw: ((get().yaw + 1) % 4) as Yaw }),
   setMirror: mirror => set({ mirror }),
-  setFocus: focus => set({ focus }),
   setCategory: category => set({ category }),
   setSaveState: saveState => set({ saveState }),
   clearIssue: () => set({ issue: null }),

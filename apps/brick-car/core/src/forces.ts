@@ -57,6 +57,8 @@ export interface WheelForceInput {
   driveForce: number
   /** 0 to 1. */
   brake: number
+  /** The share of its grip the tyre has. Less than 1 while the back is made to slide. */
+  hold?: number
   /**
    * When given with `dt`, braking, rolling resistance and sideways grip are never stronger than what it takes to stop
    * the contact patch in one tick. Without it a stiff tyre overshoots at low speed and the car buzzes at rest.
@@ -84,7 +86,7 @@ const smoothSign = (value: number, scale: number) => Math.tanh(value / scale)
 export function wheelForces(config: PhysicsConfiguration, input: WheelForceInput): WheelForces {
   const load = Math.max(0, input.load)
   const mu = tyreGrip(config, input.tyre, input.surface)
-  const limit = mu * load
+  const limit = mu * load * (input.hold ?? 1)
   const { lateralSlipScale, longitudinalSlipScale, slidingGrip } = config.tyres
 
   const rolling = -rollingResistance(config, input.tyre, input.surface) * load * smoothSign(input.longitudinalSpeed, 0.05)
@@ -103,6 +105,16 @@ export function wheelForces(config: PhysicsConfiguration, input: WheelForceInput
     lateral *= Math.max(scale, 0)
   }
   return { longitudinal, lateral, sliding }
+}
+
+/**
+ * How hard to turn a car that is being slid (radians per second squared, positive to the left), from how it is moving
+ * in its own frame: x left, z forward. It is brought round until it points as far off its path as the steering asks.
+ */
+export function slideTurn(config: PhysicsConfiguration, input: { steer: number, leftSpeed: number, forwardSpeed: number, yawRate: number }): number {
+  const { angle, hold, settle } = config.slide
+  const pointing = Math.atan2(-input.leftSpeed, Math.max(input.forwardSpeed, 0.1))
+  return hold * (clamp(input.steer, -1, 1) * angle - pointing) - settle * input.yawRate
 }
 
 /** Air resistance on a car moving with this velocity in its own frame (x left, y up, z forward). Newtons, opposing motion. */

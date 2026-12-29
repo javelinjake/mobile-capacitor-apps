@@ -208,6 +208,31 @@
   color: #03222b;
 }
 
+/* The chosen tab or switch: bright, with dark words. It replaces the button's painted gradient, which a background colour
+   alone would sit behind. */
+.btn-nav:is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) {
+  background: linear-gradient(180deg, #5fe3fb 0%, #19c6e6 100%);
+  color: #03222b;
+}
+
+.btn-nav:disabled,
+.btn-go:disabled {
+  opacity: 0.4;
+}
+
+/* A square button holding one picture. */
+.btn-icon {
+  width: 3rem;
+  min-height: 3rem;
+  flex: none;
+  padding: 0;
+}
+
+/* The workbench behind a car in the builder: light from above, darker at the edges. */
+.bench-bg {
+  background: radial-gradient(120% 90% at 50% 25%, #7fa3b5 0%, #3f6679 48%, #1c3444 100%);
+}
+
 /* The driving controls: big, translucent, and easy to find without looking. */
 .hud-btn {
   display: grid;
@@ -248,6 +273,12 @@
   height: calc(3.25rem * var(--control-scale));
   border-radius: 1rem;
   font-size: 0.95rem;
+}
+
+.hud-btn.hud-slide {
+  height: calc(3.1rem * var(--control-scale));
+  border-radius: 1rem;
+  font-size: calc(0.95rem * var(--control-scale));
 }
 
 .reduce-effects .hud-btn {

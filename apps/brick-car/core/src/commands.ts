@@ -61,7 +61,7 @@ export function centrePlane(car: Pick<CarDocument, 'instances' | 'forward' | 'ro
 }
 
 const MIRROR_YAW: Record<Yaw, Yaw> = { 0: 0, 1: 3, 2: 2, 3: 1 }
-const MIRROR_PART: Record<string, string> = { wedge_left: 'wedge_right', wedge_right: 'wedge_left' }
+const MIRROR_PART: Record<string, string> = { wedge_left: 'wedge_right', wedge_right: 'wedge_left', wing_left: 'wing_right', wing_right: 'wing_left' }
 
 /** The reflection of a placement across the car's centre plane. */
 export function mirrorPlacement(
@@ -84,6 +84,18 @@ export function mirrorPlacement(
   const mirroredMin = plane - min - extent
   const pos: Cell = lateralIsX ? [mirroredMin, instance.pos[1], instance.pos[2]] : [instance.pos[0], instance.pos[1], mirroredMin]
   return { defId: MIRROR_PART[instance.defId] ?? instance.defId, pos, yaw: MIRROR_YAW[instance.yaw] }
+}
+
+/**
+ * The matching spot on the car's other side for a piece about to go down, or null when there is none: the piece sits
+ * across the middle already, or something is in the way over there. The editor then places just the one.
+ */
+export function mirrorSpot(car: Pick<CarDocument, 'instances' | 'forward' | 'rootInstanceId'>, defId: string, spot: { pos: Cell, yaw: Yaw }, lookup: DefinitionLookup = getDefinition): { defId: string, pos: Cell, yaw: Yaw } | null {
+  const first: PartInstance = { id: '__first__', defId, defVersion: 1, pos: spot.pos, yaw: spot.yaw, colour: 'white', config: {} }
+  const mirrored = mirrorPlacement(first, car, lookup)
+  if (!mirrored)
+    return null
+  return validatePlacement({ ...first, ...mirrored, id: '__second__' }, [...car.instances, first], lookup).ok ? mirrored : null
 }
 
 /** Gives every wheel a group: it joins the group of wheels on the same axle line, or starts one with default roles. */

@@ -26,6 +26,8 @@ export default createViteConfig({
         orientation: appMeta.orientation,
         // The physics engine ships as one large chunk. It must be precached or the game would not start offline.
         maxPrecacheKb: 6000,
+        // The places are part of the game: every one of them has to be there with no signal.
+        extraGlobPatterns: ['**/*.{webp,glb}'],
         iconSource: false,
       }
     : undefined,

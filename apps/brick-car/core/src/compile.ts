@@ -1,6 +1,6 @@
 import type { AeroEstimate } from './aero'
 import type { DefinitionLookup } from './catalogue'
-import type { CarDocument, PartDefinition, PartInstance, WheelGroup } from './types'
+import type { CarDocument, PartDefinition, PartInstance, WheelGroup, WheelSpec } from './types'
 import type { Dir2, Vec3 } from './units'
 import { estimateAero } from './aero'
 import { vehicleAssembly } from './assembly'
@@ -16,7 +16,9 @@ export interface CompiledWheel {
   position: Vec3
   radius: number
   width: number
-  tyre: 'small' | 'road' | 'wide' | 'offroad'
+  tyre: WheelSpec['tyre']
+  /** How the rim is drawn. Looks only. */
+  rim?: WheelSpec['rim']
   drive: boolean
   steer: boolean
   brake: boolean
@@ -78,7 +80,12 @@ function boxMass(definition: PartDefinition, cells: number, totalCells: number) 
   return definition.mass * cells / totalCells
 }
 
-export function compileVehicle(car: CarDocument, lookup: DefinitionLookup): CompileResult {
+export interface CompileOptions {
+  /** For a wreck, or a piece knocked off a car: it is still a solid thing with a weight, wheels or not. */
+  wheelsOptional?: boolean
+}
+
+export function compileVehicle(car: CarDocument, lookup: DefinitionLookup, options: CompileOptions = {}): CompileResult {
   const problems: DriveProblem[] = []
   const warnings: DriveProblem[] = []
   // A piece this version does not know cannot be placed in the connection graph, so the car waits until it is fixed.
@@ -102,7 +109,7 @@ export function compileVehicle(car: CarDocument, lookup: DefinitionLookup): Comp
     if (!lookup(instance.defId, instance.defVersion))
       problems.push({ code: 'unknown_part', severity: 'blocking', message: 'A piece in this car is missing from the catalogue.', instanceId: instance.id })
   }
-  if (assembly.wheelCount === 0)
+  if (assembly.wheelCount === 0 && !options.wheelsOptional)
     problems.push({ code: 'no_wheels', severity: 'blocking', message: 'The car needs at least one wheel joined to it.' })
   if (problems.length > 0)
     return { ok: false, problems, warnings }
@@ -157,7 +164,7 @@ export function compileVehicle(car: CarDocument, lookup: DefinitionLookup): Comp
 
   // Wheels: one per wheel instance, at the middle of its hub, with the roles from its group.
   const wheelInstances = wheelLumps.map(lump => ({ lump, centre: local(lump.centre) }))
-  const maxForward = Math.max(...wheelInstances.map(wheel => wheel.centre[2]))
+  const maxForward = Math.max(-Infinity, ...wheelInstances.map(wheel => wheel.centre[2]))
   const wheels: CompiledWheel[] = wheelInstances.map(({ lump, centre }) => {
     const roles = rolesFor(lump.instance, car.wheelGroups, Math.abs(centre[2] - maxForward) < STUD_M * 0.5)
     const spec = lump.definition.wheel!
@@ -167,6 +174,7 @@ export function compileVehicle(car: CarDocument, lookup: DefinitionLookup): Comp
       radius: spec.radius,
       width: spec.width,
       tyre: spec.tyre,
+      rim: spec.rim,
       ...roles,
       mass: lump.mass,
     }
@@ -196,14 +204,17 @@ export function compileVehicle(car: CarDocument, lookup: DefinitionLookup): Comp
   for (const wheel of wheels)
     grow(wheel.position, [wheel.width / 2, wheel.radius, wheel.radius])
 
-  const wheelBottom = Math.min(...wheels.map(wheel => wheel.position[1] - wheel.radius))
-  const lowestSolid = boxes.length > 0 ? Math.min(...boxes.map(box => box.centre[1] - box.half[1])) : wheelBottom
-  const support = {
-    left: Math.max(...wheels.map(wheel => wheel.position[0] + wheel.width / 2)),
-    right: Math.max(...wheels.map(wheel => -(wheel.position[0] - wheel.width / 2))),
-    front: Math.max(...wheels.map(wheel => wheel.position[2])),
-    rear: Math.max(...wheels.map(wheel => -wheel.position[2])),
-  }
+  const lowestBox = boxes.length > 0 ? Math.min(...boxes.map(box => box.centre[1] - box.half[1])) : 0
+  const wheelBottom = wheels.length > 0 ? Math.min(...wheels.map(wheel => wheel.position[1] - wheel.radius)) : lowestBox
+  const lowestSolid = boxes.length > 0 ? lowestBox : wheelBottom
+  const support = wheels.length === 0
+    ? { left: maxs[0], right: -mins[0], front: maxs[2], rear: -mins[2] }
+    : {
+        left: Math.max(...wheels.map(wheel => wheel.position[0] + wheel.width / 2)),
+        right: Math.max(...wheels.map(wheel => -(wheel.position[0] - wheel.width / 2))),
+        front: Math.max(...wheels.map(wheel => wheel.position[2])),
+        rear: Math.max(...wheels.map(wheel => -wheel.position[2])),
+      }
 
   const vehicle: CompiledVehicle = {
     carId: car.carId,

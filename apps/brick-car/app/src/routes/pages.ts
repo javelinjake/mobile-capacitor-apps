@@ -2,6 +2,7 @@
 export const pages = {
   home: () => import('@/pages/HomePage').then(module => ({ Component: module.default })),
   starter: () => import('@/pages/StarterPage').then(module => ({ Component: module.default })),
+  photo: () => import('@/pages/PhotoPage').then(module => ({ Component: module.default })),
   build: () => import('@/pages/BuildPage').then(module => ({ Component: module.default })),
   play: () => import('@/pages/PlayPage').then(module => ({ Component: module.default })),
   ready: () => import('@/pages/ReadyPage').then(module => ({ Component: module.default })),

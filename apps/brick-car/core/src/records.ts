@@ -17,10 +17,18 @@ export const PlayerPreferencesSchema = z.object({
   effectsVolume: z.number().min(0).max(1).default(0.8),
   muted: z.boolean().default(false),
   reducedMotion: z.boolean().default(false),
+  /** `simple` has no shadows and softer pictures, for a phone that cannot keep up. */
+  graphics: z.enum(['full', 'simple']).default('full'),
+  /** The player set `graphics` themselves, so the game leaves it alone. */
+  graphicsChosen: z.boolean().default(false),
+  /** Shows frames a second while driving, to test how well a phone keeps up. */
+  showFrameRate: z.boolean().default(false),
   /** No longer used: the Vibration switch is kept by the app's haptics preference. Read once to carry an old "off" over. */
   vibration: z.boolean().default(true),
   /** Ids of tutorial prompts already shown. */
   tutorialSeen: z.array(z.string()).default([]),
+  /** The parts placed most recently, newest first: they lead the quick tab. */
+  recentParts: z.array(z.string()).default([]),
   lastCarId: z.string().nullable().default(null),
   lastChallengeId: z.string().nullable().default(null),
 })

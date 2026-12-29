@@ -32,7 +32,7 @@ export function createEmptyCar(options: NewCarOptions): CarDocument {
     name: options.name,
     createdAt: options.now,
     updatedAt: options.now,
-    forward: (options.forward ?? [0, 1]) as CarDocument['forward'],
+    forward: (options.forward ?? [0, -1]) as CarDocument['forward'],
     rootInstanceId: null,
     instances: [],
     connections: [],

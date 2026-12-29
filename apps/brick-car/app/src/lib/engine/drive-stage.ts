@@ -1,29 +1,30 @@
-import type { CarDocument, CompiledVehicle, DriveProblem, EnvironmentDefinition, Framing, Vec3 } from '@ld/brick-car-core'
+import type { CarDocument, ChallengeDefinition, CompiledVehicle, DriveProblem, EnvironmentDefinition, Framing, RunState, Vec3 } from '@ld/brick-car-core'
 import type { CameraMode } from './chase-camera'
+import type { CarToDraw } from './game-view'
+import type { SpawnPoint, WorldFrame } from '@/lib/sim/drive-world'
 import type { VehicleSnapshot } from '@/lib/sim/vehicle-sim'
-import { compileVehicle, getDefinition, PHYSICS_V1, smartFraming, vehicleAssembly } from '@ld/brick-car-core'
+import { compileVehicle, FILM, getDefinition, PHYSICS_V1, sightLine, smartFraming } from '@ld/brick-car-core'
 import { createFixedStep } from '@ld/game'
 import * as THREE from 'three'
+import { FrameWatch } from '@/lib/graphics'
 import { DriveInput } from '@/lib/input/drive-input'
+import { DriveWorld, rivalCar } from '@/lib/sim/drive-world'
 import { loadRapier } from '@/lib/sim/rapier'
-import { VehicleSim } from '@/lib/sim/vehicle-sim'
-import { SimWorld } from '@/lib/sim/world'
-import { CarVisual } from './car-visual'
 import { ChaseCamera } from './chase-camera'
 import { Dust } from './dust'
-import { buildEnvironment } from './environment-visual'
+import { GameView } from './game-view'
+import { LabCamera } from './lab-camera'
+import { Film, MomentKeeper, showAt } from './moments'
 
 export interface StageOptions {
   car: CarDocument
   environment: EnvironmentDefinition
-  /** The ground point under the car at the start, and which way it faces (radians about up, 0 = along +z). */
-  spawn: { ground: Vec3, yaw: number, pitch?: number }
+  /** What is being attempted: it says where to start, who else is driving, and what the crash lab does. */
+  challenge: ChallengeDefinition
   steeringHelp: boolean
-  /** False in gravity-only challenges. */
-  motor: boolean
   cameraMode: CameraMode | 'smart'
   lowQuality?: boolean
-  /** Dust and smoke: off for reduced effects. */
+  /** Dust, smoke and slow motion: off for reduced effects. */
   effects?: boolean
 }
 
@@ -31,38 +32,39 @@ export type StageResult
   = | { ok: true, stage: DriveStage }
     | { ok: false, problems: DriveProblem[] }
 
+/** A crash that breaks the car counts as this much harder (m/s) than one that does not, when choosing which to show. */
+const BROKE = 5
 const STEP_MS = 1000 / PHYSICS_V1.tickHz
 
 /**
- * One driving session: the physics world, the car, the environment, the camera and the loop that ties them together.
+ * One driving session: the world and everything moving in it, the view of it, and the loop that ties them together.
  * Physics runs at a fixed 60 Hz whatever the screen does, and the picture is blended between ticks. Challenge rules,
  * recording and the HUD hook in through `onTick` and `onFrame`.
  */
 export class DriveStage {
   readonly input = new DriveInput()
-  readonly warnings: DriveProblem[]
-  tickCount = 0
-  onTick: ((snapshot: VehicleSnapshot, tick: number) => void) | null = null
+  onTick: ((snapshot: VehicleSnapshot, tick: number, frame: WorldFrame) => void) | null = null
   onFrame: ((snapshot: VehicleSnapshot) => void) | null = null
   /** The page was hidden or the app went to the background: the UI should show the pause menu. */
   onBackground: (() => void) | null = null
-  /** A wall or prop was hit, or the car stopped suddenly. `strength` is roughly the speed lost, m/s. */
+  /** A wall or prop was hit, the car landed hard, or stopped suddenly. `strength` is roughly the speed lost, m/s. */
   onImpact: ((strength: number) => void) | null = null
+  /** Pieces came off the player's car. */
+  onBreak: ((pieces: number) => void) | null = null
+  /** The graphics were lost: the stage cannot carry on. */
+  onLost: (() => void) | null = null
+  private nextGate: Vec3 | null = null
+  private readonly moments = new MomentKeeper()
+  private film: { film: Film, done: () => void } | null = null
+  private slowFor = 0
+  private airborne: { at: number, point: Vec3 } | null = null
   private lastForward = 0
   private wasHit = false
   private readonly dust = new Dust()
-
-  private readonly renderer: THREE.WebGLRenderer
-  private readonly scene = new THREE.Scene()
-  private readonly camera: THREE.PerspectiveCamera
   private readonly chase: ChaseCamera
-  private readonly visual: CarVisual
-  private readonly sim: SimWorld
-  private readonly vehicleSim: VehicleSim
+  private readonly lab: LabCamera | null
+  private readonly radius: number
   private readonly stepper = createFixedStep(STEP_MS)
-  private readonly sun: THREE.DirectionalLight
-  private readonly disposeEnvironment: () => void
-  private readonly resizeObserver: ResizeObserver
   private raf = 0
   private last = 0
   private disposed = false
@@ -74,60 +76,33 @@ export class DriveStage {
   private hazard = 99
   private paused = false
   private running = true
-  private readonly spawnPose: { position: [number, number, number], yaw: number, pitch: number }
-  private readonly tmpForward = new THREE.Vector3()
+  private frameMs = 16
+  /** How well the phone has kept up with the driving. */
+  readonly watch = new FrameWatch()
+  private readonly forward = new THREE.Vector3()
 
-  private constructor(private readonly canvas: HTMLCanvasElement, options: StageOptions, vehicle: CompiledVehicle, warnings: DriveProblem[], rapier: Awaited<ReturnType<typeof loadRapier>>) {
-    this.warnings = warnings
-    const quality = options.lowQuality ? 'low' : 'high'
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality === 'high', powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'high' ? 2 : 1.5))
-    this.renderer.toneMapping = THREE.NeutralToneMapping
-    this.renderer.shadowMap.enabled = quality === 'high'
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
-
-    this.scene.background = new THREE.Color(options.environment.look.sky)
-    this.scene.fog = new THREE.Fog(options.environment.look.sky, 10, 45)
-    this.scene.add(new THREE.HemisphereLight('#ffffff', options.environment.look.ground, 1.5))
-    this.sun = new THREE.DirectionalLight('#fff4e0', 2.4)
-    this.sun.castShadow = quality === 'high'
-    this.sun.shadow.mapSize.set(1024, 1024)
-    const extent = 2.5
-    Object.assign(this.sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, near: 0.5, far: 20 })
-    this.sun.shadow.bias = -0.0008
-    this.scene.add(this.sun, this.sun.target)
-
-    const environment = buildEnvironment(options.environment)
-    this.disposeEnvironment = environment.dispose
-    this.scene.add(environment.group)
-
-    this.sim = new SimWorld(rapier, PHYSICS_V1)
-    for (const box of options.environment.boxes)
-      this.sim.addStaticBox(box)
-
-    const [gx, gy, gz] = options.spawn.ground
-    const pitch = options.spawn.pitch ?? 0
-    // On a slope the car sits above the ground along the slope's normal, not straight up.
-    const lift = vehicle.restHeight + 0.02
-    this.spawnPose = { position: [gx, gy + Math.cos(pitch) * lift, gz - Math.sin(pitch) * lift], yaw: options.spawn.yaw, pitch }
-    this.vehicleSim = new VehicleSim(this.sim, vehicle, PHYSICS_V1, this.spawnPose, { steeringHelp: options.steeringHelp, motor: options.motor })
-
-    const members = new Set(vehicleAssembly(options.car, getDefinition)?.instanceIds ?? [])
-    this.visual = new CarVisual(options.car, vehicle, members)
-    this.scene.add(this.visual.root)
+  private constructor(private readonly drive: DriveWorld, private readonly view: GameView, private readonly options: StageOptions, readonly warnings: DriveProblem[]) {
+    const { vehicle } = drive.player
     this.dust.enabled = options.effects !== false
-    this.scene.add(this.dust.points)
-    this.visual.snap(this.vehicleSim.snapshot())
-
-    this.camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.05, 80)
-    const radius = Math.max(vehicle.dimensions.length, vehicle.dimensions.width, vehicle.dimensions.height) / 2
-    this.chase = new ChaseCamera(this.camera, radius)
-    this.chase.occlude = (from, to) => this.occlusion(from, to)
+    this.view.scene.add(this.dust.points)
+    this.view.onLost = () => {
+      this.stop()
+      this.onLost?.()
+    }
+    this.view.snap(drive.frame())
+    this.radius = Math.max(vehicle.dimensions.length, vehicle.dimensions.width, vehicle.dimensions.height) / 2
+    this.chase = new ChaseCamera(this.view.camera, this.radius)
+    this.lab = options.challenge.endurance ? new LabCamera(this.view.camera, options.challenge.endurance, this.radius) : null
+    this.chase.occlude = (from, to) => drive.sim.clearTo([from.x, from.y, from.z], [to.x, to.y, to.z])
     this.setCameraMode(options.cameraMode)
-
-    this.resizeObserver = new ResizeObserver(() => this.resize())
-    this.resizeObserver.observe(canvas.parentElement ?? canvas)
-    this.resize()
+    drive.player.onKnock = (strength, point) => this.knocked(strength, point)
+    drive.player.onBreak = ({ clumps, strength, point }) => {
+      if (this.options.effects !== false && strength > 2)
+        this.slowFor = FILM.liveSeconds
+      // Losing pieces is always the thing to watch, however soft the hit that did it.
+      this.markCrash(strength + BROKE, point)
+      this.onBreak?.(clumps.flat().length)
+    }
     document.addEventListener('visibilitychange', this.onVisibility)
   }
 
@@ -135,16 +110,39 @@ export class DriveStage {
     const compiled = compileVehicle(options.car, getDefinition)
     if (!compiled.ok)
       return { ok: false, problems: compiled.problems }
-    const rapier = await loadRapier()
-    return { ok: true, stage: new DriveStage(canvas, options, compiled.vehicle, compiled.warnings, rapier) }
+    const { challenge, environment, car } = options
+    const cars: CarToDraw[] = [{ car, vehicle: compiled.vehicle }, ...(challenge.race?.rivals ?? []).flatMap(({ starter }) => {
+      const rival = rivalCar(starter)
+      const built = compileVehicle(rival, getDefinition)
+      return built.ok ? [{ car: rival, vehicle: built.vehicle }] : []
+    })]
+    const [rapier, view] = await Promise.all([loadRapier(), GameView.create(canvas, environment, cars, { lowQuality: options.lowQuality })])
+    const drive = new DriveWorld(rapier, environment, car, compiled.vehicle, challenge.start, { steeringHelp: options.steeringHelp, motor: challenge.power === 'powered' }, challenge)
+    const stage = new DriveStage(drive, view, options, compiled.warnings)
+    stage.aimCamera(0)
+    await view.warmUp()
+    return { ok: true, stage }
   }
 
-  get vehicle() {
-    return this.vehicleSim.vehicle
+  get tickCount() {
+    return this.drive.tickCount
+  }
+
+  get vehicle(): CompiledVehicle {
+    return this.drive.player.vehicle
+  }
+
+  get rivals() {
+    return this.drive.rivals.map(({ starter, rig }) => ({ starter, wheelCount: rig.vehicle.wheels.length }))
   }
 
   get snapshot(): VehicleSnapshot {
-    return this.vehicleSim.snapshot()
+    return this.drive.player.snapshot()
+  }
+
+  /** The share of the car still on it, 0 to 1. */
+  get kept() {
+    return this.drive.player.kept
   }
 
   get simTime() {
@@ -155,9 +153,9 @@ export class DriveStage {
     return this.paused
   }
 
-  /** The renderer, world and car are exposed read-only for challenge code that needs to measure the world. */
-  get world() {
-    return this.sim
+  /** Frames a second lately, and what a frame costs, for the test build's readout. */
+  get performance() {
+    return { fps: 1000 / this.frameMs, ...this.view.cost }
   }
 
   start() {
@@ -179,26 +177,66 @@ export class DriveStage {
     this.last = performance.now()
   }
 
-  /** While false the car sits still and input is ignored: the countdown before a run. */
+  /** While false every car sits still and input is ignored: the countdown before a run. */
   setRunning(running: boolean) {
     this.running = running
     if (!running)
       this.input.clear()
   }
 
-  /** Cut or restore the motor mid-run (the coast test cuts it at a gate). */
-  setMotor(on: boolean) {
-    this.vehicleSim.setOptions({ motor: on })
+  /** The go signal, for the rivals. */
+  go() {
+    this.moments.clear()
+    this.drive.startRivals()
+    this.setRunning(true)
   }
 
-  /** Put the car down on a point of ground, upright and still, facing a heading. Used by reset. */
-  resetOnGround(ground: Vec3, yaw: number, pitch = 0) {
-    const lift = this.vehicleSim.vehicle.restHeight + 0.02
-    this.reset({ position: [ground[0], ground[1] + Math.cos(pitch) * lift, ground[2] - Math.sin(pitch) * lift], yaw, pitch })
+  /** Take the run on by the tick that has just happened. */
+  advanceRun(run: RunState): RunState {
+    const next = this.drive.advanceRun(run)
+    // The crash lab has put the car back for another go: nothing should glide across the room to get there.
+    if (next.scratch.attempt !== run.scratch.attempt && next.status === 'running') {
+      this.moments.clear()
+      this.settle()
+    }
+    return next
+  }
+
+  /** Show where to drive next, for a course with gates to go through in order. */
+  pointAhead(run: RunState | null) {
+    const { checkpoints, finish } = this.options.challenge
+    const next = run?.status === 'running' && checkpoints.length > 1 ? checkpoints[run.nextCheckpoint] ?? finish : null
+    this.nextGate = next?.centre ?? null
+  }
+
+  /** Which place the player is in now: 1 is in front. */
+  standing(run: RunState) {
+    return this.drive.standing(run)
+  }
+
+  /** Put the car down whole on a point of ground, upright and still, facing a heading. */
+  resetOnGround(point: SpawnPoint) {
+    this.drive.resetPlayer(point)
+    this.settle()
+    this.input.clear()
+  }
+
+  /** The car has been moved by hand: draw it there at once, and look at it from behind. */
+  private settle() {
+    this.view.snap(this.drive.frame())
+    this.airborne = null
+    this.lastForward = 0
+    this.lab?.snap()
+    this.chase.snap()
+    this.stepper.reset()
+  }
+
+  setMotor(on: boolean) {
+    this.drive.setMotor(on)
   }
 
   setSteeringHelp(on: boolean) {
-    this.vehicleSim.setOptions({ steeringHelp: on })
+    this.drive.player.setOptions({ steeringHelp: on })
   }
 
   /** `smart` lets the camera pick its own framing when it is calm and safe; the others are fixed. */
@@ -209,28 +247,167 @@ export class DriveStage {
     this.chase.setMode(this.framing)
   }
 
-  /** How far from `from` towards `to` the camera can go before it meets a wall or prop. */
-  private occlusion(from: THREE.Vector3, to: THREE.Vector3) {
-    const direction = new THREE.Vector3().subVectors(to, from)
-    const length = direction.length()
-    if (length < 1e-4)
-      return 1
-    direction.divideScalar(length)
-    const ray = new this.sim.rapier.Ray({ x: from.x, y: from.y, z: from.z }, { x: direction.x, y: direction.y, z: direction.z })
-    const hit = this.sim.world.castRay(ray, length, true, undefined, undefined, undefined, this.vehicleSim.body)
-    return hit ? Math.max(0, (hit.timeOfImpact - 0.15) / length) : 1
+  setCameraLocked(locked: boolean) {
+    this.chase.locked = locked
+  }
+
+  /** The best crash or jump so far. Ask when the run is over: it closes the one being filmed. */
+  footage() {
+    return this.moments.finish()
+  }
+
+  /** Watch the best moment in slow motion from several sides. `done` is called when it ends or is skipped. */
+  playFilm(onCut: (index: number, count: number) => void, done: () => void): boolean {
+    const footage = this.footage()
+    if (!footage)
+      return false
+    const { moment, frames } = footage
+    const clear = (from: Vec3, to: Vec3) => sightLine(this.options.environment, from, to)
+    this.view.pointTo(null, 0)
+    this.film = { film: new Film(this.view, { moment, showAt: time => showAt(this.view, frames, time) }, { radius: this.radius, clear }, onCut), done }
+    return true
+  }
+
+  endFilm() {
+    const film = this.film
+    this.film = null
+    // Back to where everything is now, seen from where the player drives.
+    this.view.snap(this.drive.frame())
+    this.chase.setMode(this.framing)
+    this.chase.snap()
+    this.last = performance.now()
+    film?.done()
+  }
+
+  private heading(): Vec3 {
+    const { linearVelocity: [x, , z] } = this.snapshot
+    const speed = Math.hypot(x, z)
+    if (speed > 0.3)
+      return [x / speed, 0, z / speed]
+    this.forward.set(0, 0, 1).applyQuaternion(this.view.cars[0]!.root.quaternion)
+    const level = Math.hypot(this.forward.x, this.forward.z) || 1
+    return [this.forward.x / level, 0, this.forward.z / level]
+  }
+
+  private knocked(strength: number, point: readonly [number, number, number]) {
+    this.lastImpact = this.simTime
+    this.onImpact?.(strength)
+    if (strength > FILM.hardKnock)
+      this.markCrash(strength, point)
+  }
+
+  private markCrash(strength: number, point: readonly [number, number, number]) {
+    // Coming down from a jump, the jump is the moment, and `followFlight` marks it with where it took off.
+    if (this.options.challenge.rule === 'stunt' && this.airborne)
+      return
+    this.moments.mark({ kind: 'crash', at: this.simTime, point: [...point], heading: [...this.travelling], takeoff: null, strength })
+  }
+
+  /** Which way the car was going before this tick, which a crash may have turned round. */
+  private travelling: Vec3 = [0, 0, 1]
+
+  private followFlight(snapshot: VehicleSnapshot) {
+    const flying = snapshot.groundedWheels === 0 && !snapshot.bodyContact
+    if (flying) {
+      this.airborne ??= { at: this.simTime, point: [...snapshot.position] }
+      return
+    }
+    const jump = this.airborne
+    this.airborne = null
+    if (jump && this.simTime - jump.at >= FILM.airSeconds)
+      this.moments.mark({ kind: 'jump', at: this.simTime, point: [...snapshot.position], heading: [...this.travelling], takeoff: { at: jump.at, point: [...jump.point] }, strength: 4 + (this.simTime - jump.at) * 3 })
+  }
+
+  private tick() {
+    if (this.running && this.snapshot.speed > 0.5)
+      this.travelling = this.heading()
+    this.drive.step(this.input.command(), this.running)
+    const snapshot = this.snapshot
+    const frame = this.drive.frame()
+    this.view.push(frame)
+    this.followFlight(snapshot)
+    this.moments.push(this.simTime, frame)
+    if (snapshot.hitSolid && !this.wasHit)
+      this.onImpact?.(Math.max(this.lastForward - snapshot.forwardSpeed, 1))
+    this.wasHit = snapshot.hitSolid
+    this.lastForward = snapshot.forwardSpeed
+    this.onTick?.(snapshot, this.tickCount, frame)
+  }
+
+  private frame = (now: number) => {
+    this.raf = requestAnimationFrame(this.frame)
+    if (this.running && !this.paused)
+      this.watch.add(now - this.last)
+    const delta = Math.min(now - this.last, 100)
+    this.last = now
+    if (delta > 0)
+      this.frameMs += (delta - this.frameMs) * 0.05
+    this.render(delta)
+  }
+
+  /** Run the simulation and draw for this many milliseconds, as if frames were arriving. Used by tests and the dev console. */
+  advance(ms: number) {
+    if (this.disposed)
+      return
+    if (this.film) {
+      this.render(ms)
+      return
+    }
+    // Step the simulation without drawing every tick, then draw once: far faster than real frames on a slow renderer.
+    const ticks = Math.round(ms / STEP_MS)
+    for (let i = 0; i < ticks; i++) {
+      if (!this.paused)
+        this.tick()
+    }
+    this.view.blend(1)
+    this.view.pointTo(this.nextGate, this.simTime)
+    for (let i = 0; i < 20; i++)
+      this.aimCamera(ms / 20000)
+    this.view.render()
+    this.onFrame?.(this.snapshot)
+  }
+
+  private aimCamera(dt: number) {
+    const { root } = this.view.cars[0]!
+    if (this.lab) {
+      this.lab.update(dt, root.position)
+      return
+    }
+    this.forward.set(0, 0, 1).applyQuaternion(root.quaternion)
+    this.chase.update(dt, root.position, this.forward, this.snapshot.speed)
+  }
+
+  private render(delta: number) {
+    if (this.film) {
+      if (!this.film.film.advance(delta / 1000))
+        this.endFilm()
+      return
+    }
+    // A break is shown slowed down for a moment. Ticks still arrive one at a time, so nothing about the run changes.
+    const rate = this.slowFor > 0 ? FILM.liveRate : 1
+    this.slowFor = Math.max(0, this.slowFor - delta / 1000)
+    const alpha = this.paused ? 1 : this.stepper.advance(delta * rate, () => this.tick())
+    this.view.blend(alpha)
+    this.view.pointTo(this.nextGate, this.simTime)
+    this.throwDust(this.paused ? 0 : delta / 1000 * rate)
+    this.updateSmart(this.snapshot)
+    this.aimCamera(delta / 1000)
+    this.view.render()
+    this.onFrame?.(this.snapshot)
   }
 
   /** Dirt and smoke from the wheels: dust on soft ground at speed, smoke from tyres that are sliding. */
   private throwDust(dt: number) {
-    const snapshot = this.vehicleSim.snapshot()
-    for (const wheel of snapshot.wheels) {
-      if (!wheel.inContact || !wheel.surface)
-        continue
-      const soft = wheel.surface === 'mud' || wheel.surface === 'grass'
-      const rate = wheel.sliding ? 40 : soft && snapshot.speed > 1.2 ? Math.min(30, snapshot.speed * 5) : 0
-      if (rate > 0)
-        this.dust.emit(wheel.centre, snapshot.linearVelocity, wheel.surface, rate, dt)
+    for (const { sim } of [this.drive.player, ...this.drive.rivals.map(rival => rival.rig)]) {
+      const snapshot = sim.snapshot()
+      for (const wheel of snapshot.wheels) {
+        if (!wheel.inContact || !wheel.surface)
+          continue
+        const soft = wheel.surface === 'mud' || wheel.surface === 'grass'
+        const rate = wheel.sliding ? 40 : soft && snapshot.speed > 1.2 ? Math.min(30, snapshot.speed * 5) : 0
+        if (rate > 0)
+          this.dust.emit(wheel.centre, snapshot.linearVelocity, wheel.surface, rate, dt)
+      }
     }
     this.dust.update(dt)
   }
@@ -244,12 +421,7 @@ export class DriveStage {
       this.lastImpact = this.simTime
     const speed = Math.hypot(snapshot.linearVelocity[0], snapshot.linearVelocity[2])
     if (speed > 0.5) {
-      const ray = new this.sim.rapier.Ray(
-        { x: snapshot.position[0], y: snapshot.position[1], z: snapshot.position[2] },
-        { x: snapshot.linearVelocity[0] / speed, y: 0, z: snapshot.linearVelocity[2] / speed },
-      )
-      const hit = this.sim.world.castRay(ray, 6, true, undefined, undefined, undefined, this.vehicleSim.body)
-      this.hazard = hit && this.sim.solidKindOf(hit.collider) ? hit.timeOfImpact : 99
+      this.hazard = this.drive.sim.hazardAhead(snapshot.position, snapshot.linearVelocity)
     }
     else {
       this.hazard = 99
@@ -275,73 +447,6 @@ export class DriveStage {
     }
   }
 
-  setCameraLocked(locked: boolean) {
-    this.chase.locked = locked
-  }
-
-  /** Back to the start (or a given pose): upright, stopped, no leftover forces. */
-  reset(pose?: { position: [number, number, number], yaw: number, pitch?: number }) {
-    this.vehicleSim.reset(pose ?? this.spawnPose)
-    this.visual.snap(this.vehicleSim.snapshot())
-    this.chase.snap()
-    this.stepper.reset()
-    this.input.clear()
-  }
-
-  private tick() {
-    if (this.running)
-      this.vehicleSim.command = this.input.command()
-    else
-      this.vehicleSim.command = { steer: 0, throttle: 0, brake: 1 }
-    this.vehicleSim.applyForces(STEP_MS / 1000)
-    this.sim.step(STEP_MS / 1000)
-    this.vehicleSim.refreshSnapshot()
-    this.tickCount++
-    const snapshot = this.vehicleSim.snapshot()
-    this.visual.push(snapshot)
-    const lost = this.lastForward - snapshot.forwardSpeed
-    if ((snapshot.hitSolid && !this.wasHit) || lost > 2)
-      this.onImpact?.(Math.max(lost, 1))
-    this.wasHit = snapshot.hitSolid
-    this.lastForward = snapshot.forwardSpeed
-    this.onTick?.(snapshot, this.tickCount)
-  }
-
-  private frame = (now: number) => {
-    this.raf = requestAnimationFrame(this.frame)
-    const delta = Math.min(now - this.last, 100)
-    this.last = now
-    this.render(delta)
-  }
-
-  /** Run the simulation and draw for this many milliseconds, as if frames were arriving. Used by tests and the dev console. */
-  advance(ms: number) {
-    if (this.disposed)
-      return
-    // Step the simulation without drawing every tick, then draw once: far faster than real frames on a slow renderer.
-    const ticks = Math.round(ms / STEP_MS)
-    for (let i = 0; i < ticks; i++) {
-      if (!this.paused)
-        this.tick()
-    }
-    this.render(0)
-  }
-
-  private render(delta: number) {
-    const alpha = this.paused ? 1 : this.stepper.advance(delta, () => this.tick())
-    this.visual.draw(alpha)
-
-    const position = this.visual.root.position
-    this.tmpForward.set(0, 0, 1).applyQuaternion(this.visual.root.quaternion)
-    this.throwDust(delta / 1000)
-    this.updateSmart(this.vehicleSim.snapshot())
-    this.chase.update(delta / 1000, position, this.tmpForward, this.vehicleSim.snapshot().speed)
-    this.sun.position.set(position.x + 4, position.y + 8, position.z + 3)
-    this.sun.target.position.copy(position)
-    this.renderer.render(this.scene, this.camera)
-    this.onFrame?.(this.vehicleSim.snapshot())
-  }
-
   private onVisibility = () => {
     if (document.hidden) {
       this.setPaused(true)
@@ -349,25 +454,12 @@ export class DriveStage {
     }
   }
 
-  private resize() {
-    const parent = this.canvas.parentElement ?? this.canvas
-    const width = Math.max(1, parent.clientWidth)
-    const height = Math.max(1, parent.clientHeight)
-    this.renderer.setSize(width, height, false)
-    this.camera.aspect = width / height
-    this.camera.updateProjectionMatrix()
-  }
-
   dispose() {
     this.disposed = true
     this.stop()
     document.removeEventListener('visibilitychange', this.onVisibility)
-    this.resizeObserver.disconnect()
-    this.vehicleSim.dispose()
-    this.visual.dispose()
     this.dust.dispose()
-    this.disposeEnvironment()
-    this.sim.destroy()
-    this.renderer.dispose()
+    this.view.dispose()
+    this.drive.dispose()
   }
 }

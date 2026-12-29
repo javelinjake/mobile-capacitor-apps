@@ -6,3 +6,8 @@ export function idRandom(): number {
   const [value] = crypto.getRandomValues(new Uint32Array(1))
   return value! / 0x1_0000_0000
 }
+
+/** What the rules need to make or copy a car: fresh ids, and when it was saved, by this device's clock. */
+export function newCarStamp() {
+  return { now: Date.now(), random: idRandom }
+}
