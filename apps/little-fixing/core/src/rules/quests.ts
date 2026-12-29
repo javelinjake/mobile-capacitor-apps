@@ -78,6 +78,11 @@ export interface Quests {
   asksAgainAfter: number[]
   /** Once you have said "Not now" to one this many times, nobody mentions it but whoever asked. */
   quietAfter: number
+  /**
+   * What keeps them fair, for `check`. What a finish or a design is worth and what a stamp is, in pounds, the most that one
+   * may come to beside the one before it, either way, and the most that any may come to.
+   */
+  worth: { present: number, stamp: number, apart: number, most: number }
   /** What you get in place of a design you already have. */
   insteadOfADesign: { finish: FinishId }
   list: Quest[]

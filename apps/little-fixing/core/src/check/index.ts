@@ -21,6 +21,7 @@ import { checkMistakes } from './mistakes'
 import { checkPresents } from './presents'
 import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
+import { checkQuestPlaces } from './quest-places'
 import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
 import { checkSending } from './sending'
@@ -74,6 +75,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkPuzzles(village),
     ...checkApart(),
     ...checkQuests(village, reached),
+    ...checkQuestPlaces(village),
     ...checkBigDays(village),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkChapters(),

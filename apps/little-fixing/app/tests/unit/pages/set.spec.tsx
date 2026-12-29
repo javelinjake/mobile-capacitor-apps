@@ -39,7 +39,7 @@ describe('a place’s page', () => {
 
     // 3. Check: what you know about by name, how it is getting on, and as many empty lines as there are things to come
     expect(repairs).toEqual(['Hatch catch, mended', 'Net floats, to do', ...Array.from({ length: 9 }, () => '')])
-    expect(quests).toEqual([expect.stringMatching(/, going on$/), '', '', ''])
+    expect(quests).toEqual([expect.stringMatching(/, going on$/), ...questsIn(village, 'harbour').slice(1).map(() => '')])
     screen.getByText('9 more that nobody has mentioned yet.')
   })
 

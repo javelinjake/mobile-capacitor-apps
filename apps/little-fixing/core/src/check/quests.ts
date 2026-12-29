@@ -5,6 +5,7 @@ import type { Reach } from './reach'
 import { rooms } from '../places/rooms'
 import { monthOf } from '../rules/calendar'
 import { find } from '../rules/items'
+import { theirs } from '../story/big-days/longest-night'
 import { questWords } from '../story/quests'
 import { scenes } from '../story/scenes'
 
@@ -16,10 +17,11 @@ export function checkQuests(village: Village, reached: Reach, words: Record<stri
   const { list } = village.quests
   const made = new Set(list.flatMap(({ steps }) => steps.flatMap(step => step.kind === 'make' ? [step.part] : [])))
   return [
+    ...checkFair(village),
     ...list.flatMap((quest) => {
       const said = words[quest.id]
       const problems = said
-        ? [...checkSteps(quest, said), ...checkAnswers(quest, said), ...checkThings(quest), ...checkWaits(village, quest, reached), ...checkParts(village, quest), ...checkGift(village, quest.gives)]
+        ? [...checkSteps(quest, said), ...checkAnswers(quest, said), ...checkThings(quest), ...checkWaits(village, quest, reached), ...checkParts(village, quest), ...checkGift(village, quest.gives), ...checkRemembered(quest)]
         : ['has no words']
       return problems.map(problem => `${said?.name ?? quest.id}: ${problem}`)
     }),
@@ -115,6 +117,34 @@ function checkSkills({ skills = [], fit, way, shape, gears, plate }: Part): stri
   const facts = { fit, way, shape, gears, plate }
   const asked: readonly string[] = skills
   return Object.entries(facts).filter(([skill, fact]) => asked.includes(skill) !== (fact !== undefined)).map(([skill, fact]) => fact === undefined ? `asks for the skill “${skill}”, and does not say how` : `says how for “${skill}”, and does not ask for the skill`)
+}
+
+/** On the Longest Night everybody has one thing to say about your year, and how a side quest ended is one of them, whichever way that was. */
+function checkRemembered({ id, answers: both }: Quest): string[] {
+  const answers: string[] = both ?? []
+  return answers.filter(answer => !Object.values(theirs).some(words => words?.chose[id]?.[answer])).map(answer => `nobody brings up the answer “${answer}” on the Longest Night: that goes under “chose” for one of them, in story/big-days/longest-night-people.ts`)
+}
+
+/** What it comes to in the shops: what each part pays, and the present. */
+function worthOf(village: Village, { steps, gives }: Quest): number {
+  const { present, stamp } = village.quests.worth
+  const pays = steps.flatMap(step => step.kind === 'make' ? village.extras.filter(({ id }) => id === step.part) : []).reduce((sum, part) => sum + part.pays, 0)
+  if ('spool' in gives)
+    return pays + (village.plastics.find(({ id }) => id === gives.spool)?.costs ?? 0)
+  return pays + ('stamps' in gives ? gives.stamps * stamp : present)
+}
+
+/** They climb a little from the first to the last, in the order they come up, so nobody feels they were done for one. */
+function checkFair(village: Village): string[] {
+  const { list, worth: { apart, most } } = village.quests
+  const inOrder = [...list].sort((one, other) => one.from - other.from || one.id.localeCompare(other.id)).map(quest => ({ quest, comesTo: worthOf(village, quest) }))
+  return inOrder.flatMap(({ quest, comesTo }, index) => {
+    const before = inOrder[index - 1]
+    const name = questWords[quest.id]?.name ?? quest.id
+    if (comesTo >= most)
+      return [`${name}: comes to £${comesTo} with the present, and none of them should come to £${most}`]
+    return before && Math.abs(comesTo - before.comesTo) > apart ? [`${name}: comes to £${comesTo} with the present, and “${questWords[before.quest.id]?.name ?? before.quest.id}” before it comes to £${before.comesTo}. Keep it within £${apart}`] : []
+  })
 }
 
 /** The colour called Beach only ever comes from your own bottle tops. */

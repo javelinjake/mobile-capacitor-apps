@@ -361,7 +361,7 @@ describe('when something is added to the game', () => {
     const after = countUp(bigger, { ...before, day: before.day + 1 })
 
     // 3. Check: one short, told that there is more, with all four plastics and nobody at the gate. Done, they all come again
-    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([356, 357])
+    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([inTheBook(village), inTheBook(village) + 1])
     expect(howFull(bigger, after)).toBe('more-now')
     expect(bookShells(bigger, after).every(({ isYours }) => isYours)).toBe(true)
     expect(isEverybodyAtTheGate(after)).toBe(false)

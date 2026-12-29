@@ -12,12 +12,13 @@ function thingsMissing(files: AppFiles, { things }: Quest): string[] {
   return things.filter(({ id }) => !isListed(drawn, id)).map(({ id, room }) => `“${id}” is not drawn in ${room}: that goes in app/src/world/places/quests.ts`)
 }
 
-/** A look for each of the two answers, beside the one it had when it was broken. */
-function answersMissing(files: AppFiles, { things, answers: both }: Quest): string[] {
+/** A look for each of the two answers, on a line about something of its own: the same word for another quest does not count. */
+function answersMissing(files: AppFiles, { id: quest, things, answers: both }: Quest): string[] {
   const answers: string[] = both ?? []
   const drawn = wordsIn(files, 'world/places/quests')
   const isDrawnHere = things.some(({ id, part }) => part && isListed(drawn, id))
-  return isDrawnHere ? answers.filter(answer => !isListed(drawn, answer)).map(answer => `looks no different for the answer “${answer}” in app/src/world/places/quests.ts`) : []
+  const lines = (drawn ?? '').split('\n').filter(line => [quest, ...things.map(({ id }) => id)].some(name => line.includes(`'${name}'`))).join('\n')
+  return isDrawnHere ? answers.filter(answer => !isListed(lines, answer)).map(answer => `looks no different for the answer “${answer}” in app/src/world/places/quests.ts`) : []
 }
 
 export function questsInTheApp(files: AppFiles, village: Village): string[] {
