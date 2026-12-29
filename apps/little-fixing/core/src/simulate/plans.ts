@@ -1,6 +1,6 @@
 import type { Plan } from '../rules/plan-list'
 import type { Box, Save } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { plans } from '../rules/plan-list'
 import { arePlansOut, boxForPlan, choosePlan, isBuilt, isPeggedOut, moneyToFind, pegOut, printsInYourBag, putIn } from '../rules/plans'

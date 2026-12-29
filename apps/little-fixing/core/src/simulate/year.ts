@@ -8,7 +8,7 @@ import { rooms } from '../places/rooms'
 import { DAYS_IN_A_MONTH, MONTHS } from '../rules/calendar'
 import { houseParts } from '../rules/house'
 import { bigDayWords, heardAtHome, idle, mendingRemarks, mendingThings, partWords, teaches } from '../story'
-import { LETTERS_A_SECOND } from './errands'
+import { LETTERS_A_SECOND } from './errand'
 
 /** The year as the map page draws it, `2026-12-25-the-full-game.md`: which month each place opens in, and how long the free one is. */
 

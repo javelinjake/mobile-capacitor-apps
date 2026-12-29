@@ -102,8 +102,6 @@ const apart = ([x1, y1]: Point, [x2, y2]: Point) => Math.abs(x1 - x2) + Math.abs
 const middle = (area: AreaId): Point => [grounds[area].size[0] / 2, grounds[area].size[1] / 2]
 /** Tiles from any one thing to any other in a place of this size, on average, before anything is in the way. */
 const anyTwo = ([width, height]: Point) => (width + height) / 3
-/** The same, going round whatever is there. */
-export const anyTwoThings = (size: Point) => anyTwo(size) * WINDING
 const leg = (area: AreaId, tiles: number): Tiles => grounds[area].isInside ? { outside: 0, inside: tiles } : { outside: tiles, inside: 0 }
 const length = ({ outside, inside }: Tiles) => outside + inside
 

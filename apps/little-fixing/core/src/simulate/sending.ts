@@ -1,5 +1,5 @@
 import type { PlasticId, Save, Village } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { canSend, farPlace, hasWritten, isOnItsWay, sendPrinter, sentTo } from '../rules/sending'
 import { hasPlansLeft } from './plans'

@@ -21,12 +21,6 @@ const { pull, rub, fastest, bounce, stillBelow, dips, longest } = numbers.marble
 
 export const letGo = (table: number): Marble => ({ at: table, speed: 0 })
 
-/** How high the boards are here, in rings. */
-export function boardsAt(tops: readonly number[], at: number): number {
-  const from = Math.min(tops.length - 2, Math.max(0, Math.floor(at)))
-  return tops[from]! + (tops[from + 1]! - tops[from]!) * (at - from)
-}
-
 /** What pulls it, in tables a second each second: down the board it is on, or off a table to whichever side falls away most. */
 function pullAt(tops: readonly number[], { at, speed }: Marble): number {
   const table = Math.round(at)

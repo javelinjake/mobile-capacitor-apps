@@ -1,5 +1,5 @@
 import type { FinishId, Save, Village, Who } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { copyKey, readCopy } from '../rules/finishes'
 import { findItem, uses } from '../rules/items'

@@ -1,5 +1,5 @@
 import type { Save, Village } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { letterRead } from '../play/letters'
 import { askedDev, lightAnswered } from '../play/light'
@@ -7,7 +7,7 @@ import { pageOver } from '../play/scenes'
 import { unread } from '../rules/letters'
 import { BOAT_IN, FOR_THE_SKERRY, messageWaiting } from '../rules/other-light'
 import { chapterStories, messageWords } from '../story/chapters'
-import { LETTERS_A_SECOND } from './errands'
+import { LETTERS_A_SECOND } from './errand'
 
 /** What there is to do after the ending that is not a repair: the post, the light across the water, and who comes of it. */
 

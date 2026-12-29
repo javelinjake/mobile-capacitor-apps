@@ -1,5 +1,5 @@
 import type { Save } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { FAILED, inSight, isFree, isInBits } from '../games/apart'
 import { doorOnDay, inTheSkip, onTheBench, onTheKerb, pullOff, putDown, takeHome, workOut } from '../rules/kerb'

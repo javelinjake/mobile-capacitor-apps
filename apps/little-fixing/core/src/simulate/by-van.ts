@@ -1,6 +1,6 @@
 import type { Slip } from '../rules/deliveries'
 import type { PlasticId, Save, Village } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { BLANK_SLIP, canOrder, onTheStep, openParcel, PATS_VAN, placeOrder, plasticsByVan, spoolsOn, whyNotOrder } from '../rules/deliveries'
 import { canGo } from '../rules/jobs'
