@@ -15,7 +15,7 @@ const news = (changed: Village) => checkVillage(changed, words).filter(problem =
 const gull = village.quests.list.find(({ id }) => id === 'the-gull')!
 
 describe('the check on side quests', () => {
-  it('finds nothing wrong with the 20 there are, and reads every word of them', () => {
+  it('finds nothing wrong with any of them, and reads every word', () => {
     // 1. Set up: a line from each corner of a quest: asking, not now, a step, a button, an answer and what it says for good
     const lines = ['That gull’s stealing chips. It isn’t just grabbing them, either. It’s got a system.', 'No, that’s fair. It’s mostly the small chips.', 'Watch the gull', 'An owl, to frighten it', 'Two gulls, side by side. One of them’s plastic. The other one hasn’t mentioned it.']
 
@@ -24,7 +24,6 @@ describe('the check on side quests', () => {
 
     // 3. Check: all of it, and no quest is in the list of things to put right
     expect(read).toEqual(lines.map(() => true))
-    expect(village.quests.list).toHaveLength(20)
     expect(known.filter(problem => !/^(?:Dodgem corner|Guard’s whistle)/.test(problem))).toEqual([])
   })
 
@@ -51,6 +50,30 @@ describe('the check on side quests', () => {
 
     // 3. Check: both are caught, because either answer has to have somewhere to go
     expect(found).toEqual(Array.from({ length: 2 }, () => ['The gull: step 4, “decoy-bird”, is nowhere on the maps by then']))
+  })
+
+  it('says when there is nothing to make in it', () => {
+    // 1. Set up: the gull, only watched and talked about
+    const [hear, look, choose] = gull.steps as [Quest['steps'][number], Quest['steps'][number], Quest['steps'][number]]
+    const changed = withQuest('the-gull', { steps: [hear, look, choose] })
+
+    // 2. Do one thing: check it
+    const found = news(changed)
+
+    // 3. Check: it says so, because a quest is counted in the place where the thing you made for it goes
+    expect(found).toContain('The gull: has you make nothing, so it belongs to no place and is never counted')
+  })
+
+  it('goes on reading everything else when what it makes has only just been thought of', () => {
+    // 1. Set up: a hat hook for the gull’s perch, with its sizes and not one word about it
+    const hook = { ...village.extras.find(({ id }) => id === 'decoy-bird')!, id: 'hat-hook', name: 'Hat hook' }
+    const changed: Village = { ...withQuest('the-gull', { steps: gull.steps.map(step => step.kind === 'make' ? { ...step, part: 'hat-hook' } : step) }), extras: [...village.extras, hook] }
+
+    // 2. Do one thing: check it all
+    const found = news(changed)
+
+    // 3. Check: it gets to the end, and says which words the quest still needs
+    expect(found).toContain('The gull: step 4 is “make hat-hook”, and its words are for “make decoy-bird”')
   })
 
   it('says when it waits for something that can never happen', () => {

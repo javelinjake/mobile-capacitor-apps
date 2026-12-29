@@ -59,7 +59,7 @@ function onTheMaps(village: Village): Said[] {
 
 /** Everything said about the bench, and about how a thing came out. */
 function atTheBench(village: Village): Said[] {
-  const everything = everyPart(village).map(({ id }) => partWords[id]!.carry)
+  const everything = everyPart(village).flatMap(({ id }) => partWords[id]?.carry ?? [])
   return [
     ...Object.entries(mistakeWords).flatMap(([id, looks]) => each(id, Object.values(looks))),
     ...Object.entries(wentWrong).flatMap(([id, says]) => lines(id, Object.values(says))),

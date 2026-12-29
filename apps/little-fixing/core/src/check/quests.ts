@@ -91,7 +91,10 @@ function checkWaits(village: Village, { from, month, needs = [], seen = [], step
   ]
 }
 
+/** It belongs to the place where what you make for it goes, and everybody in this village wants something made. */
 function checkParts(village: Village, { who, steps }: Quest): string[] {
+  if (!steps.some(({ kind }) => kind === 'make'))
+    return ['has you make nothing, so it belongs to no place and is never counted']
   return steps.flatMap((step) => {
     if (step.kind !== 'make')
       return []

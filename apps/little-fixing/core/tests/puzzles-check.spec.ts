@@ -196,8 +196,9 @@ describe('the check of the whole village', () => {
     const known = checkVillage(village, words)
     const news = checkVillage(changed, words).filter(problem => !known.includes(problem))
 
-    // 3. Check: those two, that it has no words for when it droops or goes backwards, and nothing about the bench in the real village
+    // 3. Check: those two, that it has no words at all, or for when it droops or goes backwards, and nothing about the bench in the real village
     expect(news).toEqual([
+      'Towel rail: nobody has written any words for it',
       'Towel rail has nothing to see when it droops',
       'Towel rail has nothing to see when it goes backwards',
       'Towel rail: nobody has said what happens when it goes backwards',
