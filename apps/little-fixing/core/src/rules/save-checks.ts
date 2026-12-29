@@ -1,4 +1,5 @@
-import type { Print, Save, Village } from './types'
+import type { PlateKind } from './printers'
+import type { FinishId, GameId, Lean, Mistake, Print, Printer, Save, SkillId, Village, Won } from './types'
 import { ODD_TIN } from '../daily/numbers'
 import { readPostcard } from './away'
 import { TUBS } from './beach'
@@ -35,14 +36,24 @@ const keyedBy = (keys: readonly string[], check: Check): Check => value => recor
 const maybe = (check: Check): Check => value => value === undefined || check(value)
 const shapeOf = (checks: Record<string, Check>): Check => value => isObject(value) && Object.entries(checks).every(([field, check]) => check(value[field]))
 
-const FINISHES = ['silk', 'wood', 'glow', 'beach']
-const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
-const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']
-const GAMES = ['hook-a-duck', 'claw']
-const LEANS = ['left', 'level', 'right']
-const WINS = ['duck', 'egg', 'finish', 'card', 'nothing']
+/**
+ * Every name there is of one kind. TypeScript will not have one left out, or one the game does not know. A new finish, skill
+ * or game that was forgotten here would have turned away the village of everybody who had one.
+ */
+const all = <Name extends string>(names: Record<Name, true>) => Object.keys(names) as Name[]
+
 const NO_PLASTIC: Save['spools'] = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const NO_FINISH: Save['finishes'] = { silk: 0, wood: 0, glow: 0, beach: 0 }
+const FINISHES = Object.keys(NO_FINISH) as FinishId[]
+const SKILLS = all<SkillId>({ layer: true, fit: true, plate: true, way: true, shape: true, gears: true })
+const MISTAKES = all<Mistake>({ 'too-tight': true, 'too-loose': true, 'snapped': true, 'sticks-out': true, 'backwards': true })
+const GAMES = all<GameId>({ 'hook-a-duck': true, 'claw': true })
+const LEANS = all<Lean>({ left: true, level: true, right: true })
+const WINS = all<Won>({ duck: true, egg: true, finish: true, card: true, nothing: true })
+const PLATES = all<PlateKind>({ small: true, large: true })
+const PRINTERS = all<Printer['kind']>({ small: true, large: true, travelling: true })
+/** What a line of the evening's list is about. */
+const DEEDS = all<Save['today'][number]['what']>({ mended: true, posted: true, stall: true, window: true, card: true, bought: true })
 
 export function checksFor(village: Village): Record<keyof Save, Check> {
   const isPlastic = oneOf(village.plastics.map(({ id }) => id))
@@ -72,7 +83,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     fitted: recordOf(shapeOf({ day: isCount, plastic: isPlastic, pieces: isCount, ...cameOut, isSteady: maybe(oneOf([true])) })),
     lastFitted: recordOf(isCount),
     cracks: listOf(shapeOf({ part: isText, day: isCount, since: maybe(isCount) })),
-    printers: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large', 'travelling']), isNew: maybe(oneOf([true])), job: value => value === null || isJob(value) })),
+    printers: listOf(shapeOf({ id: isText, kind: oneOf(PRINTERS), isNew: maybe(oneOf([true])), job: value => value === null || isJob(value) })),
     spools: isPlasticCount,
     shelf: listOf(isPrint),
     carrying: listOf(isPrint),
@@ -80,12 +91,12 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     gear: listOf(oneOf(village.gear.map(({ id }) => id))),
     boxes: listOf(shapeOf({ id: isText, plastic: isPlastic, isLarge: maybe(oneOf([true])), pieces: listOf(shapeOf({ item: isText, price: isAmount, isDone: isYesOrNo })), day: isCount, note: isCount, isNeat: maybe(oneOf([true])) })),
     nextBox: isCount,
-    plates: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large']), plastic: isPlastic, finish: maybe(oneOf(FINISHES)), things: listOf(shapeOf({ item: isText, for: maybe(isText), ...spot })) })),
+    plates: listOf(shapeOf({ id: isText, kind: oneOf(PLATES), plastic: isPlastic, finish: maybe(oneOf(FINISHES)), things: listOf(shapeOf({ item: isText, for: maybe(isText), ...spot })) })),
     stock: recordOf(isCount),
     keptBack: listOf(isText),
     friends: listOf(isText),
     lastStall: isCount,
-    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'card', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
+    today: listOf(shapeOf({ what: oneOf(DEEDS), name: maybe(isText), count: isCount, money: isNumber })),
     seen: listOf(isText),
     heard: recordOf(listOf(isCount)),
     skills: keyedBy(SKILLS, isCount),

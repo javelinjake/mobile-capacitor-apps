@@ -4,6 +4,7 @@ import { rooms } from '../src/places/rooms'
 import { putInTub } from '../src/rules/beach'
 import { buyGear, buySpool } from '../src/rules/buying'
 import { sleep } from '../src/rules/day'
+import { everyPart } from '../src/rules/items'
 import { canGo } from '../src/rules/jobs'
 import { runPrinters, startPrint } from '../src/rules/printing'
 import { decodeSave, newSave, SAVE_VERSION } from '../src/rules/save'
@@ -197,6 +198,21 @@ describe('reading a stored save', () => {
 
     // 3. Check: exactly as they were
     expect(back).toEqual([save, old])
+  })
+
+  it('knows every finish on sale, every skill a job asks for and every printer there is to buy', () => {
+    // 1. Set up: a village with something in each finish in your bag, every skill begun, and one of each printer
+    const skills = Object.fromEntries(everyPart(village).flatMap(({ skills: asked = [] }) => asked.map(skill => [skill, 1])))
+    const carrying = village.finishes.map(({ id }) => ({ part: 'dragon-eggs', plastic: 'PLA' as const, finish: id }))
+    const printers = (['small', 'large', 'travelling'] as const).map((kind, index) => ({ ...saveWith().printers[0]!, id: `printer-${index + 1}` as const, kind }))
+    const save = saveWith({ skills, carrying, printers })
+
+    // 2. Do one thing: open it
+    const opened = read(JSON.stringify(save))
+
+    // 3. Check: all of it is there. One left out of the list would have turned away the whole village of anybody who had it
+    expect([opened.skills, opened.carrying, opened.printers]).toEqual([skills, carrying, printers])
+    expect(Object.keys(skills).toSorted()).toEqual(['fit', 'gears', 'layer', 'plate', 'shape', 'way'])
   })
 
   it('keeps a plateful that is printing, down to the last square', () => {
