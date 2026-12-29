@@ -1,6 +1,7 @@
 /**
  * An error response from the backend. `status` is a number so `@ld/offline` can classify it:
- * 401 holds a queued write until the user signs in again, 5xx/429/408 retry, anything else is dropped.
+ * 401 holds a queued write until the user signs in again, 5xx/429/408 and a 409 with no code retry, anything else is
+ * dropped.
  * A network failure is NOT wrapped. `fetch` throws a `TypeError`, and the outbox treats that as "offline, retry".
  */
 export class ApiError extends Error {

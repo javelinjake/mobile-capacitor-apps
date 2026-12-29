@@ -92,6 +92,22 @@ function activeEntitlements(info: CustomerInfo) {
   return Object.keys(info.entitlements.active)
 }
 
+/**
+ * What this person already owns, as the store last told RevenueCat. Asks for no sign-in and shows nothing, so an app
+ * with no server can check it at launch. Null when it is not known (the web, or no answer yet): keep what was saved.
+ */
+export async function getActiveEntitlements(): Promise<string[] | null> {
+  if (!isNativePlatform())
+    return null
+  try {
+    const { customerInfo } = await Purchases.getCustomerInfo()
+    return activeEntitlements(customerInfo)
+  }
+  catch {
+    return null
+  }
+}
+
 /** Apple and Google both require a visible way to restore. Returns the entitlements now active. */
 export async function restorePurchases() {
   if (!isNativePlatform())

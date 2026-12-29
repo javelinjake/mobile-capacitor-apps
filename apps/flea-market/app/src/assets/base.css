@@ -1,0 +1,179 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Both SIL Open Font License. */
+@import "@fontsource/sansita-swashed/latin-800.css";
+@import "@fontsource/cabin/latin-500.css";
+@import "@fontsource/cabin/latin-600.css";
+@import "@fontsource/cabin/latin-700.css";
+@import "./controls.css";
+@import "./stall.css";
+@import "./hall.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where a screen has to be drawn a little tighter to fit. */
+@custom-variant short (@media (max-height: 45rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Paper with ink on it. Teal is the one main button, and red is a thing that has been picked up.
+ *
+ * Contrast: ink and the quiet brown on paper, on the soft panel and on the pink tablecloth, and white on teal and on
+ * the red, all pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "market";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #FFF6EC;
+  --color-base-200: #FFE3D3;
+  --color-base-300: #F4D9C6;
+  --color-base-content: #3A1B12;
+  --color-primary: #17807B;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #F6C445;
+  --color-secondary-content: #3A1B12;
+  --color-accent: #B5452F;
+  --color-accent-content: #FFF6EC;
+  --color-neutral: #FFE3D3;
+  --color-neutral-content: #5B2A1D;
+  --color-info: #1F5A93;
+  --color-info-content: #FFFFFF;
+  --color-success: #17807B;
+  --color-success-content: #FFFFFF;
+  --color-warning: #F6C445;
+  --color-warning-content: #3A1B12;
+  --color-error: #A32A1C;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 1rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* `static`: the picture to send is drawn on a canvas, which reads these by name, so every one has to be in the page. */
+@theme static {
+  --font-sans: "Cabin", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sansita Swashed", Georgia, ui-serif, serif;
+
+  --color-awning: #B5452F;
+  --color-awning-dark: #93331F;
+  --color-stripe: #C8412F;
+  --color-cream: #FFF1DC;
+  --color-cloth: #F4AE9C;
+  --color-cloth-dark: #EE9C88;
+  --color-space: #FFEFE0;
+  --color-space-other: #FCE3D2;
+  --color-boxed: #D8937F;
+  --color-paper: #FFF6EC;
+  --color-soft: #FFE3D3;
+  --color-soft-line: #F6D8C6;
+  --color-take: #F4D9C6;
+  --color-cannot: #E9CDBE;
+  --color-ink: #3A1B12;
+  --color-quiet: #5B2A1D;
+  --color-teal: #17807B;
+  --color-teal-dark: #0F5C59;
+  --color-gold: #F6C445;
+  --color-sky: #7FB3CE;
+  --color-sky-low: #D3E8F0;
+  --color-sky-grey: #8A9FAC;
+  --color-sky-grey-low: #C3CFD5;
+  --color-boards: #C98F55;
+}
+
+:root {
+  --ld-display-font: var(--font-display);
+  --ld-display-weight: 800;
+  --ld-label-font: var(--font-sans);
+}
+
+/* An iPad is held further away, and has the room. Everything is in rems, so it all grows together. */
+@media (min-width: 46rem) and (min-height: 56rem) {
+  html { font-size: 125%; }
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-awning);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.32;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* On the red at the top, dark brown can't be seen. */
+  .on-red :focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+
+@layer utilities {
+  /* Sign-writing. It comes in one heavy weight, so nothing is allowed to fake a heavier one. */
+  .big-words {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-synthesis: none;
+    line-height: 1.08;
+  }
+
+  .scrim { background-color: rgb(58 27 18 / 0.55); }
+
+  /* The pink cloth over the table, with a faint weave. */
+  .cloth {
+    background-color: var(--color-cloth);
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgb(181 69 47 / 0.07) 0 1px, transparent 1px 4px);
+  }
+
+  /* The scalloped edge of the awning. Eleven stripes on a phone, so it starts and ends on red. */
+  .awning {
+    height: 1.125rem;
+    background-image:
+      radial-gradient(ellipse 25% 100% at 25% 0, var(--color-stripe) 97%, transparent),
+      radial-gradient(ellipse 25% 100% at 75% 0, var(--color-cream) 97%, transparent);
+    background-size: min(100% / 5.5, 6rem) 100%;
+    filter: drop-shadow(0 3px 2px rgb(58 27 18 / 0.25));
+  }
+
+  /* For a screen reader to say. `sr-only` inside a scrolling screen can make the page taller, so this one can't. */
+  .only-said {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background-color: var(--color-awning);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  color: var(--color-cream);
+}

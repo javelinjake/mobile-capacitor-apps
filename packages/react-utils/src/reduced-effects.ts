@@ -46,6 +46,11 @@ function subscribeToMotionPreference(listener: () => void) {
   return () => query.removeEventListener('change', listener)
 }
 
+/** Whether the phone itself asks for less motion, keeping up when it is changed. For an app that goes by that alone. */
+export function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(subscribeToMotionPreference, () => Boolean(readSignals().prefersReducedMotion), () => false)
+}
+
 /** Mounted instances that want effects reduced. The class stays on while any of them does. */
 let reducing = 0
 

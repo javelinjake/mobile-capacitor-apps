@@ -28,5 +28,5 @@ export {
 } from './render-loop'
 export { canvasBackingSize, integerScale, nineSliceStyle } from './scale'
 export { AnimatedSprite, type AnimatedSpriteProps, Sprite, type SpriteProps, useFrameIndex } from './Sprite'
-export { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthBuffer, synthNoise, type SynthTone } from './synth'
+export { addNoise, addTone, clipSamples, SYNTH_SAMPLE_RATE, synthBuffer, type SynthNoise, synthNoise, type SynthTone } from './synth'
 export { type CanvasLoopOptions, useCanvasLoop } from './use-canvas-loop'

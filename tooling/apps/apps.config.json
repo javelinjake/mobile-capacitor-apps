@@ -182,6 +182,29 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "flea-market",
+      "packageName": "@ld/app-flea-market",
+      "path": "apps/flea-market/app",
+      "api": {
+        "packageName": "@ld/api-flea-market",
+        "path": "apps/flea-market/api"
+      },
+      "core": {
+        "packageName": "@ld/flea-market-core",
+        "path": "apps/flea-market/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/settings",
+        "/unlock"
+      ],
+      "budget": {
+        "initialJsKb": 220
+      },
+      "deployable": false
     }
   ]
 }

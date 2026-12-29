@@ -259,6 +259,27 @@ describe('write-ahead outbox', () => {
       outbox.dispose()
     })
 
+    it('asks again while the server is still working on it, and drops a 409 that says why', async () => {
+      const onDrop = vi.fn()
+      const outbox = outboxFor('user-a', createMemoryStorage(), { retryDelay: () => 60_000, onDrop })
+      const answers = [
+        { status: 504 },
+        { status: 409, body: { errors: [{ message: 'This request is already being processed.' }] } },
+        { status: 409, body: { errors: [{ message: 'Update the app.', data: { code: 'other-rules' } }] } },
+      ]
+      outbox.register('note:create', () => Promise.reject(Object.assign(new Error('No'), answers.shift())))
+      await outbox.enqueue('note:create', { id: 'n1' }, 'n1')
+
+      await outbox.flush()
+      await outbox.flush()
+      expect(outbox.getItems()).toHaveLength(1)
+      expect(onDrop).not.toHaveBeenCalled()
+      await outbox.flush()
+      expect(outbox.getItems()).toHaveLength(0)
+      expect(onDrop).toHaveBeenCalledOnce()
+      outbox.dispose()
+    })
+
     it('stops at the first retryable failure so later writes keep their order', async () => {
       const outbox = outboxFor('user-a', createMemoryStorage(), { retryDelay: () => 60_000 })
       const sent: string[] = []

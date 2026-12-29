@@ -57,7 +57,7 @@ for (const item of [...items]) {
 
 **Why it works.**
 
-- **Offline, 5xx, 429, 408** keep the item in place, count the attempt and stop the loop, so a later write can never overtake it. The next flush comes after an exponential back-off (2 s doubling to 5 minutes), or sooner on resume.
+- **Offline, 5xx, 429, 408, and a 409 with no code** (the server still working on the same key) keep the item in place, count the attempt and stop the loop, so a later write can never overtake it. The next flush comes after an exponential back-off (2 s doubling to 5 minutes), or sooner on resume.
 - **401** holds the item for *its* user instead of dropping it or replaying it as someone else. Logging out parks the queue; discarding it needs an explicit confirmation.
 - **A real refusal (4xx)** drops the item and calls `onDrop`, so the screen can tell the player rather than retry forever.
 - `canDispatch()` checks `ownsSession()` before *every* request. A request sent after a sign-in or sign-out would carry the next person's cookie or token, so once that check fails the rest stays queued for its owner.

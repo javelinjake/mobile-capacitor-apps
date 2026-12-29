@@ -12,3 +12,5 @@ CREATE DATABASE undisclosed_fee_rugby;
 CREATE DATABASE undisclosed_fee_rugby_test;
 CREATE DATABASE undisclosed_fee_motorsport;
 CREATE DATABASE undisclosed_fee_motorsport_test;
+CREATE DATABASE flea_market;
+CREATE DATABASE flea_market_test;

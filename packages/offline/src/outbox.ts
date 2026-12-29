@@ -61,7 +61,16 @@ export function defaultIsRetryable(error: unknown): boolean {
     return true
 
   const status = readStatus(error)
-  return status >= 500 || status === 429 || status === 408
+  return status >= 500 || status === 429 || status === 408 || (status === 409 && !hasCode(error))
+}
+
+/**
+ * Whether the server said why, with a code. A 409 that does is a refusal. One that does not is `defineAction` still
+ * working on the same key: the first request got there and only its answer was lost, so it is asked again.
+ */
+function hasCode(error: unknown): boolean {
+  const { body } = error as { body?: { errors?: { data?: { code?: unknown } | null }[] } | null }
+  return body?.errors?.[0]?.data?.code !== undefined
 }
 
 export function defaultIsAuthError(error: unknown): boolean {
