@@ -147,6 +147,7 @@ func give(id: StringName) -> void:
 ## The last upgrade goes in and everything comes out. Nothing can be dropped after this, or earned after `stop`.
 func spill() -> void:
 	ending = Ending.new(play.machine)
+	extras.stop()
 	machine.stopped = false
 	machine.spill(ending)
 

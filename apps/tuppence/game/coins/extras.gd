@@ -109,6 +109,12 @@ func _carry_on(delta: float) -> void:
 			_finish_at(2.8)
 
 
+## The machine's coming apart, so whatever was going on is over.
+func stop() -> void:
+	party_for = -1.0
+	glass.sulking = 0.0
+
+
 func _finish_at(seconds: float) -> void:
 	if party_for >= seconds:
 		party_for = -1.0

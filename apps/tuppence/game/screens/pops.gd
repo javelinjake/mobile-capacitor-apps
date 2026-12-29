@@ -34,7 +34,12 @@ var coin: Texture2D
 ## Something funny that fell out with the last big fall.
 var also := ""
 ## The machine is coming apart, so the big number is everything that has come out of it.
-var is_breaking := false
+var is_breaking := false:
+	set(now):
+		is_breaking = now
+		# A big fall that was still being counted belongs to the game before, not to the ending.
+		_big_going = false
+		_big_age = BIG_GONE
 ## Where flying coins are heading.
 var target := Vector2(90, 60)
 ## Called as each one gets there.
@@ -72,12 +77,14 @@ func coin_won(at: Vector2, pence: float, kind: Tuning.Kind) -> void:
 
 ## "+2p" over the lip. Coins that land together make one bigger number rather than two on top of each other.
 func _count_up(at: Vector2, pence: float, kind: Tuning.Kind) -> void:
+	var wide := _half("+" + Money.say(pence), 28)
 	for pop in _pops:
-		if pop.pence > 0.0 and pop.age < 0.4 and absf(pop.at.x - at.x) < 95.0:
+		if pop.pence > 0.0 and pop.age < 0.4 and absf(pop.at.x - at.x) < maxf(95.0, wide + _half(pop.text, pop.size)):
 			pop.pence += pence
 			pop.text = "+" + Money.say(pop.pence)
 			pop.age = minf(pop.age, 0.12)
 			pop.size = mini(pop.size + 2, 44)
+			_swallow(pop)
 			return
 	if _pops.size() < MOST:
 		var special := kind != Tuning.Kind.TUPPENCE
@@ -115,6 +122,29 @@ func big_fall_over(coins: int, pence: float, stays := 1.54) -> void:
 	_big_coins = coins
 	_big_pence = pence
 	_big_age = BIG_GONE - stays
+
+
+## A number that has grown into the one beside it takes that one's money too.
+func _swallow(pop: Pop) -> void:
+	for other: Pop in _pops.duplicate():
+		if other == pop or other.pence <= 0.0 or absf(other.age - pop.age) > 0.35:
+			continue
+		if absf(_middle(other) - _middle(pop)) < _half(other.text, other.size) + _half(pop.text, pop.size):
+			pop.pence += other.pence
+			pop.text = "+" + Money.say(pop.pence)
+			pop.at.x = (_middle(pop) + _middle(other)) / 2.0
+			_pops.erase(other)
+
+
+## Where it's written from. One won by a side wall would be half off the screen.
+func _middle(pop: Pop) -> float:
+	var half := _half(pop.text, pop.size) + EDGE
+	return clampf(pop.at.x, half, size.x - half)
+
+
+## Half the width of some words, which are written from their middle.
+func _half(text: String, big: int) -> float:
+	return Style.bungee.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x / 2.0
 
 
 func _pop(at: Vector2, text: String, colour: Color, big: int) -> void:
@@ -167,9 +197,7 @@ func _draw() -> void:
 		_draw_star(star.at, star.size * (1.0 - star.age / 0.75), star.age * 5.0)
 	for pop in _pops:
 		var up := 1.0 - pow(1.0 - minf(pop.age / 0.95, 1.0), 2.5)
-		# One won by a side wall would be half off the screen.
-		var half := Style.bungee.get_string_size(pop.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pop.size).x / 2.0 + EDGE
-		_words(Vector2(clampf(pop.at.x, half, size.x - half), pop.at.y - 74.0 * up), pop.text, pop.size, Color(pop.colour, clampf((0.95 - pop.age) * 4.0, 0.0, 1.0)), 8)
+		_words(Vector2(_middle(pop), pop.at.y - 74.0 * up), pop.text, pop.size, Color(pop.colour, clampf((0.95 - pop.age) * 4.0, 0.0, 1.0)), 8)
 	if _big_going or _big_age < BIG_GONE:
 		_draw_big_fall()
 	if _shout_age < SHOUTS_FOR:

@@ -19,7 +19,7 @@ The first machine was the test: do heavy coins and real light make people want t
 | Golden Mile | 10p | Sticks of rock | **Switch-on**: everything pays double for 15 seconds | It's plugged into the tram line, and the town goes dark |
 | Treasure Cove | 50p | Parrots | **Fire the cannon**: three cannonballs | It's filled with sea water |
 | Space Race | £2 | Aliens | **Meteor** | The gravity is switched off, then on |
-| The Big Tuppence | 2p, worth far more | China dogs | **Nan's handbag**: tipped out, it's full of gold | You buy it. Every coin turns gold, then the credits |
+| The Big Tuppence | 2p, worth far more | China dogs | **Nan's handbag**: tipped out, it's full of old sixpences | You buy it. Every coin turns gold, then the credits |
 
 Each has its own cabinet, view, coin, hand and twelve upgrades. Money starts again on each one. Prizes and what they add carry over.
 

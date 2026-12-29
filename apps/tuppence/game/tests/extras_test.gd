@@ -177,3 +177,17 @@ func test_every_dare_makes_a_sentence() -> void:
 		var words := dares.words("a duck")
 		# 3. Check: no gaps left in it.
 		yes(words.length() > 10 and "%" not in words, "“%s”" % words)
+
+
+func test_the_ending_puts_a_stop_to_the_party() -> void:
+	# 1. Set up: Nan's handbag, halfway through being tipped out.
+	var table := _table([&"hopper", &"polish"], Extras.Party.HANDBAG)
+	table.play.charge = table.play.about().party.takes
+	table.extras.start_party()
+	await wait(1.0)
+	yes(table.extras.party_for > 0.0, "it was going")
+	# 2. Do one thing: buy the last upgrade.
+	table.spill()
+	# 3. Check: nothing's left hanging in the air.
+	yes(table.extras.party_for < 0.0, "it's put away")
+	table.queue_free()

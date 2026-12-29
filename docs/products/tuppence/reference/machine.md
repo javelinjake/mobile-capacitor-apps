@@ -65,4 +65,14 @@ Once Dad's been bought on the machine you're at, he keeps dropping coins while t
 
 ## How long it takes
 
-HOWLONG
+Timed by a robot that plays much as a person does: a tap every second or two, the cheapest upgrade as soon as it can, the party piece when it's ready, most gulls, some dares and the odd bang on the glass. The aim is from the spec.
+
+| | Aim | Robot | Longest wait for one upgrade |
+| --- | --- | --- | --- |
+| Penny Falls | 12 minutes | 13 to 14 | 3 minutes |
+| Golden Mile | 34 | 34 | 5 |
+| Treasure Cove | 48 | 47 | 9 |
+| Space Race | 62 | 58 | 11 |
+| The Big Tuppence | 78 | 76 to 78 | 13 |
+
+That's just under four hours in all. The long waits are the last few upgrades of each machine, when there's the most going on, and the bar for the last one fills as you go. Whether they feel right is for a person to say.
