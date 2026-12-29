@@ -22,7 +22,11 @@ Godot's physics (Jolt) moves them, sixty steps a second, in units where a coin i
 - The top shelf slides back and forth. A wiper holds its coins still as it goes back, so the front ones drop.
 - A coin over the front is won. One in the gaps at the sides is lost, until **Block the sides**.
 - Slippery coins slide apart and look sparse; grippy ones pile up and stop falling. `COIN_FRICTION` is the balance.
-- The game opens with a pile the robot made earlier (`coins/pile.json`), so it looks played-in from the first second.
+- The game opens with a pile the robot made earlier (`coins/pile.json`). It tries many and keeps the one that starts dropping coins soonest, because a pile that has settled does nothing for the first dozen taps.
+- **The pile never lies still.** Pushed only by the shelf, the lower pile moves just when a coin lands behind it, and looks like a picture the rest of the time. So the bed draws it back a little as the shelf goes back, and helps it on as the shelf comes forward (`SHUFFLE_BACK`, `SHUFFLE_ON`).
+- The front strip of the bed is polished (`LIP`), so coins go over in ones and twos and not only in heaps.
+- With nobody dropping coins for 15 seconds the shelf slows down. At full speed it would slowly shake the machine empty.
+- A coin you've just dropped is always a shiny one, so you can follow it down.
 - Coins aren't saved, only money, upgrades and prizes.
 
 Different phones can round sums differently, so two games never match coin for coin. The rules don't mind: only what falls is counted, and only once. A test checks that every coin is always accounted for.
@@ -33,7 +37,7 @@ The robot taps about once a second and buys the cheapest thing as soon as it can
 
 | Prices | Time to break the machine |
 | --- | --- |
-| Full | 21 minutes |
-| Playtest (`PACE` in `rules/config.gd`) | 9 and a half minutes, or about 12 if it taps more slowly |
+| Full | 19 minutes |
+| Playtest (`PACE` in `rules/config.gd`) | 10 minutes, about 8 for a fast tapper or 13 for a slow one |
 
 Something is always close: nothing takes the robot much more than two minutes to afford.

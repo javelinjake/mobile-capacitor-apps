@@ -16,7 +16,7 @@ const POLISH_AGAIN := &"polish_again"
 const THIRD_SHELF := &"third_shelf"
 
 const ALL: Array[Dictionary] = [
-	{"id": HOPPER, "name": "Oil the hopper", "line": "Fills up twice as fast", "cost": 14, "gives": {"refill": 1.6}},
+	{"id": HOPPER, "name": "Oil the hopper", "line": "Fills up twice as fast", "cost": 14, "gives": {"refill": 2.4}},
 	{"id": POLISH, "name": "Polish the coins", "line": "Each one’s worth double", "cost": 24, "gives": {"value": 2.0}},
 	{"id": HEAVY, "name": "Heavier tuppences", "line": "They shove harder", "cost": 60, "gives": {"weight": 1.8}},
 	{"id": DAD, "name": "Dad helps", "line": "He drops one when you don’t", "cost": 110, "gives": {"dad": 0.5}},

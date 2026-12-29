@@ -16,8 +16,20 @@ const LONG_STROKE := STROKE * 60.0 / 46.0
 const BED_END := SHELF_DEPTH + STROKE + BED_DEPTH
 ## The gap in each side wall, measured back from the end of the bed.
 const SLOT := 2.3
-## How fast the shelf goes back and forth, in radians a second.
-const SHELF_RATE := 1.7
+## How fast the shelf goes back and forth, in radians a second: there and back in about two seconds.
+## Slower than this, the coins lie still for seconds at a time and it looks broken.
+const SHELF_RATE := 3.0
+## The pile on the bed shuffles with the shelf, this much of the shelf's own travel: drawn back as it
+## goes back, and helped forward half as much, or coins would creep over the front by themselves.
+const SHUFFLE_BACK := 0.07
+const SHUFFLE_ON := 0.035
+## With nobody dropping coins for this long, the machine slows to this much of its speed. At full
+## speed it would slowly shake itself empty.
+const RESTS_AFTER := 15.0
+const RESTING := 0.6
+## The last bit of the bed is polished, so coins go over in ones and twos and not all in a heap.
+const LIP := 2.0
+const LIP_FRICTION := 0.05
 
 const SHELF_TOP := 1.5
 const COIN_HEIGHT := 0.15

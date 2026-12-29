@@ -39,7 +39,15 @@ After changing a price or how coins move, let the robot play it through. It prin
 godot --headless --fixed-fps 60 --path . robot/play_through.tscn -- seed=1 every=0.9
 ```
 
-After changing the size or feel of the coins or shelves, make the opening pile again with `robot/pile.tscn`.
+After changing the size or feel of the coins or shelves:
+
+1. Check it still looks alive. `robot/life.tscn` taps for a minute and prints how soon coins drop, the longest wait, and how much of the pile is moving.
+2. Make the opening pile again. Each seed tries a different machine; copy the one with the best score to `coins/pile.json`.
+
+```bash
+godot --headless --fixed-fps 60 --path . robot/life.tscn -- every=1.2 for=60
+godot --headless --fixed-fps 60 --path . robot/pile.tscn -- seed=1 out=/tmp/pile_1.json
+```
 
 ## Build an APK
 

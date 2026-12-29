@@ -43,6 +43,59 @@ func test_every_coin_stays_inside_the_machine() -> void:
 		yes(absf(at.x) < Tuning.WIDTH / 2.0 and at.z > Tuning.BOARD_Z, "a coin at %s" % at)
 
 
+func test_coins_start_dropping_straight_away() -> void:
+	# 1. Set up: a machine nobody has touched. Note when each coin goes off the shelf and over the front.
+	var table := _table()
+	var count := {"front": 0}
+	table.won.connect(func(_coin: Coin, _first: bool) -> void: count.front += 1)
+	var on_shelf := table.machine.coins.filter(func(coin: Coin) -> bool: return coin.now.origin.y > Tuning.SHELF_TOP)
+	# 2. Do one thing: eight taps in ten seconds.
+	for i in 8:
+		table.drop_at(randf_range(-4.0, 4.0))
+		await wait(1.25)
+	# 3. Check: some have dropped off the shelf, and some have been won.
+	var fell := on_shelf.filter(func(coin: Coin) -> bool: return coin.now.origin.y < Tuning.SHELF_TOP).size()
+	yes(fell >= 3, "%d off the shelf" % fell)
+	yes(count.front >= 3, "%d over the front" % count.front)
+
+
+func test_the_pile_never_lies_still() -> void:
+	# 1. Set up: a machine that's had half a minute to settle, and nobody playing.
+	var table := _table()
+	await wait(30.0)
+	var fewest := 1.0
+	var stroke := TAU / (Tuning.SHELF_RATE * Tuning.RESTING)
+	# 2. Do one thing: watch the bed for ten strokes, and note how far each coin gets in each.
+	for look in 10:
+		var start := {}
+		var furthest := {}
+		for coin in table.machine.coins:
+			if coin.now.origin.y < Tuning.SHELF_TOP:
+				start[coin] = coin.now.origin
+				furthest[coin] = 0.0
+		for part in 8:
+			await wait(stroke / 8.0)
+			for coin: Coin in start:
+				furthest[coin] = maxf(furthest[coin], coin.now.origin.distance_to(start[coin]))
+		var moved := furthest.values().filter(func(far: float) -> bool: return far > 0.04)
+		fewest = minf(fewest, float(moved.size()) / start.size())
+	# 3. Check: most of it shuffled every time.
+	yes(fewest > 0.6, "only %d%% moved" % roundi(fewest * 100.0))
+
+
+func test_nothing_is_flung_about_as_it_starts() -> void:
+	# 1. Set up: a machine nobody has touched.
+	var table := _table()
+	var fastest := 0.0
+	# 2. Do one thing: watch the first second.
+	for step in 60:
+		await wait(1.0 / 60.0)
+		for coin in table.machine.coins:
+			fastest = maxf(fastest, (coin.now.origin.y - coin.before.origin.y) * 60.0)
+	# 3. Check: nothing jumped up.
+	yes(fastest < 4.0, "one went up at %.1f a second" % fastest)
+
+
 func test_two_coins_on_one_spot_move_apart() -> void:
 	# 1. Set up: an empty machine with two coins in exactly the same place on the bed.
 	var machine := CoinMachine.new()
@@ -57,7 +110,7 @@ func test_two_coins_on_one_spot_move_apart() -> void:
 	yes(absf(gap.y) > Tuning.COIN_HEIGHT * 0.8 or Vector2(gap.x, gap.z).length() > 0.9, "they are %s apart" % gap)
 
 
-func test_a_machine_left_alone_settles_and_nothing_falls() -> void:
+func test_a_machine_left_alone_gives_next_to_nothing_away() -> void:
 	# 1. Set up: a full machine, given a minute to finish what it was doing.
 	var table := _table()
 	await wait(60.0)
@@ -65,9 +118,9 @@ func test_a_machine_left_alone_settles_and_nothing_falls() -> void:
 	var inside := table.machine.coins.size()
 	# 2. Do one thing: go and make tea.
 	await wait(60.0)
-	# 3. Check: no free money.
-	same(table.play.won - won, 0, "won while nobody played")
-	same(table.machine.coins.size(), inside, "coins inside")
+	# 3. Check: no free money to speak of. It never stops shuffling, so the odd one works its way out.
+	yes(table.play.won - won <= 1, "%d won while nobody played" % (table.play.won - won))
+	yes(table.machine.coins.size() >= inside - 8, "%d of %d still in" % [table.machine.coins.size(), inside])
 
 
 func test_a_coin_lands_near_where_you_aimed() -> void:

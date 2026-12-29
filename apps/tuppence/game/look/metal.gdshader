@@ -12,7 +12,7 @@ uniform float polish = 0.0;
 varying flat vec3 across;
 varying flat vec3 along;
 varying flat vec3 up;
-varying flat vec2 which; // the kind, and a number that's different for every coin
+varying flat vec3 which; // the kind, a number that's different for every coin, and 1 while it's falling
 varying vec3 local;
 varying vec3 leaning;
 varying vec3 world;
@@ -21,7 +21,7 @@ void vertex() {
 	across = normalize(MODEL_MATRIX[0].xyz);
 	up = normalize(MODEL_MATRIX[1].xyz);
 	along = normalize(MODEL_MATRIX[2].xyz);
-	which = INSTANCE_CUSTOM.xy;
+	which = INSTANCE_CUSTOM.xyz;
 	local = VERTEX;
 	leaning = NORMAL;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -59,5 +59,7 @@ void fragment() {
 	float open = shade_at(world, FRAGCOORD.xy);
 	vec3 light = reflected(world, reflect(view, normal), rough) * mix(0.35, 1.0, open);
 	light = light * mix(0.98, 0.80, worn) + lit_from(normal) * mix(0.10, 0.30, worn);
+	// In the air it catches the bulbs all round it.
+	light *= 1.0 + which.z * 0.45;
 	ALBEDO = film(light * metal * open * clamp(deep, 0.25, 1.5)) * house_light;
 }

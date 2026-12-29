@@ -37,8 +37,8 @@ func test_the_hopper_fills_up_and_stops_at_twelve() -> void:
 	var soon := play.ready
 	for i in 3600:
 		play.tick(1.0 / 60.0)
-	# 3. Check: 0.8 a second, and never more than it holds.
-	near(soon, 4.0, 0.01, "after five seconds")
+	# 3. Check: 1.2 a second, and never more than it holds.
+	near(soon, 6.0, 0.01, "after five seconds")
 	same(play.ready, 12.0, "after a minute")
 
 

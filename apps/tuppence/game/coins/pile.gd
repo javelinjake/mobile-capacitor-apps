@@ -14,10 +14,10 @@ static func load_all() -> Array[Transform3D]:
 	return found
 
 
-static func save_all(places: Array[Transform3D]) -> void:
+static func save_all(places: Array[Transform3D], path := PATH) -> void:
 	var rows := PackedStringArray()
 	for place in places:
 		var turn := place.basis.get_rotation_quaternion()
 		var numbers: Array[float] = [place.origin.x, place.origin.y, place.origin.z, turn.x, turn.y, turn.z, turn.w]
 		rows.append("[%s]" % ",".join(numbers.map(func(n: float) -> String: return String.num(n, 4))))
-	FileAccess.open(PATH, FileAccess.WRITE).store_string("[\n%s\n]\n" % ",\n".join(rows))
+	FileAccess.open(path, FileAccess.WRITE).store_string("[\n%s\n]\n" % ",\n".join(rows))

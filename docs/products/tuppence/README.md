@@ -18,6 +18,12 @@ How the documents here work: [product documents](../README.md).
 | --- | --- | --- | --- |
 | [The first ten minutes](changes/2026-12-29-first-playtest.md) | building | large | Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look. |
 
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Playtest, 29 December 2026](playtests/2026-12-29.md) | 2026-12-29 |  |
+
 ## Reference
 
 | Document | Date | Summary |

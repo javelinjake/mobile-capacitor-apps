@@ -19,10 +19,15 @@ var _space: RID
 var _clock := 0.0
 var _next_id := 1
 var _shelf_body: RID
+var _bed: RID
+## The polished strip along the front of the bed.
+var _lip: RID
 var _guards: Array[RID] = []
 var _fixed: Array[RID] = []
 var _shapes: Array[RID] = []
 var _coin_shapes: Array[RID] = []
+## Seconds since a coin was last dropped in.
+var _untouched := 0.0
 ## Seconds left of the magnet's pull.
 var _pulling := 0.0
 ## The end of the machine: everything slides for the front.
@@ -54,11 +59,22 @@ func shelf_at(clock: float) -> float:
 
 
 func step(delta: float) -> void:
-	_clock = fmod(_clock + delta * Tuning.SHELF_RATE * speed, TAU)
+	_untouched += delta
+	var awake := 1.0 - smoothstep(Tuning.RESTS_AFTER, Tuning.RESTS_AFTER + 2.0, _untouched)
+	_clock = fmod(_clock + delta * Tuning.SHELF_RATE * speed * lerpf(Tuning.RESTING, 1.0, awake), TAU)
 	shelf_before = shelf_now
 	shelf_now = shelf_at(_clock)
 	PhysicsServer3D.body_set_state(_shelf_body, PhysicsServer3D.BODY_STATE_TRANSFORM, _shelf_transform(shelf_now))
+	_shuffle((shelf_now - shelf_before) / delta)
 	_read_coins(delta)
+
+
+## The pile on the bed shuffles with the shelf, so there's always something moving. Without this it
+## only moves when a coin lands behind it.
+func _shuffle(going: float) -> void:
+	var along := going * (Tuning.SHUFFLE_ON if going > 0.0 else Tuning.SHUFFLE_BACK)
+	for part: RID in [_bed, _lip]:
+		PhysicsServer3D.body_set_state(part, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, Vector3(0, 0, along))
 
 
 func _shelf_transform(forward: float) -> Transform3D:
@@ -95,6 +111,10 @@ func add_coin(kind: Tuning.Kind, at: Transform3D, worth: float, fast := true) ->
 	var coin := Coin.new()
 	coin.id = _next_id
 	coin.luck = fmod(_next_id * 0.61803398875, 1.0)
+	if fast:
+		_untouched = 0.0
+		# One you've just dropped is always a shiny one, so you can follow it down. See metal.gdshader.
+		coin.luck = (_next_id % 3 + coin.luck * 0.15) / 3.7
 	_next_id += 1
 	coin.kind = kind
 	coin.landed = not fast
@@ -114,6 +134,7 @@ func add_coin(kind: Tuning.Kind, at: Transform3D, worth: float, fast := true) ->
 	if kind == Tuning.Kind.PRIZE:
 		PhysicsServer3D.body_set_param(body, PhysicsServer3D.BODY_PARAM_CENTER_OF_MASS, Vector3(0, -0.3, 0))
 	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, at)
+	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_CAN_SLEEP, false)
 	PhysicsServer3D.body_set_space(body, _space)
 	coins.append(coin)
 	return coin
@@ -157,7 +178,8 @@ func pull() -> void:
 ## The third shelf goes in, and nothing holds the coins back any more.
 func spill() -> void:
 	_spilling = true
-	speed = 3.0
+	_untouched = 0.0
+	speed = 1.7
 	for coin in coins:
 		PhysicsServer3D.body_set_state(coin.body, PhysicsServer3D.BODY_STATE_SLEEPING, false)
 
@@ -230,10 +252,13 @@ func _duck_outline() -> PackedVector3Array:
 func _build() -> void:
 	var half := Tuning.WIDTH / 2.0
 	var end := Tuning.BED_END
-	_shelf_body = _box(Vector3(Tuning.WIDTH, Tuning.SHELF_TOP - 0.02, 10.0), Vector3.ZERO, 0.3, PhysicsServer3D.BODY_MODE_KINEMATIC)
-	PhysicsServer3D.body_set_state(_shelf_body, PhysicsServer3D.BODY_STATE_TRANSFORM, _shelf_transform(0.0))
+	# It has to start where it belongs. Moved there afterwards, it would hit the coins on the way.
+	_shelf_body = _box(Vector3(Tuning.WIDTH, Tuning.SHELF_TOP - 0.02, 10.0), _shelf_transform(0.0).origin, 0.3, PhysicsServer3D.BODY_MODE_KINEMATIC)
 	# The bed, the wall behind the top shelf, and the two sides.
-	_fixed.append(_box(Vector3(Tuning.WIDTH, 1.0, end + 4.0), Vector3(0, -0.5, end / 2.0 - 2.0), 0.28))
+	var lip := end - Tuning.LIP
+	_bed = _box(Vector3(Tuning.WIDTH, 1.0, lip + 4.0), Vector3(0, -0.5, lip / 2.0 - 2.0), 0.28)
+	_lip = _box(Vector3(Tuning.WIDTH, 1.0, Tuning.LIP), Vector3(0, -0.5, end - Tuning.LIP / 2.0), Tuning.LIP_FRICTION)
+	_fixed.append_array([_bed, _lip])
 	# The wiper wall holds the coins still while the shelf goes back.
 	var wiper := Tuning.RAMP_FOOT - Tuning.SHELF_TOP
 	_fixed.append(_box(Vector3(Tuning.WIDTH, wiper, 1.0), Vector3(0, Tuning.SHELF_TOP + wiper / 2.0 + 0.02, -0.5), 0.05))

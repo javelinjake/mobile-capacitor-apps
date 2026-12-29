@@ -10,7 +10,7 @@ const PRIZE_BONUS := 0.01
 
 ## What a new machine starts with. Upgrades raise these.
 const START := {
-	"hopper": 12.0, "refill": 0.8, "handful": 1.0, "value": 1.0, "weight": 1.0, "dad": 0.0,
+	"hopper": 12.0, "refill": 1.2, "handful": 1.0, "value": 1.0, "weight": 1.0, "dad": 0.0,
 	"prize_every": 0.0, "long_shelf": 0.0, "tens": 0.0, "guards": 0.0, "magnet": 0.0, "end": 0.0,
 }
 const MAGNET_EVERY := 9.0
@@ -29,7 +29,7 @@ const DAD_HINTS_AT := 3
 ## How much of the spec's price each upgrade costs in this playtest. The full Penny Falls takes 15 to
 ## 20 minutes; this gets the whole machine into about 10. All ones is the real game.
 ## `robot/play_through.tscn` prints how long each wait is.
-const PACE: Array[float] = [1, 1, 1, 0.72, 0.64, 0.57, 0.52, 0.53, 0.38, 0.33, 0.27, 0.25]
+const PACE: Array[float] = [1, 1, 1, 0.8, 0.75, 0.7, 0.65, 0.65, 0.48, 0.42, 0.35, 0.32]
 
 ## Tapping is tiring, so holding is offered after this much play. The spec says five minutes, which
 ## would be half of this playtest.

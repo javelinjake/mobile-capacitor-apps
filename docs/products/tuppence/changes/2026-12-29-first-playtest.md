@@ -25,7 +25,8 @@ The other four machines, coins earned while you're away, anything to buy, and th
 
 - **Godot, not a canvas in the shared starter.** The look needs real 3D. See [how it works](../reference/machine.md).
 - **Real physics, not the hundred-line version.** In 3D, coins stack, tip and slide, so the engine's physics does it. How often coins fall was tuned again with a robot player.
-- **Lower prices from the fourth upgrade on**, so the whole machine fits in ten minutes. `PACE` in `rules/config.gd` holds the discounts; all ones is the full price. At full price the robot takes about 21 minutes.
+- **Lower prices from the fourth upgrade on**, so the whole machine fits in ten minutes. `PACE` in `rules/config.gd` holds the discounts; all ones is the full price. At full price the robot takes about 19 minutes.
+- **The hopper fills half as fast again**: 1.2 coins a second and not 0.8, and 2.4 once it's oiled. More coins going in is more coins dropping. It came from [the first playtest](../playtests/2026-12-29.md).
 - **Holding to drop is offered after two minutes**, not five, for the same reason.
 
 ## Done when
