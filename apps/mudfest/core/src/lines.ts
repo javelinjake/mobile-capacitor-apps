@@ -123,6 +123,9 @@ function serve(w: Weekend, stall: Stall, person: Person, events: FieldEvent[]) {
   if (stall.type === 'chips')
     person.food = 0
   if (stall.type === 'slide') {
+    // Out at the bottom, not back up at the top.
+    if (!w.solid[squareOf(person.x, stall.gy + KIT.slide.h + 0.3)])
+      person.y = stall.gy + KIT.slide.h + 0.3
     const metres = Math.round((4 + stall.fill * 9 + rollsFor(w, 'ride').next() * 3) * 10) / 10
     stall.fill = Math.max(0, stall.fill - SLIDE.perRide)
     person.mood = Math.min(1, person.mood + SLIDE.joy + SLIDE.joyFull * stall.fill)

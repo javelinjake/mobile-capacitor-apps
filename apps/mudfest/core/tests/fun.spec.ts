@@ -52,6 +52,8 @@ describe('the slide', () => {
     const events = run(w, 8, () => slide.uses >= 2)
     expect(slide.fill).toBeCloseTo(0.8 - SLIDE.perRide * 2, 2)
     expect(first!.muck).toBe(1)
+    // They come out at the bottom, not back at the top.
+    expect(first!.y).toBeGreaterThan(slide.gy + 3)
     expect(first!.mood).toBeGreaterThan(0.7)
     expect(first!.glad).toBeGreaterThan(30)
     expect(events.filter(({ kind }) => kind === 'ride')).toHaveLength(2)
