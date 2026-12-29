@@ -74,8 +74,16 @@ export const CarDocumentSchema = z.object({
 })
 export type CarDocument = z.infer<typeof CarDocumentSchema>
 
-export type PartCategory = 'brick' | 'plate' | 'beam' | 'shaped' | 'fitting' | 'wheel' | 'detail'
-export type PartShape = 'box' | 'slope' | 'wedge_left' | 'wedge_right' | 'curve' | 'chassis' | 'mount' | 'axle_beam' | 'wheel' | 'spoiler' | 'bumper' | 'cockpit' | 'ballast'
+export type PartCategory = 'brick' | 'plate' | 'tile' | 'beam' | 'shaped' | 'window' | 'fitting' | 'wheel' | 'power' | 'detail'
+
+/** How a part is drawn. The rules only ever use `solids`: a shape changes the picture, never the physics. */
+export type PartShape
+  = | 'box' | 'tile' | 'grille' | 'cylinder' | 'cone' | 'dome' | 'arch' | 'mudguard'
+    | 'slope' | 'slope_inverted' | 'ridge' | 'wedge_left' | 'wedge_right' | 'curve' | 'nose' | 'wing_left' | 'wing_right'
+    | 'windscreen' | 'side_window' | 'canopy'
+    | 'chassis' | 'mount' | 'axle_beam' | 'wheel'
+    | 'engine' | 'exhaust' | 'jet' | 'scoop' | 'headlight' | 'tail_light' | 'light_bar'
+    | 'spoiler' | 'bumper' | 'bull_bar' | 'cockpit' | 'ballast' | 'seat' | 'driver' | 'steering' | 'roll_cage' | 'fin' | 'aerial' | 'mirror'
 
 /** A box of cells inside a part, in the part's own un-rotated frame. */
 export interface SolidBox {
@@ -95,7 +103,9 @@ export interface WheelSpec {
   radius: number
   width: number
   /** Which grip table the tyre uses. */
-  tyre: 'small' | 'road' | 'wide' | 'offroad'
+  tyre: 'small' | 'road' | 'wide' | 'offroad' | 'slick' | 'thin'
+  /** How the rim is drawn. Looks only. */
+  rim?: 'spokes' | 'disc' | 'dish' | 'wire'
 }
 
 export interface AeroSpec {

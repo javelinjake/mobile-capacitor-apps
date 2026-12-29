@@ -1,6 +1,6 @@
 import type { AeroEstimate } from './aero'
 import type { DefinitionLookup } from './catalogue'
-import type { CarDocument, PartDefinition, PartInstance, WheelGroup } from './types'
+import type { CarDocument, PartDefinition, PartInstance, WheelGroup, WheelSpec } from './types'
 import type { Dir2, Vec3 } from './units'
 import { estimateAero } from './aero'
 import { vehicleAssembly } from './assembly'
@@ -16,7 +16,9 @@ export interface CompiledWheel {
   position: Vec3
   radius: number
   width: number
-  tyre: 'small' | 'road' | 'wide' | 'offroad'
+  tyre: WheelSpec['tyre']
+  /** How the rim is drawn. Looks only. */
+  rim?: WheelSpec['rim']
   drive: boolean
   steer: boolean
   brake: boolean
@@ -167,6 +169,7 @@ export function compileVehicle(car: CarDocument, lookup: DefinitionLookup): Comp
       radius: spec.radius,
       width: spec.width,
       tyre: spec.tyre,
+      rim: spec.rim,
       ...roles,
       mass: lump.mass,
     }

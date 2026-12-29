@@ -1,7 +1,7 @@
 import { PLATE_M, STUD_M } from './units'
 
 export type SurfaceId = 'plastic' | 'tile' | 'grass' | 'mud' | 'plank'
-export type TyreId = 'small' | 'road' | 'wide' | 'offroad'
+export type TyreId = 'small' | 'road' | 'wide' | 'offroad' | 'slick' | 'thin'
 
 export interface SurfaceDefinition {
   id: SurfaceId
@@ -155,5 +155,9 @@ export const PHYSICS_V1: PhysicsConfiguration = {
     road: { id: 'road', grip: { plastic: 1.1, tile: 1.05, grass: 0.65, mud: 0.5, plank: 1 }, rollingMultiplier: 0.8, sinkFactor: 1.3 },
     wide: { id: 'wide', grip: { plastic: 1.05, tile: 1, grass: 0.95, mud: 0.85, plank: 1 }, rollingMultiplier: 1, sinkFactor: 0.6 },
     offroad: { id: 'offroad', grip: { plastic: 0.9, tile: 0.8, grass: 1.15, mud: 1.1, plank: 1 }, rollingMultiplier: 1.1, sinkFactor: 0.35 },
+    // Slicks: the most grip there is on a hard dry surface and hopeless on anything soft.
+    slick: { id: 'slick', grip: { plastic: 1.25, tile: 1.2, grass: 0.45, mud: 0.35, plank: 1.15 }, rollingMultiplier: 0.9, sinkFactor: 1.5 },
+    // Thin wheels: little grip, but they roll for ever. The ones for a car with no motor.
+    thin: { id: 'thin', grip: { plastic: 0.8, tile: 0.8, grass: 0.55, mud: 0.4, plank: 0.85 }, rollingMultiplier: 0.45, sinkFactor: 1.6 },
   },
 }

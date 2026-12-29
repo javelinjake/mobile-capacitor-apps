@@ -61,7 +61,7 @@ export function centrePlane(car: Pick<CarDocument, 'instances' | 'forward' | 'ro
 }
 
 const MIRROR_YAW: Record<Yaw, Yaw> = { 0: 0, 1: 3, 2: 2, 3: 1 }
-const MIRROR_PART: Record<string, string> = { wedge_left: 'wedge_right', wedge_right: 'wedge_left' }
+const MIRROR_PART: Record<string, string> = { wedge_left: 'wedge_right', wedge_right: 'wedge_left', wing_left: 'wing_right', wing_right: 'wing_left' }
 
 /** The reflection of a placement across the car's centre plane. */
 export function mirrorPlacement(
