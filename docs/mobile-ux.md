@@ -77,7 +77,8 @@ three). `pnpm review` checks the ones marked **checked**.
 - **A button pressed again and again pays when the finger lands** (`onPointerDown`), never on `click`: a click waits for
   the finger to lift, and with two thumbs going most of them never arrive. Keep `onClick` for keys and screen readers
   (`event.detail === 0`), set `touch-none`, put `data-haptics="none"` on it and tick through the haptics preference
-  yourself. The numbers it throws up move outside React, from a fixed pool. See `TapSurface` in Skirting Board GP.
+  yourself. The numbers it throws up move outside React, from a fixed pool (`Floaters` in `@ld/game`). See `TapSurface` in
+  Skirting Board GP.
 
 ## 3D and canvas
 
@@ -89,7 +90,17 @@ three). `pnpm review` checks the ones marked **checked**.
   transparent: both make the phone rebuild its graphics mid-frame. Show or hide parts, and build the next scene and compile
   its shaders (`renderer.compile`) before it is needed.
 - **A phone can take the graphics away at any time** (`webglcontextlost`). Build the scene again on a new canvas, keep the
-  game running meanwhile, and show something playable if it cannot be drawn at all (`RaceView`).
+  game running meanwhile, and show something playable if it cannot be drawn at all: `useStageCanvas` in `@ld/game` does all
+  of it.
+- **Know what a frame costs before it is on a phone.** Draw one, read a pixel back so the wait is counted, and compare it with
+  a game that already runs well, in the same browser. Mudfest's worst frame went from 1.0 to 0.65 seconds that way (a test
+  machine draws in software, so only the comparison means anything): plain lighting (`MeshLambertMaterial`) instead of
+  physical, skipping the costly part of a shader where it would show nothing, and taking a slope from the pixels next door
+  rather than working out three heights for each one. Pick how sharp to draw at launch, and never change it while playing.
+- **A finger on the field stays on what it touched.** Two fingers zoom about the point between them, not the middle of the
+  screen.
+- **A test machine has no graphics card.** Drawing 3D there takes most of a second a frame, so the smoke test checks once
+  that the 3D appears, then plays the journey on the plain view that a phone without WebGL gets.
 
 ## First load
 

@@ -130,9 +130,9 @@ export const MUD = {
   bog: 1.5,
   /** Mud above 1 is a heap. Nothing piles higher than this. */
   heap: 3,
-  /** How steep mud can stand before it slumps, dry and soaked, and how fast it goes. */
   /** Less than this does not splash. */
   splats: 0.12,
+  /** How steep mud can stand before it slumps, dry and soaked, and how fast it goes. */
   stands: 0.55,
   standsWet: 0.22,
   oozes: 0.9,

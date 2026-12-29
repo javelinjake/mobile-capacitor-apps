@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8' ?>
 <resources>
-    <string name="app_name">Mudfest</string>
-    <string name="title_activity_main">Mudfest</string>
-    <string name="package_name">uk.co.lewisdigital.mudfest</string>
-    <string name="custom_url_scheme">uk.co.lewisdigital.mudfest</string>
+    <string name="app_name">Mudfest Dev</string>
+    <string name="title_activity_main">Mudfest Dev</string>
+    <string name="package_name">uk.co.lewisdigital.mudfest.dev</string>
+    <string name="custom_url_scheme">uk.co.lewisdigital.mudfest.dev</string>
 </resources>

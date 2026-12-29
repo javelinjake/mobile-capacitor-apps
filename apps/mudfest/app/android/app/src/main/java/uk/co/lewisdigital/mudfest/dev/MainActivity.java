@@ -1,4 +1,4 @@
-package uk.co.lewisdigital.mudfest;
+package uk.co.lewisdigital.mudfest.dev;
 
 import com.getcapacitor.BridgeActivity;
 
