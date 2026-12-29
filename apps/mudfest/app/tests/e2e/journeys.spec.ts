@@ -17,7 +17,8 @@ test('a line drawn through the mud sends the tractor along it, into the hedge', 
   await page.mouse.up()
   const shifted = await page.evaluate(() => {
     const game = globalThis.__mudfest
-    for (let i = 0; i < 30 && game.getView().weekend!.tally.shifted === 0; i++)
+    // Until it has driven the whole line.
+    for (let i = 0; i < 40 && game.getView().weekend!.tractor.path.length > 0; i++)
       game.skip(1)
     return game.getView().weekend!.tally.shifted
   })

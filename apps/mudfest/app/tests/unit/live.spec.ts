@@ -1,7 +1,7 @@
 import type { Career, Weekend } from '@ld/mudfest-core'
-import { bookBands, churn, LESSONS, newCareer, openGates, startWeekend } from '@ld/mudfest-core'
+import { at, bookBands, churn, LESSONS, newCareer, openGates, startWeekend } from '@ld/mudfest-core'
 import { describe, expect, it } from 'vitest'
-import { lineFor, metersOf, worstMud } from '@/lib/game/live'
+import { bestPush, lineFor, metersOf, tractorLesson } from '@/lib/game/live'
 
 function opened(): Weekend {
   const w = startWeekend({ seed: 3 })
@@ -38,13 +38,34 @@ describe('the one line under the field', () => {
   })
 })
 
-describe('the worst of the mud', () => {
-  it('is where the mud is deepest, and nowhere when it is all grass', () => {
+describe('the line that shows how the tractor works', () => {
+  // Shown to somebody who has never done it, so it has to be one that would work: mud in it, and a clear way out.
+  it('goes through the mud and out through the nearer hedge', () => {
     const w = opened()
-    expect(worstMud(w)).toBeNull()
-    churn(w, 4, 13, 5, 14, 0.5)
-    churn(w, 9, 15, 10, 16, 0.9)
-    expect(worstMud(w)).toEqual([9.5, 15.5])
+    expect(bestPush(w)).toBeNull()
+    churn(w, 9, 15, 10, 16, 1)
+    expect(bestPush(w)).toEqual([[6.5, 15.5], [14.8, 15.5]])
+  })
+
+  it('never goes through a bar, however much mud is outside it', () => {
+    const w = opened()
+    churn(w, 9, 11, 10, 12, 2)
+    churn(w, 9, 15, 10, 16, 1)
+    expect(bestPush(w)?.[0][1]).toBe(11.5)
+    w.solid[at(12, 11)] = 1
+    expect(bestPush(w)?.[0][1]).toBe(15.5)
+    w.solid[at(12, 15)] = 1
+    expect(bestPush(w)).toBeNull()
+  })
+
+  it('waits its turn while something else is being explained', () => {
+    const w = opened()
+    const fresh = { weekend: w, career: newCareer(1), straw: false }
+    w.t = 40
+    churn(w, 9, 15, 10, 16, 1)
+    expect(tractorLesson(fresh)).not.toBeNull()
+    w.people[0]!.stuck = 9
+    expect(tractorLesson(fresh)).toBeNull()
   })
 })
 

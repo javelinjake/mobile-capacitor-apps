@@ -27,7 +27,7 @@ import { EndPanel, NightPanel } from '@/features/night/NightPanel'
 import { musicFor, muteSound, playMusic } from '@/lib/audio'
 import { isMockBuild } from '@/lib/build'
 import { festival } from '@/lib/game/game'
-import { worstMud } from '@/lib/game/live'
+import { tractorLesson } from '@/lib/game/live'
 import { useFestival } from '@/lib/game/use-festival'
 import { prefs } from '@/lib/prefs'
 import { DAY_NAMES, FIELD_WORDS, people } from '@/lib/words'
@@ -161,7 +161,7 @@ export function FestivalScreen() {
     )
   }
 
-  const showsHint = running && weekend && stage && !view.career.learned.includes('tractor') && !view.straw && weekend.t > 25 && !weekend.jobs.some(({ sent }) => !sent) && worstMud(weekend) !== null
+  const showsHint = running && weekend && stage && tractorLesson({ weekend, career: view.career, straw: view.straw }) !== null
   return (
     <MobileShell column background="bg-base-100" insetBottom={false}>
       <div className="relative flex min-h-0 flex-1 flex-col" data-place={place}>

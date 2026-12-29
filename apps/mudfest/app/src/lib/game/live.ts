@@ -1,5 +1,5 @@
 import type { Career, Weekend } from '@ld/mudfest-core'
-import { at, DAYS, freeCrews, GH, GW, KIT, muddyShare, oldestJob, raining, SLIDE, squareMud } from '@ld/mudfest-core'
+import { at, blocked, DAYS, freeCrews, GH, GW, KIT, muddyShare, oldestJob, raining, SLIDE, squareMud } from '@ld/mudfest-core'
 
 /** The three bars at the top of a day, each 0 to 1. */
 export interface Meters {
@@ -29,37 +29,62 @@ export interface LineNeeds {
 
 const LONG_LINE = { bar: 'Long line for the bar.', loos: 'Long line for the loos.', chips: 'Long line for the chips.', slide: 'Long line for the slide. Worth it.' } as const
 
-/** The worst square of mud nobody has boarded over, or null when it is all still grass. */
-export function worstMud(w: Weekend, least = 0.45): [number, number] | null {
-  let worst: [number, number] | null = null
-  let most = least
+/** The line starts this many squares before the mud. */
+const RUN_UP = 3
+
+/**
+ * The best line to show somebody who has never sent the tractor: straight through a lot of mud and out through the nearer
+ * hedge, with nothing in the way. Null when it is all still grass, or there is no clear way out.
+ */
+export function bestPush(w: Weekend, least = 0.45): [[number, number], [number, number]] | null {
+  let best: [[number, number], [number, number]] | null = null
+  let most = 0
   for (let gy = 4; gy < GH - 1; gy++) {
     for (let gx = 1; gx < GW - 1; gx++) {
-      const mud = w.boards[at(gx, gy)] || w.solid[at(gx, gy)] ? 0 : squareMud(w, gx, gy)
+      if (w.boards[at(gx, gy)] || squareMud(w, gx, gy) <= least)
+        continue
+      const side = gx > GW / 2 ? 1 : -1
+      const from = Math.min(GW - 1, Math.max(1, gx + 0.5 - side * RUN_UP))
+      const to = side > 0 ? GW - 0.2 : 0.2
+      if (blocked(w, from, gy + 0.5, to, gy + 0.5) || w.solid[at(Math.floor(from), gy)])
+        continue
+      let mud = 0
+      for (let x = Math.floor(Math.min(from, to)); x <= Math.floor(Math.max(from, to)); x++)
+        mud += squareMud(w, x, gy)
       if (mud > most) {
         most = mud
-        worst = [gx + 0.5, gy + 0.5]
+        best = [[from, gy + 0.5], [to, gy + 0.5]]
       }
     }
   }
-  return worst
+  return best
 }
 
-export function lineFor({ weekend: w, career, note, straw }: LineNeeds): Line {
+const isStuck = (w: Weekend) => w.people.some(person => person.stuck > 0 && !person.gone)
+
+/** The line to show for the tractor, or null: it has been learned, or something else is being explained first. */
+export function tractorLesson({ weekend: w, career, straw }: Omit<LineNeeds, 'note'>) {
+  if (straw || career.learned.includes('tractor') || w.t <= 25 || oldestJob(w) || (isStuck(w) && !career.learned.includes('pull')))
+    return null
+  return bestPush(w)
+}
+
+export function lineFor(needs: LineNeeds): Line {
+  const { weekend: w, career, note, straw } = needs
   if (straw)
     return { text: 'Tap the worst of the mud', loud: true }
   const waiting = oldestJob(w)
   const free = freeCrews(w).length > 0
   if (waiting && !career.learned.includes('sign'))
     return { text: free ? 'Tap the yellow sign to send a crew' : 'All three crews are busy', loud: free }
-  const stuck = w.people.some(person => person.stuck > 0 && !person.gone)
+  const stuck = isStuck(w)
   if (stuck && !career.learned.includes('pull'))
     return { text: 'Somebody’s stuck. Tap them to pull them out', loud: true }
   if (note)
     return { text: note, loud: false }
   if (waiting)
     return { text: free ? 'Send a crew' : 'All three crews are busy', loud: free }
-  if (!career.learned.includes('tractor') && w.t > 25 && worstMud(w))
+  if (tractorLesson(needs))
     return { text: 'Draw a line through the mud to send the tractor', loud: true }
   if (stuck)
     return { text: 'Somebody’s stuck fast', loud: false }

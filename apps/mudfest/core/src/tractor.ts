@@ -12,7 +12,7 @@ const clampX = (x: number) => Math.min(GW - 0.35, Math.max(0.35, x))
 const clampY = (y: number) => Math.min(GH - 0.35, Math.max(3.35, y))
 
 /** Whether anything solid is on a straight line. */
-function blocked(w: Weekend, x0: number, y0: number, x1: number, y1: number): boolean {
+export function blocked(w: Weekend, x0: number, y0: number, x1: number, y1: number): boolean {
   const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4)
   for (let i = 1; i <= steps; i++) {
     if (w.solid[squareOf(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps)])
