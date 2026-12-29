@@ -90,6 +90,13 @@ function drawCallipers(samples: Float32Array) {
   }
 }
 
+/** The callipers again, and the bleep they give when they have it. One note, so it is not the printer saying it has finished. */
+function drawSpotOn(samples: Float32Array) {
+  drawCallipers(samples)
+  addTone(samples, { at: 0.05, seconds: 0.13, frequency: 1976, gain: 0.1, decay: 18 })
+  addTone(samples, { at: 0.05, seconds: 0.13, frequency: 1976 * 3, gain: 0.012, decay: 30 })
+}
+
 function drawStamp(samples: Float32Array) {
   addTone(samples, { at: 0, seconds: 0.12, frequency: 260, slideTo: 130, gain: 0.34, decay: 40 })
   addHush(samples, { at: 0, seconds: 0.05, gain: 0.3, seed: 41, middle: () => 1100, narrow: 0.7, level: away })
@@ -174,7 +181,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   sand: foot => step({ hertz: 110, gain: 0.015 }, { hertz: 1500, gain: 0.03, seconds: 0.08 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | RattleSound | WobbleSound | HouseSound | LightSound | PierSound | PlateSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'spot-on' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | RattleSound | WobbleSound | HouseSound | LightSound | PierSound | PlateSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -186,6 +193,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   'tram-bell': { seconds: 1.25, draw: drawTramBell },
   'drawer': { seconds: 0.37, draw: drawDrawer },
   'callipers': { seconds: 0.11, draw: drawCallipers },
+  'spot-on': { seconds: 0.2, draw: drawSpotOn },
   'stamp': { seconds: 0.2, draw: drawStamp },
   'van': { seconds: 1.5, draw: drawVan },
   'parcel': { seconds: 0.52, draw: drawParcel },

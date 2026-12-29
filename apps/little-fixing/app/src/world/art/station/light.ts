@@ -44,7 +44,6 @@ export const LAMPS = [[145, 176], [401, 176], [129, 320]] as const
 /** Where the lighthouse is in the glass case. */
 export const TINY_LIGHT = { x: 221, y: 47 }
 export const TEA_LAMP = { x: 336, y: -14, drop: 26 }
-export const DOOR_LAMP = { x: 653, y: 26 }
 
 export function paintStationLit() {
   return picture(STATION_PICTURE.width, STATION_PICTURE.height, (brush) => {

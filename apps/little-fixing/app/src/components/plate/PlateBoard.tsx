@@ -3,15 +3,14 @@ import type { MadeIn } from '@/world/art/mat/plastics'
 import type { Shown } from '@/world/art/plate/paint-plate'
 import type { Thing } from '@/world/art/plate/plan'
 import { landing, movedAloud, roomFor, rowsTaken, stepped, wayAloud, whereAloud } from '@ld/little-fixing-core'
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { pixelFor, useBox } from '@/lib/use-box'
+import { useCallback, useMemo, useState } from 'react'
+import { PictureCanvas } from '@/components/PictureCanvas'
+import { usePicture } from '@/lib/use-picture'
 import { paintPlate } from '@/world/art/plate/paint-plate'
 import { areaOf, planPlate, RIGHT } from '@/world/art/plate/plan'
 import { useLifting } from './use-lifting'
 import { useSettling } from './use-settling'
 
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 500 }
 const ARROWS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const
 const PUTS_BACK = ['x', 'X', 'Backspace', 'Delete']
 /** For a screen reader on a phone, where there are no arrows to press. */
@@ -49,11 +48,8 @@ export function PlateBoard({ size, madeIn, things, places = things, takes, isNea
   /** There is something else that could go on. */
   onMore?: () => void
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const { width: wide, height: high } = useBox(box, ORDINARY)
-  const pixel = pixelFor(wide, high)
-  const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
+  const picture = usePicture(500)
+  const { width, height, pixel, brush } = picture
   // Everything keeps its place, whether or not it is in it, so nothing moves but what you move.
   const plan = useMemo(() => planPlate(width, height, size, places, hasMore, things), [width, height, size, places, hasMore, things])
 
@@ -113,12 +109,11 @@ export function PlateBoard({ size, madeIn, things, places = things, takes, isNea
     nozzle,
     isCalm,
     draw: useCallback(({ lifts, rail, nozzle: over }) => {
-      const brush = canvas.current?.getContext('2d')
-      if (!brush)
+      const on = brush()
+      if (!on)
         return
-      brush.imageSmoothingEnabled = false
-      paintPlate(brush, plan, { things, madeIn, held, chosen: chosenId, lifts, rail, nozzle: over, isNeat })
-    }, [plan, things, madeIn, held, chosenId, isNeat]),
+      paintPlate(on, plan, { things, madeIn, held, chosen: chosenId, lifts, rail, nozzle: over, isNeat })
+    }, [brush, plan, things, madeIn, held, chosenId, isNeat]),
   })
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -143,8 +138,8 @@ export function PlateBoard({ size, madeIn, things, places = things, takes, isNea
   const placed = (area: { x: number, y: number, width: number, height: number }) => ({ left: area.x * pixel, top: area.y * pixel, width: area.width * pixel, height: area.height * pixel })
   const spotOf = (thing: BoardThing) => placed(thing.at ? areaOf(plan, thing) : plan.places.get(thing.id)!)
   return (
-    <div ref={box} data-testid="plate" className="lf-plated relative size-full overflow-hidden">
-      <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
+    <div ref={picture.box} data-testid="plate" className="lf-plated relative size-full overflow-hidden">
+      <PictureCanvas picture={picture} />
       <p aria-hidden="true" className="lf-rail-time" data-neat={isNeat || undefined} style={{ width: (plan.bed.x - RIGHT) * pixel, top: (plan.bed.y - tall * plan.scale.up - 3) * pixel }}><span>{tall > 0 ? takes(tall).inShort : ''}</span></p>
       <p className="sr-only" aria-live="polite">{said}</p>
       <div className="lf-blocks" role="group" aria-label={`The plate, ${size} squares by ${size}, and what goes on it`} onKeyDown={onKeyDown} {...handlers}>

@@ -1,6 +1,6 @@
 import type { AreaId, Save } from '../rules/types'
 import type { OtherVillage } from '../rules/villages'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Spot } from './walks'
 import { isForJob, pickUp } from '../rules/jobs'
 import { canRide, isVillage, partsOf, RAILCAR_HOME, villageOf, villages } from '../rules/villages'
@@ -11,9 +11,6 @@ import { canRide, isVillage, partsOf, RAILCAR_HOME, villageOf, villages } from '
 export const RIDE_SECONDS = 12
 
 export const haltAt = (area: AreaId): Spot => `halt-${isVillage(area) ? area : RAILCAR_HOME}`
-
-/** Whether two places are on the same side of the line. */
-export const isSameSide = (one: AreaId, other: AreaId) => haltAt(one) === haltAt(other)
 
 /** Everything made for a village stays on the shelf until there is a trip to take it on. */
 export const isForLater = (part: string) => villageOf(part) !== null

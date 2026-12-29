@@ -5,6 +5,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
+    "./check": "./src/check/index.ts",
     "./simulate": "./src/simulate/index.ts"
   },
   "scripts": {

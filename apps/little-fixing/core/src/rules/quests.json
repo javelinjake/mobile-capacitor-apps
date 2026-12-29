@@ -5,6 +5,7 @@
   "insteadOfADesign": {
     "finish": "silk"
   },
+  "worth": { "present": 24, "stamp": 4, "apart": 10, "most": 60 },
   "list": [
     {
       "id": "wobbly-table",

@@ -271,10 +271,13 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       publish()
     },
 
-    /** Into the village from the title page. */
+    /** Into the village from the title page. Somebody new is told who they are first, and the morning starts when they close that. */
     begin() {
       pages.clear()
-      playDue()
+      if (now.save.seen.length === 0 && now.save.day === 1)
+        pages.open({ kind: 'hello' })
+      else
+        playDue()
       publish()
     },
 

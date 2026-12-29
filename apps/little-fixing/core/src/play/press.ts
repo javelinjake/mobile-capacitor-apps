@@ -75,7 +75,11 @@ function shelfLabel(village: Village, save: Save): string {
   return packsItself(village, save) ? 'Pick up the parcels' : 'Tape up the boxes'
 }
 
-export function labelFor(village: Village, save: Save, target: Target): string {
+/** Whoever keeps a counter is in, so there is somebody to talk to at it. */
+const isServing = (seller: Seller, people: readonly Neighbour[]) => people.some(({ who }) => who === seller)
+
+/** The words for what A will do. `people` are whoever is in the room. */
+export function labelFor(village: Village, save: Save, target: Target, people: readonly Neighbour[] = []): string {
   if ('who' in target)
     return talkLabel(village, save, target.who)
   if ('door' in target)
@@ -93,7 +97,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'printer': return printerLabel(save, printerAt(save, use.slot)!)
     case 'shelf': return shelfLabel(village, save)
     case 'bench': return benchLabel(save, use.bench)
-    case 'counter': return use.seller === 'Pat' ? patsLabel(save) : 'See what’s for sale'
+    case 'counter': return counterLabel(save, use.seller, isServing(use.seller, people))
     case 'for-sale': return `Look at ${village.places.find(({ id }) => id === use.place)!.name.toLowerCase()}`
     case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
@@ -122,11 +126,13 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   }
 }
 
-function patsLabel(save: Save): string {
-  if (save.carrying.some(print => print.for))
+function counterLabel(save: Save, seller: Seller, isIn: boolean): string {
+  if (seller === 'Pat' && save.carrying.some(print => print.for))
     return 'Post the parcels'
-  const [away] = toPostAway(save)
-  return away ? `Post ${partWords[away.part]!.carry}` : 'See what’s for sale'
+  const [away] = seller === 'Pat' ? toPostAway(save) : []
+  if (away)
+    return `Post ${partWords[away.part]!.carry}`
+  return isIn ? `Talk to ${seller}, or buy` : 'See what’s for sale'
 }
 
 function bedLabel(village: Village, save: Save): string {
@@ -329,9 +335,19 @@ function firstHint(save: Save, id: string, isNeat: boolean): Outcome {
   return isNeat ? firstTime(save, 'neat') : { save, says: [] }
 }
 
-function pickUpAll(save: Save, bench?: BenchId): Outcome {
+/**
+ * What is right in front of you first: what is lying on this printer, or on the shelf when that is what you pressed. Then
+ * whatever is on another printer, and what has been put by on the shelf last of all, so with your hands full it stays there.
+ */
+function nearestFirst(ready: Print[], printer?: string): Print[] {
+  const howFar = (print: Print) => print.printer === printer ? 0 : print.printer ? 1 : 2
+  return ready.toSorted((a, b) => howFar(a) - howFar(b))
+}
+
+/** `printer` is the one you are at. At the shelf, or a workbench, you are at none. */
+function pickUpAll(save: Save, { bench, printer }: { bench?: BenchId, printer?: string } = {}): Outcome {
   let after = save
-  for (const { part } of partsReady(save, bench))
+  for (const { part } of nearestFirst(partsReady(save, bench), printer))
     after = pickUp(after, part, bench)
   const taken = after.carrying.slice(save.carrying.length).map(({ part }) => part)
   // Two of the same can only be pieces of the lens gear.
@@ -344,9 +360,9 @@ function pickUpAll(save: Save, bench?: BenchId): Outcome {
 
 const LEFT_ONE = 'left-one-behind'
 
-/** With one pair of hands, what you leave behind is another walk. The first time you come back for it, you hear of a backpack. */
+/** With one pair of hands, what you leave behind is another walk. The first time you come back for it, you hear of a backpack, unless Bex has told you. */
 function backForMore(save: Save, isLeavingOne: boolean): Outcome {
-  if (save.canCarry > 1 || save.seen.includes('first-backpack'))
+  if (save.canCarry > 1 || save.seen.includes('first-backpack') || save.seen.includes('bex-backpack'))
     return { save, says: [] }
   if (save.seen.includes(LEFT_ONE))
     return firstTime(save, 'backpack')
@@ -355,7 +371,7 @@ function backForMore(save: Save, isLeavingOne: boolean): Outcome {
 
 function atThePrinter(save: Save, printer: Printer): Outcome {
   if (partsToTake(save).length > 0)
-    return pickUpAll(save)
+    return pickUpAll(save, { printer: printer.id })
   // The page shows how far it has got, when it is busy.
   return { save, says: [], then: { kind: 'printer', printer: printer.id } }
 }
@@ -374,7 +390,7 @@ function atTheShelf(village: Village, save: Save): Outcome {
 
 function atTheBench(save: Save, bench: BenchId): Outcome {
   if (partsToTake(save, bench).length > 0)
-    return pickUpAll(save, bench)
+    return pickUpAll(save, { bench })
   const printer = travelling(save)
   if (!printer)
     return { save, says: told.benchEmpty }
@@ -386,11 +402,11 @@ function atTheBench(save: Save, bench: BenchId): Outcome {
 function atTheCounter(village: Village, save: Save, seller: Seller, people: readonly Neighbour[]): Outcome {
   const away = seller === 'Pat' ? toPostAway(save) : []
   if (seller !== 'Pat' || (away.length === 0 && !save.carrying.some(print => print.for)))
-    return { save, says: [], then: { kind: 'counter', seller } }
+    return { save, says: [], then: { kind: isServing(seller, people) ? 'served' : 'counter', seller } }
   const sent = postAway(village, save)
   const after = postParcels(sent)
   const count = sent.carrying.length - after.carrying.length
-  const isPatHere = people.some(({ who }) => who === 'Pat')
+  const isPatHere = isServing('Pat', people)
   const taken = isPatHere ? told.patTakes(count, save.day) : told.leftOnTheScale(count)
   const answered = away.map(({ part }) => letterFor(save, part)!)
   const goingFar = answered.length > 0 ? told.postedAway(answered.map(placeCalled), isPatHere, answered[0]!.number) : []

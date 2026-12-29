@@ -1,10 +1,8 @@
 import type { PointerEvent, ReactNode } from 'react'
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { pixelFor, useBox } from '@/lib/use-box'
+import { PictureCanvas } from '@/components/PictureCanvas'
+import { usePicture } from '@/lib/use-picture'
 import { useFrames } from './use-frames'
-
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 420 }
 
 export interface ArtSize { width: number, height: number }
 export interface ArtPoint { x: number, y: number }
@@ -37,22 +35,18 @@ export function BigDayPicture({ label, paint, isMoving = false, isShow = false, 
   onDrag?: (at: ArtPoint, size: ArtSize) => void
   children?: ReactNode
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const { width: wide, height: high } = useBox(box, ORDINARY)
-  const pixel = pixelFor(wide, high)
-  const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
+  const picture = usePicture(420)
+  const { width, height, pixel, brush } = picture
 
   const clock = useRef({ seconds: 0, waited: 0 })
 
   const show = useCallback(() => {
-    const brush = canvas.current?.getContext('2d')
-    if (!brush)
+    const on = brush()
+    if (!on)
       return
-    brush.imageSmoothingEnabled = false
-    brush.clearRect(0, 0, width, height)
-    paint(brush, { width, height }, clock.current.seconds)
-  }, [paint, width, height])
+    on.clearRect(0, 0, width, height)
+    paint(on, { width, height }, clock.current.seconds)
+  }, [brush, paint, width, height])
   useLayoutEffect(show, [show])
   useFrames(isMoving, (seconds) => {
     const { current } = clock
@@ -82,9 +76,9 @@ export function BigDayPicture({ label, paint, isMoving = false, isShow = false, 
   }
 
   return (
-    <div ref={box} className={`lf-big-day relative size-full overflow-hidden ${isShow ? 'lf-show' : ''}`}>
+    <div ref={picture.box} className={`lf-big-day relative size-full overflow-hidden ${isShow ? 'lf-show' : ''}`}>
       <div role="img" aria-label={label} data-testid="big-day-picture">
-        <canvas ref={canvas} width={width} height={height} className={`lf-bench ld-fade-in ${onDrag ? 'touch-none' : ''}`} style={{ width: width * pixel, height: height * pixel }} {...pointing} />
+        <PictureCanvas picture={picture} className={`ld-fade-in ${onDrag ? 'touch-none' : ''}`} {...pointing} />
       </div>
       {children}
       <button type="button" aria-label="Wander off" className="lf-turn absolute top-2 right-2" onClick={onLeave}>×</button>

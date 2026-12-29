@@ -10,8 +10,8 @@ import { isVillage, villages } from './villages'
 
 /**
  * Everything there is to put right in one place, and what you get when it is. Your own house is one, and there are seven
- * others: the observatory and the lighthouse are both up the hill. Which side quests belong where is in `sets.json`, by
- * where you do the work. What each reward then does is in `rewards.ts`.
+ * others: the observatory and the lighthouse are both up the hill. A side quest belongs where you do the work. What each
+ * reward then does is in `rewards.ts`.
  *
  * A village down the line is a place as well, and by the same rule: it is finished when all eleven of its jobs are put
  * right. Its side quest is three of the eleven. What it gives you is in `villages.json`, with the rest of it.
@@ -25,7 +25,6 @@ export type MapSet = SetName | VillageId
 export interface PlaceSet {
   id: PlaceSetId
   areas: AreaId[]
-  quests: string[]
   reward: RewardId
 }
 
@@ -56,9 +55,16 @@ export function repairsOf(village: Village, set: MapSet): Part[] {
   return village.parts.filter(({ area }) => areas.includes(area))
 }
 
+/** Wherever the thing you make for it goes. Nowhere, for one that has you make nothing: `check` says so. */
+const whereTheWorkIs = (village: Village, { steps }: Quest): AreaId | undefined => steps.flatMap(step => step.kind === 'make' ? [find(village, step.part).area] : [])[0]
+
+/** The side quests in one, in the order they are written. */
 export function questsIn(village: Village, set: MapSet): Quest[] {
-  const { quests = [] } = placeSets.find(({ id }) => id === set) ?? {}
-  return quests.map(id => village.quests.list.find(quest => quest.id === id)).filter(quest => quest !== undefined)
+  const { areas = [] } = placeSets.find(({ id }) => id === set) ?? {}
+  return village.quests.list.filter((quest) => {
+    const area = whereTheWorkIs(village, quest)
+    return area !== undefined && areas.includes(area)
+  })
 }
 
 /** One of the pieces was the wrong plastic, and the last one in was not: it is drooping, or it has cracked and is to do again. */

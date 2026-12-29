@@ -4,6 +4,7 @@ import type { Frame } from '@/features/pier-games/duck/use-pond'
 import { beginPond, fromTheHook, hookedOut, toldAfter, triesLeft, village } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
+import { PictureCanvas } from '@/components/PictureCanvas'
 import { COMES_UP, createPondPainter } from '@/features/pier-games/duck/paint-pond'
 import { onTheWater, planPond } from '@/features/pier-games/duck/plan'
 import { usePond } from '@/features/pier-games/duck/use-pond'
@@ -13,11 +14,9 @@ import { LONGEST_POND, POND_TITLE, pondSaying } from '@/features/pier-games/word
 import { haptics } from '@/lib/feedback'
 import { usePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
-import { pixelFor, useBox } from '@/lib/use-box'
 import { useCalm } from '@/lib/use-calm'
+import { usePicture } from '@/lib/use-picture'
 
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 420 }
 /** Milliseconds for the hook to go most of the way from one duck to another. */
 const GLIDE = 90
 
@@ -32,11 +31,8 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
   const kinds = useMemo(() => new Set(begin.ducks.map(({ prize }) => prize.kind)), [begin])
   const left = triesLeft(village, save, 'hook-a-duck')
 
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const { width: wide, height: high } = useBox(box, ORDINARY)
-  const pixel = pixelFor(wide, high)
-  const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
+  const picture = usePicture(420)
+  const { width, height, pixel, brush } = picture
   const plan = useMemo(() => planPond(width, height), [width, height])
   const paint = useMemo(() => createPondPainter(plan, begin), [plan, begin])
 
@@ -48,12 +44,11 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
     const away = target - over.current.share
     over.current.share = isCalm || Math.abs(away) < 0.002 ? target : target - away * Math.exp(-ms / GLIDE)
     time.current = isCalm ? 0 : time.current + ms
-    const brush = canvas.current?.getContext('2d')
-    if (!brush)
+    const on = brush()
+    if (!on)
       return
-    brush.imageSmoothingEnabled = false
-    paint(brush, { pond: now, time: time.current, over: onTheWater(plan, over.current.share), after, isCalm })
-  }, [isCalm, paint, plan])
+    paint(on, { pond: now, time: time.current, over: onTheWater(plan, over.current.share), after, isCalm })
+  }, [brush, isCalm, paint, plan])
 
   const { pond, lower, hold, letGo, choose, getNow } = usePond(begin, {
     isCalm,
@@ -143,8 +138,8 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
     <MatPage
       title={POND_TITLE}
       picture={(
-        <div ref={box} role="img" aria-label="Eight ducks on the water, each with a ring on its head, and a hook on a string" data-testid="pond" data-arrows data-haptics="none" className="relative size-full touch-none overflow-hidden" onPointerDown={onPicture}>
-          <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
+        <div ref={picture.box} role="img" aria-label="Eight ducks on the water, each with a ring on its head, and a hook on a string" data-testid="pond" data-arrows data-haptics="none" className="relative size-full touch-none overflow-hidden" onPointerDown={onPicture}>
+          <PictureCanvas picture={picture} />
         </div>
       )}
       saying={pondSaying(pond, left, isUp)}

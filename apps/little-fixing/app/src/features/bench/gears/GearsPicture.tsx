@@ -2,17 +2,15 @@ import type { Cog, GearsState, Knack, Peg } from '@ld/little-fixing-core'
 import type { Place, Under } from './plan'
 import { inTheTray, inTheWay, isAt, litPegs, pegAloud } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef } from 'react'
+import { PictureCanvas } from '@/components/PictureCanvas'
+import { usePicture } from '@/lib/use-picture'
 import { useEscape } from '../fingers'
-import { MatCanvas } from '../MatCanvas'
-import { useMat } from '../use-mat'
 import { createGearsPainter } from './paint-gears'
 import { fullSlots, nearestPeg, planGears, spotOf } from './plan'
 import { useHand } from './use-hand'
 import { useTurning } from './use-turning'
 import { boardWords } from './words'
 
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 420 }
 /** Points across the button on a peg: a thumb’s worth. */
 const PRESS = 44
 
@@ -35,8 +33,8 @@ export function GearsPicture({ state, knack, held, isCalm, places, bumped, onHol
   onPut: (peg: Peg, held: InHand) => void
   onBarePeg: () => void
 }) {
-  const mat = useMat(ORDINARY)
-  const { width, height, pixel, brush } = mat
+  const picture = usePicture(420)
+  const { width, height, pixel, brush } = picture
   const { board, on, turned } = state
   const plan = useMemo(() => planGears(width, height, board), [width, height, board])
   const paint = useMemo(() => createGearsPainter(plan, board), [plan, board])
@@ -95,8 +93,8 @@ export function GearsPicture({ state, knack, held, isCalm, places, bumped, onHol
   const placed = ({ x, y, width: wide, height: high }: Place) => ({ left: x * pixel, top: y * pixel, width: wide * pixel, height: high * pixel })
   const isLit = (peg: Peg) => lit.some(one => isAt(one, peg))
   return (
-    <div ref={mat.box} data-testid="gears" className="relative size-full overflow-hidden">
-      <MatCanvas mat={mat} />
+    <div ref={picture.box} data-testid="gears" className="relative size-full overflow-hidden">
+      <PictureCanvas picture={picture} />
       <p className="sr-only">{boardWords(state)}</p>
       <p className="sr-only" aria-live="polite">{places}</p>
       <div ref={box} className="lf-gear-pegs" {...handlers}>

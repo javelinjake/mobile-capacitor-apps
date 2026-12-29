@@ -50,6 +50,10 @@ export const theBottle: QuestWords = {
       ],
       mended: 'The bottle, with a stopper in it. The dog’s keeping dry.',
       cracked: 'Stopper’s split! Caught it just in time! The dog’s fine! The dog’s on my hot water bottle! Another?',
+      looksWrong: {
+        'droops': 'The stopper has gone soft at the top. The dog’s still dry. It looks a little bit worried.',
+        'too-loose': 'The stopper rattles in the neck. The dog in the drawing looks as if it’s heard something.',
+      },
     },
     {
       kind: 'choose',

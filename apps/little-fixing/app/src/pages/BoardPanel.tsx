@@ -1,31 +1,24 @@
 import type { Card, Outcome, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import { boardWords, cardSeenTo, copyKey, oddCardAnswered, oddCardUp, papersOn, village } from '@ld/little-fixing-core'
-import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/Icon'
 import { Panel } from '@/components/Panel'
+import { SaidFoot } from '@/components/SaidFoot'
 import { OddOne } from '@/features/notices/OddOne'
 import { cardWords } from '@/features/notices/words'
-import { useKeptRoom } from '@/lib/use-kept-room'
+import { useSaid } from '@/lib/use-said'
 
 /** The notice board on the high street: people’s cards, and all the other bits of paper. It is only ever read when you feel like it. */
 export function BoardPanel({ shown: { save }, style, play }: PageProps<'board'>) {
   const { cards } = save
   const odd = oddCardUp(village, save)
-  const [said, setSaid] = useState({ words: cards.length > 0 || odd ? boardWords.open : boardWords.noCards, times: 0 })
-  const words = useRef<HTMLParagraphElement>(null)
-  useKeptRoom(words, said)
-  // The card has gone, and its button with it. What was under it is the next place to be.
-  useEffect(() => {
-    if (document.activeElement === document.body)
-      words.current?.focus({ preventScroll: true })
-  }, [said])
+  const said = useSaid(cards.length > 0 || odd ? boardWords.open : boardWords.noCards)
 
   /** What is said goes at the foot of the page, and not in a box over it. */
   function see(to: (save: Save) => Outcome) {
     const { says } = to(save)
     play.act(before => ({ ...to(before), says: [] }), true)
-    setSaid(({ times }) => ({ words: says.map(({ who, words: line }) => who ? `“${line}”` : line).join(' '), times: times + 1 }))
+    said.say(says.map(({ who, words }) => who ? `“${words}”` : words).join(' '))
   }
 
   return (
@@ -33,12 +26,7 @@ export function BoardPanel({ shown: { save }, style, play }: PageProps<'board'>)
       title="Notice board"
       style={style}
       onClose={play.closePage}
-      footer={(
-        <>
-          <p ref={words} tabIndex={-1} role="status" className="lf-said"><span key={said.times}>{said.words}</span></p>
-          <button type="button" className="btn btn-outline self-end px-3" onClick={play.closePage}>That’s all</button>
-        </>
-      )}
+      footer={<SaidFoot said={said} onClose={play.closePage} />}
     >
       <div className="lf-cork">
         {odd ? <OddOne save={save} card={odd} onAnswer={answer => see(before => oddCardAnswered(village, before, odd.id, answer))} /> : null}

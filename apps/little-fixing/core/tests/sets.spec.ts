@@ -44,6 +44,17 @@ describe('what is in a set', () => {
     expect(HOUSE).toHaveLength(12)
   })
 
+  it('has a side quest in it because of where the work is, and not because it is on a list', () => {
+    // 1. Set up: the gull in the harbour, as it is, and the same gull with its decoy to go up in the allotments
+    const moved = { ...village, extras: village.extras.map(part => part.id === 'decoy-bird' ? { ...part, area: 'allotments' as const } : part) }
+
+    // 2. Do one thing: look for it in both places, before and after
+    const where = [village, moved].map(one => PLACES.filter(set => questsIn(one, set).some(({ id }) => id === 'the-gull')))
+
+    // 3. Check: it goes where the work goes, and is only ever in the one place
+    expect(where).toEqual([['harbour'], ['allotments']])
+  })
+
   it('is everything there is to make for anybody, wherever they live, in one place or one chapter, and one only', () => {
     // 1. Set up: your house, the seven places and every village down the line. What a chapter after the ending asks for is never counted against a place you had finished
     const sets: MapSet[] = ['home', ...PLACES, ...villages.map(({ id }) => id)]

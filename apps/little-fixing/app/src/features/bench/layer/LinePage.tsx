@@ -3,9 +3,10 @@ import type { SkillPageProps } from '../skill-page'
 import type { Came, Moment } from './paint-line'
 import { heightOf, LAYER, layerSkill, mostlyOff } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PictureCanvas } from '@/components/PictureCanvas'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
-import { pixelFor, useBox } from '@/lib/use-box'
+import { usePicture } from '@/lib/use-picture'
 import { BenchLayout } from '../BenchLayout'
 import { Others } from './Others'
 import { createLinePainter } from './paint-line'
@@ -15,8 +16,6 @@ import { useHold } from './use-hold'
 import { useLine } from './use-line'
 import { lineSaying, LONGEST_LINE, TITLE } from './words'
 
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 380 }
 /** Milliseconds it is too low, too high or right again before the page says so. Any sooner, and the words would flicker. */
 const SAYS_SO_AFTER = 200
 
@@ -33,29 +32,23 @@ function heightLately({ line }: LayerState): NozzleHeight | null {
 export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => void }) {
   const { start, isCalm, plastic } = bench
   const [begin] = useState(() => layerSkill.begin(start))
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const picture = usePicture(380)
+  const { width, height, brush } = picture
   const good = useRef<HTMLDivElement>(null)
-
-  const { width: wide, height: high } = useBox(box, ORDINARY)
-  const pixel = pixelFor(wide, high)
-  const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
   const paint = useMemo(() => createLinePainter(planLine(width, height), begin, lineIn(plastic)), [width, height, begin, plastic])
 
   /** What to call out: how it is going, and after a nest, which way it went wrong. */
   const [nozzleIs, setNozzleIs] = useState<NozzleHeight>('right')
   const onMoment = useCallback((moment: Moment, soFar: number) => {
-    const brush = canvas.current?.getContext('2d')
-    if (brush) {
-      brush.imageSmoothingEnabled = false
-      paint(brush, moment)
-    }
+    const on = brush()
+    if (on)
+      paint(on, moment)
     good.current?.style.setProperty('--lf-good', `${soFar}%`)
     const { line } = moment.state
     sound.layLine(moment.result || line.length === 0 ? null : line.at(-1)! / LAYER.rightGap)
     // Only a change draws the page again, so this can be asked of every frame.
     setNozzleIs(before => (moment.result === 'lost' ? mostlyOff(moment.state) : heightLately(moment.state)) ?? before)
-  }, [paint])
+  }, [brush, paint])
   useEffect(() => () => sound.layLine(null), [])
 
   const isUsual = useRef(false)
@@ -89,8 +82,8 @@ export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => v
       bench={{ ...bench, usualWay: bench.usualWay && theUsualWay }}
       title={TITLE}
       picture={(
-        <div ref={box} role="img" aria-label="The nozzle over the bed, and the line it leaves behind it" data-testid="layer" data-hold data-haptics="none" className="relative size-full touch-none overflow-hidden" {...handlers}>
-          <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
+        <div ref={picture.box} role="img" aria-label="The nozzle over the bed, and the line it leaves behind it" data-testid="layer" data-hold data-haptics="none" className="relative size-full touch-none overflow-hidden" {...handlers}>
+          <PictureCanvas picture={picture} />
         </div>
       )}
       saying={lineSaying(result ?? (phase === 'waiting' ? 'waiting' : 'laying'), nozzleIs, begin)}

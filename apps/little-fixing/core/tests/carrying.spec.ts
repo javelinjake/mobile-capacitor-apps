@@ -74,6 +74,41 @@ describe('carrying', () => {
   })
 })
 
+describe('picking up at a printer', () => {
+  /** The knob has been put by on the shelf since yesterday, the hooks have just come off the first printer, and the flap off the second. */
+  const printed = (canCarry: number) => saveWith({
+    asked: ['radio-knob', 'cup-hooks', 'letterbox-flap'],
+    shelf: [knob, { part: 'letterbox-flap', plastic: 'PETG', printer: 'printer-2' }, { part: 'cup-hooks', plastic: 'PLA', printer: 'printer-1' }],
+    printers: ['printer-1', 'printer-2'].map(id => ({ id, kind: 'small', job: null })),
+    canCarry,
+  })
+  /** Where they stand is counted from nothing: the first printer is on stand 0. */
+  const at = (thing: string) => ({ thing: rooms.bedroom.things.find(({ id }) => id === thing)! })
+
+  it('takes what is on that printer, and leaves what is on the shelf where it is', () => {
+    // 1. Set up: something on the shelf and something on both printers, and one pair of hands
+    const save = printed(1)
+
+    // 2. Do one thing: press A at each printer, and at the shelf
+    const got = ['printer-0', 'printer-1', 'shelf'].map(thing => press(village, save, at(thing), 0).save)
+
+    // 3. Check: each gives you its own, and nobody has touched the others
+    expect(got.map(({ carrying }) => carrying.map(({ part }) => part))).toEqual([['cup-hooks'], ['letterbox-flap'], ['radio-knob']])
+    expect(got[0]!.shelf).toContain(knob)
+  })
+
+  it('with a backpack, takes that one first and the shelf’s last', () => {
+    // 1. Set up: the same, with room for four, and with room for two
+    const saves = [printed(4), printed(2)]
+
+    // 2. Do one thing: press A at the first printer
+    const got = saves.map(save => press(village, save, at('printer-0'), 0).save.carrying.map(({ part }) => part))
+
+    // 3. Check: the fresh one is the first in your hands, and what waits longest is what is on the shelf
+    expect(got).toEqual([['cup-hooks', 'letterbox-flap', 'radio-knob'], ['cup-hooks', 'letterbox-flap']])
+  })
+})
+
 describe('a spare copy', () => {
   const twoHandles = saveWith({ asked: ['gate-handle'], shelf: [{ ...handle, plastic: 'PLA' }], carrying: [handle] })
 

@@ -23,6 +23,7 @@ test('in half of a split screen, a picture that will not start can still be trie
   await page.route('**/world/world*', route => route.abort())
   await page.goto('/')
   await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Get up' }).click()
   const again = page.getByRole('button', { name: 'Try again' })
   await expect(again).toBeVisible()
   await page.unroute('**/world/world*')

@@ -124,7 +124,7 @@ describe('a double tap', () => {
     tap('Write it down', 3150)
 
     // 3. Check: told what comes next, not told off
-    expect(screen.getByRole('status').textContent).toBe('Good. Now front to back. Slide the jaws in until they touch.')
+    expect(screen.getByRole('status').textContent).toBe('Good. Now front to back. Slide the jaws in until they just touch.')
   })
 
   it('on a button that stays where it is counts twice', () => {

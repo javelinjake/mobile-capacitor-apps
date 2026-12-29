@@ -4,7 +4,7 @@ import type { Neighbour } from './looking'
 import type { Door, Room, RoomId } from './types'
 import { isVillage, RAILCAR_HOME } from '../rules/villages'
 import { waysFrom } from '../rules/walk'
-import { beside, doorsOf, isFree, ownTiles } from './looking'
+import { beside, doorsOf, isFree, ownTiles, toTalkTo } from './looking'
 import { whereIs, whoIsIn } from './people'
 import { rooms } from './rooms'
 
@@ -59,7 +59,7 @@ export function trail(village: Village, save: Save, here: { room: RoomId, at: Ti
     return []
   const ways = waysFrom(room, tile => isFree(room, save, tile, people), here.at)
   const at = there === here.room ? goalTiles(room, save, goal, people) : towards(save, here.room, there)
-  return beside(ways, at)?.path ?? []
+  return ('who' in goal && there === here.room ? toTalkTo(room, ways, at) : beside(ways, at))?.path ?? []
 }
 
 function goalTiles(room: Room, save: Save, goal: Goal, people: readonly Neighbour[]): Tile[] {

@@ -1,5 +1,5 @@
 import type { Save, Village } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { EVENING_FROM, finishSmallThing, hasTheFlask, smallThingToday, takeTheFlask } from '../rules/small-things'
 import { besideThem } from './giving'

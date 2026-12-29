@@ -87,6 +87,9 @@ three). `pnpm review` checks the ones marked **checked**.
   again once you were moving. `useNativeFeel` stops that for anything marked. A marked control gets no `click` from a touch,
   so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing. Mark the thing that is held and never a
   picture with ordinary buttons in it: they stop working on a phone, and a mouse in a browser does not show it.
+- **Nothing you slide left or right starts at the edge of the screen.** Android takes a slide in from either side for Back,
+  so a slider as wide as the page closed the page, or the app, when a thumb picked it up at its end. Keep both ends of a
+  slider, and whatever a thumb would pick up, 40 points or more from the sides of the screen. See `.lf-slide` in Little Fixing.
 - **Buttons that float over something you can tap need a quiet corner.** The arrows in Little Fixing lay over a village you
   walk about by tapping, so a thumb that missed one by 10 points set off somewhere else, every time. Each set of buttons
   has the ground round it to itself: 32 points out, and on to the edges of the screen it sits against. A near miss counts

@@ -38,16 +38,20 @@ const press = (name: string) => act(async () => void fireEvent.click(screen.getB
 const buttons = () => screen.getAllByRole('button').map(({ textContent }) => textContent)
 
 describe('the title page', { timeout: 20_000 }, () => {
-  it('has a start for somebody new, and nothing to lose', async () => {
+  it('has a start for somebody new, and says who they are before Bex says a word', async () => {
     // 1. Set up: a phone that has never had the game
     const { shown } = await openApp()
     const before = buttons()
-
-    // 2. Do one thing: start
     await press('Start')
+    const [hello, line] = [screen.getByRole('dialog').textContent, shown().line]
 
-    // 3. Check: no new game was offered, and it is the first morning
+    // 2. Do one thing: get up
+    await press('Get up')
+
+    // 3. Check: no new game was offered, the page said who you live with and what you have, and then it is the first morning
     expect(before).toEqual(['Start', 'Settings'])
+    expect(hello).toMatch(/Bex.*3D printer.*Find it.*Measure it.*Print it.*Fit it/)
+    expect(line).toBeNull()
     expect(shown().page).toBeNull()
     expect(shown().save.day).toBe(1)
     expect(shown().line).not.toBeNull()

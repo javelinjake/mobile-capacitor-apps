@@ -23,6 +23,8 @@ export type Page
     /** waiting for it, and with none it is left ready. `spread` is how far you had got, when you have been to the bench since. */
     | { kind: 'plate', printer?: string, box?: string, start?: { plastic: PlasticId, finish?: FinishId, thing: ToLay }, spread?: Spread, isAsItIs?: boolean }
     | { kind: 'counter', seller: Seller }
+    /** The same counter with whoever keeps it behind it: a word with them, or see what is for sale. */
+    | { kind: 'served', seller: Seller }
     | { kind: 'place', place: PlaceId }
     | { kind: 'notebook', tab?: 'people' | 'days' | 'boxes' | 'map' }
     /** One place out of the notebook’s map: what there is to put right in it, and what you get. */

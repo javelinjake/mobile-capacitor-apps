@@ -1,35 +1,14 @@
-import type { Quest, Room, Save, Tile } from '../src'
+import type { Quest, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { ahead, find, isFree, isThere, rooms, village, waysFrom, whoIsIn } from '../src'
-import { everywhere, fitted, saveWith } from './save-with'
+import { find, isThere, rooms, village, whoIsIn } from '../src'
+import { cutOff, everyQuestAt } from '../src/check/quest-places'
 
 /** The things side quests put on the maps: there when they should be, and never in the way. */
 
 const everyRoom = Object.values(rooms)
-const mended = saveWith({ day: 90, open: everywhere, hasTicket: true, place: 'works-3', fitted: fitted(...village.parts.map(({ id }) => id)) })
-/** This far into every quest at once, with the same one of the two answers for all of them. */
-function everyQuestAt(step: number, answer: 0 | 1): Save {
-  const quests = village.quests.list.map(({ id, steps, answers }): [string, Save['quests'][string]] => {
-    const done = Math.min(step, steps.length)
-    const hasChosen = steps.slice(0, done).some(({ kind }) => kind === 'choose')
-    return [id, { step: done, day: 80, ...(hasChosen ? { answer: answers![answer] } : {}) }]
-  })
-  return { ...mended, quests: Object.fromEntries(quests) }
-}
+const mended = { ...everyQuestAt(village, 0, 0), quests: {} }
 const LONGEST = Math.max(...village.quests.list.map(({ steps }) => steps.length))
-const moments = Array.from({ length: LONGEST }, (_, index) => index + 1).flatMap(step => ([0, 1] as const).map(answer => ({ name: `step ${step}, answer ${answer + 1}`, save: everyQuestAt(step, answer) })))
-const around = (tile: Tile) => (['up', 'down', 'left', 'right'] as const).map(way => ahead(tile, way))
-
-function cutOff(room: Room, save: Save): string[] {
-  const [first] = Object.values(room.entrances)
-  const ways = waysFrom(room, tile => isFree(room, save, tile, []), first!.at)
-  const canUse = (tile: Tile) => around(tile).some(beside => ways.to(beside) !== null)
-  return [
-    ...room.things.filter(thing => isThere(save, thing) && !thing.at.some(canUse)).map(({ id }) => id),
-    ...room.doors.filter(({ at }) => !at.some(canUse)).map(({ name }) => name),
-    ...Object.entries(room.spots).filter(([, { at }]) => !isFree(room, save, at, [])).map(([name]) => name),
-  ].map(name => `${room.id}: ${name}`)
-}
+const moments = Array.from({ length: LONGEST }, (_, index) => index + 1).flatMap(step => ([0, 1] as const).map(answer => ({ name: `step ${step}, answer ${answer + 1}`, save: everyQuestAt(village, step, answer) })))
 
 describe('what a side quest puts on the maps', () => {
   it.each(moments)('is never in the way of anybody or anything, at $name', ({ save }) => {
@@ -39,6 +18,20 @@ describe('what a side quest puts on the maps', () => {
 
     // 3. Check: there is nothing
     expect(lost).toEqual([])
+  })
+
+  it('is found out when it is somewhere nobody could get to, or where somebody has to stand', () => {
+    // 1. Set up: the harbour with a post out in the water, and another where Noor stands to see the grips go in
+    const { harbour } = rooms
+    const post = (id: string, at: { x: number, y: number }) => ({ ...harbour.things[0]!, id, at: [at], when: undefined })
+    const water = harbour.map.flatMap((row, y) => [...row].map((tile, x) => ({ tile, x, y }))).find(({ tile, x, y }) => tile === '#' && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => (harbour.map[y + dy!]?.[x + dx!] ?? '#') === '#'))!
+    const changed = { ...harbour, things: [...harbour.things, post('far-post', water), post('near-post', harbour.spots['by-step-grips']!.at)] }
+
+    // 2. Do one thing: look at both, with every quest one step in
+    const found = cutOff(changed, everyQuestAt(village, 1, 0)).map(({ problem }) => problem)
+
+    // 3. Check: it says so in plain words, and nothing else is wrong
+    expect(found).toEqual(['nobody can get to “far-post” in the harbour', '“by-step-grips” in the harbour is where somebody stands, and there is something on it'])
   })
 
   it('is in the place the village says, with a name nothing else in the room has', () => {
@@ -72,7 +65,7 @@ describe('what a side quest puts on the maps', () => {
 
     // 2. Do one thing: see who is in the room it goes in
     const watching = all.map(({ part, who, step }) => {
-      const save: Save = { ...everyQuestAt(step, 0), asked: [part], measured: [part], carrying: [{ part, plastic: 'PLA' }] }
+      const save: Save = { ...everyQuestAt(village, step, 0), asked: [part], measured: [part], carrying: [{ part, plastic: 'PLA' }] }
       const room = village.quests.list.flatMap(({ things }) => things).find(thing => thing.part === part)!.room
       const people = whoIsIn(village, save, room as 'cafe')
       const tiles = people.map(({ at }) => `${at.x},${at.y}`)

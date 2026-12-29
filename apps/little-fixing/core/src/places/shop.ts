@@ -67,6 +67,7 @@ export const shop: Room = {
     { id: 'plant', at: tiles(14, 10), tap: tiles(14, 9), use: look('Look at the plant', 'A plant, from Bex. The label says “thriving”. She’s written it on already, to save time.'), when: hasPlant },
     { id: 'cat', at: tiles(10, 9), use: cat.cat! },
   ],
+  counters: tiles(11, 3, 4, 2),
   doors: [{ at: tiles(7, 11, 2), name: 'The high street', to: { room: 'street', entrance: 'from-shop' } }],
   entrances: { 'from-street': { at: { x: 7, y: 10 }, facing: 'up' } },
   spots: {

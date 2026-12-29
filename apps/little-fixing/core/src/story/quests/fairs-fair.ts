@@ -41,6 +41,11 @@ export const fairsFair: QuestWords = {
       measured: 'As wide as a hand, and it has to slide. It’ll live in a drawer between practices, wrapped in a vest.',
       fitted: [tell('Fitz slides them open, and shut. He does it for quite a while. You can hear him not saying anything.')],
       cracked: 'They’ve snapped. I may have tried them on the shed. The shed’s a good size. Another pair?',
+      looksWrong: {
+        'droops': 'The callipers have begun to droop. They look as if they’ve seen the size of this year’s.',
+        'too-tight': 'The callipers squeak along, and there’s a mallet beside them. The marrows would rather not be next.',
+        'too-loose': 'The callipers rattle when you pick them up. It’s this big, says Fitz, or it’s that big.',
+      },
     },
   ],
   answers: {

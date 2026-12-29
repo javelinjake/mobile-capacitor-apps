@@ -16,6 +16,7 @@ import { EveningPanel } from './EveningPanel'
 import { FarMapPanel } from './FarMapPanel'
 import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
+import { HelloPanel } from './HelloPanel'
 import { HomeShelfPanel } from './HomeShelfPanel'
 import { HookADuckPanel } from './HookADuckPanel'
 import { LettersPanel } from './LettersPanel'
@@ -35,6 +36,7 @@ import { PostcardsPanel } from './PostcardsPanel'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
+import { ServedPanel } from './ServedPanel'
 import { SetPanel } from './SetPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
@@ -57,6 +59,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'evening': { room: 'whole', Page: EveningPanel },
   'printer': { room: 'side', Page: PrinterPanel },
   'counter': { room: 'side', Page: CounterPanel },
+  'served': { room: 'side', Page: ServedPanel },
   'place': { room: 'side', Page: PlacePanel },
   'notebook': { room: 'side', Page: NotebookPanel },
   'drawings': { room: 'side', Page: DrawingsPanel },
@@ -78,6 +81,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'ending': { room: 'whole', Page: EndingPanel },
   'finale': { room: 'whole', Page: FinalePanel },
   'title': { room: 'whole', Page: TitlePanel },
+  'hello': { room: 'whole', Page: HelloPanel },
   'settings': { room: 'whole', Page: SettingsPanel },
   'controls': { room: 'screen', Page: ControlsPanel },
   'home-shelf': { room: 'whole', Page: HomeShelfPanel },

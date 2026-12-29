@@ -1,6 +1,6 @@
 import type { Beach } from '../rules/beach'
 import type { Save } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { beachRules, canSort, isSandbankOpen, isTideOut, lyingOn, onTheBelt, pickUpFromBeach, windBeach } from '../rules/beach'
 import { DAYS_IN_A_MONTH } from '../rules/calendar'

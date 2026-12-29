@@ -5,13 +5,13 @@
     { "done": 12, "reward": "housewarming", "designs": ["lighthouse-night-light", "door-key-ring", "postcard-holder"] }
   ],
   "places": [
-    { "id": "street", "areas": ["street"], "quests": ["wobbly-table", "missing-knight", "swap-shelf", "dark-stop", "second-tune", "the-sledge", "guest-book", "biscuit-cutter", "last-ticket"], "reward": "pats-window" },
-    { "id": "harbour", "areas": ["harbour"], "quests": ["the-gull", "the-bottle", "quiet-bell", "icy-steps"], "reward": "harbour" },
-    { "id": "allotments", "areas": ["allotments"], "quests": ["owl-box", "fairs-fair"], "reward": "maize" },
-    { "id": "pier", "areas": ["pier"], "quests": ["lost-tune", "ghosts-friend"], "reward": "painted-sign" },
-    { "id": "station", "areas": ["station"], "quests": ["hello", "five-minutes"], "reward": "window-seat" },
-    { "id": "works", "areas": ["works"], "quests": [], "reward": "big-plate" },
-    { "id": "hill", "areas": ["observatory", "lighthouse"], "quests": ["postcards"], "reward": "night-boats" }
+    { "id": "street", "areas": ["street"], "reward": "pats-window" },
+    { "id": "harbour", "areas": ["harbour"], "reward": "harbour" },
+    { "id": "allotments", "areas": ["allotments"], "reward": "maize" },
+    { "id": "pier", "areas": ["pier"], "reward": "painted-sign" },
+    { "id": "station", "areas": ["station"], "reward": "window-seat" },
+    { "id": "works", "areas": ["works"], "reward": "big-plate" },
+    { "id": "hill", "areas": ["observatory", "lighthouse"], "reward": "night-boats" }
   ],
   "gives": {
     "shelfHolds": 6,

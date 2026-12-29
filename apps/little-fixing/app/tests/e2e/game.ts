@@ -23,6 +23,7 @@ export function player(page: Page) {
     async start() {
       await page.goto('/')
       await page.getByRole('button', { name: 'Start' }).click()
+      await page.getByRole('button', { name: 'Get up' }).click()
       await phone.listen()
     },
 

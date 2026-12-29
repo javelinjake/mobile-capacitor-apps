@@ -71,10 +71,14 @@ export const postOffice: Room = {
       when: save => save.fitted['tram-lever'] === undefined,
     },
   ],
+  counters: tiles(3, 2, 6, 2),
   doors: [{ at: tiles(5, 9), name: 'The high street', to: { room: 'street', entrance: 'from-post-office' } }],
   entrances: { 'from-street': { at: { x: 5, y: 8 }, facing: 'up' } },
   spots: {
     'counter': { at: { x: 5, y: 1 }, facing: 'down' },
+    // There is always one more to look for, and one more to put away.
+    'at-the-pile': { at: { x: 3, y: 1 }, facing: 'left' },
+    'at-the-pigeonholes': { at: { x: 7, y: 1 }, facing: 'up' },
     // In the armchair. It has been kept for somebody.
     'kettle': { at: { x: 10, y: 3 }, facing: 'down' },
     // One along from it, or all you see of Pat is a hat with a tray on.

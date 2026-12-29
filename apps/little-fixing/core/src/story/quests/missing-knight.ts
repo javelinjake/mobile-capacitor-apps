@@ -41,6 +41,7 @@ export const missingKnight: QuestWords = {
       measured: 'One small square. It never leaves the bedroom, and nobody does anything rough in chess.',
       fitted: [tell('You put it down on its square. The bishops shuffle up.')],
       cracked: 'He’s come off his base. He went bravely. Well, he went under the bed. Another, maybe?',
+      looksWrong: { droops: 'The new piece has gone a bit limp. It looks as if it’s regretting its last move.' },
     },
   ],
   answers: {

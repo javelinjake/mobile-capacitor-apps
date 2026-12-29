@@ -9,6 +9,7 @@ test('turning the phone keeps the speech and lets go of a held arrow', async ({ 
   const { main, speech, listen, turn } = player(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Get up' }).click()
   await expect(speech).toContainText('Morning!')
   await turn()
   await expect(speech).toContainText('Morning!')

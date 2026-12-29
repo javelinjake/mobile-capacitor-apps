@@ -55,10 +55,6 @@ export function paintPlayer(): Person {
   return people(player)
 }
 
-export function paintBex(): Person {
-  return people(bex)
-}
-
 export function paintPerson(who: Who): Person {
   return people(PEOPLE[who])
 }

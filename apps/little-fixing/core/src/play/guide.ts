@@ -157,6 +157,13 @@ export function isStuck(village: Village, save: Save, id: string): boolean {
   return state === 'printing' || (state === 'laid' && !couldStartPlateWith(village, save, id)) || (state === 'measured' && snag(village, save, id) !== null) || (state === 'ready' && !hasHandFree(save, id))
 }
 
+/** What you are carrying that somebody has bought, and where it goes. */
+export function parcelsToPost(village: Village, save: Save): Next | null {
+  return save.carrying.some(print => print.for)
+    ? { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
+    : null
+}
+
 const BED: Next = { words: 'Bed, whenever you like', to: { room: 'bedroom', thing: 'bed' } }
 
 /**
@@ -198,8 +205,9 @@ export function guide(village: Village, save: Save, following: string | null = n
     return next ?? askingHere(village, save, here) ?? toTheStall(village, save, here) ?? goHome(here)
   // They keep until the morning. Nobody is turned round on the way to bed for a parcel.
   const isLate = save.minute >= BEDTIME
-  if (!isLate && save.carrying.some(print => print.for))
-    return { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
+  const parcels = isLate ? null : parcelsToPost(village, save)
+  if (parcels)
+    return parcels
   // You walk past it on the way out, and what is in it is often about whatever is next.
   const letter = letterWaiting(save)
   if (letter && (!next || here === null || rooms[here].area === 'home' || hasInvitation(save)))

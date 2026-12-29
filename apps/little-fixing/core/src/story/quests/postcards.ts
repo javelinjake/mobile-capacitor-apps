@@ -45,6 +45,7 @@ export const postcards: QuestWords = {
         tell('The first one goes in. September. “Dear Bex, there’s a very good view.” You do the rest together.'),
       ],
       cracked: 'It’s given way at 2011. It was a heavy year. There was a lot of soup in it. Another, when you can.',
+      looksWrong: { droops: 'It’s sagging in the middle, round about 2009. Ida says that’s about right.' },
     },
   ],
   answers: {

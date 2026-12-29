@@ -1,8 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
-import { pixelFor, useBox } from '@/lib/use-box'
-
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 300 }
+import { PictureCanvas } from '@/components/PictureCanvas'
+import { usePicture } from '@/lib/use-picture'
 
 /**
  * A picture on the mat with nothing to press on it. `paint` must be the same function until there is something new to
@@ -17,31 +15,28 @@ export function MatPicture({ label, name, paint, takes = 0, isFine = false }: {
   /** One pixel of it to a point, for a picture that picks its own size of pixel. */
   isFine?: boolean
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const { width: wide, height: high } = useBox(box, ORDINARY)
-  const pixel = isFine ? 1 : pixelFor(wide, high)
-  const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
+  const picture = usePicture(300, { isFine })
+  const { width, height, brush } = picture
   const startedAt = useRef<number | null>(null)
   useLayoutEffect(() => {
-    const brush = canvas.current?.getContext('2d')
+    const on = brush()
     let frame = 0
     const draw = () => {
       startedAt.current ??= performance.now()
       const through = takes > 0 ? Math.min(1, (performance.now() - startedAt.current) / takes) : 1
-      if (!brush)
+      if (!on)
         return
-      brush.clearRect(0, 0, width, height)
-      brush.drawImage(paint({ width, height }, through), 0, 0)
+      on.clearRect(0, 0, width, height)
+      on.drawImage(paint({ width, height }, through), 0, 0)
       if (through < 1)
         frame = requestAnimationFrame(draw)
     }
     draw()
     return () => cancelAnimationFrame(frame)
-  }, [paint, width, height, takes])
+  }, [brush, paint, width, height, takes])
   return (
-    <div ref={box} role="img" aria-label={label} data-testid={name} className="relative size-full overflow-hidden">
-      <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
+    <div ref={picture.box} role="img" aria-label={label} data-testid={name} className="relative size-full overflow-hidden">
+      <PictureCanvas picture={picture} />
     </div>
   )
 }

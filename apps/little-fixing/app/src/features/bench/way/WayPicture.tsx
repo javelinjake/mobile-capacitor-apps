@@ -2,14 +2,11 @@ import type { Lay, WayFacts } from '@ld/little-fixing-core'
 import type { Motion } from './motion'
 import { lying } from '@ld/little-fixing-core'
 import { useCallback, useMemo } from 'react'
-import { MatCanvas } from '../MatCanvas'
-import { useMat } from '../use-mat'
+import { PictureCanvas } from '@/components/PictureCanvas'
+import { usePicture } from '@/lib/use-picture'
 import { bentAt, isDown, LONGEST_BEND, weakest } from './motion'
 import { createWayPainter, planWay } from './paint-way'
 import { useMotion } from './use-motion'
-
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 420 }
 
 /** The part on the bed, which goes round under your finger. Everything it does can be done from the choices beside it. */
 export function WayPicture({ part, way, lay, bends, isCalm, label, onLay }: {
@@ -21,8 +18,8 @@ export function WayPicture({ part, way, lay, bends, isCalm, label, onLay }: {
   label: string
   onLay: (lay: Lay) => void
 }) {
-  const mat = useMat(ORDINARY)
-  const { width, height, brush } = mat
+  const picture = usePicture(420)
+  const { width, height, brush } = picture
   const plan = useMemo(() => planWay(width, height, part, way), [width, height, part, way])
   const painter = useMemo(() => createWayPainter(plan), [plan])
   const crack = useMemo(() => weakest(plan.solid), [plan])
@@ -45,8 +42,8 @@ export function WayPicture({ part, way, lay, bends, isCalm, label, onLay }: {
 
   const fingers = useMotion({ lay, bends, isCalm, isNodding: lay === null, onPaint, onLay })
   return (
-    <div ref={mat.box} role="img" aria-label={label} data-testid="way" data-lay={lay ?? undefined} className="relative size-full touch-none cursor-grab overflow-hidden" {...fingers}>
-      <MatCanvas mat={mat} />
+    <div ref={picture.box} role="img" aria-label={label} data-testid="way" data-lay={lay ?? undefined} className="relative size-full touch-none cursor-grab overflow-hidden" {...fingers}>
+      <PictureCanvas picture={picture} />
     </div>
   )
 }

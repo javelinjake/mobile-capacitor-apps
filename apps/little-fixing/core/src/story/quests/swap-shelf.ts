@@ -41,6 +41,7 @@ export const swapShelf: QuestWords = {
       measured: 'A plank and two screws. It’ll be out there in every sort of weather, holding up other people’s books.',
       fitted: [tell('Two brackets, one plank. You put the first book on. Somebody takes it. You’re off.')],
       cracked: 'A bracket’s gone. It was the big atlas. Nobody’s surprised, least of all the atlas. Another pair?',
+      looksWrong: { droops: 'The brackets are drooping. All the books have slid down to where the thrillers are.' },
     },
   ],
   answers: {

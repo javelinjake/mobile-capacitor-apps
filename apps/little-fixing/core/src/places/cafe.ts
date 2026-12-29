@@ -57,6 +57,7 @@ export const cafe: Room = {
     { id: 'plant', at: tiles(0, 8), tap: tiles(0, 7), use: look('Look at the plant', 'It gets the end of everybody’s tea. It’s six foot tall and it never sleeps.') },
     { id: 'umbrellas', at: tiles(8, 8, 2), tap: tiles(8, 7), use: look('Look at the umbrellas', 'Five umbrellas. They were all left behind on the same day. It wasn’t raining.') },
   ],
+  counters: tiles(6, 2, 6, 2),
   doors: [{ at: tiles(6, 9), name: 'The high street', to: { room: 'street', entrance: 'from-cafe' } }],
   entrances: { 'from-street': { at: { x: 6, y: 8 }, facing: 'up' } },
   spots: {

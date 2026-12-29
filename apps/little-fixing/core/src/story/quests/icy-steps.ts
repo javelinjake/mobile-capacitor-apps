@@ -41,6 +41,7 @@ export const icySteps: QuestWords = {
       measured: 'As deep as a boot, with a screw at each corner. Whatever goes there has to hold on, and be stood on.',
       fitted: [tell('One to a step. Noor walks up. Noor walks down. Noor does it again, a little bit faster.')],
       cracked: 'The grips have parted. I’ve put the signs back. Two of them have already gone. Another set, please.',
+      looksWrong: { droops: 'One of the grips has gone soft at the edge. It looks like it’s dipping a toe in.' },
     },
   ],
   answers: {

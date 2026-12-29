@@ -1,7 +1,7 @@
 import type { BenchId, Part, Save, Village } from '../rules/types'
 import type { Activity } from './activities'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
-import type { Spot } from './walks'
 import { asksFor } from '../bench'
 import { eveningWith, frontPays, heardTonight, suits } from '../rules/at-the-front'
 import { isFromAway, postAway, toPostAway } from '../rules/away'
@@ -35,22 +35,6 @@ import { toBuy } from './shopping'
 import { smallErrands } from './small-things'
 
 /** Everything there is to do away from the printers, and what doing it changes. */
-
-export interface Errand {
-  /** What it counts as time spent on. */
-  on?: Activity
-  at: Spot
-  /** Real seconds, once you are standing there. */
-  seconds: number
-  act: (save: Save) => Save
-  /** The part that goes in. */
-  fits?: string
-  /** It gets something mended, and is not only for the money. */
-  isRepair?: true
-}
-
-/** How fast anybody reads. */
-export const LETTERS_A_SECOND = 15
 
 /**
  * Real seconds for each thing. Reading is about 15 letters a second, and most people say one or two boxes of 85. A

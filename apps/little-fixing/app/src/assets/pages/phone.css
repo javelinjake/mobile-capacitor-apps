@@ -37,6 +37,13 @@
     outline: none;
   }
 
+  /* Find it, measure it, print it, fit it: one under another, or two by two when the page is wide. */
+  @container page (min-aspect-ratio: 1/1) {
+    .lf-hello-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   /* The ticket: the picture has whatever room the words leave. */
   .lf-ticket-sides {
     display: flex;

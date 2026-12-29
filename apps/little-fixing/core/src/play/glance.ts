@@ -3,6 +3,7 @@ import type { Save, Village, Who } from '../rules/types'
 import type { Next } from './guide'
 import { inASentence } from '../places/names'
 import { rooms } from '../places/rooms'
+import { roomOf } from '../places/route'
 import { BEDTIME } from '../rules/calendar'
 import { isUnpacked, waitingAtHome } from '../rules/house'
 import { isDone } from '../rules/items'
@@ -12,7 +13,7 @@ import { lit, seen, today } from '../story/when'
 import { toTheBigDay } from './big-days'
 import { yetToSeeAtTheGate } from './book'
 import { canGetTo, isDownTheLine, isNear, isOnThisSide } from './down-the-line'
-import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
+import { guide, isFollowed, isStuck, nextFor, parcelsToPost, repairsIn } from './guide'
 import { jobState } from './job-state'
 import { hasInvitation, letterWaiting } from './letters'
 import { lightWaiting } from './light'
@@ -73,6 +74,33 @@ function forYourself(village: Village, save: Save, here: RoomId | null): string[
   return [...waitingAtHome(village, save) ? ['1 broken at home'] : [], ...none.length > 0 ? [`no ${none.join(' or ')} left`] : []]
 }
 
+/**
+ * Where the next thing in your bag goes: the one for the room you are in, then for anywhere near, then in the order you
+ * picked them up. Off for the day down the line, that is only worth saying about somewhere you can walk to. The parcels
+ * keep until the morning.
+ */
+function inYourBag(village: Village, save: Save, here: RoomId | null): string | null {
+  const parts = [...new Set(save.carrying.filter(print => !print.for).map(({ part }) => part))].filter(id => save.asked.includes(id))
+  const parcels = save.minute >= BEDTIME ? null : parcelsToPost(village, save)
+  const [next, ...rest] = [...parts.map(id => nextFor(village, save, id)), ...parcels ? [parcels] : []]
+    .filter(({ to }) => !isDownTheLine(here) || isOnThisSide(village, save, here, to))
+    .toSorted((a, b) => howFar(village, save, here, a) - howFar(village, save, here, b))
+  if (!next)
+    return null
+  const more = `${next.words}. ${rest.length} more in your bag`
+  return rest.length > 0 && more.length <= TWO_LINES ? more : next.words
+}
+
+/** In here, near here, a walk, an hour on the railcar, or nowhere you can take it today. */
+function howFar(village: Village, save: Save, here: RoomId | null, { to }: Next): number {
+  const there = to && roomOf(village, save, to, here ?? undefined)
+  if (!there)
+    return 4
+  if (!isOnThisSide(village, save, here, to))
+    return 3
+  return there === here ? 0 : here && rooms[there].area === rooms[here].area ? 1 : 2
+}
+
 function glance(village: Village, save: Save, here: RoomId | null): string {
   const { words } = guide(village, save, null, here)
   const isTheNight = lit(village, save) && !seen('the-light')(village, save)
@@ -89,6 +117,10 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const bigDay = toTheBigDay(village, save)
   if (bigDay && isOnThisSide(village, save, here, bigDay.to))
     return bigDay.words
+  // You picked it up yourself, so where it goes is what you want to know, and it comes before any news.
+  const bag = inYourBag(village, save, here)
+  if (bag)
+    return bag
   // It is on your own mat, and it may well be about whatever is next.
   const letter = letterWaiting(save)
   if (letter && (here === null || rooms[here].area === 'home' || (hasInvitation(save) && !isDownTheLine(here))))
@@ -100,11 +132,6 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const note = noteWaiting(village, save)
   if (note)
     return `There’s something at ${inASentence(rooms[note.rooms![0]!].name)}`
-  // You chose this one yourself, back at the printer. All it does is say where it goes. Off for the day down the line, that
-  // is only worth saying about somewhere you can walk to.
-  const held = save.asked.filter(id => jobState(save, id) === 'held' && (!isDownTheLine(here) || isOnThisSide(village, save, here, nextFor(village, save, id).to)))
-  if (held.length === 1)
-    return nextFor(village, save, held[0]!).words
   const waiting = isNear(here, 'lighthouse') ? letter ?? lightWaiting(save) : null
   if (waiting)
     return waiting.words

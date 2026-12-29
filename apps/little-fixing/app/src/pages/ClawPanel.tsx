@@ -3,8 +3,9 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import type { PageProps } from '@/components/page-props'
 import type { ClawFrame } from '@/features/pier-games/claw/use-claw'
 import { caseToday, CLAW_STARTS, dropClaw, gripOf, slideBy, toldAfter, underTheClaw, village } from '@ld/little-fixing-core'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
+import { PictureCanvas } from '@/components/PictureCanvas'
 import { RoomFor } from '@/components/RoomFor'
 import { InTheCase } from '@/features/pier-games/claw/InTheCase'
 import { createCasePainter } from '@/features/pier-games/claw/paint-case'
@@ -17,11 +18,8 @@ import { useLookFirst } from '@/features/pier-games/use-look-first'
 import { CLAW_TITLE, clawSaying, GRIPS, LONGEST_CLAW, LONGEST_GRIP } from '@/features/pier-games/words'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
-import { pixelFor, useBox } from '@/lib/use-box'
 import { useCalm } from '@/lib/use-calm'
-
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 420 }
+import { usePicture } from '@/lib/use-picture'
 
 /**
  * The claw. Slide it along and back, by the glass, the buttons or the arrow keys, and drop it. There is nothing to time.
@@ -33,20 +31,16 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
   const [things] = useState(() => caseToday(village, save))
   const grip = gripOf(village, save)
 
-  const box = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const { width: wide, height: high } = useBox(box, ORDINARY)
-  const pixel = pixelFor(wide, high)
-  const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
+  const picture = usePicture(420)
+  const { width, height, pixel, brush } = picture
   const plan = useMemo(() => planCase(width, height), [width, height])
   const paint = useMemo(() => createCasePainter(plan, things, grip), [plan, things, grip])
   const onFrame = useCallback(({ came, ...moment }: ClawFrame) => {
-    const brush = canvas.current?.getContext('2d')
-    if (!brush)
+    const on = brush()
+    if (!on)
       return
-    brush.imageSmoothingEnabled = false
-    paint(brush, { ...moment, isWon: came === 'won', isCalm })
-  }, [isCalm, paint])
+    paint(on, { ...moment, isWon: came === 'won', isCalm })
+  }, [brush, isCalm, paint])
 
   const { over, came, drop: dropped, slide, letDown, getOver } = useClaw({
     isCalm,
@@ -107,8 +101,8 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
     <MatPage
       title={CLAW_TITLE}
       picture={(
-        <div ref={box} role="img" aria-label="The case, with the claw hanging over what is in it" data-testid="case" data-arrows data-hold data-haptics="none" className="relative size-full touch-none overflow-hidden" {...handlers}>
-          <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
+        <div ref={picture.box} role="img" aria-label="The case, with the claw hanging over what is in it" data-testid="case" data-arrows data-hold data-haptics="none" className="relative size-full touch-none overflow-hidden" {...handlers}>
+          <PictureCanvas picture={picture} />
         </div>
       )}
       saying={clawSaying(saying, over, under)}

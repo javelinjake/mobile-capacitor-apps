@@ -1,3 +1,4 @@
+import type { Looks, Says } from '../mistakes/types'
 import type { Line, PartWords } from '../types'
 
 /** What one side quest says, a file to a quest. The steps, in the same order, are in `rules/quests.json`. */
@@ -32,7 +33,13 @@ export type StepWords
     | { kind: 'make', part: string } & MakeWords
 
 /** The same words as a repair has. `mended` is only for one that goes in before you choose: after that it is `AnswerWords.after`. */
-export type MakeWords = Omit<PartWords, 'asks' | 'mended'> & { mended?: string }
+export type MakeWords = Omit<PartWords, 'asks' | 'mended'> & {
+  mended?: string
+  /** What there is to see when it did not come out right, for each way it can. True whichever answer you gave. */
+  looksWrong: Looks
+  /** What whoever asked says when it snaps, or has a bit sticking out, as it goes in. What they wanted it for goes on just the same. */
+  saysWrong?: Says
+}
 
 export interface AnswerWords {
   /** On the button. */

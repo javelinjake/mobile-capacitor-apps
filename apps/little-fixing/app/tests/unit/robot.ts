@@ -81,6 +81,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'ticket': return session.act(ticketBought)
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
+      case 'served': return session.act(before => ({ save: before, says: [], then: { kind: 'counter', seller: page.seller } }))
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       // Most have no head for haggling, so whoever minds the stall sells what is on it.
       case 'stall': {

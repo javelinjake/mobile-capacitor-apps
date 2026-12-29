@@ -40,6 +40,10 @@ export const secondTune: QuestWords = {
       ],
       mended: 'The second drum. It goes round so fast that the bumps are a blur.',
       cracked: 'I am sorry to say it has slipped a gear. It has become a march. One found oneself marching.',
+      looksWrong: {
+        droops: 'One of the little gears is sagging. The tune sits down for a moment in the same place every time.',
+        backwards: 'The tune starts with the last note. By the end of it you know exactly where you are.',
+      },
     },
     {
       kind: 'choose',

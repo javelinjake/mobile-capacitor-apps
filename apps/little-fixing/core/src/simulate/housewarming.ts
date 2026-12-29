@@ -1,5 +1,5 @@
 import type { Save, Village } from '../rules/types'
-import type { Errand } from './errands'
+import type { Errand } from './errand'
 import type { Kind } from './kinds'
 import { playScene, sceneIn, sceneWith } from '../play/scenes'
 import { PARTY, PARTY_ASKED } from '../rules/party'

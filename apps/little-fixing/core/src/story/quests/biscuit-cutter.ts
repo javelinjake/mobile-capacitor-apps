@@ -45,6 +45,7 @@ export const biscuitCutter: QuestWords = {
         sunita('Now that’s not only a biscuit. That’s a reason to put your boots on.'),
       ],
       cracked: 'The cutter’s split, so I’ve gone back to the jar. There’s been a letter about it. Could you do another?',
+      looksWrong: { droops: 'The cutter’s started to droop. The biscuits have all got a bit of a lean on.' },
     },
   ],
   answers: {

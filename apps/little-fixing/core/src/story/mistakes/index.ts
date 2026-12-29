@@ -2,10 +2,10 @@ import type { Showing } from '../../rules/neat'
 import type { Looks, Says } from './types'
 import { awayLooks } from '../away'
 import { chapterLooks, chapterSays } from '../chapters'
+import { questLooks, questSays } from '../quests'
 import { villageLooks, villageSays } from '../villages'
 import { goesBackwards } from './backwards'
 import { houseLook, houseSay } from './house'
-import { questsLook, questsSay } from './quests'
 import { sixty } from './sixty'
 
 export { goesBackwards }
@@ -14,12 +14,12 @@ export { goesBackwards }
  * What there is to see, and to say, when something you mended did not come out right. It works all the same, and nobody
  * minds. None of these gives away what it ought to have been made of.
  *
- * A file to a set, as the parts are, and a village keeps its own with the rest of what is said there. `check` says which lines a new one still needs.
+ * A file to a set, as the parts are. A side quest, a village and a chapter each keep their own with the rest of what is said there. `check` says which lines a new one still needs.
  */
-export const mistakeWords: Record<string, Looks> = { ...sixty, ...houseLook, ...questsLook, ...villageLooks, ...chapterLooks, ...awayLooks }
+export const mistakeWords: Record<string, Looks> = { ...sixty, ...houseLook, ...questLooks, ...villageLooks, ...chapterLooks, ...awayLooks }
 
 /** The same, out loud, for the sets that keep theirs here. The sixty have theirs in `bench-more.ts`. */
-export const setsSay: Record<string, Says> = { ...houseSay, ...questsSay, ...villageSays, ...chapterSays }
+export const setsSay: Record<string, Says> = { ...houseSay, ...questSays, ...villageSays, ...chapterSays }
 
 /** For anything that has no words of its own. */
 const ANYTHING: Record<Showing, string> = {

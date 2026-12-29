@@ -75,7 +75,8 @@ export function createHappening({ village, now, walker, cast, pages, talk, way, 
       const star = cast.actors.find(({ who }) => who === starOf(scene))
       if (!star)
         cast.send(now.save, walker.at)
-      if (!star || !isInEarshot(now.room, star.at, walker.at))
+      // Nor does it start with half of them still on the stairs.
+      if (!star || !isInEarshot(now.room, star.at, walker.at) || scene.cast?.some(cast.isComing))
         return false
       apply(playScene(village, now.save, scene))
       return true

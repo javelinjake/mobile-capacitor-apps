@@ -133,9 +133,12 @@
     --range-fill: 0;
     --range-thumb: var(--color-primary);
     --range-bg: var(--color-base-300);
+    --lf-slide-in: 2rem;
     flex-shrink: 0;
-    width: 100%;
+    width: calc(100% - 2 * var(--lf-slide-in));
     max-width: none;
+    /* Android takes a slide from the edge of the screen for Back, so neither end is near one. */
+    margin-inline: var(--lf-slide-in);
     touch-action: none;
   }
 

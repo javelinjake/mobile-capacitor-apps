@@ -39,6 +39,10 @@ export const guestBook: QuestWords = {
       ],
       mended: 'The visitors’ book, on three rings. It’s open at page nine.',
       cracked: 'One of the rings has snapped. It was a coach party. They signed for their dogs as well. Another set?',
+      looksWrong: {
+        'droops': 'The rings are sagging. The pages lean over to one side, as if they’re reading each other.',
+        'too-tight': 'The rings squeak when you turn a page. There’s a mallet next to the pen. Nobody’s signed it.',
+      },
     },
     {
       kind: 'choose',

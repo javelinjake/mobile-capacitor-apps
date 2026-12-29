@@ -5,6 +5,7 @@ import { everyPart, find } from '../rules/items'
 import { THE_LIGHT } from '../rules/other-light'
 import { villages } from '../rules/villages'
 import { customers } from '../story/customers'
+import { partWords } from '../story/parts'
 import { LONGEST_LINE } from '../story/types'
 import { villageCustomers } from '../story/villages'
 import { checkApart } from './apart'
@@ -20,6 +21,7 @@ import { checkMistakes } from './mistakes'
 import { checkPresents } from './presents'
 import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
+import { checkQuestPlaces } from './quest-places'
 import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
 import { checkSending } from './sending'
@@ -27,6 +29,8 @@ import { checkSmallThings } from './small-things'
 import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
+export { checkTheApp } from './app'
+export type { AppFiles } from './app/files'
 export { bigDaysToMake, checkBigDays } from './big-days'
 export { checkBlocks } from './blocks'
 export { checkChapters } from './chapters'
@@ -57,6 +61,7 @@ export function checkVillage(village: Village, words: Words): string[] {
   const staysDark = !reached.parts.has(THE_LIGHT) || checkSizes(find(village, THE_LIGHT)).length > 0
   const isReached = (id: string) => reached.parts.has(id) || (staysDark && isOfAChapter(id))
   return [
+    ...parts.filter(({ id, comesFrom }) => !partWords[id] && comesFrom !== 'quest').map(({ name }) => `${name}: nobody has written any words for it`),
     ...parts.flatMap(part => checkClue(part)),
     ...parts.flatMap(part => checkSizes(part)),
     ...checkBench(village),
@@ -70,6 +75,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkPuzzles(village),
     ...checkApart(),
     ...checkQuests(village, reached),
+    ...checkQuestPlaces(village),
     ...checkBigDays(village),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkChapters(),

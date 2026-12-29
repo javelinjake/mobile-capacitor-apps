@@ -3,15 +3,12 @@ import type { Stroke } from './plan'
 import type { Held } from './use-hold-up'
 import { ACROSS, isYours, shownOf, THERE } from '@ld/little-fixing-core'
 import { useLayoutEffect, useMemo } from 'react'
-import { MatCanvas } from '../MatCanvas'
-import { useMat } from '../use-mat'
+import { PictureCanvas } from '@/components/PictureCanvas'
+import { usePicture } from '@/lib/use-picture'
 import { createShapePainter } from './paint-shape'
 import { planShape } from './plan'
 import { useStroke } from './use-stroke'
 import { clueWords, drawnWords } from './words'
-
-/** The picture on an ordinary phone, until this one has been drawn. */
-const ORDINARY = { width: 374, height: 400 }
 
 /**
  * The squared paper, and what there is to go on beside it. The squares are real buttons laid over the picture, one of them
@@ -25,8 +22,8 @@ export function ShapePicture({ state, lit, held, stroke, onStroke, onDraw }: {
   onStroke: (stroke: Stroke | null) => void
   onDraw: (stroke: Stroke) => void
 }) {
-  const mat = useMat(ORDINARY)
-  const { width, height, pixel, brush } = mat
+  const picture = usePicture(400)
+  const { width, height, pixel, brush } = picture
   const { drawing, rows } = state
   const shown = useMemo(() => shownOf(drawing), [drawing])
   const plan = useMemo(() => planShape(width, height, shown), [width, height, shown])
@@ -50,8 +47,8 @@ export function ShapePicture({ state, lit, held, stroke, onStroke, onDraw }: {
   }
   const across = Array.from({ length: ACROSS }, (_, index) => index)
   return (
-    <div ref={mat.box} data-testid="shape" className="relative size-full overflow-hidden">
-      <MatCanvas mat={mat} />
+    <div ref={picture.box} data-testid="shape" className="relative size-full overflow-hidden">
+      <PictureCanvas picture={picture} />
       <p className="sr-only">{`${clueWords(state)} You have drawn: ${drawnWords(state)}`}</p>
       <div
         ref={grid}

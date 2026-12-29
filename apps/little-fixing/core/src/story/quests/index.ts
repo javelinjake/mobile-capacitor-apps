@@ -1,5 +1,6 @@
+import type { Looks, Says } from '../mistakes/types'
 import type { PartWords } from '../types'
-import type { QuestWords } from './types'
+import type { QuestWords, StepWords } from './types'
 import { biscuitCutter } from './biscuit-cutter'
 import { darkStop } from './dark-stop'
 import { fairsFair } from './fairs-fair'
@@ -47,14 +48,16 @@ export const questWords: Record<string, QuestWords> = {
   'last-ticket': lastTicket,
 }
 
+const isMade = (step: StepWords) => step.kind === 'make'
+
 /**
  * The words for every part a side quest has you make, in the shape a repair’s are in, so measuring, printing, carrying and
  * fitting read them without knowing. What one looks like for good depends on what you chose: `play/quests.ts` says that.
  */
 export const questParts: Record<string, PartWords> = Object.fromEntries(Object.values(questWords).flatMap(({ asks, steps, answers }) =>
-  steps.flatMap((step) => {
-    if (step.kind !== 'make')
-      return []
-    const { kind: _, part, mended = Object.values(answers)[0]!.after, ...words } = step
-    return [[part, { ...words, asks, mended }]]
-  })))
+  steps.filter(isMade).map(({ kind: _, part, mended = Object.values(answers)[0]!.after, looksWrong: _seen, saysWrong: _said, ...words }) => [part, { ...words, asks, mended }])))
+
+const everythingMade = Object.values(questWords).flatMap(({ steps }) => steps.filter(isMade))
+/** What there is to see when one of them did not come out right, and what they say if they were looking at it. */
+export const questLooks: Record<string, Looks> = Object.fromEntries(everythingMade.map(({ part, looksWrong }) => [part, looksWrong]))
+export const questSays: Record<string, Says> = Object.fromEntries(everythingMade.flatMap(({ part, saysWrong }) => saysWrong ? [[part, saysWrong]] : []))
