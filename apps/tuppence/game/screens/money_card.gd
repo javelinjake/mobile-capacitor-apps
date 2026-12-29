@@ -1,0 +1,90 @@
+class_name MoneyCard
+extends HBoxContainer
+## The top of the screen: what you have, what you're making, and the ways to the prizes and settings.
+
+signal prizes_asked
+signal settings_asked
+
+const HIGH := 80.0
+
+var _money := Style.label("0p", Style.bungee, 38, Style.RASPBERRY)
+var _rate := Style.label("0p", Style.strong, 21, Style.INK)
+var _prizes: Button
+var _prize_count := Style.label("", Style.heavy, 17, Style.WHITE)
+var _shown := 0.0
+var _bump := 0.0
+
+
+func _init() -> void:
+	add_theme_constant_override("separation", 10)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", Style.sheet(Style.WHITE, 24, 20, true))
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(card)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	_money.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_money.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(_money)
+	var making := VBoxContainer.new()
+	making.alignment = BoxContainer.ALIGNMENT_CENTER
+	making.add_theme_constant_override("separation", -3)
+	making.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rate.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	making.add_child(_rate)
+	making.add_child(Style.label("a minute", Style.plain, 18, Style.QUIET))
+	row.add_child(making)
+	_prizes = _corner("res://art/icon_duck.png", "Prizes", prizes_asked)
+	_prize_count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
+	_prize_count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_prize_count.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_prize_count.add_theme_stylebox_override("normal", Style.sheet(Style.RASPBERRY, 11, 7))
+	_prizes.add_child(_prize_count)
+	_corner("res://art/icon_cog.svg", "Settings", settings_asked)
+
+
+func _corner(picture: String, says: String, pressed: Signal) -> Button:
+	var made := Button.new()
+	made.custom_minimum_size = Vector2(HIGH, HIGH)
+	made.focus_mode = Control.FOCUS_NONE
+	made.icon = load(picture)
+	made.expand_icon = true
+	made.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	made.tooltip_text = says
+	made.accessibility_name = says
+	for state: String in ["normal", "hover"]:
+		made.add_theme_stylebox_override(state, Style.sheet(Style.WHITE, 24, 15, true))
+	made.add_theme_stylebox_override("pressed", Style.sheet(Style.BLUSH, 24, 15))
+	made.pressed.connect(func() -> void: pressed.emit())
+	add_child(made)
+	return made
+
+
+func show_play(play: Play, delta: float) -> void:
+	# The count runs up to the real amount rather than jumping.
+	var behind := play.money - _shown
+	_shown = play.money if absf(behind) < 1.0 else _shown + behind * (1.0 - exp(-14.0 * delta))
+	_money.text = Money.say(_shown)
+	_rate.text = Money.say(play.a_minute())
+	_prizes.visible = play.setting("prize_every") > 0.0 or not play.prizes.is_empty()
+	_prize_count.text = str(play.prizes.size())
+	_prize_count.visible = not play.prizes.is_empty()
+	_bump = move_toward(_bump, 0.0, delta * 5.0)
+	_money.pivot_offset = Vector2(0, _money.size.y / 2.0)
+	_money.scale = Vector2.ONE * (1.0 + _bump * 0.07)
+
+
+func bump() -> void:
+	_bump = 1.0
+
+
+## Where the money is, for things that fly up to it.
+func money_at() -> Vector2:
+	return _money.global_position + Vector2(50, _money.size.y / 2.0)
+
+
+func skip_count(money: float) -> void:
+	_shown = money

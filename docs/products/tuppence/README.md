@@ -1,0 +1,27 @@
+# Tuppence
+
+A seaside coin pusher you upgrade until it breaks. Tap the glass, a 2p drops, the shelf shoves the pile, and what falls off the front buys something sillier. For anyone who has fed a jar of coppers into one of these on holiday.
+
+- Code: `apps/tuppence/` (`game` is the Godot project, `art` makes its pictures and sounds)
+- How to run, build and test it: [`apps/tuppence/README.md`](../../../apps/tuppence/README.md)
+- How it works inside: [reference/machine.md](reference/machine.md)
+
+It is the only app here made with Godot, so the rules about React, Capacitor, DaisyUI and the shared packages don't apply to it.
+
+How the documents here work: [product documents](../README.md).
+
+<!-- docs:index -->
+
+## Now
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [The first ten minutes](changes/2026-12-29-first-playtest.md) | building | large | Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look. |
+
+## Reference
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [How the machine works](reference/machine.md) |  | How Tuppence is drawn and how its coins move, and the numbers that matter. |
+
+<!-- /docs:index -->

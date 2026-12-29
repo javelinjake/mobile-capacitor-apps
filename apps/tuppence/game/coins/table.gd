@@ -1,0 +1,150 @@
+class_name Table
+extends Node3D
+## Puts the rules and the machine together: a drop in the rules becomes a coin in the machine, and a
+## coin over the front becomes money. The game, the robot and the tests all play through this.
+
+const POUR := 270
+
+signal dropped(coin: Coin, by_dad: bool)
+## `first` is true the first time you win a particular duck.
+signal won(coin: Coin, first: bool)
+signal lost(coin: Coin)
+signal prize_arrived(coin: Coin)
+signal pulled
+signal bought(id: StringName)
+signal big_fall_started
+signal big_fall_ended(coins: int, pence: float)
+
+var play: Play
+var machine: CoinMachine
+var fall := FallCounter.new()
+## Where Dad will drop his next one.
+var dad_aims_at := 0.0
+## Playtest only: how many times over everything pays.
+var pays_times := 1.0
+
+var _random: RandomNumberGenerator
+var _over := false
+## How many more coins pour out as the machine breaks.
+var _pouring := 0
+
+
+func _init(new_play: Play, random: RandomNumberGenerator) -> void:
+	play = new_play
+	_random = random
+	machine = CoinMachine.new()
+	add_child(machine)
+	machine.coin_won.connect(_on_won)
+	machine.coin_lost.connect(func(coin: Coin) -> void: lost.emit(coin))
+
+
+func _ready() -> void:
+	_apply_upgrades()
+	fill()
+
+
+## Fills the machine with the usual pile. Every coin in it is worth a plain tuppence.
+func fill() -> void:
+	machine.clear()
+	for place in Pile.load_all():
+		machine.add_coin(Tuning.Kind.TUPPENCE, place, Config.COIN_WORTH, false)
+
+
+func _physics_process(delta: float) -> void:
+	if _over:
+		return
+	if _pouring > 0:
+		_pour()
+	for happened in play.tick(delta):
+		if happened == Upgrades.DAD:
+			_drop(dad_aims_at, true)
+			dad_aims_at = _random.randf_range(-Tuning.DROP_REACH, Tuning.DROP_REACH) * 0.93
+		elif happened == Upgrades.MAGNET:
+			machine.pull()
+			pulled.emit()
+	_follow_fall()
+
+
+func _follow_fall() -> void:
+	var was_big := fall.big
+	fall.tick(play.seconds)
+	play.most_at_once = maxi(play.most_at_once, fall.within_a_second())
+	if was_big and not fall.big:
+		big_fall_ended.emit(fall.coins, fall.pence)
+
+
+## Drops where the player tapped. False if none were ready.
+func drop_at(x: float) -> bool:
+	return not _over and _drop(x, false)
+
+
+func _drop(x: float, by_dad: bool) -> bool:
+	var falling := play.drop(by_dad)
+	for drop in falling:
+		var reach := Tuning.DROP_REACH
+		var across := clampf(x + drop.aside + _random.randf_range(-0.15, 0.15), -reach, reach)
+		var standing := Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, _random.randf_range(0.0, TAU))
+		var high := Tuning.DROP_Y + absf(drop.aside) * 0.4
+		dropped.emit(machine.add_coin(drop.kind, Transform3D(standing, Vector3(across, high, Tuning.DROP_Z)), drop.worth), by_dad)
+	if falling:
+		_offer_prize()
+	return not falling.is_empty()
+
+
+func _offer_prize() -> void:
+	var prize := play.next_prize(machine.has_prize_on_shelf())
+	if prize:
+		var turn := Basis(Vector3.UP, _random.randf_range(-0.7, 0.7))
+		var at := Vector3(_random.randf_range(-3.4, 3.4), Tuning.SHELF_TOP + 2.2, 1.5)
+		var coin := machine.add_coin(prize.kind, Transform3D(turn, at), prize.worth, false)
+		coin.prize = prize.prize
+		prize_arrived.emit(coin)
+
+
+func _on_won(coin: Coin) -> void:
+	var was_big := fall.big
+	play.earn(coin.worth * pays_times)
+	fall.add(play.seconds, coin.worth * pays_times)
+	won.emit(coin, coin.kind == Tuning.Kind.PRIZE and play.collect(coin.prize))
+	if fall.big and not was_big:
+		big_fall_started.emit()
+
+
+func buy(id: StringName) -> bool:
+	if not play.buy(id):
+		return false
+	_apply_upgrades()
+	bought.emit(id)
+	return true
+
+
+## The third shelf goes in and everything comes out. Nothing can be dropped or earned after `stop`.
+func spill() -> void:
+	machine.spill()
+	_pouring = POUR
+
+
+## Everything that was stuck up inside comes down too.
+func _pour() -> void:
+	for i in 2:
+		_pouring -= 1
+		var kind := Tuning.Kind.GOLD if _pouring % 9 == 0 else Tuning.Kind.TENPENCE if _pouring % 4 == 0 else Tuning.Kind.TUPPENCE
+		var pays: float = {Tuning.Kind.GOLD: Config.GOLD_PAYS, Tuning.Kind.TENPENCE: Config.TENPENCE_PAYS}.get(kind, 1.0)
+		var turn := Basis.from_euler(Vector3(_random.randf() * TAU, _random.randf() * TAU, 0))
+		var at := Vector3(_random.randf_range(-4.2, 4.2), _random.randf_range(4.0, 6.0), _random.randf_range(0.8, 3.4))
+		var coin := machine.add_coin(kind, Transform3D(turn, at), play.coin_worth() * pays, false)
+		machine.throw(coin, Vector3(_random.randf_range(-2, 2), -5, _random.randf_range(3, 9)))
+
+
+func stop() -> void:
+	_over = true
+	if fall.big:
+		fall.big = false
+		big_fall_ended.emit(fall.coins, fall.pence)
+	machine.stop_spilling()
+
+
+func _apply_upgrades() -> void:
+	machine.stroke = Tuning.LONG_STROKE if play.setting("long_shelf") > 0.0 else Tuning.STROKE
+	machine.set_guards(play.setting("guards") > 0.0)
+	machine.set_tuppence_weight(play.setting("weight"))

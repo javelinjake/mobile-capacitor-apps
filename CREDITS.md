@@ -12,9 +12,11 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 | Nunito | `@fontsource/nunito` |
 | Work Sans | `@fontsource/work-sans` |
 
+Tuppence isn't built with npm, so its fonts are in `apps/tuppence/game/fonts/`, under the same licence: [Bungee and Bungee Inline](https://github.com/djrrb/Bungee) by David Jonathan Ross, and [Outfit](https://github.com/Outfitio/Outfit-Fonts) by the Outfit project authors.
+
 ## Art and sound
 
-The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. They are covered by [LICENSE](LICENSE).
+The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. Tuppence's machine, coins, ducks, title and sounds are made by the scripts in `apps/tuppence/art/`. They are covered by [LICENSE](LICENSE).
 
 ## Data
 
