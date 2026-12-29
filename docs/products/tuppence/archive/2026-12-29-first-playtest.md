@@ -1,9 +1,8 @@
 # The first ten minutes
 
-Status: building
+Status: built
 Size: large
 Summary: Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look.
-Priority: 1
 
 Branch: `claude/lucid-noether-423w6q`.
 
@@ -29,7 +28,8 @@ The other four machines, coins earned while you're away, anything to buy, and th
 - **The hopper fills half as fast again**: 1.2 coins a second and not 0.8, and 2.4 once it's oiled. More coins going in is more coins dropping. It came from [the first playtest](../playtests/2026-12-29.md).
 - **Holding to drop is offered after two minutes**, not five, for the same reason.
 
-## Done when
+## How it ended
 
-- It has been played on a real phone, start to finish.
-- We know how smoothly it runs there, and whether the first ten minutes make people want the next machine.
+The owner played it on their own phone and asked for the rest: [the playtest](../playtests/2026-12-29.md), [the rest of the game](../changes/2026-12-29-all-five-machines.md). They said it works really well. The frame rate itself was never written down.
+
+`PACE` went when the other machines came. Every price now comes from a robot player.

@@ -12,6 +12,8 @@ uniform sampler2D soft_heights : filter_linear, repeat_disable;
 // White is the arcade as usual, black is a power cut. Set on each material rather than shared by all of them:
 // Godot's shared ones use up more room than some phones allow a shader.
 uniform vec3 house_light = vec3(1.0);
+// How much coins shade what's under them. Less while they're all floating about, or it's all rings.
+uniform float shade_by = 1.0;
 
 const float BRIGHTEST = 12.0;
 const vec4 PLAN = vec4(-5.0, -0.5, 10.0, 9.6); // left, back, wide, deep
@@ -85,5 +87,5 @@ float shade_at(vec3 at, vec2 dot_at) {
 		hidden += clamp(above * 5.0, 0.0, 1.0) * (1.0 - 0.8 * smoothstep(0.7, 1.9, above));
 	}
 	float inside = (1.0 - smoothstep(2.1, 2.5, at.y)) * step(abs(at.x), 5.05) * step(at.z, 8.9);
-	return mix(1.0, (1.0 - close) * (1.0 - wide) * (1.0 - hidden * 0.20), inside);
+	return mix(1.0, (1.0 - close) * (1.0 - wide) * (1.0 - hidden * 0.20), inside * shade_by);
 }

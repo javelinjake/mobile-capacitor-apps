@@ -30,7 +30,7 @@ func show_play(play: Play, swept: float, report: String) -> void:
 		return
 	_broke.text = "%s You’ve swept up %s and %s." % [play.about().broke, Money.say(swept), ALSO[play.machine]]
 	_next.text = "There’s a bigger one next door: %s." % Machines.ALL[play.machine + 1].name
-	_report.text = "%s on this one. %d coins dropped so far, %d won, %d at once at best.\n%s" % [say_time(play.seconds_here), play.dropped, play.won, play.most_at_once, report]
+	_report.text = "%s on this one. %s dropped so far, %d won, %d at once at best.\n%s" % [say_time(play.seconds_here), "1 coin" if play.dropped == 1 else "%d coins" % play.dropped, play.won, play.most_at_once, report]
 	rise()
 
 

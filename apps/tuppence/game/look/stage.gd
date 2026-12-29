@@ -128,8 +128,10 @@ func _process(delta: float) -> void:
 	_move_late_parts(delta)
 	if _table.ending and not _table.ending.is_over():
 		show_of.show_ending(_table.ending, delta)
+	var floating := _table.ending != null and _table.ending.kind == Ending.Kind.FLOAT
 	for material in _lit:
 		material.set_shader_parameter("house_light", show_of.light * _house)
+		material.set_shader_parameter("shade_by", 0.25 if floating else 1.0)
 	_pull_age += delta
 	_rings.visible = _pull_age < 0.9
 	if _rings.visible:

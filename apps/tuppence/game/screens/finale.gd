@@ -7,7 +7,7 @@ signal home_asked
 
 enum Part { WAITING, NEWS, DROP, CREDITS }
 
-const SCROLLS := 46.0
+const SCROLLS := 68.0
 
 var _part := Part.WAITING
 var _news := Sheet.new()

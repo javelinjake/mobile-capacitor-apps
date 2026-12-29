@@ -8,7 +8,7 @@ enum Part { GONE, COMING, STANDING, GOING }
 const SIZE := 1.65
 const COMES := 0.9
 const GOES := 0.8
-const PAINT := ["#F4F2EC", "#66768C", "#F7A823", "#D8352A"]
+const PAINT := ["#F4F2EC", "#4B5A6E", "#F7A823", "#D8352A"]
 
 var _part := Part.GONE
 var _age := 0.0
@@ -85,7 +85,9 @@ func _process(delta: float) -> void:
 			rotation = Vector3(sin(_age * 5.0) * 0.03, lerp_angle(rotation.y, look, 1.0 - exp(-9.0 * delta)), 0)
 			var hop := maxf(0.0, sin(_age * 7.0)) * (0.28 if fmod(_age, 3.4) < 0.45 else 0.0)
 			position = _place + Vector3(0, hop + sin(_age * 3.0) * 0.015, 0)
-			_flap(0.15 + (0.5 * absf(sin(_age * 20.0)) if hop > 0.0 else 0.0), 1.0 if hop <= 0.0 else 0.4)
+			# Wings away once it has landed, and half out again for a hop.
+			var folded := 0.4 if hop > 0.0 else smoothstep(0.0, 0.35, _age)
+			_flap(0.15 + 0.5 * absf(sin(_age * 20.0)) * (1.0 - folded), folded)
 		Part.GOING:
 			var t := minf(_age / GOES, 1.0)
 			position = _place + Vector3(-5.0, 8.5, 2.5) * t * t + Vector3(0, 0.8 * sin(t * PI), 0)
@@ -100,8 +102,8 @@ func _process(delta: float) -> void:
 func _flap(up: float, folded: float) -> void:
 	for i in 2:
 		var side := 1.0 - i * 2.0
-		var long := lerpf(1.0, 0.56, folded)
-		# Folded, a wing points back along the body and its front edge droops down its side.
-		var roll := Basis(Vector3.BACK, lerpf(up, -0.95, folded))
-		_wings[i].basis = Basis.from_scale(Vector3(side, 1, 1)) * roll * Basis(Vector3.UP, folded * 1.62) * Basis.from_scale(Vector3(long, 1, 1))
-		_wings[i].position.x = 0.2 * side + 0.04 * side * folded
+		var tucked := Vector3(lerpf(1.0, 0.54, folded), 1.0, lerpf(1.0, 0.68, folded))
+		# Folded, a wing points back along the body with its front edge down, flat against its side.
+		var roll := Basis(Vector3.BACK, lerpf(up, -1.2, folded))
+		_wings[i].basis = Basis.from_scale(Vector3(side, 1, 1)) * Basis(Vector3.RIGHT, folded * -0.16) * roll * Basis(Vector3.UP, folded * 1.8) * Basis.from_scale(tucked)
+		_wings[i].position = Vector3(lerpf(0.2, 0.30, folded) * side, lerpf(0.16, 0.13, folded), lerpf(-0.05, 0.2, folded))

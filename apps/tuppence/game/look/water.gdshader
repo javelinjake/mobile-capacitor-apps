@@ -44,8 +44,11 @@ void fragment() {
 		foam = smoothstep(0.90, 1.0, sin(place.x * 3.0 + shimmer * 2.0) * sin(place.z * 2.4 + TIME)) * 0.5;
 		there = 0.66;
 	} else {
-		float streak = 0.5 + 0.5 * sin(place.x * 14.0 + sin(place.y * 1.3 + TIME * 7.0) * 1.6);
-		foam = smoothstep(0.55, 1.0, streak) * 0.7 + smoothstep(0.75, 1.0, 1.0 - UV.y);
+		// Ropes of white water, none the same width, sliding down.
+		float wander = sin(place.x * 1.9 + sin(place.x * 5.3) * 0.8 + TIME * 0.7);
+		float ropes = sin(place.x * 9.0 + wander * 2.4) * 0.6 + sin(place.x * 21.0 - wander * 1.7) * 0.4;
+		float fall = sin(UV.y * 9.0 - TIME * 11.0 + sin(place.x * 4.0) * 2.0) * 0.5 + 0.5;
+		foam = smoothstep(0.15, 1.1, ropes + fall * 0.45) * 0.75 + smoothstep(0.12, 0.0, UV.y) * 0.9 + smoothstep(0.72, 1.0, UV.y + ropes * 0.08) * 0.8;
 		there = 0.72;
 	}
 	ALBEDO = mix(water, vec3(0.96, 1.0, 0.99), clamp(foam, 0.0, 1.0));

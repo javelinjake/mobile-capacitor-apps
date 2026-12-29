@@ -160,7 +160,7 @@ func meteor() -> Coin:
 ## Nan's sixpences are old ones. They pay five times over.
 func _tip_one_out() -> void:
 	_sent += 1
-	var at := Vector3(_random.randf_range(-1.1, 1.1), 5.6, 4.6)
+	var at := Vector3(_random.randf_range(-1.1, 1.1), 3.6, 5.0)
 	_rain(at, _table.play.coin_worth() * 5.0, Vector3(_random.randf_range(-2.4, 2.4), -2.0, _random.randf_range(0.0, 3.0)))
 	party_moment.emit(&"handbag", at)
 

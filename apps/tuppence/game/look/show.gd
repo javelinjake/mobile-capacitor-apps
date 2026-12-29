@@ -16,6 +16,8 @@ var _fall: MeshInstance3D
 var _bag: Card
 var _clock := 0.0
 var _smoking := 0.0
+## How much of the flood stays in at the end.
+const POOL := 0.32
 
 
 func _init(extras: Extras) -> void:
@@ -50,7 +52,7 @@ func _water(shape: int, size: Vector2, cuts: Vector2i) -> MeshInstance3D:
 
 func _begin() -> void:
 	if _extras.party() == Extras.Party.HANDBAG:
-		_bag = Card.new(preload("res://art/big/bag.png"), Vector2(4.4, 4.4))
+		_bag = Card.new(preload("res://art/big/bag.png"), Vector2(4.8, 4.8))
 		add_child(_bag)
 
 
@@ -125,7 +127,7 @@ func _tip_the_bag() -> void:
 		return
 	var down := smoothstep(0.0, 0.55, age) - smoothstep(2.1, 2.7, age)
 	_bag.turn = -2.3 * smoothstep(0.45, 0.75, age) + sin(age * 24.0) * 0.07 * smoothstep(0.7, 0.8, age) * (1.0 - smoothstep(1.9, 2.0, age))
-	_bag.position = Vector3(0.0, 6.6 + (1.0 - down) * 6.0, 5.2)
+	_bag.position = Vector3(0.0, 4.7 + (1.0 - down) * 8.0, 5.2)
 
 
 ## How bright the arcade is as the machine goes, where 1 is as usual.
@@ -178,14 +180,15 @@ func _flood(ending: Ending) -> void:
 	var high := ending.water()
 	var draining := 1.0 - smoothstep(ending.lasts() - 0.9, ending.lasts(), ending.age)
 	_sea.visible = high > -0.5
-	_sea.position.y = high * draining
-	(_sea.material_override as ShaderMaterial).set_shader_parameter("fade", 0.35 + 0.65 * draining)
+	# It never quite empties. It's a very small swimming pool now.
+	_sea.position.y = high * lerpf(POOL, 1.0, draining)
+	(_sea.material_override as ShaderMaterial).set_shader_parameter("fade", 0.8 + 0.2 * draining)
 	_fall.visible = high > 0.1
 	# From the top of the water, over the lip and down out of sight.
 	var top := maxf(_sea.position.y, 0.05)
 	_fall.scale = Vector3(1, 1, top + 3.0)
 	_fall.position = Vector3(0, (top - 3.0) / 2.0, Tuning.BED_END + 0.12)
-	(_fall.material_override as ShaderMaterial).set_shader_parameter("fade", 0.3 + 0.7 * draining)
+	(_fall.material_override as ShaderMaterial).set_shader_parameter("fade", 0.5 + 0.5 * draining)
 	if randf() < 0.4 and draining > 0.4:
 		bits.splash(Vector3(randf_range(-4.4, 4.4), top, Tuning.BED_END + 0.3), 2)
 

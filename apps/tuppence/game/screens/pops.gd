@@ -6,7 +6,7 @@ extends Control
 const MOST := 40
 const BIG_GONE := 1.9
 const SHOUTS_FOR := 2.4
-const EDGE := 56.0
+const EDGE := 12.0
 
 class Pop:
 	var at: Vector2
@@ -33,6 +33,8 @@ class Star:
 var coin: Texture2D
 ## Something funny that fell out with the last big fall.
 var also := ""
+## The machine is coming apart, so the big number is everything that has come out of it.
+var is_breaking := false
 ## Where flying coins are heading.
 var target := Vector2(90, 60)
 ## Called as each one gets there.
@@ -117,8 +119,7 @@ func big_fall_over(coins: int, pence: float, stays := 1.54) -> void:
 
 func _pop(at: Vector2, text: String, colour: Color, big: int) -> void:
 	var pop := Pop.new()
-	# One won by a side wall would be half off the screen.
-	pop.at = Vector2(clampf(at.x, EDGE, size.x - EDGE), at.y)
+	pop.at = at
 	pop.text = text
 	pop.colour = colour
 	pop.size = big
@@ -166,7 +167,9 @@ func _draw() -> void:
 		_draw_star(star.at, star.size * (1.0 - star.age / 0.75), star.age * 5.0)
 	for pop in _pops:
 		var up := 1.0 - pow(1.0 - minf(pop.age / 0.95, 1.0), 2.5)
-		_words(pop.at + Vector2(0, -74.0 * up), pop.text, pop.size, Color(pop.colour, clampf((0.95 - pop.age) * 4.0, 0.0, 1.0)), 8)
+		# One won by a side wall would be half off the screen.
+		var half := Style.bungee.get_string_size(pop.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pop.size).x / 2.0 + EDGE
+		_words(Vector2(clampf(pop.at.x, half, size.x - half), pop.at.y - 74.0 * up), pop.text, pop.size, Color(pop.colour, clampf((0.95 - pop.age) * 4.0, 0.0, 1.0)), 8)
 	if _big_going or _big_age < BIG_GONE:
 		_draw_big_fall()
 	if _shout_age < SHOUTS_FOR:
@@ -180,7 +183,7 @@ func _draw_big_fall() -> void:
 	var middle := Vector2(size.x / 2.0, size.y * 0.335)
 	draw_set_transform(middle, 0.0, Vector2.ONE * scale_by)
 	_words(Vector2(0, 0), "+" + Money.say(_big_pence), 78, Color(Style.GOLD, fade * arrive), 18)
-	_words(Vector2(0, 46), "%d coins%s" % [_big_coins, also if also and not _big_going else " at once"], 28, Color(Style.WHITE, fade * arrive), 11, Style.heavy)
+	_words(Vector2(0, 46), "%d coins%s" % [_big_coins, "" if is_breaking else also if also and not _big_going else " at once"], 28, Color(Style.WHITE, fade * arrive), 11, Style.heavy)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -189,7 +192,7 @@ func _draw_shout() -> void:
 	var fade := arrive * clampf((SHOUTS_FOR - _shout_age) * 3.0, 0.0, 1.0)
 	# As big as fits between the bulbs.
 	var big := mini(54, int(54.0 * (size.x - 110.0) / maxf(Style.bungee.get_string_size(_shout, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x, 1.0)))
-	draw_set_transform(Vector2(size.x / 2.0, size.y * 0.235), 0.0, Vector2.ONE * (1.0 + (1.0 - arrive) * 0.4))
+	draw_set_transform(Vector2(size.x / 2.0, size.y * 0.212), 0.0, Vector2.ONE * (1.0 + (1.0 - arrive) * 0.4))
 	_words(Vector2.ZERO, _shout, big, Color(Style.WHITE, fade), 16)
 	_words(Vector2(0, 36), _shout_line, 24, Color(Style.WHITE, fade), 10, Style.heavy)
 	draw_set_transform(Vector2.ZERO)
@@ -202,7 +205,8 @@ func _words(at: Vector2, text: String, big: int, colour: Color, edge: int, font:
 
 
 func _draw_star(at: Vector2, big: float, turn: float) -> void:
-	if big < 0.6:
+	# A coin flung past your ear is somewhere miles off the screen, and Godot can't fill a shape out there.
+	if big < 0.6 or not Rect2(Vector2.ZERO, size).grow(40.0).has_point(at):
 		return
 	var points := PackedVector2Array()
 	for i in 8:

@@ -273,7 +273,8 @@ func _on_won(coin: Coin, first: bool) -> void:
 		_swept_coins += 1
 		sounds.win(coin)
 		hud.pops.coin_won(stage.on_screen(coin.now.origin), coin.paid, coin.kind)
-		hud.pops.big_fall(_swept_coins, _swept)
+		if _swept_coins >= 5:
+			hud.pops.big_fall(_swept_coins, _swept)
 
 
 # Taps. Every finger counts, so two thumbs can drop at once.
@@ -324,6 +325,7 @@ func _break() -> void:
 	_scene = Scene.BREAKING
 	_holding.clear()
 	hud.leave()
+	hud.pops.is_breaking = true
 	table.spill()
 	var kind := table.ending.kind
 	sounds.once(BREAK_SOUNDS[kind], -2.0)

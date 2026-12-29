@@ -16,7 +16,7 @@ How the documents here work: [product documents](../README.md).
 
 | Change | Status | Size | Summary |
 | --- | --- | --- | --- |
-| [The first ten minutes](changes/2026-12-29-first-playtest.md) | building | large | Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look. |
+| [All five machines, and things to do while you play](changes/2026-12-29-all-five-machines.md) | building | large | The other four machines, 20 more prizes, the ending, coins while you're out, and four extras that turn up as you play. |
 
 ## Playtests
 
@@ -29,5 +29,11 @@ How the documents here work: [product documents](../README.md).
 | Document | Date | Summary |
 | --- | --- | --- |
 | [How the machine works](reference/machine.md) |  | How Tuppence is drawn and how its coins move, and the numbers that matter. |
+
+## Archive
+
+| Change | Status | Date | Summary |
+| --- | --- | --- | --- |
+| [The first ten minutes](archive/2026-12-29-first-playtest.md) | built | 2026-12-29 | Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look. |
 
 <!-- /docs:index -->

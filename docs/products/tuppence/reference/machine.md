@@ -4,10 +4,10 @@ Summary: How Tuppence is drawn and how its coins move, and the numbers that matt
 
 ## The picture
 
-The aim is a machine that looks like a photograph and still runs at full speed on a phone.
+The aim is a machine that looks like a photograph and still runs at full speed on a phone. All five machines work the same way: they share their shapes, and each has its own pictures in `art/<machine>/`. `Style.wear` puts the words and buttons in the machine's colours, so it has to run before any screen is made.
 
 1. **The machine is a finished picture laid over real shapes.** Blender draws it once with proper light: reflections, soft shadows, glowing bulbs. The game has the same shapes as simple models and shines that picture back onto them from where Blender's camera stood (`look/plate.gdshader`). Because the shapes are real, coins pass behind the frame, and the view can lean as you tilt the phone.
-2. **The coins are drawn live**, each on its own. Each reflects a small map of the inside of the machine (`shine.png`), with its design stamped into the metal, and a different amount of wear. **Polish the coins** makes them shinier.
+2. **The coins are drawn live**, each on its own. Each reflects a small map of the inside of the machine (`shine.png`), with its design stamped into the metal, and a different amount of wear. Polishing them makes them shinier.
 3. **Shade comes from a view from above.** Each frame, a small picture of how high the coins are is drawn from the top, then blurred. Any coin or shelf can then tell how closed-in it is (`shade_at` in `look/light.gdshaderinc`). It costs far less than real shadows and looks softer.
 4. **The colours match.** The game bends bright light into colour the same way Blender does (`film`), so live coins sit in the drawn machine without a join.
 
@@ -16,6 +16,12 @@ The aim is a machine that looks like a photograph and still runs at full speed o
 Don't draw anything that moves or changes with a `MultiMesh`. It's the usual way to draw lots of the same thing, and it works on a computer and on an emulator. On the owner's phone the picture stays as it was, so the coins hung still while the game went on ([what happened](../playtests/2026-12-29.md)).
 
 So each coin is its own `MeshInstance3D`, about 300 things to draw in all. The shader still needs to know which coin it's drawing, and a coin's thickness tells it: each is drawn up to a fourteenth thicker than it is, too little to see (`TELL` in `look/coin_view.gd`). The bulbs are one shape that never changes, and `look/lights.gdshaderinc` works out how bright each is from the time. `tests/look_test.gd` fails if a batch comes back.
+
+### How the pictures are packed
+
+`art/squeeze.py` sets this. Big pictures are squeezed the way a photo is (WebP at 90%), which takes a cabinet from 6.8 MB to about 0.24 MB. Side by side, the difference can't be seen. Anything a shader reads numbers from is kept exact, and so is `shine.png`.
+
+A new picture is imported without squeezing until that script is run, so run it after adding one.
 
 ### On a slow phone
 
@@ -39,13 +45,24 @@ Godot's physics (Jolt) moves them, sixty steps a second, in units where a coin i
 
 Different phones can round sums differently, so two games never match coin for coin. The rules don't mind: only what falls is counted, and only once. A test checks that every coin is always accounted for.
 
+## The extras
+
+What they do to the coins is in `coins/extras.gd`, how they look is in `look/show.gd` and `look/gull_view.gd`, and what they sound and feel like is in `reactions.gd`. Every number is in `rules/config.gd`.
+
+- **They push real coins.** The tide shoves whatever it reaches, a cannonball weighs as much as fourteen coins, and a meteor is a thump from below. Nothing is awarded that didn't fall off the front.
+- **Their size follows you.** The gull and the dares pay in seconds of what you've been making lately, so they matter as much at the end as at the start.
+- **The party piece keeps pace.** Dropping two or three coins at a time doesn't charge it any faster.
+- **Banging has a temper.** Each bang adds a third, and it calms down over about twenty seconds. A bang can't lift a coin out of the glass; a test holds that.
+- A dare is only offered if it can be done: how many you must win depends on how fast coins have been falling.
+
+## The endings
+
+Each machine ends its own way (`coins/ending.gd`), but always in the same order: whatever holds the coins stops, everything comes out, and you keep what you sweep up. The last machine turns to gold instead, and leaves one coin for you to drop.
+
+## Coins while you're out
+
+Once Dad's been bought on the machine you're at, he keeps dropping coins while the game is shut: from ten minutes, up to four hours, at half what you were making. The phone's clock could be wound forward to cheat, and that only spoils it for the person doing it. Wound back, it pays nothing.
+
 ## How long it takes
 
-The robot taps about once a second and buys the cheapest thing as soon as it can.
-
-| Prices | Time to break the machine |
-| --- | --- |
-| Full | 19 minutes |
-| Playtest (`PACE` in `rules/config.gd`) | 10 minutes, about 8 for a fast tapper or 13 for a slow one |
-
-Something is always close: nothing takes the robot much more than two minutes to afford.
+HOWLONG
