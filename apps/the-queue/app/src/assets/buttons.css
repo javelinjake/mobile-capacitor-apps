@@ -1,0 +1,50 @@
+/*
+ * In the utilities layer so they beat daisyUI's own button rules, which are in a layer inside it. `:where` keeps them
+ * weaker than a Tailwind class on the button itself.
+ */
+@layer utilities {
+  :where(.btn) {
+    min-height: 3rem;
+    height: auto;
+    border-color: transparent;
+    border-radius: 0.875rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  /* The one main button on a screen. */
+  :where(.btn-main) {
+    min-height: 4.125rem;
+    font-size: 1.5625rem;
+    font-weight: 900;
+  }
+  :where(.btn-ghost) {
+    color: inherit;
+  }
+  /* The shared settings rows, with their words as big and as dark as the drawing's, and lines that stop short of the edge. */
+  .settings-panel {
+    --text-base: 1.125rem;
+    --text-base--line-height: 1.2;
+    --font-weight-semibold: 700;
+  }
+  .settings-panel :is(label, button) {
+    padding-inline: 0;
+  }
+  .settings-panel span {
+    color: var(--color-ink);
+  }
+
+  /* A switch is as big as the drawing's: a white knob on grey, and on blue when it's on. */
+  .toggle {
+    --size: 2rem;
+    width: 3.625rem;
+    border-color: transparent;
+    border-radius: 1rem;
+    background-color: var(--color-switched-off);
+    color: var(--color-white);
+  }
+  .toggle:checked {
+    background-color: var(--color-brolly);
+    color: var(--color-white);
+  }
+}

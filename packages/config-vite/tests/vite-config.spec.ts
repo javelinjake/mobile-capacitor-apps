@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
-import { createViteConfig, withBrandIcons } from '../src/index.ts'
+import { createViteConfig, shopProblem, withBrandIcons } from '../src/index.ts'
 import { pwaOptions } from '../src/pwa.ts'
 
 describe('pwaOptions', () => {
@@ -146,5 +146,25 @@ describe('createViteConfig', () => {
     assert.deepEqual(config.server?.proxy, { '/api': { target: 'http://localhost:3001', changeOrigin: true } })
     assert.deepEqual(config.preview?.proxy, config.server?.proxy)
     assert.equal(createViteConfig({ root }).preview, undefined)
+  })
+})
+
+describe('an app with something to sell', () => {
+  const keys = ['VITE_REVENUECAT_IOS_KEY', 'VITE_REVENUECAT_ANDROID_KEY']
+  const both = { VITE_REVENUECAT_IOS_KEY: 'appl_1', VITE_REVENUECAT_ANDROID_KEY: 'goog_1' }
+
+  it('can’t be released with the pretend shop', () => {
+    assert.match(shopProblem(keys, { ...both, VITE_DATA_MODE: 'mock', VITE_ALLOW_MOCK_BUILD: '1' }, 'prod')!, /pretend shop/)
+    assert.match(shopProblem(keys, { ...both, VITE_DATA_MODE: 'mock', VITE_ALLOW_MOCK_BUILD: '1' }, 'staging')!, /pretend shop/)
+  })
+
+  it('can’t be released with no shop', () => {
+    assert.match(shopProblem(keys, { VITE_DATA_MODE: 'live', VITE_REVENUECAT_IOS_KEY: 'appl_1' }, 'prod')!, /VITE_REVENUECAT_ANDROID_KEY/)
+    assert.match(shopProblem(keys, { VITE_DATA_MODE: 'live' }, undefined)!, /VITE_REVENUECAT_IOS_KEY and VITE_REVENUECAT_ANDROID_KEY/)
+  })
+
+  it('can be released with both keys, and playtested with neither', () => {
+    assert.equal(shopProblem(keys, { ...both, VITE_DATA_MODE: 'live' }, 'prod'), null)
+    assert.equal(shopProblem(keys, { VITE_DATA_MODE: 'mock' }, 'dev'), null)
   })
 })

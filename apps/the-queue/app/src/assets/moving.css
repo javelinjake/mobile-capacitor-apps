@@ -1,0 +1,148 @@
+/* What moves. Each of these stops with Less movement, which puts `reduce-effects` on the page. */
+@keyframes walk-in {
+  from {
+    transform: translateX(var(--from, 40px));
+  }
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Money for the tea, off the table and up. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+/* How long until another tap counts. */
+@keyframes refill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A new place comes in from the right, the way the queue grows. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(80px);
+  }
+}
+
+/* Cars on the bypass. */
+@keyframes drive {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* The sea comes and goes. */
+@keyframes wash {
+  to {
+    transform: translateX(12px);
+  }
+}
+
+/* The ferry is really going somewhere. Then it comes back. */
+@keyframes sail {
+  from {
+    transform: translate(-14px, 1px) rotate(-0.6deg);
+  }
+  to {
+    transform: translate(14px, -1px) rotate(0.6deg);
+  }
+}
+
+/* The evening paper hits the mat. */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-7deg) scale(1.08);
+  }
+}
+
+/* She stamps it. */
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+}
+
+@layer utilities {
+  .walk-in {
+    animation: walk-in 0.9s ease-out;
+  }
+
+  .say {
+    animation: say 0.2s ease-out;
+  }
+
+  .rises {
+    animation: rise 1.8s ease-out both;
+  }
+
+  .refills {
+    animation: refill 1s linear;
+  }
+
+  .lands {
+    animation: land 0.35s ease-out;
+  }
+
+  .stamps {
+    animation: stamp 0.22s ease-in;
+  }
+
+  .arrive {
+    animation: arrive 0.6s ease-out;
+  }
+
+  .drives {
+    animation: drive 20s linear infinite;
+  }
+
+  .washes {
+    animation: wash 3s ease-in-out infinite alternate;
+  }
+
+  .sails {
+    animation: sail 9s ease-in-out infinite alternate;
+  }
+
+  /* Everybody shuffles up one. */
+  .shuffles {
+    transition: transform 0.7s ease-in-out;
+  }
+
+  /* The queue folds once more, and every row moves back. */
+  .row-moves {
+    transition: transform 0.9s ease-in-out;
+  }
+}
+
+.reduce-effects :is(.stamps, .lands, .walk-in, .say, .rises, .refills, .arrive, .drives, .washes, .sails, .shuffles, .row-moves) {
+  animation: none;
+  transition: none;
+}

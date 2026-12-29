@@ -1,0 +1,125 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Inside the app, never loaded from a CDN. One file holds every weight. SIL Open Font Licence. */
+@import "@fontsource-variable/overpass/wght.css";
+@import "./buttons.css";
+@import "./moving.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE. */
+@custom-variant short (@media (max-height: 43.75rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Yellow, ink and white. Every background is yellow, people and text are ink, and what you can afford is white. Colour is
+ * for what people carry, the door and the scenery.
+ *
+ * Contrast: ink on yellow, on white and on the darker row, yellow on ink, white on ink, and white on blue and on red all
+ * pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "queue";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #FFFFFF;
+  --color-base-300: #D0D0D0;
+  --color-base-content: #141414;
+  --color-primary: #141414;
+  --color-primary-content: #FFC72C;
+  --color-secondary: #FFFFFF;
+  --color-secondary-content: #141414;
+  --color-accent: #FFC72C;
+  --color-accent-content: #141414;
+  --color-neutral: #141414;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #1F6FB2;
+  --color-info-content: #FFFFFF;
+  --color-success: #141414;
+  --color-success-content: #FFFFFF;
+  --color-warning: #FFC72C;
+  --color-warning-content: #141414;
+  --color-error: #D7263D;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* `static`: the share picture is drawn on a canvas, which reads these by name, so every one has to be in the page. */
+@theme static {
+  --font-sans: "Overpass Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Nothing in the game is smaller than 15px. */
+  --text-xs: 0.9375rem;
+  --text-sm: 0.9375rem;
+
+  --color-queue: #FFC72C;
+  --color-ink: #141414;
+  --color-door: #D7263D;
+  --color-brolly: #1F6FB2;
+  --color-bobble: #2E8B57;
+  --color-dog: #8A4B2A;
+
+  /* A price that's out of reach, a switch that's off, and the second button on a dark page. */
+  --color-out-of-reach: #E9B416;
+  --color-switched-off: #8A8F98;
+  --color-dusk: #2E2E2E;
+
+  /* Scenery. */
+  --color-brick: #E0A800;
+  --color-brick-2: #D99E00;
+  --color-window: #FFE9A8;
+  --color-glass: #BFE0F7;
+  --color-sand: #FFE08A;
+  --color-newsprint: #E6E6E6;
+}
+
+:root {
+  --ld-display-weight: 900;
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-queue);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* On ink, an ink outline can't be seen. */
+  .bg-ink :focus-visible {
+    outline-color: var(--color-queue);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 900;
+  color: var(--color-ink);
+}
