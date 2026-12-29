@@ -7,7 +7,7 @@ signal settings_asked
 
 const HIGH := 80.0
 
-var _money := Style.label("0p", Style.bungee, 38, Style.RASPBERRY)
+var _money := Style.label("0p", Style.bungee, 38, Style.accent)
 var _rate := Style.label("0p", Style.strong, 21, Style.INK)
 var _prizes: Button
 var _prize_count := Style.label("", Style.heavy, 17, Style.WHITE)
@@ -37,20 +37,20 @@ func _init() -> void:
 	making.add_child(_rate)
 	making.add_child(Style.label("a minute", Style.plain, 18, Style.QUIET))
 	row.add_child(making)
-	_prizes = _corner("res://art/icon_duck.png", "Prizes", prizes_asked)
+	_prizes = _corner(null, "Prizes", prizes_asked)
 	_prize_count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
 	_prize_count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_prize_count.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_prize_count.add_theme_stylebox_override("normal", Style.sheet(Style.RASPBERRY, 11, 7))
+	_prize_count.add_theme_stylebox_override("normal", Style.sheet(Style.accent, 11, 7))
 	_prizes.add_child(_prize_count)
-	_corner("res://art/icon_cog.svg", "Settings", settings_asked)
+	_corner(preload("res://art/icon_cog.svg"), "Settings", settings_asked).add_theme_color_override("icon_normal_color", Style.accent)
 
 
-func _corner(picture: String, says: String, pressed: Signal) -> Button:
+func _corner(picture: Texture2D, says: String, pressed: Signal) -> Button:
 	var made := Button.new()
 	made.custom_minimum_size = Vector2(HIGH, HIGH)
 	made.focus_mode = Control.FOCUS_NONE
-	made.icon = load(picture)
+	made.icon = picture
 	made.expand_icon = true
 	made.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	made.tooltip_text = says
@@ -68,7 +68,7 @@ func show_play(play: Play, delta: float) -> void:
 	var behind := play.money - _shown
 	_shown = play.money if absf(behind) < 1.0 else _shown + behind * (1.0 - exp(-14.0 * delta))
 	_money.text = Money.say(_shown)
-	_rate.text = Money.say(play.a_minute())
+	_rate.text = Money.say(play.takings.a_minute())
 	_prizes.visible = play.setting("prize_every") > 0.0 or not play.prizes.is_empty()
 	_prize_count.text = str(play.prizes.size())
 	_prize_count.visible = not play.prizes.is_empty()
@@ -86,5 +86,7 @@ func money_at() -> Vector2:
 	return _money.global_position + Vector2(50, _money.size.y / 2.0)
 
 
-func skip_count(money: float) -> void:
-	_shown = money
+## Shows the money as it is, without running up to it, and puts this machine's prize on the button.
+func begin(play: Play) -> void:
+	_shown = play.money
+	_prizes.icon = load("res://art/prizes/%s_icon.png" % Prizes.kind_of(Prizes.number(play.machine, 0)))

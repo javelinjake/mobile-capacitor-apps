@@ -1,6 +1,6 @@
 class_name Dad
 extends MeshInstance3D
-## Dad's hand. It comes down from the top of the glass with a tuppence, lets go and leaves.
+## Dad's hand, or whoever's helping. It comes down from the top of the glass with a coin, lets go and leaves.
 
 const WIDE := 2.64
 const TALL := 6.6
@@ -11,14 +11,16 @@ const GONE_BY := 0.3
 ## Where the coin is in the picture, measured up from the middle.
 const COIN_AT := -2.75
 
-var _with_coin: Texture2D = preload("res://art/dad.png")
-var _empty: Texture2D = preload("res://art/dad_empty.png")
+var _with_coin: Texture2D
+var _empty: Texture2D
 var _paint := ShaderMaterial.new()
 var _x := 0.0
 var _last := 0.0
 
 
-func _init(facing: Basis) -> void:
+func _init(machine: int, facing: Basis) -> void:
+	_with_coin = Looks.art(machine, "dad.png")
+	_empty = Looks.art(machine, "dad_empty.png")
 	var card := QuadMesh.new()
 	card.size = Vector2(WIDE, TALL) * SIZE
 	mesh = card

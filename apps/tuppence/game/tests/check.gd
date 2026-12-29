@@ -34,15 +34,17 @@ func seeded(number := 5) -> RandomNumberGenerator:
 	return random
 
 
-## A game with these upgrades bought already.
-func play_with(owned: Array[StringName] = []) -> Play:
+## A game on this machine, with these upgrades bought already.
+func play_with(owned: Array[StringName] = [], machine := 0) -> Play:
 	var play := Play.new(seeded())
+	play.start_machine(machine)
 	play.owned = owned
 	return play
 
 
-func all_but_last() -> Array[StringName]:
+## What the first machine sells, less the one that breaks it. Or any other machine.
+func all_but_last(machine := 0) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	for upgrade in Upgrades.ALL.slice(0, -1):
+	for upgrade: Dictionary in Machines.ALL[machine].upgrades.slice(0, -1):
 		ids.append(upgrade.id)
 	return ids

@@ -1,59 +1,75 @@
 class_name Game
 extends Node3D
-## Runs the whole thing: joins the machine, the pictures, the screens and the sound, takes the taps,
-## and saves. The rules are in rules/ and the coins are in coins/; nothing here decides what anything costs.
+## Runs the whole thing: joins the machine, the pictures, the screens and the sound, takes the taps, moves
+## you from one machine to the next, and saves. The rules are in rules/ and the coins are in coins/;
+## nothing here decides what anything costs. What each happening looks and sounds like is in reactions.gd.
 
-enum Scene { TITLE, PLAYING, BREAKING, OVER }
+enum Scene { HOME, PLAYING, BREAKING, OVER, FINALE }
 
 const SAVE_EVERY := 5.0
-## The machine shakes itself to bits for this long.
-const BREAK_TIME := 2.6
+## How near a finger has to be to the gull, in the game's units.
+const GULL_WIDE := 92.0
+const BREAK_SOUNDS: Array[String] = ["spill", "dark", "flood", "gravity", "spill"]
+
+## Set before the scene starts again, to go straight into the next machine instead of the first screen.
+static var straight_in := false
 
 var settings := Settings.new()
 var play: Play
 var table: Table
 var stage: Stage
-var hud := Hud.new()
+var hud: Hud
+var pages: Pages
 var sounds: Sounds
 var haptics: Haptics
 var quality := Quality.new()
+var reactions: Reactions
 
 var _random := RandomNumberGenerator.new()
-var _pages := CanvasLayer.new()
-var _title: Title
-var _settings_page: SettingsPage
-var _prize_page := PrizePage.new()
-var _end := EndCard.new()
-var _scene := Scene.TITLE
+var _scene := Scene.HOME
 var _save_in := SAVE_EVERY
-var _breaking_for := 0.0
 ## What came out when it broke.
 var _swept := 0.0
 var _swept_coins := 0
 var _holding := {}
 var _hold_wait := 0.0
 var _hold_offered := false
+## What Dad made while you were out, how long that was, and the save it was worked out from. That save is
+## kept until he's been paid, so closing the game again doesn't lose it.
+var _minded := 0.0
+var _away_for := 0.0
+var _left_behind := {}
 
 
 func _ready() -> void:
 	_random.randomize()
 	_open_save()
+	Style.wear(play.machine)
 	table = Table.new(play, _random)
 	add_child(table)
-	stage = Stage.new(table.machine)
+	stage = Stage.new(table)
 	add_child(stage)
 	stage.show_upgrades(play)
 	sounds = Sounds.new(settings)
 	add_child(sounds)
 	haptics = Haptics.new(settings)
+	hud = Hud.new()
 	add_child(hud)
-	hud.money.skip_count(play.money)
-	_add_pages()
+	hud.begin(play)
+	pages = Pages.new(play, settings)
+	add_child(pages)
 	add_child(quality)
+	reactions = Reactions.new(table, stage, hud, sounds, haptics, _random)
 	_join_up()
 	_apply_settings()
 	_set_running(false)
-	_title.show_play(play)
+	if straight_in:
+		straight_in = false
+		pages.home.visible = false
+		pages.curtain.show_machine(play.machine)
+		_start()
+	else:
+		pages.home.show_play(play)
 
 
 func _open_save() -> void:
@@ -65,69 +81,66 @@ func _open_save() -> void:
 	play = Play.new(_random)
 	if save.get("play") is Dictionary:
 		play.from_save(save.play)
-	# A broken machine stays broken: opening the game again starts a new one.
-	if play.is_broken():
-		play = Play.new(_random)
+		_see_what_dad_made(save.play)
 
 
-func _add_pages() -> void:
-	_pages.layer = 10
-	add_child(_pages)
-	_title = Title.new(settings)
-	_settings_page = SettingsPage.new(settings)
-	for page: Control in [_end, _title, _prize_page, _settings_page]:
-		_pages.add_child(page)
-	_title.play_asked.connect(_start)
-	_end.again_asked.connect(_start_again)
-	_settings_page.start_again_asked.connect(_start_again)
-	_settings_page.changed.connect(func() -> void:
-		_apply_settings()
-		_save()
-	)
-	hud.money.settings_asked.connect(func() -> void:
-		sounds.once("tap", -10.0)
-		_settings_page.open()
-	)
-	hud.money.prizes_asked.connect(func() -> void:
-		sounds.once("tap", -10.0)
-		_prize_page.show_play(play)
-		_prize_page.open()
-	)
+func _see_what_dad_made(save: Dictionary) -> void:
+	var now := Time.get_unix_time_from_system()
+	var pence := play.away_pay(save, now)
+	if pence >= 1.0:
+		_minded = pence
+		_away_for = now - float(save.left_at)
+		_left_behind = save
 
 
 func _join_up() -> void:
-	table.machine.coin_landed.connect(sounds.knock)
-	table.dropped.connect(func(_coin: Coin, by_dad: bool) -> void:
-		if by_dad:
-			sounds.once("slot", -17.0, 0.9)
+	var tap := func() -> void: sounds.once("tap", -10.0)
+	pages.page_opened.connect(tap)
+	pages.home.play_asked.connect(_play_pressed)
+	pages.end.onward_asked.connect(_onward)
+	pages.next_door.opened.connect(func() -> void:
+		play.paid = true
+		_onward()
 	)
-	table.won.connect(_on_won)
-	table.pulled.connect(func() -> void:
-		sounds.once("magnet", -9.0)
-		haptics.pull()
-		stage.pull()
+	pages.away.taken.connect(_take_away_pay)
+	pages.finale.last_drop.connect(_last_drop)
+	pages.finale.home_asked.connect(_go_home)
+	pages.settings_page.start_again_asked.connect(_start_again)
+	pages.settings_page.machine_asked.connect(_jump_to)
+	pages.settings_page.nudge_asked.connect(_nudge)
+	pages.settings_page.changed.connect(func() -> void:
+		_apply_settings()
+		_save()
 	)
-	table.prize_arrived.connect(func(coin: Coin) -> void:
-		sounds.once("quack", -11.0, 1.15)
-		hud.pops.say(stage.on_screen(coin.now.origin) + Vector2(0, -30), Prizes.ALL[coin.prize].name)
-	)
-	table.big_fall_started.connect(func() -> void:
-		sounds.once("big_fall", -6.0)
-		haptics.big_fall()
-		stage.eye.shake = maxf(stage.eye.shake, 0.75)
-		stage.bulbs.mood = Bulbs.Mood.WINNING
-	)
-	table.big_fall_ended.connect(func(coins: int, pence: float) -> void:
-		if _scene == Scene.PLAYING:
-			hud.pops.big_fall_over(coins, pence)
-			stage.bulbs.mood = Bulbs.Mood.IDLE
-	)
+	hud.money.settings_asked.connect(pages.open_settings)
+	hud.money.prizes_asked.connect(pages.open_prizes)
 	hud.wanted.connect(_buy)
+	hud.party_asked.connect(_party)
+	hud.bang_asked.connect(_bang)
+	hud.dare.accepted.connect(func() -> void:
+		if table.extras.dares.accept():
+			sounds.once("buy", -9.0)
+			haptics.buy()
+	)
 	hud.hold_accepted.connect(func() -> void:
 		settings.hold_to_drop = true
 		settings.told.emit()
 		_save()
 	)
+	table.won.connect(_on_won)
+
+
+# From one machine to the next.
+
+func _play_pressed() -> void:
+	if play.is_finished():
+		play.start_over()
+		_next_machine()
+	elif play.is_broken():
+		_onward()
+	else:
+		pages.home.go()
+		_start()
 
 
 func _start() -> void:
@@ -135,6 +148,80 @@ func _start() -> void:
 	_set_running(true)
 	_scene = Scene.PLAYING
 	hud.hint(play.dropped == 0)
+	if _minded > 0.0:
+		pages.away.show_pay(play, _minded, _away_for)
+
+
+## Next door: through the page that opens the other four, the first time.
+func _onward() -> void:
+	if play.go_next_door():
+		_next_machine()
+	elif play.needs_unlocking():
+		pages.open_next_door()
+
+
+func _next_machine() -> void:
+	_minded = 0.0
+	straight_in = true
+	_begin_again()
+
+
+func _go_home() -> void:
+	straight_in = false
+	_begin_again()
+
+
+## Saves and loads everything afresh, with whichever machine `play` is on now.
+func _begin_again() -> void:
+	_save()
+	# So nothing left over from this machine writes over that on its way out.
+	set_process(false)
+	_scene = Scene.OVER
+	PhysicsServer3D.set_active(true)
+	get_tree().reload_current_scene.call_deferred()
+
+
+func _start_again() -> void:
+	play.start_over()
+	play.prizes.clear()
+	play.paid = false
+	_next_machine()
+
+
+## For playtests.
+func _jump_to(number: int) -> void:
+	play.paid = true
+	play.start_machine(number)
+	_next_machine()
+
+
+## For playtests: makes something happen now rather than when it's due.
+func _nudge(what: String) -> void:
+	pages.settings_page.close()
+	match what:
+		"party":
+			while play.owned.size() < Config.PARTY_AT:
+				table.give(play.offers()[0].id)
+			play.charge = play.about().party.takes
+		"gull":
+			table.extras.gull.hurry()
+		"dare":
+			table.extras.dares.hurry()
+		"last":
+			for upgrade: Dictionary in play.upgrades().slice(0, -1):
+				table.give(upgrade.id)
+			play.money = maxf(play.money, play.last_upgrade().cost)
+	stage.show_upgrades(play)
+
+
+func _take_away_pay(pence: float) -> void:
+	_minded = 0.0
+	play.times_away += 1
+	play.take(pence)
+	sounds.once("tada", -8.0)
+	haptics.big_fall()
+	hud.pops.shout("+" + Money.say(pence), "Dad’s gone to put his feet up")
+	_save()
 
 
 func _set_running(running: bool) -> void:
@@ -145,9 +232,12 @@ func _set_running(running: bool) -> void:
 func _apply_settings() -> void:
 	stage.eye.allow_shake = settings.shake
 	stage.bulbs.calm = settings.calm_lights
+	stage.show_of.calm = settings.calm_lights
 	quality.show_numbers(settings.show_frames)
-	table.pays_times = 5.0 if settings.earn_faster else 1.0
+	table.pays_times = 20.0 if settings.earn_faster else 1.0
 
+
+# Things you do.
 
 func _buy(id: StringName) -> void:
 	if _scene != Scene.PLAYING:
@@ -164,36 +254,36 @@ func _buy(id: StringName) -> void:
 	_save()
 
 
+func _party() -> void:
+	if _scene == Scene.PLAYING and not table.extras.start_party():
+		sounds.once("empty", -14.0)
+
+
+func _bang() -> void:
+	if _scene == Scene.PLAYING and table.extras.bang() == Glass.Got.NOTHING:
+		sounds.once("empty", -14.0)
+
+
 func _on_won(coin: Coin, first: bool) -> void:
 	# The last few drop out behind the end card. Nobody's counting by then.
-	if _scene == Scene.OVER:
-		return
-	var paid := coin.worth * table.pays_times
-	if _scene == Scene.BREAKING:
-		_swept += paid
+	if _scene == Scene.PLAYING:
+		reactions.coin_won(coin, first)
+	elif _scene == Scene.BREAKING:
+		_swept += coin.paid
 		_swept_coins += 1
-	var at := stage.on_screen(coin.now.origin)
-	sounds.win(coin)
-	hud.pops.coin_won(at, paid, coin.kind)
-	if _scene == Scene.BREAKING:
+		sounds.win(coin)
+		hud.pops.coin_won(stage.on_screen(coin.now.origin), coin.paid, coin.kind)
 		hud.pops.big_fall(_swept_coins, _swept)
-	elif table.fall.big:
-		hud.pops.big_fall(table.fall.coins, table.fall.pence)
-	else:
-		haptics.win()
-	if first:
-		hud.pops.prize_won(at, "New! +1% for good")
-		sounds.once("new_prize", -5.0)
-	elif coin.kind == Tuning.Kind.PRIZE:
-		hud.pops.prize_won(at, "+" + Money.say(paid))
 
 
 # Taps. Every finger counts, so two thumbs can drop at once.
 func _unhandled_input(event: InputEvent) -> void:
-	if _scene != Scene.PLAYING or _settings_page.is_open() or _prize_page.is_open():
+	if _scene != Scene.PLAYING or pages.is_covering():
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and stage.is_over_glass(event.position):
+		if event.pressed and _is_on_gull(event.position):
+			table.extras.shoo()
+		elif event.pressed and stage.is_over_glass(event.position):
 			_holding[event.index] = event.position
 			_hold_wait = 0.45
 			_drop(event.position)
@@ -201,6 +291,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_holding.erase(event.index)
 	elif event is InputEventScreenDrag and _holding.has(event.index):
 		_holding[event.index] = event.position
+
+
+func _is_on_gull(tap: Vector2) -> bool:
+	return stage.gull.is_standing() and tap.distance_to(stage.on_screen(stage.gull.position)) < GULL_WIDE
 
 
 func _drop(tap: Vector2) -> void:
@@ -224,27 +318,30 @@ func _keep_dropping(delta: float) -> void:
 				_drop(_holding[finger])
 
 
+# The end of a machine.
+
 func _break() -> void:
 	_scene = Scene.BREAKING
-	_breaking_for = 0.0
 	_holding.clear()
 	hud.leave()
-	sounds.once("spill", -2.0)
-	haptics.spill()
-	stage.bulbs.mood = Bulbs.Mood.FAILING
-	stage.third_shelf()
 	table.spill()
+	var kind := table.ending.kind
+	sounds.once(BREAK_SOUNDS[kind], -2.0)
+	haptics.spill(table.ending.lasts())
+	stage.bulbs.mood = Bulbs.Mood.PARTY if kind == Ending.Kind.BOUGHT else Bulbs.Mood.FAILING
+	if kind == Ending.Kind.SPILL:
+		stage.third_shelf()
 
 
 func _process(delta: float) -> void:
 	_keep_dropping(delta)
 	if _scene == Scene.BREAKING:
-		_fall_apart(delta)
+		_fall_apart()
 	stage.fit(hud.machine_top(), hud.shop_high())
-	var lip := stage.on_screen(stage.lip)
-	hud.lay_out(play, lip, stage.on_screen(stage.lip_foot).y, stage.scale_on_screen(), delta)
-	stage.dad.show_coming(play.dad_is_coming() if _scene == Scene.PLAYING else 0.0, table.dad_aims_at)
+	hud.lay_out(table, stage, delta)
+	stage.dad.show_coming(play.dad_is_coming() if _scene == Scene.PLAYING and table.extras.glass.sulking <= 0.0 else 0.0, table.dad_aims_at)
 	sounds.tick(delta, absf(table.machine.shelf_now - table.machine.shelf_before) * 60.0, _scene == Scene.PLAYING)
+	reactions.calm_down()
 	if _scene != Scene.PLAYING:
 		return
 	if not _hold_offered and not settings.hold_to_drop and play.seconds > Config.OFFER_HOLD_AFTER:
@@ -255,50 +352,65 @@ func _process(delta: float) -> void:
 		_save()
 
 
-func _fall_apart(delta: float) -> void:
-	_breaking_for += delta
-	stage.eye.shake = maxf(stage.eye.shake, 0.95 if _breaking_for < BREAK_TIME else 0.0)
-	var flicker := 1.0 if settings.calm_lights or sin(_breaking_for * 47.0) * sin(_breaking_for * 19.0) > -0.25 else 0.55
-	stage.set_house_light(flicker)
-	if _breaking_for >= BREAK_TIME:
+func _fall_apart() -> void:
+	var ending := table.ending
+	stage.eye.shake = maxf(stage.eye.shake, stage.show_of.shaking(ending))
+	stage.set_house_light(stage.show_of.house_light(ending))
+	if not ending.is_over():
+		return
+	table.stop()
+	hud.pops.big_fall_over(_swept_coins, _swept, 0.7)
+	if ending.kind == Ending.Kind.BOUGHT:
+		_scene = Scene.FINALE
+		stage.set_house_light(1.0)
+		stage.bulbs.mood = Bulbs.Mood.IDLE
+		pages.finale.begin(play)
+	else:
 		_scene = Scene.OVER
-		table.stop()
 		stage.set_house_light(0.62)
 		stage.out_of_order()
-		hud.pops.big_fall_over(_swept_coins, _swept, 0.7)
 		sounds.once("power_down", -6.0)
-		_end.show_play(play, _swept, quality.report())
-		get_tree().create_timer(0.9).timeout.connect(func() -> void: sounds.once("tada", -8.0))
-		_save()
+		pages.end.show_play(play, _swept, quality.report())
+	get_tree().create_timer(0.9).timeout.connect(func() -> void: sounds.once("tada", -8.0))
+	_save()
 
+
+func _last_drop() -> void:
+	table.last_drop()
+	sounds.once("slot", -6.0)
+	haptics.drop()
+	stage.bulbs.mood = Bulbs.Mood.OFF
+	pages.finale.roll(play)
 
 
 func _save() -> void:
 	_save_in = SAVE_EVERY
-	Store.write({"play": play.to_save(), "settings": settings.to_save()})
-
-
-func _start_again() -> void:
-	Store.write({"settings": settings.to_save()})
-	PhysicsServer3D.set_active(true)
-	get_tree().reload_current_scene()
+	var kept := _left_behind if _minded > 0.0 else play.to_save(Time.get_unix_time_from_system())
+	Store.write({"play": kept, "settings": settings.to_save()})
 
 
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
-			if play and _scene != Scene.TITLE:
+			if play and _scene != Scene.HOME:
 				_save()
 			if sounds:
 				sounds.pause(true)
 		NOTIFICATION_APPLICATION_RESUMED:
 			if sounds:
 				sounds.pause(false)
+			if play and _scene == Scene.PLAYING and _minded <= 0.0:
+				_come_back()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			if _settings_page.is_open():
-				_settings_page.close()
-			elif _prize_page.is_open():
-				_prize_page.close()
-			else:
+			if pages and not pages.go_back():
 				_save()
 				get_tree().quit()
+
+
+## Back from a long time in a pocket: Dad was there.
+func _come_back() -> void:
+	var save := Store.read()
+	if save.get("play") is Dictionary:
+		_see_what_dad_made(save.play)
+	if _minded > 0.0:
+		pages.away.show_pay(play, _minded, _away_for)

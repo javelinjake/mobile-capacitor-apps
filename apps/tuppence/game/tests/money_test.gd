@@ -12,10 +12,14 @@ func test_small_change_is_in_pence_and_the_rest_in_pounds() -> void:
 		same(said, amounts[pence], "%s pence" % pence)
 
 
-func test_a_price_never_rounds_away_to_nothing() -> void:
-	# 1. Set up: every upgrade there is.
-	for upgrade in Upgrades.ALL:
-		# 2. Do one thing: ask its price at the playtest's pace.
-		var price := Upgrades.price(upgrade)
-		# 3. Check: it costs something, and no more than the real game asks.
-		yes(price > 0 and price <= int(upgrade.cost * 1.1), "%s costs %d" % [upgrade.name, price])
+func test_every_machine_gets_dearer_as_it_goes() -> void:
+	# 1. Set up: the five machines.
+	for machine in Machines.ALL:
+		# 2. Do one thing: read its prices in order.
+		var costs: Array = machine.upgrades.map(func(upgrade: Dictionary) -> int: return upgrade.cost)
+		var in_order := costs.duplicate()
+		in_order.sort()
+		# 3. Check: twelve of them, none free, each more than the last.
+		same(costs.size(), 12, "%s sells" % machine.name)
+		same(costs, in_order, "%s's prices" % machine.name)
+		yes(costs[0] > 0, "%s's first costs something" % machine.name)

@@ -2,6 +2,8 @@
 
 Writes shine.png, three square maps side by side. Each folds every direction into a square (up is the middle),
 and stores the square root of the light over 12, so bright lamps still fit.
+
+python shine.py a_file_to_work_in.exr [machine]
 """
 import math
 import sys
@@ -12,6 +14,7 @@ from scipy import ndimage
 
 from kit import *
 import cabinet
+from looks import ORDER
 
 TILE, BRIGHTEST = 256, 12.0
 MIDDLE = (0.0, 1.2, 5.0)
@@ -83,12 +86,14 @@ def soften(around, way, tight):
 
 
 def main():
+    machine = sys.argv[2] if len(sys.argv) > 2 else ORDER[0]
+    cabinet.wear(machine)
     around = np.minimum(take(sys.argv[1]), BRIGHTEST)
     way = unfold(TILE)
     tiles = [look(ndimage.gaussian_filter(around, (2, 2, 0), mode="wrap"), way), soften(around, way, 60), soften(around, way, 1)]
     print("light", [t.mean((0, 1)).round(3).tolist() for t in tiles], "peak", around.max())
     sheet = np.sqrt(np.clip(np.concatenate(tiles, 1) / BRIGHTEST, 0, 1))
-    Image.fromarray((sheet * 255 + 0.5).astype(np.uint8)).save(GAME / "art" / "shine.png")
+    Image.fromarray((sheet * 255 + 0.5).astype(np.uint8)).save(GAME / "art" / machine / "shine.png")
 
 
 main()

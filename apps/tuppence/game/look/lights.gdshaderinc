@@ -3,7 +3,16 @@
 uniform int mood = 0;
 uniform bool calm = false;
 
+// The switch-on: every bulb its own colour, and the colours go round.
+vec3 party_colour(float i) {
+	vec3 turn = vec3(0.0, 0.33, 0.67) + i * 0.19 - (calm ? 0.0 : TIME * 0.35);
+	return clamp(abs(fract(turn) * 6.0 - 3.0) - 1.0, 0.08, 1.0);
+}
+
 float brightness(float i) {
+	if (mood == 4) {
+		return calm ? 1.0 : 0.7 + 0.5 * step(0.5, fract(i * 0.5 + floor(TIME * 5.0) * 0.5));
+	}
 	if (mood == 3) {
 		return mod(i, 9.0) == 4.0 ? 0.7 : 0.04;
 	}

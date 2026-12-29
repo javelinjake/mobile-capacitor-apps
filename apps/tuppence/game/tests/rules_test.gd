@@ -45,10 +45,10 @@ func test_the_hopper_fills_up_and_stops_at_twelve() -> void:
 func test_money_never_goes_below_zero() -> void:
 	# 1. Set up: a penny short of the first upgrade.
 	var play := play_with()
-	var price := Upgrades.price(Upgrades.find(Upgrades.HOPPER))
+	var price := float(Machines.find(0, &"hopper").cost)
 	play.money = price - 1.0
 	# 2. Do one thing: try to buy it.
-	var bought := play.buy(Upgrades.HOPPER)
+	var bought := play.buy(&"hopper")
 	# 3. Check: refused, and the money wasn't touched.
 	same(bought, false, "bought")
 	same(play.money, price - 1.0, "money")
@@ -59,34 +59,34 @@ func test_buying_takes_the_price_and_happens_once() -> void:
 	var play := play_with()
 	play.money = 500.0
 	# 2. Do one thing: buy it twice.
-	var first := play.buy(Upgrades.HOPPER)
-	var second := play.buy(Upgrades.HOPPER)
+	var first := play.buy(&"hopper")
+	var second := play.buy(&"hopper")
 	# 3. Check: the second time does nothing.
 	same([first, second], [true, false], "bought")
-	same(play.money, 500.0 - Upgrades.price(Upgrades.find(Upgrades.HOPPER)), "money")
+	same(play.money, 500.0 - float(Machines.find(0, &"hopper").cost), "money")
 
 
 func test_the_shop_shows_the_three_cheapest_left() -> void:
 	# 1. Set up: the second one bought already.
-	var play := play_with([Upgrades.POLISH])
+	var play := play_with([&"polish"])
 	# 2. Do one thing: look in the shop.
 	var showing := play.offers().map(func(one: Dictionary) -> StringName: return one.id)
 	# 3. Check.
-	same(showing, [Upgrades.HOPPER, Upgrades.HEAVY, Upgrades.DAD], "showing")
+	same(showing, [&"hopper", &"heavy", &"dad"], "showing")
 
 
 func test_the_third_shelf_only_shows_after_the_other_eleven() -> void:
 	# 1. Set up: ten of the eleven owned, and all the money in the world.
 	var ten := all_but_last()
-	ten.erase(Upgrades.PAIR)
+	ten.erase(&"pair")
 	var play := play_with(ten)
 	play.money = 1000000.0
-	var early := play.buy(Upgrades.THIRD_SHELF)
+	var early := play.buy(&"third_shelf")
 	# 2. Do one thing: buy the eleventh.
-	play.buy(Upgrades.PAIR)
+	play.buy(&"pair")
 	# 3. Check: it wasn't for sale before, and now it's the only thing that is.
 	same(early, false, "bought early")
-	same(play.offers().map(func(one: Dictionary) -> StringName: return one.id), [Upgrades.THIRD_SHELF], "showing")
+	same(play.offers().map(func(one: Dictionary) -> StringName: return one.id), [&"third_shelf"], "showing")
 
 
 func test_a_new_duck_adds_one_per_cent_and_the_same_one_adds_nothing() -> void:
@@ -108,7 +108,7 @@ func test_polishing_does_not_change_coins_already_dropped() -> void:
 	play.money = 1000.0
 	var before := play.drop()[0]
 	# 2. Do one thing: polish.
-	play.buy(Upgrades.POLISH)
+	play.buy(&"polish")
 	# 3. Check: the old one still pays 2p, the next one pays 4p.
 	same(before.worth, 2.0, "dropped before")
 	same(play.drop()[0].worth, 4.0, "dropped after")
@@ -116,12 +116,12 @@ func test_polishing_does_not_change_coins_already_dropped() -> void:
 
 func test_dad_drops_one_every_two_seconds_and_uses_his_own() -> void:
 	# 1. Set up: Dad's helping and the hopper is empty.
-	var play := play_with([Upgrades.DAD])
+	var play := play_with([&"dad"])
 	play.ready = 0.0
 	var drops := 0
 	# 2. Do one thing: leave him to it for twenty seconds.
 	for i in 1200:
-		drops += play.tick(1.0 / 60.0).count(Upgrades.DAD)
+		drops += play.tick(1.0 / 60.0).count(Play.DAD)
 	var ready := play.ready
 	play.drop(true)
 	# 3. Check: ten drops, and the hopper is the player's.
@@ -131,7 +131,7 @@ func test_dad_drops_one_every_two_seconds_and_uses_his_own() -> void:
 
 func test_only_one_duck_waits_at_a_time() -> void:
 	# 1. Set up: enough coins dropped to earn a duck.
-	var play := play_with([Upgrades.DUCK])
+	var play := play_with([&"duck"])
 	for i in 40:
 		play.drop(true)
 	# 2. Do one thing: ask for one while another is waiting, then again once it's gone.
@@ -147,13 +147,13 @@ func test_fast_and_slow_screens_earn_the_same() -> void:
 	# 1. Set up: the same game on a 30 and a 120 frame screen.
 	var found: Array = []
 	for frames in [30, 120]:
-		var play := play_with([Upgrades.DAD, Upgrades.MAGNET])
+		var play := play_with([&"dad", &"magnet"])
 		play.ready = 0.0
 		var happened: Array[StringName] = []
 		# 2. Do one thing: play a minute.
 		for i in frames * 60:
 			happened.append_array(play.tick(1.0 / frames))
-		found.append([happened.count(Upgrades.DAD), happened.count(Upgrades.MAGNET), play.ready])
+		found.append([happened.count(Play.DAD), happened.count(Play.MAGNET), play.ready])
 	# 3. Check: the same drops, the same pulls, the same hopper.
 	near(found[0][0], found[1][0], 1, "Dad's drops")
 	same(found[0][1], found[1][1], "magnet pulls")

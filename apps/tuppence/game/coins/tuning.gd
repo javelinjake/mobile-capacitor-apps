@@ -9,9 +9,9 @@ class_name Tuning
 const WIDTH := 10.0
 const SHELF_DEPTH := 3.0
 const BED_DEPTH := 4.0
-## How far the shelf slides, and how far once it has been made longer (the spec's 46 to 60).
+## How far the shelf slides, and what the build spec calls that. Longer shelves go up to its 70.
 const STROKE := 1.77
-const LONG_STROKE := STROKE * 60.0 / 46.0
+const SPEC_STROKE := 46.0
 ## Where the bed stops and coins fall. It stays put when the shelf gets longer.
 const BED_END := SHELF_DEPTH + STROKE + BED_DEPTH
 ## The gap in each side wall, measured back from the end of the bed.
@@ -35,10 +35,12 @@ const SHELF_TOP := 1.5
 const COIN_HEIGHT := 0.15
 const GRAVITY := 30.0
 
-enum Kind { TUPPENCE, TENPENCE, GOLD, PRIZE }
-## Radius, and weight against a plain tuppence. The order matches Kind.
-const RADIUS: Array[float] = [0.5, 0.462, 0.462, 0.8]
-const WEIGHT: Array[float] = [1.0, 1.0, 1.6, 2.2]
+## TUPPENCE is the machine's plain coin, whatever that is: a 10p on the Golden Mile, and so on. A BALL is a
+## cannonball or a meteor. It isn't worth anything, but it isn't half heavy.
+enum Kind { TUPPENCE, TENPENCE, GOLD, PRIZE, BALL }
+## Radius, and weight against a plain coin. The order matches Kind.
+const RADIUS: Array[float] = [0.5, 0.462, 0.462, 0.8, 0.55]
+const WEIGHT: Array[float] = [1.0, 1.0, 1.6, 2.2, 14.0]
 
 const COIN_MASS := 1.0
 const COIN_FRICTION := 0.24
@@ -78,6 +80,16 @@ const PULL_TIME := 0.55
 const PULL := 17.0
 const PULL_REACH := 3.2
 
+
+## Roughly the shape of each kind of prize: hoops of height, half width, half depth and how far forward.
+## They all sit 0.42 below their middle, to match art/models.py.
+const PRIZE_HOOPS := {
+	"duck": [[-0.42, 0.45, 0.55, 0.0], [-0.05, 0.62, 0.78, 0.0], [0.75, 0.36, 0.36, 0.2]],
+	"rock": [[-0.42, 0.92, 0.10, 0.0], [-0.15, 0.95, 0.27, 0.0], [0.12, 0.92, 0.10, 0.0]],
+	"parrot": [[-0.42, 0.34, 0.36, 0.1], [0.05, 0.46, 0.46, -0.05], [0.85, 0.28, 0.30, 0.12]],
+	"alien": [[-0.42, 0.52, 0.50, 0.0], [0.0, 0.60, 0.56, 0.0], [0.60, 0.30, 0.28, 0.0]],
+	"dog": [[-0.42, 0.42, 0.52, 0.0], [0.0, 0.42, 0.46, 0.0], [0.80, 0.32, 0.30, 0.16]],
+}
 
 ## Where the pins are, seen from the front. No pin stands less than a coin and a bit from a side
 ## wall, or a coin would come to rest between them.

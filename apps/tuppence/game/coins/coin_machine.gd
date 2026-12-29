@@ -10,6 +10,8 @@ signal coin_landed(coin: Coin, speed: float)
 var stroke := Tuning.STROKE
 var speed := 1.0
 var tuppence_weight := 1.0
+## duck, rock, parrot, alien or dog. Set before it goes in the scene.
+var prize_kind := "duck"
 var coins: Array[Coin] = []
 ## The shelf's position now and one step ago, for drawing between steps.
 var shelf_now := 0.0
@@ -30,13 +32,15 @@ var _coin_shapes: Array[RID] = []
 var _untouched := 0.0
 ## Seconds left of the magnet's pull.
 var _pulling := 0.0
-## The end of the machine: everything slides for the front.
-var _spilling := false
+## The end of the machine, while it's happening.
+var _ending: Ending
+## The shelf has stopped, because somebody banged the glass once too often.
+var stopped := false
 
 
 func _ready() -> void:
 	_space = get_world_3d().space
-	PhysicsServer3D.area_set_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY, Tuning.GRAVITY)
+	stop_spilling()
 	_make_coin_shapes()
 	_build()
 
@@ -61,11 +65,16 @@ func shelf_at(clock: float) -> float:
 func step(delta: float) -> void:
 	_untouched += delta
 	var awake := 1.0 - smoothstep(Tuning.RESTS_AFTER, Tuning.RESTS_AFTER + 2.0, _untouched)
-	_clock = fmod(_clock + delta * Tuning.SHELF_RATE * speed * lerpf(Tuning.RESTING, 1.0, awake), TAU)
+	var rate := 0.0 if stopped else speed * (_ending.speed() if _ending else 1.0)
+	_clock = fmod(_clock + delta * Tuning.SHELF_RATE * rate * lerpf(Tuning.RESTING, 1.0, awake), TAU)
 	shelf_before = shelf_now
 	shelf_now = shelf_at(_clock)
 	PhysicsServer3D.body_set_state(_shelf_body, PhysicsServer3D.BODY_STATE_TRANSFORM, _shelf_transform(shelf_now))
 	_shuffle((shelf_now - shelf_before) / delta)
+	if _ending:
+		_ending.age += delta
+		_untouched = 0.0
+		PhysicsServer3D.area_set_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY, _ending.gravity())
 	_read_coins(delta)
 
 
@@ -93,8 +102,10 @@ func _read_coins(delta: float) -> void:
 		coin.age += delta
 		if not coin.landed:
 			_guide(coin, delta)
-		if _pulling > 0.0 or _spilling:
+		if _pulling > 0.0:
 			_pull(coin, delta)
+		if _ending:
+			push(coin, _ending.push(coin) * delta)
 		var at := coin.now.origin
 		if not coin.won and at.y < Tuning.WON_BELOW and at.z > Tuning.BED_END - 0.2:
 			coin.won = true
@@ -130,7 +141,7 @@ func add_coin(kind: Tuning.Kind, at: Transform3D, worth: float, fast := true) ->
 	PhysicsServer3D.body_set_param(body, PhysicsServer3D.BODY_PARAM_BOUNCE, Tuning.COIN_BOUNCE)
 	PhysicsServer3D.body_set_param(body, PhysicsServer3D.BODY_PARAM_LINEAR_DAMP, 0.1)
 	PhysicsServer3D.body_set_param(body, PhysicsServer3D.BODY_PARAM_ANGULAR_DAMP, Tuning.FALL_SPIN if fast else 0.6)
-	PhysicsServer3D.body_set_enable_continuous_collision_detection(body, fast)
+	PhysicsServer3D.body_set_enable_continuous_collision_detection(body, fast or kind == Tuning.Kind.BALL)
 	if kind == Tuning.Kind.PRIZE:
 		PhysicsServer3D.body_set_param(body, PhysicsServer3D.BODY_PARAM_CENTER_OF_MASS, Vector3(0, -0.3, 0))
 	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, at)
@@ -157,11 +168,25 @@ func _guide(coin: Coin, delta: float) -> void:
 ## The magnet draws coins on the bed towards the lip, the near ones most.
 func _pull(coin: Coin, delta: float) -> void:
 	var at := coin.now.origin
-	if at.y > Tuning.SHELF_TOP and not _spilling or at.y < 0.0:
-		return
-	var near := clampf(1.0 - (Tuning.BED_END - at.z) / Tuning.PULL_REACH, 0.0, 1.0)
-	var hard := 34.0 if _spilling else Tuning.PULL * near
-	PhysicsServer3D.body_apply_central_impulse(coin.body, Vector3(0, 0, hard * delta * _mass(coin.kind)))
+	if at.y < Tuning.SHELF_TOP and at.y > 0.0:
+		var near := clampf(1.0 - (Tuning.BED_END - at.z) / Tuning.PULL_REACH, 0.0, 1.0)
+		push(coin, Vector3(0, 0, Tuning.PULL * near * delta))
+
+
+## Knocks a coin by this much speed, however heavy it is.
+func push(coin: Coin, by: Vector3) -> void:
+	PhysicsServer3D.body_apply_central_impulse(coin.body, by * _mass(coin.kind))
+
+
+## A bump that starts at `middle` and dies away over `reach`: away from it, up a bit, and on towards the front.
+func knock(middle: Vector3, reach: float, hard: float, lift: float, onward: float) -> void:
+	for coin in coins:
+		var from := coin.now.origin - middle
+		var near := 1.0 - from.length() / reach
+		if near <= 0.0 or not coin.landed or coin.won:
+			continue
+		var way := Vector3(from.x, 0, from.z).normalized() * hard + Vector3(0, lift, onward)
+		push(coin, way * near)
 
 
 func throw(coin: Coin, going: Vector3) -> void:
@@ -175,18 +200,14 @@ func pull() -> void:
 			PhysicsServer3D.body_set_state(coin.body, PhysicsServer3D.BODY_STATE_SLEEPING, false)
 
 
-## The third shelf goes in, and nothing holds the coins back any more.
-func spill() -> void:
-	_spilling = true
-	_untouched = 0.0
-	speed = 1.7
-	for coin in coins:
-		PhysicsServer3D.body_set_state(coin.body, PhysicsServer3D.BODY_STATE_SLEEPING, false)
+## The last upgrade goes in, and nothing holds the coins back any more.
+func spill(ending: Ending) -> void:
+	_ending = ending
 
 
 func stop_spilling() -> void:
-	_spilling = false
-	speed = 1.0
+	_ending = null
+	PhysicsServer3D.area_set_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY, Tuning.GRAVITY)
 
 
 func has_prize_on_shelf() -> bool:
@@ -208,6 +229,12 @@ func _mass(kind: Tuning.Kind) -> float:
 func _remove(coin: Coin) -> void:
 	coins.erase(coin)
 	PhysicsServer3D.free_rid(coin.body)
+
+
+## Takes something out without it counting as won or lost.
+func take_out(coin: Coin) -> void:
+	if coin in coins:
+		_remove(coin)
 
 
 func clear() -> void:
@@ -233,19 +260,21 @@ func _make_coin_shapes() -> void:
 		var shape := PhysicsServer3D.cylinder_shape_create()
 		PhysicsServer3D.shape_set_data(shape, {"radius": Tuning.RADIUS[kind], "height": Tuning.COIN_HEIGHT})
 		_coin_shapes.append(shape)
-	var duck := PhysicsServer3D.convex_polygon_shape_create()
-	PhysicsServer3D.shape_set_data(duck, _duck_outline())
-	_coin_shapes.append(duck)
+	var prize := PhysicsServer3D.convex_polygon_shape_create()
+	PhysicsServer3D.shape_set_data(prize, _outline(prize_kind))
+	_coin_shapes.append(prize)
+	var ball := PhysicsServer3D.sphere_shape_create()
+	PhysicsServer3D.shape_set_data(ball, Tuning.RADIUS[Tuning.Kind.BALL])
+	_coin_shapes.append(ball)
 
 
-## Roughly a rubber duck: a wide flat-bottomed body with a head on it.
-func _duck_outline() -> PackedVector3Array:
+## Roughly the shape of this machine's prizes: three hoops, each a height, how wide, how deep and how far forward.
+static func _outline(prize: String) -> PackedVector3Array:
+	var hoops: Array = Tuning.PRIZE_HOOPS[prize]
 	var points := PackedVector3Array()
-	for i in 12:
-		var way := Vector3(cos(i * TAU / 12.0), 0, sin(i * TAU / 12.0))
-		points.append(way * Vector3(0.45, 0, 0.55) + Vector3(0, -0.42, 0))
-		points.append(way * Vector3(0.62, 0, 0.78) + Vector3(0, -0.05, 0))
-		points.append(way * Vector3(0.36, 0, 0.36) + Vector3(0, 0.75, 0.2))
+	for hoop: Array in hoops:
+		for i in 12:
+			points.append(Vector3(cos(i * TAU / 12.0) * hoop[1], hoop[0], sin(i * TAU / 12.0) * hoop[2] + hoop[3]))
 	return points
 
 

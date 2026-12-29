@@ -8,6 +8,7 @@ const ROW_HIGH := 84.0
 
 var _rows: Array[ShopRow] = []
 var _list := VBoxContainer.new()
+var _push := LastPush.new()
 var _hint := Style.label("", Style.strong, 22, Style.INK, true)
 
 
@@ -28,6 +29,8 @@ func _init() -> void:
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_list.add_child(_hint)
+	_push.custom_minimum_size.y = ROW_HIGH + 22.0
+	_list.add_child(_push)
 
 
 func show_play(play: Play) -> void:
@@ -36,7 +39,50 @@ func show_play(play: Play) -> void:
 		_rows[i].visible = i < offers.size()
 		if i < offers.size():
 			_rows[i].show_offer(offers[i], play.money)
-	var left := Upgrades.ALL.size() - play.owned.size()
-	_hint.visible = left < Config.DAD_HINTS_AT + 1 and left > 0
+	var left := play.upgrades().size() - play.owned.size()
+	_hint.visible = left > 1 and left <= Config.HINTS_AT
 	if _hint.visible:
-		_hint.text = "Dad’s been to the skip. He’s found a third shelf." if left == 1 else "%s more, then Dad’s got an idea about a third shelf." % ("One" if left == 2 else "Two")
+		_hint.text = play.about().hint
+	_push.visible = left == 1
+	if _push.visible:
+		_push.show_play(play, offers[0].cost)
+
+
+## The last upgrade costs more than everything else put together, so it gets a proper bar in real money.
+class LastPush:
+	extends Control
+	var _money := 0.0
+	var _price := 1.0
+	var _words := ""
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func show_play(play: Play, price: float) -> void:
+		_money = minf(play.money, price)
+		_price = price
+		_words = _how_long(price - play.money, play.takings.usual())
+		queue_redraw()
+
+	static func _how_long(short: float, a_second: float) -> String:
+		if short <= 0.0:
+			return "That’s it. Go on."
+		if a_second <= 0.0:
+			return "Not far now."
+		var minutes := ceili(short / a_second / 60.0)
+		if minutes <= 1:
+			return "Nearly there. Less than a minute of coins."
+		return "%s. About %d minutes of coins." % ["Nearly there" if minutes < 6 else "Not far now", minutes]
+
+	func _draw() -> void:
+		var wide := size.x - 12.0
+		var full := clampf(_money / _price, 0.0, 1.0)
+		draw_style_box(Style.sheet(Style.NOT_YET, 20, 0), Rect2(6, 10, wide, 40))
+		if full > 0.02:
+			draw_style_box(Style.sheet(Style.accent, 20, 0), Rect2(6, 10, maxf(wide * full, 40.0), 40))
+		var said := "%s of %s" % [Money.say(_money), Money.say(_price)]
+		var from := Vector2(6.0 + (wide - Style.heavy.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x) / 2.0, 38)
+		draw_string_outline(Style.heavy, from, said, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(Style.WHITE, 0.92))
+		draw_string(Style.heavy, from, said, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.INK)
+		var under := Vector2(6.0 + (wide - Style.strong.get_string_size(_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x) / 2.0, 82)
+		draw_string(Style.strong, under, _words, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Style.QUIET)

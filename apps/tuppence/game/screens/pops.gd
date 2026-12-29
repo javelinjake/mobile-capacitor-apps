@@ -5,8 +5,8 @@ extends Control
 
 const MOST := 40
 const BIG_GONE := 1.9
+const SHOUTS_FOR := 2.4
 const EDGE := 56.0
-const COIN := preload("res://art/icon_coin.png")
 
 class Pop:
 	var at: Vector2
@@ -29,6 +29,10 @@ class Star:
 	var age := 0.0
 	var size: float
 
+## This machine's coin, small.
+var coin: Texture2D
+## Something funny that fell out with the last big fall.
+var also := ""
 ## Where flying coins are heading.
 var target := Vector2(90, 60)
 ## Called as each one gets there.
@@ -41,6 +45,9 @@ var _big_pence := 0.0
 var _big_coins := 0
 var _big_age := 99.0
 var _big_going := false
+var _shout := ""
+var _shout_line := ""
+var _shout_age := 99.0
 
 
 func _init() -> void:
@@ -82,8 +89,15 @@ func prize_won(at: Vector2, words: String) -> void:
 		_star(at, 2.2)
 
 
-func say(at: Vector2, words: String) -> void:
-	_pop(at, words, Style.WHITE, 24)
+func say(at: Vector2, words: String, big := 24) -> void:
+	_pop(at, words, Style.WHITE, big)
+
+
+## Something worth stopping for: a name in big letters and a line under it. Either can be empty.
+func shout(title: String, line: String) -> void:
+	_shout = title
+	_shout_line = line
+	_shout_age = 0.0
 
 
 func big_fall(coins: int, pence: float) -> void:
@@ -137,6 +151,7 @@ func _process(delta: float) -> void:
 	_stars = _stars.filter(func(star: Star) -> bool: return star.age < 0.75)
 	if not _big_going or _big_age < 0.35:
 		_big_age += delta
+	_shout_age += delta
 	queue_redraw()
 
 
@@ -146,7 +161,7 @@ func _draw() -> void:
 		var at := flyer.from.lerp(flyer.bend, t).lerp(flyer.bend.lerp(target, t), t)
 		var half := lerpf(17.0, 11.0, t)
 		var turn := absf(cos(flyer.age * 11.0))
-		draw_texture_rect(COIN, Rect2(at - Vector2(half * turn, half), Vector2(half * 2.0 * turn, half * 2.0)), false, Color(flyer.tint, clampf((1.0 - t) * 5.0, 0.0, 1.0)))
+		draw_texture_rect(coin, Rect2(at - Vector2(half * turn, half), Vector2(half * 2.0 * turn, half * 2.0)), false, Color(flyer.tint, clampf((1.0 - t) * 5.0, 0.0, 1.0)))
 	for star in _stars:
 		_draw_star(star.at, star.size * (1.0 - star.age / 0.75), star.age * 5.0)
 	for pop in _pops:
@@ -154,6 +169,8 @@ func _draw() -> void:
 		_words(pop.at + Vector2(0, -74.0 * up), pop.text, pop.size, Color(pop.colour, clampf((0.95 - pop.age) * 4.0, 0.0, 1.0)), 8)
 	if _big_going or _big_age < BIG_GONE:
 		_draw_big_fall()
+	if _shout_age < SHOUTS_FOR:
+		_draw_shout()
 
 
 func _draw_big_fall() -> void:
@@ -163,13 +180,24 @@ func _draw_big_fall() -> void:
 	var middle := Vector2(size.x / 2.0, size.y * 0.335)
 	draw_set_transform(middle, 0.0, Vector2.ONE * scale_by)
 	_words(Vector2(0, 0), "+" + Money.say(_big_pence), 78, Color(Style.GOLD, fade * arrive), 18)
-	_words(Vector2(0, 46), "%d coins at once" % _big_coins, 28, Color(Style.WHITE, fade * arrive), 11, Style.heavy)
+	_words(Vector2(0, 46), "%d coins%s" % [_big_coins, also if also and not _big_going else " at once"], 28, Color(Style.WHITE, fade * arrive), 11, Style.heavy)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_shout() -> void:
+	var arrive := clampf(_shout_age / 0.2, 0.0, 1.0)
+	var fade := arrive * clampf((SHOUTS_FOR - _shout_age) * 3.0, 0.0, 1.0)
+	# As big as fits between the bulbs.
+	var big := mini(54, int(54.0 * (size.x - 110.0) / maxf(Style.bungee.get_string_size(_shout, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x, 1.0)))
+	draw_set_transform(Vector2(size.x / 2.0, size.y * 0.235), 0.0, Vector2.ONE * (1.0 + (1.0 - arrive) * 0.4))
+	_words(Vector2.ZERO, _shout, big, Color(Style.WHITE, fade), 16)
+	_words(Vector2(0, 36), _shout_line, 24, Color(Style.WHITE, fade), 10, Style.heavy)
 	draw_set_transform(Vector2.ZERO)
 
 
 func _words(at: Vector2, text: String, big: int, colour: Color, edge: int, font: Font = Style.bungee) -> void:
 	var from := at - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x / 2.0, 0)
-	draw_string_outline(font, from + Vector2(0, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, edge, Color(0.32, 0.03, 0.12, colour.a))
+	draw_string_outline(font, from + Vector2(0, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, edge, Color(Style.accent_dark.darkened(0.45), colour.a))
 	draw_string(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, colour)
 
 

@@ -10,7 +10,8 @@ var _open := 0.0
 var _opening := false
 
 
-func _init(title: String) -> void:
+## `long` is for a page that might not fit: its body scrolls.
+func _init(title: String, long := false) -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -43,8 +44,17 @@ func _init(title: String) -> void:
 	name_of.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	top.add_child(name_of)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
-	whole.add_child(body)
+	if not long:
+		whole.add_child(body)
+		return
+	var roll := ScrollContainer.new()
+	roll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	whole.add_child(roll)
+	roll.add_child(body)
 
 
 func open() -> void:

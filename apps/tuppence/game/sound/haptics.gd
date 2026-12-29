@@ -35,9 +35,14 @@ func big_fall() -> void:
 	buzz(90, 0.8)
 
 
+func bang() -> void:
+	buzz(60, 1.0)
+
+
 func pull() -> void:
 	buzz(160, 0.45)
 
 
-func spill() -> void:
-	buzz(1800, 1.0)
+## Everything coming out, for as long as it takes.
+func spill(seconds: float) -> void:
+	buzz(int(seconds * 700.0), 1.0)

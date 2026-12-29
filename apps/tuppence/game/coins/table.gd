@@ -3,10 +3,8 @@ extends Node3D
 ## Puts the rules and the machine together: a drop in the rules becomes a coin in the machine, and a
 ## coin over the front becomes money. The game, the robot and the tests all play through this.
 
-const POUR := 270
-
 signal dropped(coin: Coin, by_dad: bool)
-## `first` is true the first time you win a particular duck.
+## `first` is true the first time you win a particular prize.
 signal won(coin: Coin, first: bool)
 signal lost(coin: Coin)
 signal prize_arrived(coin: Coin)
@@ -17,25 +15,28 @@ signal big_fall_ended(coins: int, pence: float)
 
 var play: Play
 var machine: CoinMachine
+var extras: Extras
 var fall := FallCounter.new()
 ## Where Dad will drop his next one.
 var dad_aims_at := 0.0
 ## Playtest only: how many times over everything pays.
 var pays_times := 1.0
+## Set while the machine is ending.
+var ending: Ending
 
 var _random: RandomNumberGenerator
 var _over := false
-## How many more coins pour out as the machine breaks.
-var _pouring := 0
 
 
 func _init(new_play: Play, random: RandomNumberGenerator) -> void:
 	play = new_play
 	_random = random
 	machine = CoinMachine.new()
+	machine.prize_kind = Prizes.kind_of(Prizes.number(play.machine, 0))
 	add_child(machine)
 	machine.coin_won.connect(_on_won)
 	machine.coin_lost.connect(func(coin: Coin) -> void: lost.emit(coin))
+	extras = Extras.new(self, random)
 
 
 func _ready() -> void:
@@ -43,25 +44,30 @@ func _ready() -> void:
 	fill()
 
 
-## Fills the machine with the usual pile. Every coin in it is worth a plain tuppence.
+## Fills the machine with the usual pile. Every coin in it is worth one plain coin.
 func fill() -> void:
 	machine.clear()
 	for place in Pile.load_all():
-		machine.add_coin(Tuning.Kind.TUPPENCE, place, Config.COIN_WORTH, false)
+		machine.add_coin(Tuning.Kind.TUPPENCE, place, play.about().coin, false)
 
 
 func _physics_process(delta: float) -> void:
 	if _over:
 		return
-	if _pouring > 0:
-		_pour()
+	if ending:
+		_pour(ending.pours())
+		_follow_fall()
+		return
 	for happened in play.tick(delta):
-		if happened == Upgrades.DAD:
+		if extras.glass.sulking > 0.0:
+			continue
+		if happened == Play.DAD:
 			_drop(dad_aims_at, true)
 			dad_aims_at = _random.randf_range(-Tuning.DROP_REACH, Tuning.DROP_REACH) * 0.93
-		elif happened == Upgrades.MAGNET:
+		elif happened == Play.MAGNET:
 			machine.pull()
 			pulled.emit()
+	extras.tick(delta)
 	_follow_fall()
 
 
@@ -73,9 +79,12 @@ func _follow_fall() -> void:
 		big_fall_ended.emit(fall.coins, fall.pence)
 
 
-## Drops where the player tapped. False if none were ready.
+## Drops where the player tapped. False if none were ready, or the machine isn't having it.
 func drop_at(x: float) -> bool:
-	return not _over and _drop(x, false)
+	if _over or ending or extras.glass.sulking > 0.0 or not _drop(x, false):
+		return false
+	extras.dares.coin_dropped(x)
+	return true
 
 
 func _drop(x: float, by_dad: bool) -> bool:
@@ -101,10 +110,20 @@ func _offer_prize() -> void:
 		prize_arrived.emit(coin)
 
 
+## What a coin pays right now, counting double pay and the playtest's speed-up.
+func pays(coin: Coin) -> float:
+	return coin.worth * pays_times * (2.0 if play.doubled > 0.0 else 1.0)
+
+
 func _on_won(coin: Coin) -> void:
+	if coin.kind == Tuning.Kind.BALL:
+		return
 	var was_big := fall.big
-	play.earn(coin.worth * pays_times)
-	fall.add(play.seconds, coin.worth * pays_times)
+	var paid := pays(coin)
+	coin.paid = paid
+	play.earn(paid)
+	fall.add(play.seconds, paid)
+	extras.coin_won(coin)
 	won.emit(coin, coin.kind == Tuning.Kind.PRIZE and play.collect(coin.prize))
 	if fall.big and not was_big:
 		big_fall_started.emit()
@@ -118,21 +137,28 @@ func buy(id: StringName) -> bool:
 	return true
 
 
-## The third shelf goes in and everything comes out. Nothing can be dropped or earned after `stop`.
+## For playtests: an upgrade for nothing.
+func give(id: StringName) -> void:
+	if id not in play.owned:
+		play.owned.append(id)
+		_apply_upgrades()
+
+
+## The last upgrade goes in and everything comes out. Nothing can be dropped after this, or earned after `stop`.
 func spill() -> void:
-	machine.spill()
-	_pouring = POUR
+	ending = Ending.new(play.machine)
+	machine.stopped = false
+	machine.spill(ending)
 
 
 ## Everything that was stuck up inside comes down too.
-func _pour() -> void:
-	for i in 2:
-		_pouring -= 1
-		var kind := Tuning.Kind.GOLD if _pouring % 9 == 0 else Tuning.Kind.TENPENCE if _pouring % 4 == 0 else Tuning.Kind.TUPPENCE
-		var pays: float = {Tuning.Kind.GOLD: Config.GOLD_PAYS, Tuning.Kind.TENPENCE: Config.TENPENCE_PAYS}.get(kind, 1.0)
+func _pour(many: int) -> void:
+	for i in many:
+		var luck := _random.randf()
+		var kind := Tuning.Kind.GOLD if luck < 0.11 or ending.kind == Ending.Kind.BOUGHT else Tuning.Kind.TENPENCE if luck < 0.33 and play.machine == 0 else Tuning.Kind.TUPPENCE
 		var turn := Basis.from_euler(Vector3(_random.randf() * TAU, _random.randf() * TAU, 0))
 		var at := Vector3(_random.randf_range(-4.2, 4.2), _random.randf_range(4.0, 6.0), _random.randf_range(0.8, 3.4))
-		var coin := machine.add_coin(kind, Transform3D(turn, at), play.coin_worth() * pays, false)
+		var coin := machine.add_coin(kind, Transform3D(turn, at), play.coin_worth() * Play.pays(kind), false)
 		machine.throw(coin, Vector3(_random.randf_range(-2, 2), -5, _random.randf_range(3, 9)))
 
 
@@ -144,7 +170,14 @@ func stop() -> void:
 	machine.stop_spilling()
 
 
+## The last coin of all, into an empty machine.
+func last_drop() -> void:
+	machine.clear()
+	machine.add_coin(Tuning.Kind.TUPPENCE, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.3, Tuning.DROP_Y, Tuning.DROP_Z)), 2.0)
+
+
 func _apply_upgrades() -> void:
-	machine.stroke = Tuning.LONG_STROKE if play.setting("long_shelf") > 0.0 else Tuning.STROKE
+	machine.stroke = Tuning.STROKE * play.setting("stroke") / Tuning.SPEC_STROKE
+	machine.speed = play.setting("speed")
 	machine.set_guards(play.setting("guards") > 0.0)
 	machine.set_tuppence_weight(play.setting("weight"))

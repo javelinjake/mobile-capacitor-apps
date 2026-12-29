@@ -28,7 +28,7 @@ func test_never_loses_count_of_a_coin() -> void:
 
 func test_every_coin_stays_inside_the_machine() -> void:
 	# 1. Set up: a machine with the sides blocked. Give any coin that was already half out a moment to go.
-	var table := _table([Upgrades.GUARDS])
+	var table := _table([&"guards"])
 	var lost := [0]
 	await wait(4.0)
 	table.lost.connect(func(_coin: Coin) -> void: lost[0] += 1)

@@ -1,11 +1,24 @@
-"""Penny Falls: the cabinet, the pier behind the pins, the bed and the chute. Everything that never moves."""
+"""A machine: the cabinet, the picture behind the pins, the bed and the chute. Everything that never moves.
+
+All five are the same shape. `wear()` says which one is being built: see looks.py.
+"""
 import math
 
 from kit import *
+import backdrops
+from looks import LOOKS
 
 # The glass leans back like an old display case, so its frame faces the player.
 LEAN_FOOT, LEAN_HEAD = (-0.5, 10.95), (8.95, 0.5)
 FRAME = 0.52
+
+
+look = dict(LOOKS["falls"])
+
+
+def wear(name):
+    """Builds the machine called `name` from now on."""
+    look.update(LOOKS[name])
 
 
 def _lean():
@@ -33,7 +46,7 @@ def build(shelf=True):
 
 def _frame():
     _, _, long = _lean()
-    gloss = paint("Raspberry", RASPBERRY, 0.28, coat=1.0)
+    gloss = paint("Frame", look["frame"], 0.28, coat=1.0)
     gold = paint("Brass", "#E9B64A", 0.18, metal=1.0)
     half = WIDTH / 2 - 0.05
     inner = rounded(-half, 0, half, long, 0.7, 12)
@@ -45,7 +58,7 @@ def _frame():
     for i, (a, b) in enumerate(bulbs()):
         rod(f"Socket{i}", glass(a, b, 0.44), glass(a, b, 0.54), 0.14, gold, bevel=0.03)
     # Seaside stripes, above and below.
-    pink, paper = paint("StripePink", PINK, 0.4, coat=0.6), paint("StripePaper", PAPER, 0.4, coat=0.6)
+    pink, paper = paint("Stripe", look["stripe"], 0.4, coat=0.6), paint("StripePaper", look["paper"], 0.4, coat=0.6)
     for i in range(-15, 16):
         x, colour = i * 1.1, pink if i % 2 else paper
         ends = [(-22, -FRAME)] if abs(x) < 5.4 else [(-22, long + 14)]
@@ -63,116 +76,31 @@ def bulbs():
     return up + over + [(-a, b) for a, b in reversed(up)]
 
 
-def _wave(name, y, z, high, wide, shift, colour, foam):
-    outline = [(-6.2, 1.8)]
-    steps = 160
-    for i in range(steps + 1):
-        x = -6.2 + 12.4 * i / steps
-        outline.append((x, y + high * (abs(math.sin((x + shift) * math.pi / wide)) ** 0.7)))
-    outline.append((6.2, 1.8))
-    body = [(a, b - 0.09) if 0 < i < len(outline) - 1 else (a, b) for i, (a, b) in enumerate(outline)]
-    slab(name + "Foam", outline, 0.07, facing(z), foam, bevel=0.015)
-    slab(name, body, 0.12, facing(z + 0.01), colour, bevel=0.02)
-
-
 def _board():
-    # Dusk, in teal: darker at the top, glowing where the sun has just gone.
-    sky = bpy.data.materials.new("Dusk")
-    sky.use_nodes = True
-    nodes, links = sky.node_tree.nodes, sky.node_tree.links
-    surface = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    where, split, ramp = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeValToRGB")
-    links.new(where.outputs["Generated"], split.inputs[0])
-    links.new(split.outputs["Z"], ramp.inputs[0])
-    links.new(ramp.outputs[0], surface.inputs["Base Color"])
-    links.new(ramp.outputs[0], surface.inputs["Emission Color"])
-    surface.inputs["Emission Strength"].default_value = 0.55
-    surface.inputs["Roughness"].default_value = 0.6
-    stops = ramp.color_ramp.elements
-    stops[0].position, stops[0].color = 0.30, linear("#F7A08B")
-    stops[1].position, stops[1].color = 1.0, linear("#0C3B4A")
-    for place, colour in ((0.42, "#D8768A"), (0.55, "#3E8E9B"), (0.75, "#17606C")):
-        stops.new(place).color = linear(colour)
-    box("Sky", (-6.5, 0.5, -2.6), (6.5, 9.6, -2.5), sky)
-    sun = paint("Sun", "#FFE9A0", 0.5, glow=2.2)
-    slab("Sun", [(3.1 + 0.85 * math.cos(i * math.tau / 48), 4.15 + 0.85 * math.sin(i * math.tau / 48)) for i in range(48)], 0.06, facing(-2.45), sun)
-    _pier()
-    foam = paint("Foam", "#F4FCFF", 0.45, coat=0.4)
-    _wave("SeaFar", 3.62, -1.55, 0.2, 0.95, 0.2, paint("SeaFar", "#2F7FA8", 0.35, coat=0.6), foam)
-    _wave("SeaMid", 3.34, -1.2, 0.24, 1.2, 0.7, paint("SeaMid", "#4BA9D2", 0.35, coat=0.6), foam)
-    _wave("SeaNear", 3.02, -0.86, 0.28, 1.45, 0.1, paint("SeaNear", "#5FBCE4", 0.4, coat=0.4), foam)
-    # The ramp the coins slide down, painted as the beach.
+    getattr(backdrops, look["scene"])()
+    # The ramp the coins slide down: the beach, a road or the moon.
     slope = math.hypot(-BOARD_Z, RAMP_TOP - RAMP_FOOT)
     uy, uz = (RAMP_TOP - RAMP_FOOT) / slope, BOARD_Z / slope
     shore = lambda a, b, o: (a, RAMP_FOOT + b * uy - o * uz, b * uz + o * uy)
-    slab("Ramp", [(-5, 0), (5, 0), (5, slope), (-5, slope)], 0.1, lambda a, b, o: shore(a, b, o - 0.1), paint("Beach", "#E9B873", 0.5, coat=0.25, bump=0.25, bump_scale=9))
+    slab("Ramp", [(-5, 0), (5, 0), (5, slope), (-5, slope)], 0.1, lambda a, b, o: shore(a, b, o - 0.1), paint("Ramp", look["ramp"], 0.5, coat=0.25, bump=0.25, bump_scale=9))
     brass = paint("Brass", "#E9B64A", 0.18, metal=1.0)
     for i, (x, y) in enumerate(pins()):
         rod(f"Pin{i}", (x, y, -1.0), (x, y, -0.16), 0.05, brass)
         ball(f"PinHead{i}", (x, y, -0.15), 0.135, brass)
     # The wiper: the wall that holds the coins still. It carries the house rules.
-    box("Wiper", (-5, SHELF_TOP + 0.03, -0.35), (5, RAMP_FOOT - 0.01, 0.0), paint("SignRed", RASPBERRY_DARK, 0.45, coat=0.25), 0.03)
+    box("Wiper", (-5, SHELF_TOP + 0.03, -0.35), (5, RAMP_FOOT - 0.01, 0.0), paint("Sign", look["sign"], 0.45, coat=0.25), 0.03)
     box("WiperTrim", (-5, RAMP_FOOT - 0.1, -0.02), (5, RAMP_FOOT + 0.02, 0.05), brass, 0.03)
-    words("Rules", "PLEASE DON’T BANG THE GLASS", 0.62, facing(0.0), paint("Cream", PAPER, 0.4), 0.04, middle=(0, 2.12), spacing=1.05)
-
-
-def _pier():
-    near, far = paint("PierNear", "#0E4450", 0.5), paint("PierFar", "#1C6673", 0.5)
-    lit = paint("Window", "#FFD27A", 0.5, glow=3.2)
-    deck = 4.35
-    box("Deck", (-6.4, deck - 0.14, -2.1), (1.55, deck, -1.85), near, 0.02)
-    box("DeckEdge", (-6.4, deck - 0.34, -2.05), (1.55, deck - 0.24, -1.9), far, 0.02)
-    for i in range(8):
-        x = -6.0 + i * 1.02
-        rod(f"Leg{i}", (x, 2.8, -1.97), (x, deck - 0.1, -1.97), 0.07, near)
-        if i < 7:
-            rod(f"BraceA{i}", (x, 3.5, -1.97), (x + 1.02, deck - 0.2, -1.97), 0.035, far)
-            rod(f"BraceB{i}", (x + 1.02, 3.5, -1.97), (x, deck - 0.2, -1.97), 0.035, far)
-    rail = deck + 0.42
-    box("Rail", (-6.4, rail - 0.05, -1.9), (1.5, rail, -1.85), far, 0.01)
-    for i in range(27):
-        rod(f"Post{i}", (-6.3 + i * 0.3, deck, -1.87), (-6.3 + i * 0.3, rail, -1.87), 0.018, far, sides=8)
-    # The pavilion at the end of the pier, with its dome and its flag.
-    left, right, eaves = -3.5, 0.3, deck + 1.35
-    middle = (left + right) / 2
-    pavilion, trim = paint("Pavilion", "#1E7683", 0.45), paint("PavilionTrim", "#62C2C6", 0.4)
-    box("Hall", (left, deck, -2.35), (right, eaves, -2.05), pavilion, 0.02)
-    roof = [(left - 0.35, eaves), (right + 0.35, eaves), (right - 0.35, eaves + 0.75), (left + 0.35, eaves + 0.75)]
-    slab("Roof", roof, 0.36, facing(-2.35), near, bevel=0.03)
-    dome = [(middle + 0.85 * math.cos(i * math.pi / 24), eaves + 0.72 + 0.85 * math.sin(i * math.pi / 24) ** 0.85) for i in range(25)]
-    slab("Dome", dome, 0.3, facing(-2.32), near, bevel=0.05)
-    rod("Pole", (middle, eaves + 1.4, -2.2), (middle, eaves + 2.35, -2.2), 0.03, trim)
-    slab("Flag", [(middle + 0.03, eaves + 2.32), (middle + 0.62, eaves + 2.14), (middle + 0.03, eaves + 1.94)], 0.04, facing(-2.22), paint("FlagRed", "#FF5C7E", 0.5, glow=0.4))
-    for i in range(6):
-        x = left + 0.42 + i * (right - left - 0.84) / 5
-        arch = [(x - 0.17, deck + 0.3), (x + 0.17, deck + 0.3), (x + 0.17, deck + 0.85)] + [(x + 0.17 * math.cos(j * math.pi / 10), deck + 0.85 + 0.17 * math.sin(j * math.pi / 10)) for j in range(1, 10)] + [(x - 0.17, deck + 0.85)]
-        slab(f"Window{i}", arch, 0.04, facing(-2.05), lit)
-    bulb = paint("Bulb", "#FFDF94", 0.4, glow=9.0)
-    for i in range(17):
-        x = left - 0.35 + i * (right - left + 0.7) / 16
-        ball(f"Eaves{i}", (x, eaves - 0.02, -1.93), 0.055, bulb, 6)
-    # Bulbs strung along the front.
-    for string, (y, sag) in enumerate(((8.05, 0.75), (7.7, 0.55))):
-        last = None
-        for i in range(29):
-            t = i / 28
-            swing = abs(math.sin(t * math.pi * (3 if string == 0 else 2)))
-            spot = (-5.2 + 10.4 * t, y - sag * swing, -1.0 - string * 0.35)
-            if last:
-                rod(f"Wire{string}{i}", last, spot, 0.012, near, sides=6)
-            if i % 2:
-                ball(f"String{string}{i}", (spot[0], spot[1] - 0.08, spot[2]), 0.07, bulb, 8)
-            last = spot
+    words("Rules", look["rules"], 0.62 if len(look["rules"]) < 29 else 0.54, facing(0.0), paint("Cream", PAPER, 0.4), 0.04, middle=(0, 2.12), spacing=1.05)
 
 
 def _bed():
-    box("Bed", (-5, -0.5, -1), (5, 0, BED_END - 0.12), brushed("BedSteel", "#BFEDE8", 0.3, "y", 0.55))
+    box("Bed", (-5, -0.5, -1), (5, 0, BED_END - 0.12), brushed("BedSteel", look["bed"], 0.3, "y", 0.55))
     rod("Lip", (-5, -0.13, BED_END - 0.13), (5, -0.13, BED_END - 0.13), 0.13, paint("Brass", "#E9B64A", 0.18, metal=1.0), 24)
-    box("LipFace", (-5, -0.62, BED_END - 0.2), (5, -0.14, BED_END - 0.04), paint("Raspberry", RASPBERRY, 0.28, coat=1.0), 0.03)
+    box("LipFace", (-5, -0.62, BED_END - 0.2), (5, -0.14, BED_END - 0.04), paint("Frame", look["frame"], 0.28, coat=1.0), 0.03)
 
 
 def _sides():
-    wall = paint("Wall", "#1D7682", 0.25, coat=1.0)
+    wall = paint("Wall", look["wall"], 0.25, coat=1.0)
     brass = paint("Brass", "#E9B64A", 0.18, metal=1.0)
     uy, uz, long = _lean()
     foot, head = (LEAN_FOOT[1] - 0.1, LEAN_FOOT[0]), (LEAN_HEAD[1] - 0.1, LEAN_HEAD[0])
@@ -183,13 +111,13 @@ def _sides():
         flipped = [(-2.6, head[1]), (head[0], head[1]), (foot[0], foot[1] - 1.5), (BED_END, foot[1] - 1.5), (BED_END, 0.92), (slot, 0.92), (slot, -0.6), (-2.6, -0.6)]
         slab(f"Side{side}", flipped, 0.3, place, wall, bevel=0.0)
         box(f"Gully{side}", (side * 5.32, -3, slot - 0.5), (side * 5.5, 1.1, BED_END + 0.3), paint("Hollow", "#1a0a12", 0.8))
-        box(f"GullyFloor{side}", (side * 5.0, -0.8, slot), (side * 5.35, -0.45, BED_END), paint("Gully", "#08262C", 0.5))
+        box(f"GullyFloor{side}", (side * 5.0, -0.8, slot), (side * 5.35, -0.45, BED_END), paint("Gully", look["gully"], 0.5))
         rod(f"SlotTop{side}", (side * 5.0, 0.95, slot), (side * 5.0, 0.95, BED_END), 0.045, brass, 12)
         rod(f"SlotBack{side}", (side * 5.0, -0.02, slot), (side * 5.0, 0.95, slot), 0.045, brass, 12)
 
 
 def _chute():
-    dark = paint("Chute", "#0F3A43", 0.3, coat=0.8)
+    dark = paint("Chute", look["chute"], 0.3, coat=0.8)
     box("ChuteBack", (-5.3, -5, BED_END - 0.6), (5.3, -0.5, BED_END - 0.35), dark)
     slab("ChuteFloor", [(-5.3, 0), (5.3, 0), (5.3, 1.6), (-5.3, 1.6)], 0.1, lambda a, b, o: (a, -2.6 + o + b * 0.12, BED_END - 0.5 + b), dark)
     box("ChuteGlow", (-4.7, -0.74, BED_END - 0.3), (4.7, -0.66, BED_END - 0.16), paint("Strip", "#FFE7C0", 0.5, glow=7.0))
@@ -197,11 +125,11 @@ def _chute():
 
 def lights():
     world = bpy.context.scene.world.node_tree.nodes["Background"]
-    world.inputs[0].default_value, world.inputs[1].default_value = linear("#FFD9E4"), 0.35
+    world.inputs[0].default_value, world.inputs[1].default_value = linear(look["around"]), 0.35
     lamp("Ceiling", (0, 9.2, 4.6), (0, 0, 4.4), (9.5, 3.0), 900, "#FFF1DA")
     lamp("Front", (0, 14, 17), (0, 0, 6), (14, 6), 900, "#FFEBDD")
-    lamp("Left", (-9, 8, 9), (0, 1, 5), (2, 8), 260, "#FF8FB4")
-    lamp("Right", (9, 8, 9), (0, 1, 5), (2, 8), 260, "#8FD8FF")
+    lamp("Left", (-9, 8, 9), (0, 1, 5), (2, 8), 260, look["left"])
+    lamp("Right", (9, 8, 9), (0, 1, 5), (2, 8), 260, look["right"])
     lamp("Signs", (0, 5.0, 17), (0, 0.6, 3), (12, 2), 420, "#FFF1DA")
     lamp("Stripes", (0, 1, 26), (0, -8, 18), (14, 6), 900, "#FFF4EA")
     lamp("Board", (0, 8.6, 1.2), (0, 4.5, -1.6), (9, 0.6), 260, "#FFE2B0")
@@ -210,16 +138,16 @@ def lights():
 def build_shelf(forward):
     """The sliding shelf, drawn `forward` of its resting place. It is long enough to stay under the wiper at full stretch."""
     front = SHELF_DEPTH + forward
-    top = box("ShelfTop", (-4.97, 1.3, front - 5.4), (4.97, SHELF_TOP, front - 0.1), brushed("ShelfSteel", "#8FD8D2", 0.3, "y", 0.55))
-    face = box("ShelfFace", (-4.97, 0.02, front - 0.4), (4.97, 1.36, front - 0.06), paint("StripePaper", PAPER, 0.4, coat=0.6))
+    top = box("ShelfTop", (-4.97, 1.3, front - 5.4), (4.97, SHELF_TOP, front - 0.1), brushed("ShelfSteel", look["shelf"], 0.3, "y", 0.55))
+    face = box("ShelfFace", (-4.97, 0.02, front - 0.4), (4.97, 1.36, front - 0.06), paint("StripePaper", look["paper"], 0.4, coat=0.6))
     nose = rod("ShelfNose", (-4.97, SHELF_TOP - 0.1, front - 0.1), (4.97, SHELF_TOP - 0.1, front - 0.1), 0.1, paint("Brass", "#E9B64A", 0.18, metal=1.0), 24)
-    pink = paint("StripePink", PINK, 0.4, coat=0.6)
+    stripe = paint("Stripe", look["stripe"], 0.4, coat=0.6)
     parts = [top, face, nose]
     for i in range(10):
-        parts.append(box(f"ShelfStripe{i}", (-4.97 + i * 0.994, 0.02, front - 0.2), (-4.97 + i * 0.994 + 0.497, 1.36, front - 0.045), pink))
+        parts.append(box(f"ShelfStripe{i}", (-4.97 + i * 0.994, 0.02, front - 0.2), (-4.97 + i * 0.994 + 0.497, 1.36, front - 0.045), stripe))
     plate = rounded(-2.95, 0.18, 2.95, 1.22, 0.42, 10)
-    parts.append(slab("ShelfPlate", plate, 0.1, facing(front - 0.06), paint("SignRed", RASPBERRY_DARK, 0.45, coat=0.25), bevel=0.03))
-    parts.append(words("ShelfName", "PENNY FALLS", 0.7, facing(front + 0.03), paint("Letters", "#FFE3A3", 0.35, coat=0.8), 0.07, middle=(0, 0.69), spacing=1.04))
+    parts.append(slab("ShelfPlate", plate, 0.1, facing(front - 0.06), paint("Sign", look["sign"], 0.45, coat=0.25), bevel=0.03))
+    parts.append(words("ShelfName", look["name"], 0.7 if len(look["name"]) < 14 else 0.58, facing(front + 0.03), paint("Letters", look["letters"], 0.35, coat=0.8), 0.07, middle=(0, 0.69), spacing=1.04))
     return parts
 
 

@@ -6,6 +6,10 @@ extends Node
 const VOICES := 26
 ## Semitones a fall climbs by, at most.
 const CLIMB := 14.0
+const SINGLES: Array[String] = [
+	"slot", "empty", "buy", "quack", "magnet", "spill", "power_down", "tap", "big_fall", "new_prize", "tada", "bang", "alarm",
+	"gull", "flap", "tide", "lights", "cannon", "meteor", "bag", "dare", "dare_lost", "rock", "parrot", "alien", "dog", "dark", "flood", "gravity",
+]
 
 var settings: Settings
 
@@ -49,7 +53,7 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
-	for name: String in ["slot", "empty", "buy", "quack", "magnet", "spill", "power_down", "tap", "big_fall", "new_prize", "tada"]:
+	for name in SINGLES:
 		_single[name] = load("res://sound/files/%s.wav" % name)
 	_loop(_motor, "motor", -80.0)
 	_loop(_sea, "sea", -80.0)
@@ -101,7 +105,13 @@ func win(coin: Coin) -> void:
 	var up := CLIMB * (1.0 - exp(-_in_a_row / 14.0))
 	_play(_trays.pick(), -7.0 if _in_a_row < 12 else -10.0, pow(2.0, up / 12.0) * randf_range(0.985, 1.015))
 	if coin.kind == Tuning.Kind.PRIZE:
-		once("quack", -5.0)
+		once(of_prize(coin), -5.0)
+
+
+## The noise a prize makes.
+static func of_prize(coin: Coin) -> String:
+	var kind := Prizes.kind_of(coin.prize)
+	return "quack" if kind == "duck" else kind
 
 
 ## The motor strains with the shelf, and the arcade carries on next door.

@@ -9,9 +9,9 @@ uniform sampler2D shine : filter_linear, repeat_disable;
 uniform sampler2D heights : filter_linear, repeat_disable;
 uniform sampler2D soft_heights : filter_linear, repeat_disable;
 
-// 1 is the arcade as usual, 0 is a power cut. Set on each material rather than shared by all of them:
+// White is the arcade as usual, black is a power cut. Set on each material rather than shared by all of them:
 // Godot's shared ones use up more room than some phones allow a shader.
-uniform float house_light = 1.0;
+uniform vec3 house_light = vec3(1.0);
 
 const float BRIGHTEST = 12.0;
 const vec4 PLAN = vec4(-5.0, -0.5, 10.0, 9.6); // left, back, wide, deep

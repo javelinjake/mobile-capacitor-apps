@@ -4,8 +4,18 @@ render_mode unshaded, shadows_disabled, ambient_light_disabled;
 
 #include "light.gdshaderinc"
 
-// Six coin faces: one column for each kind, fronts above backs. See art/coins.py.
+// Coin faces: a column for each kind this machine has, fronts above backs. See art/coins.py.
 uniform sampler2D faces : filter_linear_mipmap, repeat_disable;
+uniform float columns = 3.0;
+// What this machine's plain coin and its special one are made of, shiny and worn. See looks.gd.
+uniform vec3 plain_bright = vec3(0.90, 0.43, 0.185);
+uniform vec3 plain_dull = vec3(0.27, 0.120, 0.055);
+uniform vec3 gold_bright = vec3(1.0, 0.60, 0.13);
+uniform vec3 gold_dull = vec3(0.62, 0.33, 0.06);
+// The middle of a coin made of two metals, and how far out it goes. 0 is a coin made of one.
+uniform vec3 core_bright = vec3(0.80, 0.83, 0.87);
+uniform vec3 core_dull = vec3(0.42, 0.44, 0.47);
+uniform float core_reach = 0.0;
 // 0 is forty summers of thumbs, 1 is polished, 2 is polished again.
 uniform float polish = 0.0;
 
@@ -35,8 +45,9 @@ void fragment() {
 	float back = step(leaning.y, 0.0);
 	float apart = length(local.xz);
 	vec2 spot = local.xz / 0.93 * vec2(mix(1.0, -1.0, back), 1.0) + 0.5;
-	vec2 tile = (clamp(spot, 0.004, 0.996) + vec2(which.x, back)) / vec2(3.0, 2.0);
-	vec4 stamp = textureGrad(faces, tile, dFdx(local.xz) / vec2(2.8, 1.9), dFdy(local.xz) / vec2(2.8, 1.9));
+	vec2 sheet = vec2(columns, 2.0);
+	vec2 tile = (clamp(spot, 0.004, 0.996) + vec2(min(which.x, columns - 1.0), back)) / sheet;
+	vec4 stamp = textureGrad(faces, tile, dFdx(local.xz) / (sheet * 0.94), dFdy(local.xz) / (sheet * 0.94));
 	float on_face = 1.0 - smoothstep(0.405, 0.43, apart);
 	vec2 lean = (stamp.rg * 2.0 - 1.0) * on_face * 1.15;
 	lean.x *= mix(1.0, -1.0, back);
@@ -52,9 +63,12 @@ void fragment() {
 	float worn = mix(0.86, 0.10, shine_up) + (fract(which.y * 3.7) - 0.62) * mix(0.95, 0.35, shine_up) + (stamp.a - 0.5) * 0.9;
 	worn = clamp(worn, 0.0, 1.0) * (1.0 - step(0.5, which.x) * 0.65);
 	float deep = mix(1.0, stamp.b * 2.0, on_face * 0.85);
+	// The join between two metals is a fine dark line.
+	deep *= 1.0 - 0.45 * smoothstep(0.012, 0.0, abs(apart - core_reach)) * step(0.01, core_reach) * step(which.x, 0.5) * on_face;
 
-	vec3 bright = which.x < 0.5 ? vec3(0.90, 0.43, 0.185) : which.x < 1.5 ? vec3(0.80, 0.83, 0.87) : vec3(1.0, 0.60, 0.13);
-	vec3 dull = which.x < 0.5 ? vec3(0.27, 0.120, 0.055) : which.x < 1.5 ? vec3(0.42, 0.44, 0.47) : vec3(0.62, 0.33, 0.06);
+	float core = (1.0 - smoothstep(core_reach - 0.006, core_reach + 0.006, apart)) * step(0.01, core_reach);
+	vec3 bright = which.x < 0.5 ? mix(plain_bright, core_bright, core) : which.x < 1.5 ? vec3(0.80, 0.83, 0.87) : gold_bright;
+	vec3 dull = which.x < 0.5 ? mix(plain_dull, core_dull, core) : which.x < 1.5 ? vec3(0.42, 0.44, 0.47) : gold_dull;
 	vec3 metal = mix(bright, dull, worn);
 	float facing = clamp(1.0 + dot(view, normal), 0.0, 1.0);
 	metal = mix(metal, vec3(1.0), pow(facing, 5.0) * 0.55);

@@ -1,4 +1,9 @@
-"""Pictures that never move: python stills.py coin|ducks|icon|title [samples] [percent]"""
+"""Pictures that never move: python stills.py coin|bag|cards|icon|title [samples] [percent]
+
+coin     each machine's coin, small, for the hopper lights
+bag      Nan's handbag
+cards    a little picture of each machine, cut from its cabinet.png
+"""
 import sys
 import tempfile
 
@@ -6,8 +11,8 @@ import numpy as np
 from PIL import Image
 
 from kit import *
-import coins
-import duck
+import faces
+from looks import ORDER
 
 OUT = GAME / "art"
 SKY_TOP, SKY_HIGH, SKY_LOW, SKY_GLOW = "#4B2A6B", "#8E4A8C", "#F0787A", "#FFC27A"
@@ -81,14 +86,74 @@ def studio(z=6):
         lamp(name, (spot[0], spot[2], -spot[1]), (0, 0, 0), size, power, colour)
 
 
+# What each machine's plain coin is made of: the outside, and the middle if that's different.
+METALS = {"falls": ("#F0A06C", None), "mile": ("#D9DEE6", None), "cove": ("#D9DEE6", None), "space": ("#FFC24A", "#D9DEE6"), "big": ("#FF8A58", None)}
+
+
+def plain_coin(machine):
+    """A machine's plain coin, 1 across, lying at the middle."""
+    outside, middle = METALS[machine]
+    face = faces.SHEETS[machine][0][0]()
+    thing = coin_thing("Coin", stamped(face, "Metal", outside, 0.22))
+    if machine == "cove":
+        for point in thing.data.vertices:
+            point.co.xy *= 1 + 0.022 * math.cos(7 * (math.atan2(point.co.y, point.co.x) - math.pi / 2))
+    if middle:
+        thing.data.materials.append(stamped(face, "Core", middle, 0.22))
+        for side in thing.data.polygons:
+            if side.center.z > 0 and side.center.xy.length < 0.3:
+                side.material_index = 1
+    return thing
+
+
 def coin(samples, percent):
+    for machine in ORDER:
+        fresh()
+        glow_all_round("#FFE9DC", 0.5)
+        studio()
+        plain_coin(machine).rotation_euler = (math.radians(-9), math.radians(9), 0)
+        flat_camera(1.06, (128, 128))
+        bpy.context.scene.render.film_transparent = True
+        render(OUT / machine / "coin.png", samples)
+
+
+def cards(samples, percent):
+    for machine in ORDER:
+        whole = Image.open(OUT / machine / "cabinet.png").convert("RGB")
+        wide, tall = whole.size
+        part = whole.crop((int(0.175 * wide), int(0.153 * tall), int(0.825 * wide), int(0.302 * tall)))
+        part.resize((512, round(512 * part.height / part.width)), Image.LANCZOS).save(OUT / machine / "card.png")
+
+
+def bag(samples, percent):
     fresh()
-    glow_all_round("#FFE9DC", 0.5)
-    studio()
-    coin_thing("Coin", stamped(coins.tuppence_front(), "Copper", "#F0A06C", 0.22)).rotation_euler = (math.radians(-9), math.radians(9), 0)
-    flat_camera(1.06, (192, 192))
-    bpy.context.scene.render.film_transparent = True
-    render(OUT / "icon_coin.png", samples)
+    glow_all_round("#FFEFE6", 0.6)
+    leather, brass, lining = paint("Leather", "#8E2F5C", 0.35, coat=0.6, bump=0.25, bump_scale=22), paint("Brass", "#E9B64A", 0.18, metal=1.0), paint("Lining", "#F2C4D6", 0.7)
+    side = [(-1.55, -1.35), (1.55, -1.35), (1.2, 0.72), (-1.2, 0.72)]
+    slab("Bag", side, 0.95, facing(-0.47), leather, bevel=0.34)
+    slab("Mouth", rounded(-1.12, 0.62, 1.12, 0.86, 0.1), 0.62, facing(-0.31), lining, bevel=0.05)
+    for z in (-0.36, 0.36):
+        tube(f"Frame{z}", [(-1.22, 0.55, z), (-1.18, 0.82, z), (-0.9, 0.93, z), (0.9, 0.93, z), (1.18, 0.82, z), (1.22, 0.55, z)], 0.065, brass)
+        tube(f"Handle{z}", [(math.cos(math.pi * i / 24) * 0.82, 0.9 + math.sin(math.pi * i / 24) * 0.98, z * 0.8) for i in range(25)], 0.085, leather)
+    for x in (-0.13, 0.13):
+        ball(f"Clasp{x}", (x, 1.05, 0.38 if x < 0 else 0.3), 0.13, brass)
+    flower = paint("Flower", "#FFE3A3", 0.4, coat=0.6)
+    for i in range(6):
+        a = math.tau * i / 6
+        ball(f"Petal{i}", (0.95 + 0.17 * math.cos(a), -0.65 + 0.17 * math.sin(a), 0.5), 0.12, flower, 12)
+    ball("FlowerMiddle", (0.95, -0.65, 0.55), 0.12, brass, 12)
+    lamp("Key", (-4, 5, 7), (0, 0, 0), (4, 3), 700, "#FFF1DE")
+    lamp("Edge", (5, 2, 1), (0, 0, 0), (2, 5), 380, "#FFC4D2")
+    view = bpy.data.cameras.new("Bag")
+    view.type, view.ortho_scale = "ORTHO", 4.4
+    thing = bpy.data.objects.new("BagEye", view)
+    scene = bpy.context.scene
+    scene.collection.objects.link(thing)
+    thing.location = at(1.5, 4.0, 12)
+    thing.rotation_euler = (at(0, 0.2, 0) - thing.location).to_track_quat("-Z", "Y").to_euler()
+    scene.camera, scene.render.film_transparent = thing, True
+    scene.render.resolution_x = scene.render.resolution_y = 384
+    render(OUT / "big" / "bag.png", samples)
 
 
 def icon(samples, percent):
@@ -102,7 +167,7 @@ def icon(samples, percent):
             for i in range(-7, 8):
                 box(f"Stripe{i}", (i * 0.26 - 0.13, -0.6, -2), (i * 0.26 + 0.13, -0.25, 2), pink if i % 2 else paper, 0.02)
         if layer != "back":
-            copper = stamped(coins.tuppence_front(), "Copper", "#F0A06C", 0.22)
+            copper = stamped(faces.tuppence_front(), "Copper", "#F0A06C", 0.22)
             thing = coin_thing("Coin", copper)
             thing.rotation_euler = (math.radians(-10), math.radians(10), math.radians(-8))
         # Android crops an icon to its middle two thirds; the plain one fills its square.
@@ -112,31 +177,6 @@ def icon(samples, percent):
     small = bpy.data.images.load(str(OUT / "app_whole.png"))
     small.scale(192, 192)
     small.save(filepath=str(OUT / "app_192.png"))
-
-
-def ducks(samples, percent):
-    colours = [("#FFC928", "#F08A24"), ("#FF7FAF", "#F08A24"), ("#58BDEB", "#F08A24"), ("#F6F2E8", "#F08A24"), ("#2A2C38", "#FFD84A")]
-    for number, (body, beak) in enumerate(colours):
-        fresh()
-        glow_all_round("#FFEFE6", 0.7)
-        lamp("Key", (-3, 5, 4), (0, 0, 0), (3, 2), 420, "#FFF6EA")
-        lamp("Edge", (4, 2.5, -2), (0, 0.2, 0), (1.5, 3), 260, "#FFD0DC")
-        for part, things in zip((paint("Body", body, 0.22, coat=1.0), paint("Beak", beak, 0.25, coat=1.0), None, None), duck.build()):
-            for thing in things if part else []:
-                thing.data.materials.clear()
-                thing.data.materials.append(part)
-        view = bpy.data.cameras.new("Side")
-        view.angle = math.radians(24)
-        thing = bpy.data.objects.new("Side", view)
-        scene = bpy.context.scene
-        scene.collection.objects.link(thing)
-        thing.location = at(3.3, 1.5, 3.0)
-        thing.rotation_euler = (at(0, 0.24, 0) - thing.location).to_track_quat("-Z", "Y").to_euler()
-        scene.camera, scene.render.film_transparent = thing, True
-        scene.render.resolution_x = scene.render.resolution_y = 320
-        render(OUT / f"duck_{number}.png", samples)
-    small = Image.open(OUT / "duck_0.png").resize((128, 128), Image.LANCZOS)
-    small.save(OUT / "icon_duck.png")
 
 
 def title(samples, percent):
@@ -267,4 +307,4 @@ def _title_pier():
 
 if __name__ == "__main__":
     what = sys.argv[1]
-    {"coin": coin, "icon": icon, "ducks": ducks, "title": title}[what](int(sys.argv[2]) if len(sys.argv) > 2 else 64, int(sys.argv[3]) if len(sys.argv) > 3 else 100)
+    {"coin": coin, "bag": bag, "cards": cards, "icon": icon, "title": title}[what](int(sys.argv[2]) if len(sys.argv) > 2 else 64, int(sys.argv[3]) if len(sys.argv) > 3 else 100)

@@ -7,7 +7,7 @@ func _playing(seconds: float) -> Array:
 	var random := seeded()
 	var table := Table.new(play_with(), random)
 	add_child(table)
-	var stage := Stage.new(table.machine)
+	var stage := Stage.new(table)
 	add_child(stage)
 	for i in roundi(seconds):
 		table.drop_at(random.randf_range(-4.0, 4.0))

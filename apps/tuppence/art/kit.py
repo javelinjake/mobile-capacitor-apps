@@ -221,6 +221,36 @@ def rod(name, start, end, radius, material, sides=20, bevel=0.0):
     return keep(mesh, name, material, smooth=not bevel, bevel=bevel)
 
 
+def tube(name, points, radius, material):
+    """A bent pipe with no joins showing."""
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions, curve.bevel_depth, curve.bevel_resolution, curve.use_fill_caps = "3D", radius, 1 if plain["on"] else 5, True
+    line = curve.splines.new("POLY")
+    line.points.add(len(points) - 1)
+    for point, spot in zip(line.points, points):
+        point.co = (*at(*spot), 1)
+    line.use_smooth = True
+    thing = bpy.data.objects.new(name, curve)
+    bpy.context.scene.collection.objects.link(thing)
+    curve.materials.append(material)
+    return thing
+
+
+def lathe(name, profile, place, material, sides=40):
+    """A shape turned on a lathe. `profile` is pairs of radius and height; `place` turns radius, height and angle into x, y, z."""
+    sides = 14 if plain["on"] else sides
+    build = bmesh.new()
+    rings = [[build.verts.new(at(*place(max(r, 0.001), y, math.tau * i / sides))) for i in range(sides)] for r, y in profile]
+    for a, b in zip(rings, rings[1:]):
+        for i in range(sides):
+            build.faces.new([a[i], a[(i + 1) % sides], b[(i + 1) % sides], b[i]])
+    bmesh.ops.recalc_face_normals(build, faces=build.faces)
+    mesh = bpy.data.meshes.new(name)
+    build.to_mesh(mesh)
+    build.free()
+    return keep(mesh, name, material, smooth=True)
+
+
 def lamp(name, middle, target, size, power, colour):
     light = bpy.data.lights.new(name, "AREA")
     light.shape, light.size, light.size_y = "RECTANGLE", size[0], size[1]

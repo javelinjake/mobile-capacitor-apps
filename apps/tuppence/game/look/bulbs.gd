@@ -4,7 +4,8 @@ extends Node3D
 ## the lights are calm. They're all one shape that never changes: `lights.gdshaderinc` works out how
 ## bright each is as it's drawn. A MultiMesh would freeze on some phones: see coin_view.gd.
 
-enum Mood { IDLE, WINNING, FAILING, OFF }
+## The numbers match lights.gdshaderinc. PARTY is the Golden Mile's switch-on.
+enum Mood { IDLE, WINNING, FAILING, OFF, PARTY }
 
 const EACH := 0.13
 const HALO := 1.5

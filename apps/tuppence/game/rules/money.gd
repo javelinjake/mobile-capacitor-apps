@@ -10,11 +10,11 @@ static func say(pence: float) -> String:
 	@warning_ignore("integer_division")
 	var pounds := whole / 100
 	if whole >= 1000000:
-		return "£" + _commas(pounds)
-	return "£%s.%02d" % [_commas(pounds), whole % 100]
+		return "£" + commas(pounds)
+	return "£%s.%02d" % [commas(pounds), whole % 100]
 
 
-static func _commas(number: int) -> String:
+static func commas(number: int) -> String:
 	var left := str(number)
 	var out := ""
 	while left.length() > 3:

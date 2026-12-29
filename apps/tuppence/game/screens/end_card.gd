@@ -1,56 +1,42 @@
 class_name EndCard
-extends Control
-## "You've broken it": slides up from the bottom once everything has poured out.
+extends Sheet
+## "You've broken it": slides up once everything has poured out, and points at the machine next door.
 
-signal again_asked
+signal onward_asked
 
-var _panel := PanelContainer.new()
-var _story := Style.label("", Style.plain, 25, Style.INK, true)
-var _report := Style.label("", Style.plain, 19, Style.QUIET, true)
-var _up := 0.0
+## What was at the bottom of each machine.
+const ALSO: Array[String] = ["one flip-flop", "a tram ticket from 1974", "a snorkel", "a left moon boot"]
+
+var _broke := Style.label("", Style.plain, 25, Style.INK, true)
+var _next := Style.label("", Style.heavy, 25, Style.INK, true)
+var _report := Style.label("", Style.plain, 18, Style.QUIET, true)
 
 
 func _init() -> void:
-	visible = false
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	var paper := Style.sheet(Style.WHITE, 34, 30, true)
-	paper.corner_radius_bottom_left = 0
-	paper.corner_radius_bottom_right = 0
-	paper.expand_margin_bottom = 80
-	_panel.add_theme_stylebox_override("panel", paper)
-	add_child(_panel)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 14)
-	_panel.add_child(stack)
+	super()
 	stack.add_child(Style.gap(2))
 	stack.add_child(Style.label("YOU’VE BROKEN IT", Style.bungee, 38))
-	stack.add_child(_story)
-	stack.add_child(Style.label("There’s a bigger one next door.", Style.heavy, 25))
-	var next := Style.label("That’s the end of the playtest. Next door is the Golden Mile: ten pence pieces, sticks of rock and a tram line it shouldn’t be plugged into.", Style.plain, 22, Style.QUIET, true)
-	stack.add_child(next)
-	var again := Style.button("PLAY IT AGAIN")
-	again.pressed.connect(func() -> void: again_asked.emit())
-	stack.add_child(again)
+	stack.add_child(_broke)
+	stack.add_child(_next)
+	var onward := Style.button("GO NEXT DOOR")
+	onward.pressed.connect(func() -> void: onward_asked.emit())
+	stack.add_child(onward)
 	stack.add_child(_report)
 
 
+## `report` is how well the phone kept up, for playtests.
 func show_play(play: Play, swept: float, report: String) -> void:
-	_story.text = "The third shelf went in. Then it all came out. You’ve swept up %s and one flip flop." % Money.say(swept)
-	_report.text = "%s to break it. %d coins dropped, %d won, %d at once at best.\n%s" % [_clock(play.seconds), play.dropped, play.won, play.most_at_once, report]
-	visible = true
-	_up = 0.0
-
-
-static func _clock(seconds: float) -> String:
-	return "%d min %d s" % [int(seconds) / 60, int(seconds) % 60]
-
-
-func _process(delta: float) -> void:
-	if not visible:
+	if play.is_finished():
 		return
-	_up = minf(_up + delta * 1.9, 1.0)
-	var wide := minf(size.x, Style.WIDE + 40.0)
-	var high := _panel.get_combined_minimum_size().y + Style.insets(get_viewport()).y
-	_panel.size = Vector2(wide, high)
-	_panel.position = Vector2((size.x - wide) / 2.0, size.y - high + high * pow(1.0 - _up, 3.0))
+	_broke.text = "%s You’ve swept up %s and %s." % [play.about().broke, Money.say(swept), ALSO[play.machine]]
+	_next.text = "There’s a bigger one next door: %s." % Machines.ALL[play.machine + 1].name
+	_report.text = "%s on this one. %d coins dropped so far, %d won, %d at once at best.\n%s" % [say_time(play.seconds_here), play.dropped, play.won, play.most_at_once, report]
+	rise()
+
+
+@warning_ignore("integer_division")
+static func say_time(seconds: float) -> String:
+	var minutes := int(seconds) / 60
+	if minutes < 60:
+		return "%d min %d s" % [minutes, int(seconds) % 60]
+	return "%d h %d min" % [minutes / 60, minutes % 60]

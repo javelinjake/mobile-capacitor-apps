@@ -1,38 +1,60 @@
 class_name Config
 ## Every number in the rules that isn't a price. Money is in pence, time in seconds.
 
-const COIN_WORTH := 2.0
 const TENPENCE_PAYS := 5.0
 const GOLD_PAYS := 20.0
 const PRIZE_PAYS := 25.0
 ## Each new kind of prize makes every coin worth this much more, for good.
 const PRIZE_BONUS := 0.01
 
-## What a new machine starts with. Upgrades raise these.
+## What a new machine starts with. Upgrades raise these. The stroke is how far the shelf slides, in the
+## build spec's own measure; `gold` and `tens` are how many in one are special.
 const START := {
 	"hopper": 12.0, "refill": 1.2, "handful": 1.0, "value": 1.0, "weight": 1.0, "dad": 0.0,
-	"prize_every": 0.0, "long_shelf": 0.0, "tens": 0.0, "guards": 0.0, "magnet": 0.0, "end": 0.0,
+	"prize_every": 0.0, "stroke": 46.0, "speed": 1.0, "tens": 0.0, "gold": 0.0, "guards": 0.0, "magnet": 0.0, "end": 0.0,
 }
 const MAGNET_EVERY := 9.0
 
 ## This many coins over the front within a second is a big fall.
 const BIG_FALL := 20
 const BIG_FALL_WITHIN := 1.0
-## How far back the "a minute" figure looks.
-const RATE_OVER := 60.0
 
 ## The shop shows this many at once.
 const OFFERS := 3
-## When this many upgrades are left, Dad starts talking about the third shelf.
-const DAD_HINTS_AT := 3
+## When this many upgrades are left, somebody starts dropping hints about the last one.
+const HINTS_AT := 3
 
-## How much of the spec's price each upgrade costs in this playtest. The full Penny Falls takes 15 to
-## 20 minutes; this gets the whole machine into about 10. All ones is the real game.
-## `robot/play_through.tscn` prints how long each wait is.
-const PACE: Array[float] = [1, 1, 1, 0.8, 0.75, 0.7, 0.65, 0.65, 0.48, 0.42, 0.35, 0.32]
-
-## Tapping is tiring, so holding is offered after this much play. The spec says five minutes, which
-## would be half of this playtest.
-const OFFER_HOLD_AFTER := 120.0
+## Tapping is tiring, so holding is offered after this much play.
+const OFFER_HOLD_AFTER := 300.0
 ## Holding drops this many a second.
 const HOLD_RATE := 4.0
+
+## Dad minds the machine while you're out: from ten minutes, up to four hours, at half the usual rate.
+const AWAY_LEAST := 600.0
+const AWAY_MOST := 14400.0
+const AWAY_SHARE := 0.5
+
+## The party piece turns up with this many upgrades bought. Its "takes" is how many coins charge it, for
+## each coin you drop at a time, so it comes round about as often all game.
+const PARTY_AT := 2
+const DOUBLED_FOR := 15.0
+
+## Banging the glass. Each bang costs it this much temper, and it calms down this much a second.
+const BANG := 0.34
+const CALMS := 0.045
+const SULKS_FOR := 8.0
+
+## The gull: how long between visits, and how long it stays if nobody shoos it.
+const GULL_AT := 3
+const GULL_EVERY := Vector2(70, 120)
+const GULL_STAYS := 14.0
+## What it drops when it's shooed, in seconds of what you've been making.
+const GULL_PAYS := 14.0
+
+## Dad's dares: how long between them, how long he waits for an answer, and what he pays, in seconds of
+## what you've been making. Losing one costs nothing.
+const DARE_AT := 4
+const DARE_EVERY := Vector2(80, 130)
+const DARE_WAITS := 22.0
+const DARE_PAYS := 30.0
+const DARE_COINS := 6

@@ -1,9 +1,11 @@
-"""The finished pictures the game hangs on its shapes. python plates.py cabinet|props|late|shapes [samples] [percent]
+"""The finished pictures the game hangs on its shapes. python plates.py cabinet|props|late|shapes [machine] [samples] [percent]
 
 cabinet  everything that never moves
 props    the shelf, the side guards and the magnet, on their own with a clear background
 late     what's only there once the machine is broken: the third shelf and the sign
 shapes   the plain shapes both pictures are hung on
+
+The machine is a name from looks.py. `late` and the moving shapes are the same for all five, so they come from falls.
 """
 import json
 import math
@@ -15,10 +17,12 @@ from scipy import ndimage
 
 from kit import *
 import cabinet
+from looks import ORDER
 
 # A bit wider and taller than a phone, so the camera can lean and a long phone still fits.
 ACROSS = math.tan(math.radians(CAMERA_WIDE / 2)) * 1.25
-SIZE = (2048, 3856)
+# The game never draws the machine more than 1080 dots wide, so this is as sharp as it can show.
+SIZE = (1640, 3088)
 PROPS = (0.0, 0.36, 1.0, 0.70)  # left, top, right, bottom of the part the moving pieces are in
 LATE = (0.0, 0.12, 1.0, 0.45)
 SHELF_AT = STROKE / 2
@@ -41,15 +45,18 @@ def spread(picture, reach=24):
 
 def main():
     what = sys.argv[1]
-    samples = int(sys.argv[2]) if len(sys.argv) > 2 else 96
-    percent = int(sys.argv[3]) if len(sys.argv) > 3 else 100
-    OUT.mkdir(exist_ok=True)
+    machine = sys.argv[2] if len(sys.argv) > 2 else ORDER[0]
+    samples = int(sys.argv[3]) if len(sys.argv) > 3 else 96
+    percent = int(sys.argv[4]) if len(sys.argv) > 4 else 100
+    own = OUT / machine
+    own.mkdir(parents=True, exist_ok=True)
+    cabinet.wear(machine)
     if what == "shapes":
         plain["on"] = True
     fresh()
     if what == "cabinet":
         cabinet.build(shelf=False)
-        shoot(OUT / "cabinet.png", samples, percent)
+        shoot(own / "cabinet.png", samples, percent)
     if what in ("props", "late"):
         cabinet.build(shelf=what == "late")
         for thing in bpy.context.scene.objects:
@@ -59,7 +66,7 @@ def main():
         else:
             cabinet.build_plank(), cabinet.build_sign()
         bpy.context.scene.render.film_transparent = True
-        part, path = (PROPS if what == "props" else LATE), OUT / f"{what}.png"
+        part, path = (PROPS, own / "props.png") if what == "props" else (LATE, OUT / "late.png")
         crop(*part)
         shoot(path, samples, percent)
         whole = np.array(Image.open(path).convert("RGBA"))
@@ -68,7 +75,12 @@ def main():
     if what == "shapes":
         cabinet.build(shelf=False)
         solid = [o for o in bpy.context.scene.objects if o.type in ("MESH", "CURVE")]
-        for name, things in (("cabinet", solid), ("shelf", cabinet.build_shelf(SHELF_AT)), ("guards", cabinet.build_guards()), ("magnet", cabinet.build_magnet()),
+        points, faces = triangles(solid)
+        save_shape(own / "cabinet.glb", points, faces)
+        print(machine, len(faces), "triangles")
+        if machine != ORDER[0]:
+            return
+        for name, things in (("shelf", cabinet.build_shelf(SHELF_AT)), ("guards", cabinet.build_guards()), ("magnet", cabinet.build_magnet()),
                              ("plank", cabinet.build_plank()), ("sign", cabinet.build_sign())):
             points, faces = triangles([t for t in things if t])
             save_shape(OUT / f"{name}.glb", points, faces)

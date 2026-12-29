@@ -1,0 +1,37 @@
+[
+	{"kind": "duck", "from": "Penny Falls", "prizes": [
+		{"name": "Yellow duck", "paints": ["#FFC928", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "The classic. Has seen things in the bath it won’t discuss."},
+		{"name": "Pink duck", "paints": ["#FF7FAF", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Was red. Spent one summer in the window."},
+		{"name": "Blue duck", "paints": ["#58BDEB", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Not sad. Just blue. People keep asking."},
+		{"name": "White duck", "paints": ["#F6F2E8", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Technically a goose. Nobody’s told it."},
+		{"name": "Night duck", "paints": ["#2A2C38", "#FFD84A", "#FFFFFF", "#FFFFFF"], "line": "Only comes out after ten. Keeps its own hours."}
+	]},
+	{"kind": "rock", "from": "Golden Mile", "prizes": [
+		{"name": "Pink rock", "paints": ["#FFF6F2", "#FF4F87", "#FFFFFF", "#FFFFFF"], "line": "It’s supposed to say Golden Mile all the way through. It says Golden Mill."},
+		{"name": "Blue rock", "paints": ["#FFF6F2", "#2F6FE0", "#FFFFFF", "#FFFFFF"], "line": "Blue raspberry. There’s no such fruit, and this proves it."},
+		{"name": "Green rock", "paints": ["#FFF6F2", "#1FA36B", "#FFFFFF", "#FFFFFF"], "line": "Mint. Or toothpaste. Nobody’s ever finished one."},
+		{"name": "Orange rock", "paints": ["#FFF6F2", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Found down the back of a tram seat. Still good."},
+		{"name": "Purple rock", "paints": ["#FFF6F2", "#7A3FD0", "#FFFFFF", "#FFFFFF"], "line": "The dentist has asked after this one by name."}
+	]},
+	{"kind": "parrot", "from": "Treasure Cove", "prizes": [
+		{"name": "Red parrot", "paints": ["#E5383B", "#2F6FE0", "#FFFFFF", "#FFD84A"], "line": "Says one word. We’ve asked it not to."},
+		{"name": "Green parrot", "paints": ["#1FA36B", "#FFD84A", "#FFFFFF", "#F08A24"], "line": "Does a very good telephone. Dad’s answered it four times."},
+		{"name": "Blue parrot", "paints": ["#2F6FE0", "#FFD84A", "#FFFFFF", "#3A3A3F"], "line": "Says it’s sailed round the Horn. It’s been round the back."},
+		{"name": "Orange parrot", "paints": ["#F08A24", "#1FA36B", "#FFFFFF", "#FFD84A"], "line": "Knows where the treasure is. Wants a biscuit first."},
+		{"name": "White parrot", "paints": ["#F4F1EA", "#FF8FB8", "#FFFFFF", "#3A3A3F"], "line": "Strictly speaking it’s a cockatoo. It brings this up a lot."}
+	]},
+	{"kind": "alien", "from": "Space Race", "prizes": [
+		{"name": "Green alien", "paints": ["#8BE04E", "#4E9A1E", "#FFFFFF", "#8BE04E"], "line": "Came in peace. Stayed for the chips."},
+		{"name": "Pink alien", "paints": ["#FF8FB8", "#C4487A", "#FFFFFF", "#FF8FB8"], "line": "Only has the one eye, so nobody knows when it’s winking."},
+		{"name": "Blue alien", "paints": ["#7FD0F2", "#2F86B5", "#FFFFFF", "#7FD0F2"], "line": "Phoned home. Reversed the charges."},
+		{"name": "Purple alien", "paints": ["#C79BFF", "#7A3FD0", "#FFFFFF", "#C79BFF"], "line": "Crossed four galaxies. Couldn’t find a parking space."},
+		{"name": "Orange alien", "paints": ["#FFB04A", "#B8690A", "#FFFFFF", "#FFB04A"], "line": "Asked to see our leader. We showed it Nan."}
+	]},
+	{"kind": "dog", "from": "The Big Tuppence", "prizes": [
+		{"name": "Brown-eared dog", "paints": ["#FFFDF8", "#C4622E", "#F0B400", "#F0B400"], "line": "Nan’s favourite. The others know."},
+		{"name": "Black-eared dog", "paints": ["#FFFDF8", "#22242A", "#F0B400", "#F0B400"], "line": "Been glued twice. Don’t tell her."},
+		{"name": "Blue-eared dog", "paints": ["#FFFDF8", "#2F6FE0", "#F0B400", "#F0B400"], "line": "A wedding present. She’s never said whose."},
+		{"name": "Pink-eared dog", "paints": ["#FFFDF8", "#C4487A", "#F0B400", "#F0B400"], "line": "Gets turned to face the wall when the vicar’s round."},
+		{"name": "Gold-eared dog", "paints": ["#FFE9A8", "#B98400", "#F0B400", "#F0B400"], "line": "The good one. Nobody’s allowed to look at it for long."}
+	]}
+]

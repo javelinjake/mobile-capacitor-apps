@@ -16,6 +16,11 @@ const COPPER := Color("#DE8650")
 const COPPER_DARK := Color("#8F4520")
 const GOLD := Color("#FFD84A")
 
+## The colour of the machine you're on, and its darker and paler neighbours. See look/looks.gd.
+static var accent := RASPBERRY
+static var accent_dark := RASPBERRY_DARK
+static var accent_pale := PINK
+
 const WIDE := 540.0
 const EDGE := 14.0
 
@@ -24,6 +29,13 @@ static var inline: FontFile = preload("res://fonts/BungeeInline.ttf")
 static var plain: FontFile = preload("res://fonts/Outfit-500.ttf")
 static var strong: FontFile = preload("res://fonts/Outfit-700.ttf")
 static var heavy: FontFile = preload("res://fonts/Outfit-800.ttf")
+
+
+static func wear(machine: int) -> void:
+	var looks := Looks.ALL[machine]
+	accent = looks.accent
+	accent_dark = looks.dark
+	accent_pale = looks.pale
 
 
 static func sheet(colour: Color, radius := 22, pad := 18.0, shadow := false) -> StyleBoxFlat:
@@ -57,7 +69,7 @@ static func label(text: String, font: Font, size: int, colour := INK, wrap := fa
 
 
 ## A solid button that sinks a little when it's pressed.
-static func button(text: String, colour := RASPBERRY, ink := WHITE, size := 26, font: Font = null) -> Button:
+static func button(text: String, colour := accent, ink := WHITE, size := 26, font: Font = null) -> Button:
 	var made := Button.new()
 	made.text = text
 	made.focus_mode = Control.FOCUS_NONE
@@ -85,6 +97,23 @@ static func _sunk(colour: Color) -> StyleBoxFlat:
 	box.expand_margin_top = -4
 	box.content_margin_top += 6
 	return box
+
+
+## A picture with rounded corners.
+static func framed(picture: Texture2D, size: Vector2, radius := 18) -> Panel:
+	var frame := Panel.new()
+	frame.custom_minimum_size = size
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", sheet(WHITE, radius, 0))
+	var inside := TextureRect.new()
+	inside.texture = picture
+	inside.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	inside.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	inside.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(inside)
+	return frame
 
 
 ## A link made of words, for things that aren't the main point of a screen.

@@ -6,6 +6,9 @@ var eye: Eye
 var bulbs: Bulbs
 var coins: CoinView
 var dad: Dad
+var gull: GullView
+## The party piece and the ending.
+var show_of: Show
 ## 0 to 2: how many times the coins have been polished. It eases across, so you see it happen.
 var polish := 0.0
 
@@ -14,6 +17,8 @@ var lip: Vector3
 var lip_foot: Vector3
 
 var _machine: CoinMachine
+var _table: Table
+var _house := 1.0
 var _facts := Shapes.facts()
 var _shelf: MeshInstance3D
 var _guards: MeshInstance3D
@@ -28,13 +33,15 @@ var _pull_age := 9.0
 var _lit: Array[ShaderMaterial] = []
 
 
-func _init(machine: CoinMachine) -> void:
-	_machine = machine
-	var still := _plate(preload("res://art/cabinet.png"), Rect2(0, 0, 1, 1))
+func _init(table: Table) -> void:
+	_table = table
+	_machine = table.machine
+	var number := table.play.machine
+	var still := _plate(Looks.art(number, "cabinet.png"), Rect2(0, 0, 1, 1))
 	var props: Array = _facts.props
-	var moving := _plate(preload("res://art/props.png"), Rect2(props[0], props[1], props[2] - props[0], props[3] - props[1]))
+	var moving := _plate(Looks.art(number, "props.png"), Rect2(props[0], props[1], props[2] - props[0], props[3] - props[1]))
 	_lit.append_array([still, moving])
-	_piece("cabinet", still)
+	_piece(Machines.ALL[number].id + "/cabinet", still)
 	_shelf = _piece("shelf", moving)
 	_guards = _piece("guards", moving)
 	_magnet = _piece("magnet", moving)
@@ -45,16 +52,23 @@ func _init(machine: CoinMachine) -> void:
 	_sign = _piece("sign", last)
 	_plank.visible = false
 	_sign.visible = false
-	coins = CoinView.new(machine, _lit)
+	coins = CoinView.new(_machine, number, _lit)
 	add_child(coins)
+	gull = GullView.new(coins.metal, _lit)
+	add_child(gull)
 	for material in _lit:
-		material.set_shader_parameter("shine", preload("res://art/shine.png"))
+		material.set_shader_parameter("shine", Looks.art(number, "shine.png"))
+	for name_of: String in ["heights", "soft_heights"]:
+		for material in _lit:
+			material.set_shader_parameter(name_of, coins.metal.get_shader_parameter(name_of))
 	bulbs = Bulbs.new(_facts.bulbs)
 	add_child(bulbs)
 	eye = Eye.new(_facts)
 	add_child(eye)
-	dad = Dad.new(eye.basis)
+	dad = Dad.new(number, eye.basis)
 	add_child(dad)
+	show_of = Show.new(table.extras)
+	add_child(show_of)
 	lip = _point("lip")
 	lip_foot = _point("foot")
 	_add_rings()
@@ -112,6 +126,10 @@ func _process(delta: float) -> void:
 	var shown: float = coins.metal.get_shader_parameter("polish") if coins.metal.get_shader_parameter("polish") != null else polish
 	coins.metal.set_shader_parameter("polish", move_toward(shown, polish, delta * 0.7))
 	_move_late_parts(delta)
+	if _table.ending and not _table.ending.is_over():
+		show_of.show_ending(_table.ending, delta)
+	for material in _lit:
+		material.set_shader_parameter("house_light", show_of.light * _house)
 	_pull_age += delta
 	_rings.visible = _pull_age < 0.9
 	if _rings.visible:
@@ -120,8 +138,7 @@ func _process(delta: float) -> void:
 
 ## 1 is the arcade as usual, 0 is a power cut.
 func set_house_light(bright: float) -> void:
-	for material in _lit:
-		material.set_shader_parameter("house_light", bright)
+	_house = bright
 
 
 func pull() -> void:

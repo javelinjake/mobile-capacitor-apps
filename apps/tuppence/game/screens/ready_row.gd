@@ -1,9 +1,12 @@
 class_name ReadyRow
 extends Control
-## "Ready to drop", and twelve coins that light up as the hopper fills. It sits on the machine's own front edge.
+## "Ready to drop", and coins that light up as the hopper fills. It sits on the machine's own front edge.
 
 const EACH := 25.0
-const COIN := preload("res://art/icon_coin.png")
+
+## This machine's coin, and what to say instead of "Ready to drop".
+var coin: Texture2D
+var sulking := false
 
 var _ready_now := 12.0
 var _nudge := 0.0
@@ -27,17 +30,17 @@ func refuse() -> void:
 
 
 func _draw() -> void:
-	var words := "Ready to drop"
+	var words := "It’s sulking" if sulking else "Ready to drop"
 	var wide := Style.strong.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	var many := int(Config.START.hopper)
 	var left := (size.x - wide - 14.0 - many * EACH) / 2.0 + sin(_nudge * 20.0) * _nudge * 9.0
 	var middle := size.y / 2.0
-	draw_string(Style.strong, Vector2(left, middle + 8.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#FFE9DC"))
+	draw_string(Style.strong, Vector2(left, middle + 8.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.PAPER)
 	for i in many:
 		var at := Vector2(left + wide + 14.0 + (i + 0.5) * EACH, middle)
-		draw_circle(at, 9.5, Color(0.28, 0.02, 0.09, 0.75))
+		draw_circle(at, 9.5, Color(Style.accent_dark.darkened(0.55), 0.75))
 		var full := clampf(_ready_now - i, 0.0, 1.0)
 		if full >= 1.0:
-			draw_texture_rect(COIN, Rect2(at - Vector2(11.5, 11.5), Vector2(23, 23)), false)
+			draw_texture_rect(coin, Rect2(at - Vector2(11.5, 11.5), Vector2(23, 23)), false, Color(1, 1, 1, 0.35 if sulking else 1.0))
 		elif full > 0.0:
-			draw_arc(at, 6.0, -PI / 2.0, -PI / 2.0 + TAU * full, 18, Style.COPPER, 3.5, true)
+			draw_arc(at, 6.0, -PI / 2.0, -PI / 2.0 + TAU * full, 18, Style.accent_pale, 3.5, true)

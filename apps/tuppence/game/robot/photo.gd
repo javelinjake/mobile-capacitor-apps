@@ -1,6 +1,6 @@
 extends Node3D
 ## Takes pictures of the machine part way through a game, to look at and for the store.
-## xvfb-run -a godot --fixed-fps 60 --path . robot/photo.tscn -- out=/tmp/photo own=5 at=3,6
+## xvfb-run -a godot --fixed-fps 60 --path . robot/photo.tscn -- out=/tmp/photo machine=2 own=5 at=3,6
 
 var _table: Table
 var _stage: Stage
@@ -14,8 +14,10 @@ func _ready() -> void:
 	_random.seed = 3
 	var play := Play.new(_random)
 	for word in OS.get_cmdline_user_args():
+		if word.begins_with("machine="):
+			play.start_machine(int(word.substr(8)) - 1)
 		if word.begins_with("own="):
-			for upgrade in Upgrades.ALL.slice(0, int(word.substr(4))):
+			for upgrade: Dictionary in play.upgrades().slice(0, int(word.substr(4))):
 				play.owned.append(upgrade.id)
 		if word.begins_with("out="):
 			_out = word.substr(4)
@@ -23,7 +25,7 @@ func _ready() -> void:
 			_shots.assign(Array(word.substr(3).split(",")).map(func(second: String) -> int: return roundi(float(second) * 60.0)))
 	_table = Table.new(play, _random)
 	add_child(_table)
-	_stage = Stage.new(_table.machine)
+	_stage = Stage.new(_table)
 	add_child(_stage)
 	_stage.show_upgrades(play)
 

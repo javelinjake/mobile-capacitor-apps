@@ -9,7 +9,7 @@ const PRICE_WIDE := 150.0
 var _name := Style.label("", Style.strong, 25)
 var _line := Style.label("", Style.plain, 20, Style.QUIET)
 var _price := Style.label("", Style.bungee, 23, Style.WHITE)
-var _box := Style.sheet(Style.RASPBERRY, 18, 6)
+var _box := Style.sheet(Style.accent, 18, 6)
 var _saved := ColorRect.new()
 var _id: StringName
 var _affordable := false
@@ -40,14 +40,14 @@ func _init() -> void:
 	_price.add_theme_stylebox_override("normal", _box)
 	row.add_child(_price)
 	# How close you are, along the bottom of the price.
-	_saved.color = Style.PINK
+	_saved.color = Style.accent_pale
 	_saved.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_price.add_child(_saved)
 	pressed.connect(func() -> void: wanted.emit(_id))
 
 
 func show_offer(upgrade: Dictionary, money: float) -> void:
-	var price := Upgrades.price(upgrade)
+	var price: int = upgrade.cost
 	var affordable := money >= price
 	if _id != upgrade.id:
 		_id = upgrade.id
@@ -58,9 +58,9 @@ func show_offer(upgrade: Dictionary, money: float) -> void:
 		_glow = 0.0
 	if affordable != _affordable:
 		_affordable = affordable
-		_box.bg_color = Style.RASPBERRY if affordable else Style.NOT_YET
+		_box.bg_color = Style.accent if affordable else Style.NOT_YET
 		_box.border_width_bottom = 5 if affordable else 0
-		_box.border_color = Style.RASPBERRY_DARK
+		_box.border_color = Style.accent_dark
 		_price.add_theme_color_override("font_color", Style.WHITE if affordable else Style.QUIET)
 		_glow = 1.0 if affordable else 0.0
 		accessibility_name = "%s, %s, %s" % [upgrade.name, Money.say(price), "you can afford it" if affordable else "not yet"]

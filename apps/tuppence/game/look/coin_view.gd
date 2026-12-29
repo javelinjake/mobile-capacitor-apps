@@ -17,33 +17,62 @@ const TELL_FALLING := 4.0
 var metal := ShaderMaterial.new()
 
 var _machine: CoinMachine
-var _shape := Shapes.mesh("coin")
+## The plain coin's shape, and the shape of every other kind.
+var _plain: Mesh
+var _round := Shapes.mesh("coin")
 var _height := ShaderMaterial.new()
 ## The coins as drawn, and each one again for the picture of heights. Spare ones are hidden, not thrown away.
 var _drawn: Array[MeshInstance3D] = []
 var _seen_from_above: Array[MeshInstance3D] = []
 var _shown := 0
-var _ducks: Dictionary[int, MeshInstance3D] = {}
-var _duck_paint: Array[ShaderMaterial] = []
+## Prizes, cannonballs and meteors, by the number of the coin each one is.
+var _others: Dictionary[int, MeshInstance3D] = {}
+var _prize_shape: Mesh
+var _prize_paint: Array[ShaderMaterial] = []
+var _ball_shape := SphereMesh.new()
+var _ball_paint := ShaderMaterial.new()
 var _shelf: MeshInstance3D
 
 
-func _init(machine: CoinMachine, light: Array[ShaderMaterial]) -> void:
-	_machine = machine
-	metal.shader = preload("res://look/metal.gdshader")
-	metal.set_shader_parameter("faces", preload("res://art/coin_faces.png"))
+func _init(coin_machine: CoinMachine, number: int, light: Array[ShaderMaterial]) -> void:
+	_machine = coin_machine
+	var looks := Looks.ALL[number]
+	_plain = Shapes.mesh(looks.shape) if looks.has("shape") else _round
+	_paint_metal(number, looks)
 	light.append(metal)
-	for prize in Prizes.ALL:
-		_duck_paint.append(duck_paint(prize))
-		light.append(_duck_paint[-1])
+	_prize_shape = Shapes.mesh(Prizes.kind_of(Prizes.number(number, 0)))
+	for place in Prizes.EACH:
+		_prize_paint.append(prize_paint(Prizes.find(Prizes.number(number, place)).paints))
+	_ball_shape.radius = Tuning.RADIUS[Tuning.Kind.BALL]
+	_ball_shape.height = _ball_shape.radius * 2.0
+	_ball_shape.radial_segments = 28
+	_ball_shape.rings = 16
+	_ball_paint.shader = preload("res://look/ball.gdshader")
+	_ball_paint.set_shader_parameter("hot", 1.0 if number == Extras.Party.METEOR else 0.0)
+	light.append_array(_prize_paint)
+	light.append(_ball_paint)
 	_add_height_picture(light)
 
 
-static func duck_paint(prize: Dictionary) -> ShaderMaterial:
+func _paint_metal(number: int, looks: Dictionary) -> void:
+	var faces: Texture2D = Looks.art(number, "coins.png")
+	metal.shader = preload("res://look/metal.gdshader")
+	metal.set_shader_parameter("faces", faces)
+	metal.set_shader_parameter("columns", roundf(faces.get_width() * 2.0 / faces.get_height()))
+	for made: String in ["plain", "gold", "core"]:
+		if looks.has(made):
+			for i in 2:
+				var colour: Color = looks[made][i]
+				metal.set_shader_parameter(made + ["_bright", "_dull"][i], Vector3(colour.r, colour.g, colour.b))
+	metal.set_shader_parameter("core_reach", Looks.CORE_REACH if looks.has("core") else 0.0)
+
+
+## The paint for something whose parts are `colours`: body, second, third and fourth.
+static func prize_paint(colours: Array) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
-	paint.shader = preload("res://look/duck.gdshader")
-	paint.set_shader_parameter("body", prize.colour)
-	paint.set_shader_parameter("beak", prize.beak)
+	paint.shader = preload("res://look/prize.gdshader")
+	for i in colours.size():
+		paint.set_shader_parameter(["body", "second", "third", "fourth"][i], Color(colours[i]))
 	return paint
 
 
@@ -107,29 +136,30 @@ func _process(_delta: float) -> void:
 	var shelf := lerpf(_machine.shelf_before, _machine.shelf_now, part)
 	_shelf.position = Vector3(0, Tuning.SHELF_TOP, Tuning.SHELF_DEPTH + shelf - 3.0)
 	var i := 0
-	var ducks_left := _ducks.duplicate()
+	var others_left := _others.duplicate()
 	for coin in _machine.coins:
 		var at := coin.now if coin.asleep else coin.before.interpolate_with(coin.now, part)
-		if coin.kind == Tuning.Kind.PRIZE:
-			_place_duck(coin, at)
-			ducks_left.erase(coin.id)
+		if coin.kind >= Tuning.Kind.PRIZE:
+			_place_other(coin, at)
+			others_left.erase(coin.id)
 			continue
 		_place_coin(i, coin, at)
 		i += 1
 	for spare in range(i, _shown):
 		_drawn[spare].visible = false
 	_shown = i
-	for id: int in ducks_left:
-		_ducks[id].queue_free()
-		_ducks.erase(id)
+	for id: int in others_left:
+		_others[id].queue_free()
+		_others.erase(id)
 
 
 func _place_coin(i: int, coin: Coin, at: Transform3D) -> void:
 	if i == _drawn.size():
-		_drawn.append(_piece(_shape, metal, 1))
-		_seen_from_above.append(_piece(_shape, _height, 2))
+		_drawn.append(_piece(_round, metal, 1))
+		_seen_from_above.append(_piece(_round, _height, 2))
 		_drawn[i].add_child(_seen_from_above[i])
 		add_child(_drawn[i])
+	_drawn[i].mesh = _plain if coin.kind == Tuning.Kind.TUPPENCE else _round
 	var falling := coin.before.origin.y - coin.now.origin.y > FALLING
 	var tell := coin.kind + 0.02 + coin.luck * 0.96 + (TELL_FALLING if falling else 0.0)
 	var wide: float = Tuning.RADIUS[coin.kind] * 2.0
@@ -139,13 +169,11 @@ func _place_coin(i: int, coin: Coin, at: Transform3D) -> void:
 	_seen_from_above[i].visible = not falling
 
 
-func _place_duck(coin: Coin, at: Transform3D) -> void:
-	if not _ducks.has(coin.id):
-		var duck := MeshInstance3D.new()
-		duck.mesh = Shapes.mesh("duck")
-		duck.material_override = _duck_paint[coin.prize]
-		add_child(duck)
-		_ducks[coin.id] = duck
-	# It pops into being rather than just appearing.
-	var grown := 1.0 - pow(1.0 - clampf(coin.age / 0.3, 0.0, 1.0), 3.0)
-	_ducks[coin.id].transform = at.scaled_local(Vector3.ONE * maxf(grown, 0.05))
+func _place_other(coin: Coin, at: Transform3D) -> void:
+	var ball := coin.kind == Tuning.Kind.BALL
+	if not _others.has(coin.id):
+		_others[coin.id] = _piece(_ball_shape if ball else _prize_shape, _ball_paint if ball else _prize_paint[coin.prize % Prizes.EACH], 1)
+		add_child(_others[coin.id])
+	# A prize pops into being rather than just appearing. A cannonball isn't shy.
+	var grown := 1.0 if ball else 1.0 - pow(1.0 - clampf(coin.age / 0.3, 0.0, 1.0), 3.0)
+	_others[coin.id].transform = at.scaled_local(Vector3.ONE * maxf(grown, 0.05))
