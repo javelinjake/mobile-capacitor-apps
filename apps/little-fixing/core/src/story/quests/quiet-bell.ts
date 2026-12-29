@@ -31,6 +31,7 @@ export const quietBell: QuestWords = {
       measured: 'The old clapper’s a nut on a string. It wants something with some give, or it’ll never stop.',
       fitted: [tell('It hooks on inside. The wind gets up, has a go, and thinks again.')],
       cracked: 'It’s back to being a nut on a string. I sold the wind a torch this morning. Another clapper?',
+      looksWrong: { droops: 'The clapper’s gone saggy. The bell has to think for a moment before it says anything.' },
     },
   ],
   answers: {

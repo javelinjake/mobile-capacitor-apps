@@ -43,6 +43,7 @@ export const wobblyTable: QuestWords = {
       measured: 'One table leg, round at the end. That floor gets mopped twice a day, so it needs to hold on.',
       fitted: [tell('It goes on with a push. You let go of the table. The table stays where it is.')],
       cracked: 'It’s off again, love. I had a trifle on it. Don’t ask. Could we have another?',
+      looksWrong: { droops: 'One foot has started to sag. The soup has noticed. It’s leaning over to look.' },
     },
   ],
   answers: {

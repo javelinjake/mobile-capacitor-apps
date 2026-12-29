@@ -43,6 +43,11 @@ export const theSledge: QuestWords = {
       watching: ['Wren'],
       fitted: [tell('Both sides touch the ground. You hardly had time to look at it. There’s somebody on it already.')],
       cracked: 'The runner’s gone. We were in the circle when we noticed. It was nice to see it again. Another?',
+      looksWrong: {
+        droops: 'The runner’s sagging. The sledge looks as though it’s about to sit down.',
+        snapped: 'The runner’s tied on with string. The horn’s been given a bow as well, so it won’t feel left out.',
+      },
+      saysWrong: { snapped: marta('It’s snapped. It’s fine. I’ve tied it up with string. That’s how I mend most things. Things and Tuesdays.') },
     },
   ],
   answers: {

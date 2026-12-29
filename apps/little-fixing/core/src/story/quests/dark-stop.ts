@@ -41,6 +41,7 @@ export const darkStop: QuestWords = {
       measured: 'One round rim, up a pole, out in whatever comes in off the sea. It’ll never see the inside of anything.',
       fitted: [tell('It goes on with a click. The light comes down. The moth comes down with it.')],
       cracked: 'The shade’s split, and the moth’s got its sky back. It looks pleased. Could we do another?',
+      looksWrong: { droops: 'The shade’s drooping. The light has slid down a bit, as if it’s looking for something it dropped.' },
     },
   ],
   answers: {

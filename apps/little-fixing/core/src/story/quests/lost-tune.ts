@@ -41,6 +41,11 @@ export const lostTune: QuestWords = {
       measured: 'As wide as the slot. The organ pulls it through hard, by the holes, and it mustn’t tear.',
       fitted: [tell('The organ takes the card, stops to read it, and breathes in.')],
       cracked: 'She’s chewed the end off it! She was enjoying herself! Can’t blame her! Another card?',
+      looksWrong: {
+        'droops': 'The new card has gone wavy. The organ gets to the end of the tune a little bit seasick.',
+        'sticks-out': 'A corner of the new card sticks out. There’s an extra note in every verse. People wait for it.',
+      },
+      saysWrong: { 'sticks-out': olwen('There’s a bit sticking out! It plays a note nobody ever wrote! We’ll call it the ENCORE!') },
     },
   ],
   answers: {

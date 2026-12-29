@@ -36,6 +36,7 @@ export const lastTicket: QuestWords = {
         tell('Click. It’s a very small sound. He holds it up to the light, and then he gives it to you.'),
       ],
       cracked: 'The punch has gone. I’d been doing leaves. There’s a lot of leaves. Another one, when it suits.',
+      looksWrong: { droops: 'The punch has started to droop. It nods on its chain, the way Len does.' },
     },
     {
       kind: 'give',

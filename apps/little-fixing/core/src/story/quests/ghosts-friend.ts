@@ -41,6 +41,7 @@ export const ghostsFriend: QuestWords = {
       measured: 'A small dry corner in the dark, and nobody’s to touch him. Mr Cole’s kept the tin of glowing paint.',
       fitted: [tell('Mr Cole does the paint himself, with his tongue out. Then he turns the lights off. Oh.')],
       cracked: 'The new one has come apart at the sheet. The old one’s holding the bit. Another. Quickly.',
+      looksWrong: { droops: 'The new ghost has started to droop. It looks like somebody’s told it something sad.' },
     },
   ],
   answers: {

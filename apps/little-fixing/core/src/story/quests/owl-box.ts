@@ -41,6 +41,11 @@ export const owlBox: QuestWords = {
       measured: 'A wide thin front with a round door. It’ll be up there in all weathers, and somebody heavy will land on it.',
       fitted: [tell('It slides on. You both go and stand behind a hive, and look at something else.')],
       cracked: 'The front’s come off in the night. It’s back in my shed, dear. It’s had the other glove. Another?',
+      looksWrong: {
+        droops: 'The front is sagging. The round door has gone oval. The owl’s started coming in sideways.',
+        snapped: 'The front’s tied on with string. One end of the bow has gone. It’s probably inside, being a nest.',
+      },
+      saysWrong: { snapped: joyce('It went with a crack, dear, so I’ve tied it on with string. I’ve done a bow. Owls like a bow.') },
     },
   ],
   answers: {

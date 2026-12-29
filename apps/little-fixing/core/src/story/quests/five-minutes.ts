@@ -30,6 +30,10 @@ export const fiveMinutes: QuestWords = {
       ],
       mended: 'Grandad’s watch, with a buckle on. It isn’t set yet. It’s guessing.',
       cracked: 'Buckle’s gone! I was running! I wasn’t late, I was just running! Have you got another?',
+      looksWrong: {
+        'droops': 'The buckle’s gone soft. The strap’s hanging down as if it’s had a long day.',
+        'too-tight': 'The buckle squeaks on its pin. There’s a mallet next to the watch, which is keeping very still.',
+      },
     },
     {
       kind: 'choose',

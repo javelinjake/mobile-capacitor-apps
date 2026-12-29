@@ -41,6 +41,7 @@ export const theGull: QuestWords = {
       measured: 'One pole. It’s the sunniest, windiest bit of the whole quay, and it’ll be there all year.',
       fitted: [tell('The bird goes on the pole. The gull looks at it for a very long time.')],
       cracked: 'The bird’s come off its pole. The gull’s just standing there, holding a wing. Could we have another?',
+      looksWrong: { droops: 'The new bird has started to droop. It looks as though it’s heard the chips have finished.' },
     },
   ],
   answers: {

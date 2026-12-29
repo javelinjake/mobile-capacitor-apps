@@ -41,6 +41,11 @@ export const hello: QuestWords = {
       measured: 'Arthur’s hat is by the H in the photograph. Copy that H, and the rest will match. It’ll rain on all of them.',
       fitted: [tell('Up they go, one at a time. You stand back. So does Arthur. He goes back quite a long way.')],
       cracked: 'One of the letters has come down. I’d rather not say what it says now. Could we have it again?',
+      looksWrong: {
+        'droops': 'The last letter is leaning on the one next to it. They look like old friends on a long walk.',
+        'sticks-out': 'A bit sticks out of one letter. There’s a wagtail sitting on it. It thinks that’s what it’s for.',
+      },
+      saysWrong: { 'sticks-out': arthur('A bit of one letter is sticking out. It is now the most punctual thing on the platform.') },
     },
   ],
   answers: {
