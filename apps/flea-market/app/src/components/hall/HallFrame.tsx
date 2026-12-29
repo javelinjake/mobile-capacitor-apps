@@ -2,6 +2,7 @@ import type { JobId } from '@ld/flea-market-core'
 import type { ReactNode } from 'react'
 import { BackIcon } from '@/components/icons'
 import { COLUMN, Screen } from '@/components/Screen'
+import { Scroller } from '@/components/Scroller'
 import { useSave } from '@/lib/save/game'
 import { HallPicture } from './HallPicture'
 
@@ -29,7 +30,7 @@ export function HallFrame({ onBack, mending, jobsDone, actions, children }: Hall
           : null}
       </div>
       <main className="relative z-10 flex max-h-[62%] shrink-0 flex-col rounded-t-3xl bg-base-100 short:max-h-[68%]">
-        <div className={`${COLUMN} flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-[1.125rem] pb-2 pt-6 short:pt-4`}>{children}</div>
+        <Scroller className={`${COLUMN} flex min-h-0 flex-1 flex-col px-[1.125rem] pb-2 pt-6 short:pt-4`}>{children}</Scroller>
         <div className={`${COLUMN} shrink-0 px-[1.125rem] pt-2`} style={{ paddingBottom: 'calc(var(--safe-bottom) + 1rem)' }}>{actions}</div>
       </main>
     </Screen>

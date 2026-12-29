@@ -3,6 +3,7 @@ import { useDialogFocus } from '@ld/react-utils'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { COLUMN } from './Screen'
+import { Scroller } from './Scroller'
 
 interface SheetProps {
   /** What a screen reader calls it. */
@@ -26,7 +27,7 @@ export function Sheet({ label, onClose, children, actions }: SheetProps) {
     <div className="fixed inset-0 z-40 flex items-end" style={{ paddingTop: 'calc(var(--safe-top) + 0.75rem)' }}>
       <button type="button" className="scrim fade-in absolute inset-0" tabIndex={-1} aria-hidden="true" data-haptics="none" onClick={onClose} />
       <div ref={dialog} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className="sheet-up relative flex max-h-full w-full flex-col rounded-t-3xl bg-base-100 text-base-content outline-none">
-        <div className={`${COLUMN} flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-[1.125rem] pb-1 pt-6 short:pt-4`}>{children}</div>
+        <Scroller className={`${COLUMN} flex min-h-0 flex-1 flex-col px-[1.125rem] pb-1 pt-6 short:pt-4`}>{children}</Scroller>
         <div className={`${COLUMN} shrink-0 px-[1.125rem] pt-3`} style={{ paddingBottom: 'calc(var(--safe-bottom) + 1rem)' }}>{actions}</div>
       </div>
     </div>,
