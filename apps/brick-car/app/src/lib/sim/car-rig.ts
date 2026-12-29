@@ -48,6 +48,8 @@ export class CarRig {
   onBreak: ((breakage: Breakage) => void) | null = null
   /** False for a run that must not lose pieces. */
   breakable = true
+  /** Every knock counts this many times over. Only for show: the last throw in the crash lab. */
+  frailty = 1
   readonly vehicle: CompiledVehicle
   readonly members: readonly string[]
   private attached: Set<string>
@@ -210,7 +212,7 @@ export class CarRig {
     const { position, rotation } = this.sim.snapshot()
     const inCar = this.toLattice(rotateInverse(rotation, sub(point, position)))
     const com = this.sim.vehicle.centreOfMass
-    const knock: Knock = { point: [inCar[0] + com[0], inCar[1] + com[1], inCar[2] + com[2]], change: this.toLattice(rotateInverse(rotation, change)) }
+    const knock: Knock = { point: [inCar[0] + com[0], inCar[1] + com[1], inCar[2] + com[2]], change: this.toLattice(rotateInverse(rotation, scale(change, this.frailty))) }
     const instances = this.car.instances.filter(instance => this.attached.has(instance.id))
     const { kept, clumps } = breakCar(instances, knock, getDefinition)
     if (clumps.length > 0)

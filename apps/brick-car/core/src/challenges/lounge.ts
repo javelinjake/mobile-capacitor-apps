@@ -12,7 +12,7 @@ export const LOUNGE_CHALLENGES: ChallengeDefinition[] = [
     version: 1,
     environmentId: 'lounge',
     kind: 'race',
-    name: 'Living Room Grand Prix',
+    name: 'Rug Grand Prix',
     objective: 'Two laps round the living room against three rivals.',
     power: 'powered',
     start,
@@ -32,7 +32,7 @@ export const LOUNGE_CHALLENGES: ChallengeDefinition[] = [
     },
     params: { timeLimit: 180 },
     primary: { metric: 'time', better: 'lower', unit: 's', label: 'Race time' },
-    greatRun: 50,
+    greatRun: 46,
   },
   {
     id: 'lounge_roll',
@@ -52,6 +52,6 @@ export const LOUNGE_CHALLENGES: ChallengeDefinition[] = [
     // stopSpeed for stopHold seconds is stopped. startLimit: given up on if it never gets off the board.
     params: { stopSpeed: 0.08, stopHold: 0.6, startLimit: 15, timeLimit: 60 },
     primary: { metric: 'rollDistance', better: 'higher', unit: 'm', label: 'Distance rolled' },
-    greatRun: 40,
+    greatRun: 30,
   },
 ]

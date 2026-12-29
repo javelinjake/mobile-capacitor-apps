@@ -188,7 +188,8 @@ function advance(run: RunState, sample: TickSample, definition: ChallengeDefinit
   if (sample.hitSolid && wallsMatter && !next.practiceReasons.includes('wall') && definition.rule !== 'drift')
     next = flag(next, 'wall')
 
-  if (sample.position[1] < definition.fallBelow)
+  // The crash lab's last throw is only for show: wherever the bits end up, the score stands.
+  if (sample.position[1] < definition.fallBelow && next.scratch.finale !== 1)
     return endRun(next, sample.tick, 'fell')
   for (const box of definition.outOfBounds) {
     if (inside(sample.position, box))

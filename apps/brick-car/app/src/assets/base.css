@@ -275,6 +275,12 @@
   font-size: 0.95rem;
 }
 
+.hud-btn.hud-slide {
+  height: calc(3.1rem * var(--control-scale));
+  border-radius: 1rem;
+  font-size: calc(0.95rem * var(--control-scale));
+}
+
 .reduce-effects .hud-btn {
   backdrop-filter: none;
 }

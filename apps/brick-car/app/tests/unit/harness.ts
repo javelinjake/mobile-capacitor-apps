@@ -72,13 +72,13 @@ export function policyFor(definition: ChallengeDefinition, tuning: Record<string
       return (s, run) => run.scratch.cut === 1 ? { steer: lane(s) } : { throttle: s.forwardSpeed < definition.params.targetEntrySpeed! ? 1 : 0, steer: lane(s) }
     case 'kitchen_drift':
       return (s) => {
-        const turnAt = tuning.turnAt ?? 8
+        const turnAt = tuning.turnAt ?? 6.5
         if (s.position[2] < turnAt)
-          return { throttle: s.forwardSpeed < (tuning.approach ?? 6) ? 1 : 0.4, steer: lane(s) }
-        // Hold a slide: aim for a target slip angle by steering into the corner or counter-steering out of it.
-        const beta = -Math.atan2(s.lateralSpeed, Math.max(Math.abs(s.forwardSpeed), 0.3))
-        const wanted = tuning.slip ?? 0.4
-        return { throttle: tuning.cornerThrottle ?? 1, steer: clamp((tuning.cornerSteer ?? 0.7) - (tuning.gain ?? 0) * (beta - wanted), -1, 1) }
+          return { throttle: s.forwardSpeed < (tuning.approach ?? 5) ? 1 : 0.4, steer: lane(s) }
+        // Both pedals together make it slide. Then steer to stay on a circle round the middle of the corner.
+        const { centreX, centreZ } = definition.params
+        const radius = Math.hypot(s.position[0] - centreX!, s.position[2] - centreZ!)
+        return { throttle: 1, brake: 1, steer: clamp((tuning.cornerSteer ?? 0.8) + (tuning.gain ?? 0.5) * (radius - (tuning.radius ?? 6)), -1, 1) }
       }
     case 'garden_jump':
       // Power up the plank, then let off at the lip so the car does not pitch over in the air.

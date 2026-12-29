@@ -1,6 +1,7 @@
 import type { DriveCommand } from '@/lib/sim/vehicle-sim'
 
-export type DriveButton = 'left' | 'right' | 'throttle' | 'brake'
+/** `slide` is Go and Brake together, under one thumb. */
+export type DriveButton = 'left' | 'right' | 'throttle' | 'brake' | 'slide'
 
 /**
  * What the player is holding right now, from any mix of touch buttons, keyboard and controller. Each source sets its
@@ -43,8 +44,8 @@ export class DriveInput {
     const steer = (this.has('left') ? 1 : 0) - (this.has('right') ? 1 : 0)
     return {
       steer: (steer !== 0 ? steer : -this.analogue.steer) + 0,
-      throttle: this.has('throttle') ? 1 : this.analogue.throttle,
-      brake: this.has('brake') ? 1 : this.analogue.brake,
+      throttle: this.has('throttle') || this.has('slide') ? 1 : this.analogue.throttle,
+      brake: this.has('brake') || this.has('slide') ? 1 : this.analogue.brake,
     }
   }
 
@@ -69,7 +70,7 @@ const KEYS: Record<string, DriveButton> = {
   KeyW: 'throttle',
   ArrowDown: 'brake',
   KeyS: 'brake',
-  Space: 'brake',
+  Space: 'slide',
 }
 
 /** Keyboard support for testing and accessibility. Returns a function that removes the listeners. */

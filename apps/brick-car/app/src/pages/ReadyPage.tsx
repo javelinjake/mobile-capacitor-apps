@@ -5,6 +5,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Modal } from '@/components/Modal'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { useCarThumbnail } from '@/features/garage/use-car-thumbnail'
+import { challengePicture } from '@/lib/challenge-pictures'
+import { ENVIRONMENTS } from '@/lib/environments'
 import { getCar } from '@/lib/storage/db'
 import { usePrefs } from '@/stores/prefs.store'
 
@@ -53,15 +55,20 @@ export default function ReadyPage() {
   const tooBig = compiled.ok && !fitsSpawn(compiled.vehicle, definition)
   const cue = entrySpeedTarget(definition)
   const motor = definition.power === 'powered'
+  // The crash lab does the driving, so there is nothing to set.
+  const hands = definition.rule !== 'endurance'
+  const picture = challengePicture(definition.id)
 
   return (
     <main className="studs-bg relative flex h-full flex-col" style={{ paddingTop: 'var(--safe-top)', paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)', paddingBottom: 'var(--safe-bottom)' }}>
       <ScreenHeader title="Ready to drive?" back={`/play?car=${car.carId}`} />
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 px-3 pb-2">
-        <div className="panel flex min-h-0 flex-col items-center justify-center gap-1 p-2">
-          <div className="h-full min-h-0 w-full">{thumbnail ? <img src={thumbnail} alt={car.name} className="h-full w-full object-contain" /> : null}</div>
-          <div className="flex w-full items-center justify-between">
-            <span className="font-display">{car.name}</span>
+        <div className="panel relative flex min-h-0 flex-col justify-end overflow-hidden !p-0">
+          {picture && <img src={picture} alt="" className="absolute inset-0 size-full object-cover" />}
+          <span className="absolute top-2 left-2 rounded bg-black/70 px-2 py-0.5 text-xs font-extrabold text-white">{ENVIRONMENTS[definition.environmentId]!.name}</span>
+          <div className="relative flex items-center gap-2 bg-panel-deep/90 px-2 py-1">
+            <div className="h-14 w-20 shrink-0">{thumbnail ? <img src={thumbnail} alt={car.name} className="size-full object-contain" /> : null}</div>
+            <span className="min-w-0 flex-1 truncate font-display">{car.name}</span>
             <Link to={`/build/${car.carId}`} className="btn-nav !min-h-9 !px-3 !text-xs">Change car</Link>
           </div>
         </div>
@@ -71,25 +78,29 @@ export default function ReadyPage() {
           {cue && <p className="text-sm font-extrabold text-accent">{`Target speed at the line: ${formatSpeed(cue.target)} (give or take ${Math.round(cue.tolerance * 100)}%)`}</p>}
           <div className="flex items-center justify-between border-t border-secondary/30 py-1">
             <span className="font-extrabold">Power</span>
-            <span className="rounded-lg border-2 border-secondary/60 px-3 py-1 text-sm font-bold">{motor ? 'Motor on' : 'Downhill, no motor'}</span>
+            <span className="rounded-lg border-2 border-secondary/60 px-3 py-1 text-sm font-bold">{motor ? 'Motor on' : 'No motor'}</span>
           </div>
-          <div className="flex items-center justify-between border-t border-secondary/30 py-1">
-            <span className="font-extrabold">Steering help</span>
-            <input type="checkbox" className="toggle toggle-success" checked={prefs.steeringHelp} aria-label="Steering help" onChange={event => update({ steeringHelp: event.target.checked })} />
-          </div>
-          <div className="flex items-center justify-between border-t border-secondary/30 py-1">
-            <span className="font-extrabold">Camera</span>
-            <select className="select select-bordered select-sm" aria-label="Camera" value={prefs.camera} onChange={event => update({ camera: event.target.value as typeof prefs.camera })}>
-              <option value="chase">Chase</option>
-              <option value="close">Close chase</option>
-              <option value="high">High view</option>
-              <option value="smart">Smart camera</option>
-            </select>
-          </div>
-          <label className="flex items-center gap-2 text-sm font-bold">
-            <input type="checkbox" className="checkbox checkbox-sm" checked={prefs.cameraLocked} onChange={event => update({ cameraLocked: event.target.checked })} />
-            Lock camera behind car
-          </label>
+          {hands && (
+            <>
+              <div className="flex items-center justify-between border-t border-secondary/30 py-1">
+                <span className="font-extrabold">Steering help</span>
+                <input type="checkbox" className="toggle toggle-success" checked={prefs.steeringHelp} aria-label="Steering help" onChange={event => update({ steeringHelp: event.target.checked })} />
+              </div>
+              <div className="flex items-center justify-between border-t border-secondary/30 py-1">
+                <span className="font-extrabold">Camera</span>
+                <select className="select select-bordered select-sm" aria-label="Camera" value={prefs.camera} onChange={event => update({ camera: event.target.value as typeof prefs.camera })}>
+                  <option value="chase">Chase</option>
+                  <option value="close">Close chase</option>
+                  <option value="high">High view</option>
+                  <option value="smart">Smart camera</option>
+                </select>
+              </div>
+              <label className="flex items-center gap-2 text-sm font-bold">
+                <input type="checkbox" className="checkbox checkbox-sm" checked={prefs.cameraLocked} onChange={event => update({ cameraLocked: event.target.checked })} />
+                Lock camera behind car
+              </label>
+            </>
+          )}
           {compiled.ok && compiled.warnings.length > 0 && <p className="text-sm font-bold text-warning">{compiled.warnings[0]!.message}</p>}
           <button type="button" className="btn-go mt-auto" disabled={!compiled.ok} onClick={() => void navigate(`/run/${definition.id}?car=${car.carId}`)}>Start ▶</button>
         </div>

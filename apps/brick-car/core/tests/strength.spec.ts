@@ -43,6 +43,23 @@ describe('what breaks in a crash', () => {
     expect(breakCar(tank.instances, crash(5), getDefinition).clumps).toEqual([])
   })
 
+  it('counts the height of the whole stack, not of each brick in it', () => {
+    const stack = (levels: number) => car([...RUNNING, ...Array.from({ length: levels }, (_, level): Row => ['brick_1x1', [2, 5 + level * 3, 4]])])
+    const speeds = [1, 2, 4, 6].map(levels => strengthReport(stack(levels), getDefinition).holdsTo)
+    expect([...speeds].sort((a, b) => b - a)).toEqual(speeds)
+    // Twice the bricks is twice the weight, and further up: much worse than half as strong.
+    const worst = (levels: number) => Math.max(...jointLoads(stack(levels).instances, crash(5), getDefinition).filter(load => names(stack(levels), [load.instanceId])[0] === 'brick_1x1').map(load => load.stress))
+    expect(worst(4)).toBeGreaterThan(worst(2) * 2.5)
+  })
+
+  it('what is left to drive is never a wheel by itself, however hard the crash', () => {
+    for (const { id } of STARTERS) {
+      const whole = createStarter(id, 0, () => 0.5)
+      const { kept } = breakCar(whole.instances, crash(200), getDefinition)
+      expect(names(whole, kept).some(name => !name.startsWith('wheel')), id).toBe(true)
+    }
+  })
+
   it('never loses or doubles a piece', () => {
     for (const speed of [2, 4, 6, 8, 10]) {
       for (const { id } of STARTERS) {

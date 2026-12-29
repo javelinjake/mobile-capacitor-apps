@@ -65,6 +65,6 @@ export const GARAGE_CHALLENGES: ChallengeDefinition[] = [
     rule: 'smash',
     params: { timeLimit: 25, bricks: TOWERS.length },
     primary: { metric: 'smashed', better: 'higher', unit: 'bricks', label: 'Bricks knocked over' },
-    greatRun: 35,
+    greatRun: 30,
   },
 ]

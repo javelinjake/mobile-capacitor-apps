@@ -39,13 +39,16 @@ export function formatRunClock(seconds: number) {
   return `${String(Math.floor(tenths / 600)).padStart(2, '0')}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`
 }
 
+/** Points and bricks are counted, and the crash lab goes up in steps: more places would only look exact. */
+const DIGITS: Partial<Record<ChallengeDefinition['primary']['metric'], number>> = { driftScore: 0, jumpPoints: 0, smashed: 0, survivedSpeed: 0, survivedHeight: 1 }
+
 /** A challenge's main number as a result shows it: a time as a clock, points whole, anything else to two places. */
 export function formatPrimary(primary: ChallengeDefinition['primary'], value: number | undefined | null) {
   if (value === undefined || value === null)
     return 'Not measured'
   if (primary.metric === 'time')
     return formatRunClock(value)
-  return `${value.toFixed(primary.unit === 'pts' ? 0 : 2)} ${primary.unit}`
+  return `${value.toFixed(DIGITS[primary.metric] ?? 2)} ${primary.unit}`
 }
 
 /** What a Great run needs, in the metric's own direction: "00:03.6 or quicker", "60 pts or more". */

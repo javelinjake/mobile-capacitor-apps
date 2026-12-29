@@ -37,6 +37,8 @@ const STILL: DriveCommand = { steer: 0, throttle: 0, brake: 1, parked: true }
 const STUCK_SECONDS = 2.5
 /** The crash lab lets go of the car this long (s) before it reaches the wall. */
 const RUN_UP_SECONDS = 0.6
+/** The crash lab's last throw is for show, so the car comes apart this many times more easily. */
+const FINALE_FRAILTY = 4
 
 /** Rivals are always built the same way, so a race is always the same race. */
 export const rivalCar = (starter: StarterId) => createStarter(starter, 0, () => 0.5)
@@ -153,8 +155,10 @@ export class DriveWorld {
       rival.run = stepRun(rival.run, this.sampleOf(rival.rig, tick), this.challenge, PHYSICS_V1.tickHz)
     if (next.scratch.cut === 1 && run.scratch.cut !== 1)
       this.player.setOptions({ motor: false })
-    if (next.status === 'running' && next.scratch.attempt !== undefined && next.scratch.attempt !== run.scratch.attempt)
+    if (next.status === 'running' && next.scratch.attempt !== undefined && next.scratch.attempt !== run.scratch.attempt) {
+      this.player.frailty = next.scratch.finale === 1 ? FINALE_FRAILTY : 1
       this.setUp(next.scratch.level!)
+    }
     return next
   }
 
@@ -188,6 +192,7 @@ export class DriveWorld {
   }
 
   resetPlayer(point: SpawnPoint = this.spawn) {
+    this.player.frailty = 1
     this.player.reset(standOn(this.player.vehicle, point))
   }
 

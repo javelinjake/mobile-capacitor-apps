@@ -1,5 +1,5 @@
 import type { CarSnapshot, ChallengeDefinition, ProgressRecord, RunRecord } from '@ld/brick-car-core'
-import { comparisonText, describeBuildChange, formatPrimary, formatSpeed, getChallenge, greatRunText, isGreatRun, runSignature, settingsSignature } from '@ld/brick-car-core'
+import { comparisonText, describeBuildChange, formatPrimary, formatSpeed, getChallenge, greatRunText, isGreatRun, ordinal, runSignature, settingsSignature } from '@ld/brick-car-core'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -109,6 +109,8 @@ export default function ResultsPage() {
   const previousValue = previous?.metrics[definition.primary.metric]
   const changes = previous ? describeBuildChange(run.build, previous.build) : []
   const sameSettings = previous ? settingsSignature(definition, run.settings) === settingsSignature(definition, previous.settings) : true
+  const { place, kept } = run.metrics
+  const field = (definition.race?.rivals.length ?? 0) + 1
   const practice = finished && run.practiceReasons.length > 0
 
   return (
@@ -122,6 +124,7 @@ export default function ResultsPage() {
               {personalBest ? 'Personal best' : great ? 'Great run' : 'Finished'}
             </div>
           )}
+          {finished && place !== undefined && <div className="font-display text-3xl text-accent">{place === 1 ? 'You won!' : `${ordinal(place)} of ${field}`}</div>}
           {!finished && <div className="font-display text-2xl">Try again</div>}
           <div className="font-display text-5xl tabular-nums">{finished ? display : '—'}</div>
           {!finished && <div className="text-lg font-bold">{END_TEXT[run.endReason ?? ''] ?? 'The run ended before the finish.'}</div>}
@@ -131,6 +134,7 @@ export default function ResultsPage() {
             <div className="rounded-lg bg-secondary px-3 py-1 text-lg font-extrabold text-secondary-content">{comparisonText(definition, value, previousValue)}</div>
           )}
           {finished && !previous && <div className="text-base font-bold opacity-80">First time on this course</div>}
+          {kept !== undefined && kept < 100 && <div className="text-base font-bold opacity-90">{`${kept}% of the car was still in one piece`}</div>}
           {great && !personalBest && <div className="text-sm font-bold opacity-80">{greatRunText(definition)}</div>}
         </div>
       </div>
@@ -156,8 +160,8 @@ export default function ResultsPage() {
             <tbody>
               <tr>
                 <td>{definition.primary.label}</td>
-                <td>{finished ? `${value?.toFixed(1)} ${definition.primary.unit}` : 'Not measured'}</td>
-                <td>{previousValue === undefined ? '—' : `${previousValue.toFixed(1)} ${definition.primary.unit}`}</td>
+                <td>{finished ? display : 'Not measured'}</td>
+                <td>{previousValue === undefined ? '—' : formatPrimary(definition.primary, previousValue)}</td>
               </tr>
               <tr>
                 <td>Peak speed</td>

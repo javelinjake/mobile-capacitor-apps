@@ -17,7 +17,7 @@ export interface StrengthConfiguration {
   axleHold: number
   /** Axles and wheel mounts lock on: their studs hold this many times better, so the bodywork goes before the wheels. */
   gearHold: number
-  /** How much harder a tall stack is to hold than a flat one: per unit of height over width. */
+  /** How much harder a tall stack is to hold than a flat one: per unit of its height over the width of its lowest piece. */
   leverage: number
   /** Pieces this close (m) to where the car was hit take the knock directly. */
   knockRadius: number
@@ -183,6 +183,8 @@ export function jointLoads(instances: readonly PartInstance[], knock: Knock, loo
   const carried = new Map<string, number>([...nodes].map(([id, node]) => [id, node.mass]))
   for (const id of hit)
     carried.set(id, carried.get(id)! + total * config.knockShare / hit.length)
+  // How far up the weight on each piece is, times that weight: a stack of small bricks tips as easily as one tall one.
+  const raised = new Map<string, number>([...nodes].map(([id, node]) => [id, carried.get(id)! * node.centre[1]]))
 
   const loads: JointLoad[] = []
   // From the outside in, so everything hanging from a piece is already on it.
@@ -195,13 +197,17 @@ export function jointLoads(instances: readonly PartInstance[], knock: Knock, loo
     const hold = holders.reduce((sum, { joint, other }) => sum + jointHold(joint, nodes, config) * (depth.get(other)! < level ? 1 : 0.5), 0)
     // A knock along the ground tips a tall piece off its studs; one from below only presses it on.
     const sideways = Math.hypot(knock.change[0], knock.change[2])
-    const lever = node.gear || node.wheel ? 1 : 1 + config.leverage * (node.half[1] * 2) / Math.max(STUD_M, Math.min(node.half[0], node.half[2]) * 2)
+    const tall = 2 * (node.half[1] + Math.abs(raised.get(id)! / carried.get(id)! - node.centre[1]))
+    const lever = node.gear || node.wheel ? 1 : 1 + config.leverage * tall / Math.max(STUD_M, Math.min(node.half[0], node.half[2]) * 2)
     const push = sideways * lever + Math.abs(knock.change[1]) * 0.7
     loads.push({ instanceId: id, heldBy: holders.filter(({ other }) => depth.get(other)! < level).map(({ other }) => other).sort(), stress: speed <= config.safeSpeedChange ? 0 : carried.get(id)! * push / Math.max(hold, 1e-6) })
     const inner = holders.filter(({ other }) => depth.get(other)! < level)
     const innerHold = inner.reduce((sum, { joint }) => sum + jointHold(joint, nodes, config), 0)
-    for (const { joint, other } of inner)
-      carried.set(other, carried.get(other)! + carried.get(id)! * jointHold(joint, nodes, config) / innerHold)
+    for (const { joint, other } of inner) {
+      const share = jointHold(joint, nodes, config) / innerHold
+      carried.set(other, carried.get(other)! + carried.get(id)! * share)
+      raised.set(other, raised.get(other)! + raised.get(id)! * share)
+    }
   }
   return loads
 }
@@ -269,8 +275,10 @@ export function breakCar(instances: readonly PartInstance[], knock: Knock, looku
   const nodes = nodesOf(instances, lookup)
   const massOf = (group: readonly string[]) => group.reduce((sum, id) => sum + (nodes.get(id)?.mass ?? 0), 0)
   const wheelsOf = (group: readonly string[]) => group.filter(id => nodes.get(id)?.wheel).length
-  // The clump with the most wheels is still the car, so there is something left to drive; then the heaviest.
-  groups.sort((a, b) => wheelsOf(b) - wheelsOf(a) || massOf(b) - massOf(a) || a[0]!.localeCompare(b[0]!))
+  const isBuilt = (group: readonly string[]) => group.some(id => !nodes.get(id)?.wheel) ? 1 : 0
+  // The clump with the most wheels is still the car, so there is something left to drive; then the heaviest. Never a
+  // wheel by itself: it would have nothing to stand on.
+  groups.sort((a, b) => isBuilt(b) - isBuilt(a) || wheelsOf(b) - wheelsOf(a) || massOf(b) - massOf(a) || a[0]!.localeCompare(b[0]!))
   return { kept: groups[0]!, clumps: groups.slice(1) }
 }
 

@@ -38,7 +38,7 @@ export const STREET_CHALLENGES: ChallengeDefinition[] = [
     },
     params: { timeLimit: 240 },
     primary: { metric: 'time', better: 'lower', unit: 's', label: 'Race time' },
-    greatRun: 62,
+    greatRun: 60,
   },
   {
     id: 'street_derby',
@@ -68,7 +68,7 @@ export const STREET_CHALLENGES: ChallengeDefinition[] = [
     },
     params: { timeLimit: 60 },
     primary: { metric: 'time', better: 'lower', unit: 's', label: 'Race time' },
-    greatRun: 9,
+    greatRun: 5.4,
   },
   {
     id: 'street_ski',
@@ -87,7 +87,7 @@ export const STREET_CHALLENGES: ChallengeDefinition[] = [
     rule: 'stunt',
     params: STUNT,
     primary: { metric: 'jumpPoints', better: 'higher', unit: 'pts', label: 'Jump points' },
-    greatRun: 60,
+    greatRun: 45,
   },
   {
     id: 'street_leap',
@@ -106,6 +106,6 @@ export const STREET_CHALLENGES: ChallengeDefinition[] = [
     rule: 'stunt',
     params: STUNT,
     primary: { metric: 'jumpPoints', better: 'higher', unit: 'pts', label: 'Jump points' },
-    greatRun: 30,
+    greatRun: 35,
   },
 ]

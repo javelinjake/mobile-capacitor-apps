@@ -125,6 +125,24 @@ export interface PhysicsConfiguration {
     /** With help on, tumbling in the air (pitch and roll) is damped at this rate (1/s). Off, a car tumbles as it falls. */
     helpAirDamping: number
   }
+  /**
+   * Sliding on purpose: Go and Brake held together. The back tyres let go and the front ones steer, so the tail comes
+   * round. It is held at an angle set by the steering, or a toy car would only ever spin.
+   */
+  slide: {
+    /** Slower than this (m/s) the two pedals just fight each other. */
+    minSpeed: number
+    /** How quickly it comes on and goes off, per second. */
+    inRate: number
+    outRate: number
+    /** The share of their grip the back tyres keep. */
+    rearGrip: number
+    /** How far round the car points with the steering held all the way over, radians. */
+    angle: number
+    /** How firmly it is turned to that angle (1/s^2), and how much its spin is calmed (1/s). */
+    hold: number
+    settle: number
+  }
   surfaces: Record<SurfaceId, SurfaceDefinition>
   tyreTable: Record<TyreId, TyreDefinition>
 }
@@ -144,6 +162,7 @@ export const PHYSICS_V1: PhysicsConfiguration = {
   ground: { friction: 0.5, restitution: 0 },
   aero: { airDensity: 0.3, dragCoefficientFront: 0.4, dragCoefficientSide: 1.2 },
   steering: { maxAngle: 0.5, helpHalfSpeed: 4, inputRate: 5, returnRate: 7, pedalRate: 6, helpYawDamping: 1.4, helpSteerThreshold: 0.05, helpAirDamping: 5 },
+  slide: { minSpeed: 1.5, inRate: 6, outRate: 4, rearGrip: 0.5, angle: 0.6, hold: 45, settle: 9 },
   surfaces: {
     plastic: { id: 'plastic', label: 'Toy track', grip: 1.05, rolling: 0.02, sink: 0 },
     tile: { id: 'tile', label: 'Kitchen tile', grip: 0.55, rolling: 0.015, sink: 0 },

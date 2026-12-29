@@ -22,7 +22,12 @@ export function TouchControls({ input, motor, leftHanded }: { input: DriveInput,
         </div>
       )}
       <HoldButton input={input} button="brake" source="touch:brake" label="Brake">Brake</HoldButton>
-      {motor && <HoldButton input={input} button="throttle" source="touch:throttle" label="Go" className="hud-go">Go</HoldButton>}
+      {motor && (
+        <div className="flex flex-col items-stretch gap-2">
+          <HoldButton input={input} button="slide" source="touch:slide" label="Slide" className="hud-slide">Slide</HoldButton>
+          <HoldButton input={input} button="throttle" source="touch:throttle" label="Go" className="hud-go">Go</HoldButton>
+        </div>
+      )}
     </div>
   )
   return (
