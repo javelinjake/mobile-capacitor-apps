@@ -66,7 +66,7 @@ Every logo, icon, favicon, store graphic and launch screen above is drawn from c
 | ![Skirting Board GP: toy cars racing round a bedroom skirting board, the oval rebuilt as a figure-eight flyover, then a track under the desk and one out into the hallway, the coins and earnings per second climbing with each](docs/media/skirting-board-gp.gif) | ![Gym: logging a set of bench press with the plates drawn on the bar, finishing and saving the workout as Push day, then setting up the Foundations programme for dumbbells only and starting Full body A with a suggested weight](docs/media/gym.gif) |
 | Build every track while the race keeps running | Log and save a workout, then start a library programme |
 
-![Brick Car: choosing the Racer, picking a brick, colour and mirror in the builder, then a countdown and a run down the kitchen ramp to the results](docs/media/brick-car.gif)
+![Brick Car: choosing the Racer, adding a brick in the builder, a race against three other cars round a living room, then a crash test into a garage wall in slow motion](docs/media/brick-car.gif)
 
 *Brick Car: change the car in the builder, then drive it.*
 
