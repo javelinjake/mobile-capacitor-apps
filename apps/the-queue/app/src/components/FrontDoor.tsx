@@ -11,7 +11,7 @@ const FOUR = { door: 68, people: [152, 206, 260] }
 const YOU = 338
 
 /** The very first screen, and the very last: the name, the door, and who's outside it. */
-export function FrontDoor({ withYou = false, label, line, answer, children }: { withYou?: boolean, label: string, line: string, answer: string, children: ReactNode }) {
+export function FrontDoor({ withYou = false, label, line, answer, after, children }: { withYou?: boolean, label: string, line: string, answer: string, after?: string, children: ReactNode }) {
   const navigate = useNavigate()
   const { door, people } = withYou ? FOUR : THREE
   return (
@@ -35,7 +35,7 @@ export function FrontDoor({ withYou = false, label, line, answer, children }: { 
             {withYou
               ? (
                   <>
-                    <Person x={YOU} y={187} scale={1.6} />
+                    <Person x={YOU} y={187} scale={1.6} look="apron" />
                     <text x={YOU} y="58" textAnchor="middle" className="fill-ink text-[1.3125rem] font-black">You</text>
                     <path d={`M${YOU} 66V84M${YOU - 8} 77l8 8 8-8`} className="fill-none stroke-ink" strokeWidth="4" />
                   </>
@@ -46,6 +46,7 @@ export function FrontDoor({ withYou = false, label, line, answer, children }: { 
         <div className={`z-10 flex shrink-0 flex-col px-5 ${withYou ? 'pb-[max(1rem,2.6dvh)]' : 'pb-[max(1rem,3.8dvh)]'}`}>
           <p className="px-1 pt-6.5 text-2xl short:pt-3 font-extrabold leading-[1.2] tracking-[-0.02em]">{line}</p>
           <p className="px-1 pt-2 text-xl font-medium leading-[1.35]">{answer}</p>
+          {after ? <p className="px-1 pt-2 text-xl font-medium leading-[1.35] text-balance">{after}</p> : null}
           {children}
         </div>
       </main>

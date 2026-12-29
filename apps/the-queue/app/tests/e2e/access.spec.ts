@@ -84,8 +84,11 @@ for (const screen of SCREENS) {
     // 2. Check: nothing goes off the side, and every button can be got to
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     for (const button of await page.getByRole('button').all()) {
-      await button.scrollIntoViewIfNeeded()
-      await expect(button).toBeInViewport({ ratio: 0.9 })
+      // More than once if need be: something above it may still be arriving.
+      await expect(async () => {
+        await button.scrollIntoViewIfNeeded()
+        await expect(button).toBeInViewport({ ratio: 0.9, timeout: 500 })
+      }).toPass({ timeout: 10_000 })
     }
   })
 }

@@ -1,7 +1,7 @@
 import { MOST_DRAWN, PLACES } from '@ld/the-queue-core'
 import { describe, expect, it } from 'vitest'
 import { sizeFor, widthInEms } from '@/features/queue/fit-numbers'
-import { layoutFor, peopleDrawn, SCENE, shufflesSoFar } from '@/features/queue/scene/layout'
+import { layoutFor, peopleDrawn, SCENE } from '@/features/queue/scene/layout'
 
 const everyLayout = PLACES.flatMap((_, place) => [1, 2, 3, 4, 5, 6].flatMap(rows => [false, true].map(bigger => ({ place, rows, bigger, people: 39 }))))
 
@@ -43,16 +43,6 @@ describe('the picture', () => {
     // 3. Check
     expect(peopleDrawn(bigger)).toBeLessThan(peopleDrawn(usual))
     expect(bigger.rows.at(-1)!.scale).toBeCloseTo(usual.rows.at(-1)!.scale * 1.5)
-  })
-
-  it('shuffles up one for each new person drawn, and never back', () => {
-    // 1. Set up: a queue growing along the bypass, with 100 people drawn
-    const people = Array.from({ length: 50 }, (_, index) => 9_000 + index * 3_000)
-    // 2. Do one thing: count the shuffles at each size
-    const shuffles = people.map(each => shufflesSoFar({ place: 3, people: each }, 100))
-    // 3. Check
-    expect(shuffles[0]).toBe(0)
-    expect(shuffles).toEqual([...shuffles].sort((a, b) => a - b))
   })
 })
 

@@ -13,7 +13,7 @@ export function FrontScreen() {
         <path d="M96 560L-34 1048H424L294 560Z" className="fill-white" />
         <Door x={195} y={560} scale={3.1} isOpen />
         <path d="M-400 563H790" className="stroke-ink" strokeWidth="8" />
-        <Person x={195} y={742} scale={3.1} />
+        <Person x={195} y={742} scale={3.1} look="apron" />
       </svg>
       <main className="z-10 flex min-h-0 flex-1 flex-col justify-between px-5 pb-5.5" style={{ paddingTop: 'calc(var(--safe-top) + clamp(1rem, 4.7dvh, 2.5rem))' }}>
         <div>

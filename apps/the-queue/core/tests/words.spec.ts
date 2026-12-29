@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { LINES, nextLine, nextLineAfter, PLACES, RUMOURS, sayDuration, ticketRows, UPGRADES, writeArrivals, writeClaims, writeDuration, writeMoney, writePeople, writePlaceLine, writePrice, writeReminder, writeSummary, writeThoughts, writeTicketNumber, writeTimes } from '../src'
+import { LINES, nextLine, nextLineAfter, PLACES, RUMOURS, sayDuration, ticketRows, UPGRADE, UPGRADES, writeArrivals, writeClaims, writeDuration, writeEffect, writeJoined, writeMoney, writePeople, writePlaceLine, writePrice, writeReminder, writeSummary, writeThoughts, writeTicketNumber, writeTimes } from '../src'
 import { queueAt } from './queue-at'
 
 const SPEC = readFileSync(new URL('../../../../docs/the-queue/spec.md', import.meta.url), 'utf8')
@@ -57,6 +57,15 @@ describe('numbers', () => {
     expect(writeArrivals(2.18)).toBe('2.1 / s')
     expect(writeArrivals(33.6)).toBe('33 / s')
     expect(writeArrivals(25_500)).toBe('25,500 / s')
+    // Stopped at the coast
+    expect(writeArrivals(0)).toBe('0 / s')
+  })
+
+  it('says what a tap brought, and what an upgrade does', () => {
+    expect(writeJoined(1)).toBe('+1 joined')
+    expect(writeJoined(1_666.67)).toBe('+1,666 joined')
+    expect(writeEffect(UPGRADE.people)).toBe('×2')
+    expect(writeEffect(UPGRADE.money)).toBe('×1.5')
   })
 
   it('says what a rumour is worth, rounded down', () => {

@@ -63,7 +63,7 @@ function Somebody({ credit: { id, x } }: { credit: Credit }) {
   const place = { x, y: GROUND, scale: SCALE }
   if (id === 'gull' || id === 'tall-man')
     return <g transform={`translate(${x} ${GROUND}) scale(${SCALE})`}>{id === 'gull' ? <Gull /> : <TallMan />}</g>
-  return <Person {...place} look={id === 'uncle' ? 'tea' : id === 'you' ? 'plain' : id === 'maker' ? 'bobble' : 'hi-vis'} />
+  return <Person {...place} look={id === 'uncle' ? 'tea' : id === 'you' ? 'apron' : id === 'maker' ? 'bobble' : 'hi-vis'} />
 }
 
 function Caption({ credit: { id, name, line, x } }: { credit: Credit }) {

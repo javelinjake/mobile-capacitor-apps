@@ -13,6 +13,12 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [The Queue playtest, 29 December 2026](playtests/2026-12-29.md) | 2026-12-29 | Who you are, where the money comes from and what a tap does weren't clear, and the queue stopped for good at the coast. |
+
 ## Archive
 
 | Change | Status | Date | Summary |

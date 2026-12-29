@@ -12,6 +12,29 @@
   }
 }
 
+/* Money for the tea, off the table and up. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+/* How long until another tap counts. */
+@keyframes refill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* A new place comes in from the right, the way the queue grows. */
 @keyframes arrive {
   from {
@@ -76,6 +99,14 @@
     animation: say 0.2s ease-out;
   }
 
+  .rises {
+    animation: rise 1.8s ease-out both;
+  }
+
+  .refills {
+    animation: refill 1s linear;
+  }
+
   .lands {
     animation: land 0.35s ease-out;
   }
@@ -111,7 +142,7 @@
   }
 }
 
-.reduce-effects :is(.stamps, .lands, .walk-in, .say, .arrive, .drives, .washes, .sails, .shuffles, .row-moves) {
+.reduce-effects :is(.stamps, .lands, .walk-in, .say, .rises, .refills, .arrive, .drives, .washes, .sails, .shuffles, .row-moves) {
   animation: none;
   transition: none;
 }

@@ -11,7 +11,7 @@ export interface Shape {
   strokeWidth?: number
 }
 
-export const LOOKS = ['plain', 'hat', 'bag', 'brolly', 'child', 'dog', 'tea', 'bobble', 'chair', 'hi-vis'] as const
+export const LOOKS = ['plain', 'hat', 'bag', 'brolly', 'child', 'dog', 'tea', 'bobble', 'chair', 'hi-vis', 'apron'] as const
 export type Look = typeof LOOKS[number]
 
 /** Head and body, in one shape. */
@@ -41,6 +41,11 @@ const CARRIED: Record<Look, Shape[]> = {
   'chair': [{ d: 'M14 -20V0M-12 -16H16V-22H-12Z', stroke: 'ink', strokeWidth: 2 }],
   // Two bright bands and a strap over each shoulder.
   'hi-vis': [{ d: 'M-12 -21H12M-12 -13H12M-6 -30V-21M6 -30V-21', stroke: 'white', strokeWidth: 3 }],
+  // You, and nobody else. An apron for selling tea in.
+  'apron': [
+    { d: 'M-5 -25H5V-19H8V-6H-8V-19H-5Z', fill: 'white' },
+    { d: 'M-5 -25L-8 -30M5 -25L8 -30M-12 -18H12', stroke: 'white', strokeWidth: 2 },
+  ],
 }
 
 export function carriedBy(look: Look): Shape[] {
@@ -59,6 +64,18 @@ export function lookOf(index: number): Look {
 
 /** The eleven along the bottom of the ticket. */
 export const ON_THE_TICKET: Look[] = ['hat', 'plain', 'tea', 'plain', 'bag', 'plain', 'bobble', 'plain', 'brolly', 'plain', 'chair']
+
+/** Your tea table: a cloth to the ground with TEA on it, an urn and a cup. Its bottom middle is at 0. */
+export const TEA_TABLE = {
+  /** All the way round the outside. */
+  edge: 'M-25 0V-24H-17V-45H1V-24H25V0Z',
+  shapes: [
+    { d: 'M-25 -24H25V0H-25Z', fill: 'brolly' },
+    { d: 'M-15 -42Q-15 -44 -13 -44H-3Q-1 -44 -1 -42V-24H-15Z', fill: 'white' },
+    { d: 'M-15 -39H-1M-1 -29H4V-26', stroke: 'ink', strokeWidth: 2 },
+    { d: 'M9 -33H18V-26Q18 -24 16 -24H11Q9 -24 9 -26Z', fill: 'white' },
+  ] satisfies Shape[],
+}
 
 /** The door: a frame, the door, its handle and its letterbox. Its bottom middle is at 0. */
 export const DOOR: Shape[] = [

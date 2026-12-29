@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Colour, Look, Shape } from './person-shapes'
 import { memo } from 'react'
-import { BODY, carriedBy, CHILD_SCALE, DOOR, OPEN_DOOR } from './person-shapes'
+import { BODY, carriedBy, CHILD_SCALE, DOOR, OPEN_DOOR, TEA_TABLE } from './person-shapes'
 
 const FILL: Record<Colour, string> = { ink: 'fill-ink', white: 'fill-white', queue: 'fill-queue', door: 'fill-door', brolly: 'fill-brolly', bobble: 'fill-bobble', dog: 'fill-dog' }
 const STROKE: Record<Colour, string> = { ink: 'stroke-ink', white: 'stroke-white', queue: 'stroke-queue', door: 'stroke-door', brolly: 'stroke-brolly', bobble: 'stroke-bobble', dog: 'stroke-dog' }
@@ -42,6 +42,20 @@ export const Person = memo(({ look = 'plain', x, y, scale = 1, walksFrom = 0 }: 
     </g>
   )
 })
+
+/** You, with your tea table beside you. The white edge stands you out from the crowd behind. */
+export const TeaSeller = memo((placed: Placed) => (
+  <g transform={place(placed)}>
+    {[BODY, null].map(body => (
+      <path key={body} d={body ?? TEA_TABLE.edge} transform={body ? undefined : 'translate(40 0)'} className="fill-white stroke-white" strokeWidth="6" strokeLinejoin="round" />
+    ))}
+    <Person look="apron" />
+    <g transform="translate(40 0)">
+      <Shapes shapes={TEA_TABLE.shapes} />
+      <text y="-5.5" textAnchor="middle" className="fill-white text-[1rem] font-black">TEA</text>
+    </g>
+  </g>
+))
 
 /** The door, always the same red. Open, it's dark inside. */
 export function Door({ isOpen = false, ...placed }: Placed & { isOpen?: boolean }) {

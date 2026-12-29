@@ -20,6 +20,8 @@ test('it’s offered once at the coast, and then only if they ask', async ({ pag
   // 3. Close it. The queue's stopped, the money isn't, and it doesn't come back by itself
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByText('159,999')).toBeVisible()
+  await expect(page.getByText('They’ve stopped. Wave them on.')).toBeVisible()
+  await expect(page.getByText('0 / s', { exact: true })).toBeVisible()
   const money = (await saveOf(page)).queue.money
   await open(page)
   await expect(page.getByRole('button', { name: 'Wave them on' })).toBeVisible()

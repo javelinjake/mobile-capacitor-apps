@@ -13,7 +13,8 @@ import { Scene } from './scene/Scene'
 import { Upgrades } from './Upgrades'
 
 /** The line under the button, until they've got the idea. */
-const HINTS = ['Say it, and more people join', 'Two people: faster. A cup: more money.', 'Two people: faster. A cup: more money.']
+const WHAT_THEY_DO = ['Two people: faster.', 'A cup: more money.']
+const HINTS = [['You sell them tea.', 'Say it, and more people join.'], WHAT_THEY_DO, WHAT_THEY_DO]
 
 /** How long the buttons ignore touches after they've moved, so a thumb that was tapping one doesn't press another. */
 const SETTLES_IN = 700
@@ -30,11 +31,11 @@ function useJustArrived(place: number): boolean {
 
 /** Outside the door, the big button is in the middle, with a line about what to do. */
 function OutsideControls() {
-  const hint = useQueue(queue => HINTS[queue.bought.length] ?? '')
+  const hint = HINTS[useQueue(queue => queue.bought.length)]
   return (
     <>
       <MainButton className="min-h-19" />
-      <p className="flex min-h-12 items-center justify-center py-2 text-center text-base font-semibold leading-[1.35]">{hint}</p>
+      <p className="flex min-h-12 flex-wrap content-center items-center justify-center py-0.5 text-center text-base font-semibold leading-[1.35]">{hint?.map(sentence => <span key={sentence} className="whitespace-pre">{`${sentence} `}</span>)}</p>
       <Upgrades />
     </>
   )

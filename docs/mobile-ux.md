@@ -78,6 +78,10 @@ three). `pnpm review` checks the ones marked **checked**.
   the finger to lift, and with two thumbs going most of them never arrive. Keep `onClick` for keys and screen readers
   (`event.detail === 0`), set `touch-none`, put `data-haptics="none"` on it and tick through the haptics preference
   yourself. The numbers it throws up move outside React, from a fixed pool. See `TapSurface` in Skirting Board GP.
+- **A press shows what it did, on the spot, every time.** If it moves a number, show the change beside whatever it
+  changed ("+1 joined"), and never let one press be worth a fraction nobody can see. A press that can't count yet waits
+  its turn and shows how long that is. The Queue ignored taps closer than a second and was playtested as a button that
+  "didn't seem to do anything".
 
 ## 3D and canvas
 

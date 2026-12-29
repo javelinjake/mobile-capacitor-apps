@@ -7,6 +7,9 @@ import { BIGGER_PEOPLE, MOST_DRAWN, PLACES, wayThere } from '@ld/the-queue-core'
  */
 export const SCENE = { width: 390, height: 400 }
 
+/** Where you stand: in front of everybody, with your tea table on your right. */
+export const YOU = { usual: { x: 34, y: 384, scale: 1.2 }, bigger: { x: 44, y: 384, scale: 1.6 } }
+
 export interface Row {
   /** Counting from the front of the queue. */
   number: number
@@ -156,9 +159,4 @@ export function layoutFor({ place, people, rows: rowCount, bigger }: { place: nu
 /** How many people are in the picture. */
 export function peopleDrawn(layout: Layout): number {
   return layout.rows.reduce((sum, row) => sum + row.people, 0)
-}
-
-/** How many times everyone has shuffled up one: once for each new person drawn, however many each of them stands for. */
-export function shufflesSoFar(q: Pick<Queue, 'place' | 'people'>, drawn: number): number {
-  return q.place === 0 ? 0 : Math.max(0, Math.floor(Math.log(q.people / PLACES[q.place]!.people) * drawn + 1e-6))
 }

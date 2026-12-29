@@ -1,5 +1,5 @@
 import type { UpgradeId } from '@ld/the-queue-core'
-import { ON_SALE, onSale, writePrice } from '@ld/the-queue-core'
+import { ON_SALE, onSale, UPGRADE, writeEffect, writePrice } from '@ld/the-queue-core'
 import { KindIcon } from '@/components/icons'
 import { game, useQueue, useSettings } from '@/lib/game/game'
 
@@ -18,7 +18,10 @@ function UpgradeRow({ id }: { id: UpgradeId }) {
       className={`flex min-h-17 w-full items-center gap-3 rounded-field px-3 py-1.5 text-left ${buttonsLeft ? 'flex-row-reverse' : ''} ${canAfford ? 'bg-white' : 'bg-out-of-reach'}`}
       onClick={() => game.buy(id)}
     >
-      <KindIcon kind={upgrade.kind} />
+      <span className="flex w-8 shrink-0 flex-col items-center">
+        <KindIcon kind={upgrade.kind} />
+        <span className="text-[0.9375rem] font-extrabold leading-[1.1]">{writeEffect(UPGRADE[upgrade.kind])}</span>
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-extrabold leading-[1.2]">{upgrade.name}</span>
         <span className="block text-[0.9375rem] font-medium leading-tight">{upgrade.line}</span>

@@ -32,14 +32,14 @@ describe('people joining', () => {
 })
 
 describe('saying it won’t be long now', () => {
-  it('brings somebody every third tap to begin with', () => {
+  it('brings one person every tap to begin with', () => {
     // 1. Set up: three people
     let q = newQueue(0)
     // 2. Do one thing: say it three times, a second apart
     for (let time = 0; time < 3; time++)
       q = tap(q, 1, PAID)
-    // 3. Check: one more person
-    expect(Math.floor(q.people)).toBe(4)
+    // 3. Check: three more people
+    expect(q.people).toBe(6)
   })
 
   it('counts one tap a second', () => {

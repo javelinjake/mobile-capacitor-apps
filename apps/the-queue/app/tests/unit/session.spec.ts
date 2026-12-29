@@ -108,16 +108,81 @@ describe('changing the phone’s clock', () => {
 })
 
 describe('tapping', () => {
-  it('counts one tap a second', async () => {
-    // 1. Set up: thirty people a second, so a tap brings ten
+  it('counts one tap a second, and keeps one more for when the second’s up', async () => {
+    // 1. Set up: a very slow queue, so anybody new came from a tap
     const phone = aPhone()
     const game = await phone.open()
-    setUp(game, { ...BYPASS, arrivals: 30 })
+    setUp(game, { ...BYPASS, arrivals: 0.0001 })
     // 2. Do one thing: tap five times at once
     const counted = Array.from({ length: 5 }, () => game.tap())
-    // 3. Check: only the first counts
-    expect(counted).toEqual([true, false, false, false, false])
-    expect(queueOf(game).people).toBeCloseTo(10_010, 6)
+    // 3. Check: one person joined, and one tap's waiting
+    expect(counted).toEqual([true, true, false, false, false])
+    expect(queueOf(game).people).toBeCloseTo(10_001, 2)
+    // 4. Check: that one counts a second later, by itself, and that's all of them
+    phone.play(game, 1)
+    expect(queueOf(game).people).toBeCloseTo(10_002, 2)
+    phone.play(game, 5)
+    expect(queueOf(game).people).toBeCloseTo(10_002, 2)
+  })
+
+  it('always has something to show for it', async () => {
+    // 1. Set up: three people outside a door
+    const phone = aPhone()
+    const game = await phone.open()
+    game.join()
+    const before = game.getView().now
+    // 2. Do one thing: say it won't be long now
+    game.tap()
+    // 3. Check: one more person, a "+1 joined" to show, and everybody shuffles up
+    expect(queueOf(game).people).toBeGreaterThanOrEqual(4)
+    expect(game.getView().now).toMatchObject({ taps: before.taps + 1, brought: 1, shuffles: before.shuffles + 1 })
+  })
+})
+
+describe('what the picture shows', () => {
+  it('never stops shuffling up while people are joining, however long the queue is', async () => {
+    // 1. Set up: across the Channel, where a few thousand more hardly show
+    const phone = aPhone()
+    const game = await phone.open()
+    setUp(game, { place: 5, people: 10_000_000, arrivals: 2_500, takings: 1 }, { paid: true })
+    const before = game.getView().now.shuffles
+    // 2. Do one thing: watch it for a minute
+    phone.play(game, MINUTE)
+    // 3. Check: somebody new every two and a half seconds
+    expect(game.getView().now.shuffles - before).toBeGreaterThanOrEqual(20)
+  })
+
+  it('stands still when nobody’s joining, while the tea still sells', async () => {
+    // 1. Set up: stopped at the coast, and not paid for
+    const phone = aPhone()
+    const game = await phone.open()
+    setUp(game, { ...BYPASS, people: 159_999, arrivals: 189 }, { paid: false })
+    phone.play(game, 5)
+    const before = game.getView().now
+    // 2. Do one thing: wait a minute
+    phone.play(game, MINUTE)
+    // 3. Check: nobody moved, and money came in
+    expect(game.getView().now.shuffles).toBe(before.shuffles)
+    expect(game.getView().now.sales).toBeGreaterThan(before.sales)
+  })
+
+  it('adds up to the money that really came in', async () => {
+    // 1. Set up: a queue, and somebody adding up what rises off the table
+    const phone = aPhone()
+    const game = await phone.open()
+    setUp(game, BYPASS)
+    let [seen, added] = [game.getView().now.sales, 0]
+    game.subscribe(() => {
+      const { sales, sold } = game.getView().now
+      if (sales !== seen)
+        added += sold
+      seen = sales
+    })
+    // 2. Do one thing: play for a minute
+    phone.play(game, MINUTE)
+    // 3. Check: it's the same as what's in the tin, give or take the last few seconds
+    expect(added).toBeGreaterThan(queueOf(game).money * 0.9)
+    expect(added).toBeLessThanOrEqual(queueOf(game).money)
   })
 })
 

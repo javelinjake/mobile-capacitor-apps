@@ -20,6 +20,24 @@ test('joins the queue, buys an urn, and is still there after closing the app @sm
   await expect(page.getByRole('button', { name: /Urn/ })).toBeHidden()
 })
 
+test('shows who you are, what a tap does, and the money coming in for the tea', async ({ page }) => {
+  // 1. Set up: a new player, told what they'll be doing
+  await open(page)
+  await expect(page.getByText('You join the back, and sell them tea.')).toBeVisible()
+  await page.getByRole('button', { name: 'Join the back' }).click()
+  // 2. There you are, with your tea
+  await expect(page.getByText('You', { exact: true })).toBeVisible()
+  await expect(page.getByText('TEA', { exact: true })).toBeVisible()
+  await expect(page.getByText('You sell them tea.')).toBeVisible()
+  await expect(page.getByText('3', { exact: true })).toBeVisible()
+  // 3. Tap once: somebody joins, and it says so
+  await page.getByRole('button', { name: '“Won’t be long now” +1' }).click()
+  await expect(page.getByText('+1 joined')).toBeVisible()
+  await expect(page.getByText('4', { exact: true })).toBeVisible()
+  // 4. A few seconds later, the tea money comes in
+  await expect(page.getByText(/^\+£0\.\d\d$/)).toBeVisible({ timeout: 6_000 })
+})
+
 test('gets to the high street by doing only what the screen offers', async ({ page }) => {
   test.slow()
   // 1. Set up: a new player, with time going twenty times faster

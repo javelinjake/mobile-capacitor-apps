@@ -82,10 +82,19 @@ A computer can't check these.
 
 - **`simulate.js` isn't in the repo,** or anywhere else I could look. The test checks all 11 players against the table in the spec instead. If you find the file, put it in `docs/the-queue/` and the two can be compared.
 - **The spec doesn't say when some players play or what they pick,** so I chose. "Halfway" means a rumour worth 1.35. "Any old order" means the middle of the three on sale. The ones who play in short goes start at 8, 1, 6 and 11 (ten minutes), every two and a half hours from 8 (five minutes), or at 8 each evening (half an hour).
-- **All 11 finish within 5% and on the right day.** The furthest out is "any old order", 4.3% slow. The table's longest waits don't all match, and no test checks those.
+- **All 11 finish within 5% and on the right day.** The furthest out is "any old order", 3.9% slow. The table's longest waits don't all match, and no test checks those.
 - **The purchase design says 14 upgrades.** The game shows how many are really left.
 - **The rumour screen says "Wait, and it'll be worth more".** At 1.5 it can't be, so it stops saying it.
 - **The design tells prices you can afford from ones you can't by colour alone.** The access list doesn't allow that, so the ones you can't have an outline.
+
+## What changed after you played it
+
+- **A tap brings at least one person.** The spec says a third of one, which nobody could see. The main player still takes 4 hours 57, and all 11 are still within 5%.
+- **A tap that's too soon waits its turn,** where it used to be ignored. It's still one a second.
+- **You're in the picture,** selling tea from a table. The designs don't show you, so every queue screen now differs from its design there.
+- **Each upgrade shows what it does:** ×2 or ×1.5, under its icon.
+
+The notes are in `docs/products/the-queue/playtests/2026-12-29.md`.
 
 ## Words I added
 
@@ -94,6 +103,10 @@ None of these are in the spec. Change any you don't like.
 | Where | Words |
 | --- | --- |
 | Coming back, on a doorstep | They've reached the corner / the high street / the bypass / the beach / the ferry / the front (the design has the beach) |
+| The first screen | You join the back, and sell them tea. |
+| Outside the door | You sell them tea. (before "Say it, and more people join") |
+| Over your head | You. +1 joined. They've stopped. Wave them on. |
+| On your table | TEA |
 | Settings | Vibration |
 | Reminders refused by the phone | Notifications are off for The Queue. You can switch them on in your phone's settings. |
 | The purchase | Asking the store. Try again. Couldn't reach the store. Try again when you've got signal. |

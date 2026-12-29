@@ -2,9 +2,11 @@ import type { IdleClocks, IdlePayMode, IdleSession } from '@ld/game'
 import type { SnapshotStore } from '@ld/offline'
 import type { Going, Queue, Save, Settings, Step, UpgradeId } from '@ld/the-queue-core'
 import type { GameEvent } from './events'
+import type { JustNow } from './happenings'
 import { createIdleSession } from '@ld/game'
 import { AWAY, awayCard, buy, CLOCK, comeBack, goOn, isWaitingToBePaidFor, LAST_PLACE, newSave, nextLine, nextLineAfter, play, reachTheFront, sayNextLast, spread, startAgain, TALK, tap, tellTheClerk, waveOn } from '@ld/the-queue-core'
 import { eventsBetween, minutesPlayed } from './events'
+import { Happenings, NOTHING_YET } from './happenings'
 
 export type GameStatus = 'loading' | 'ready' | 'future' | 'corrupt'
 
@@ -14,6 +16,8 @@ export interface GameView {
   save: Save
   /** What somebody's saying right now. */
   line: string | null
+  /** What the picture shows happening. */
+  now: JustNow
 }
 
 export interface SessionOptions {
@@ -38,11 +42,14 @@ export class GameSession {
   private readonly onEvent: (event: GameEvent) => void
   private readonly idle: IdleSession
   private readonly listeners = new Set<() => void>()
+  private readonly happenings = new Happenings()
   private view: GameView
   private timer: ReturnType<typeof setInterval> | null = null
   private booting: Promise<void> | null = null
   private savedAt = 0
   private tappedAt = -Infinity
+  /** Tapped too soon, so it counts as soon as the second's up. Only one ever waits. */
+  private tapWaits = false
   /** Milliseconds until somebody speaks, or stops. */
   private talkIn = TALK.first * 1000
   /** The queue is what's on screen. */
@@ -56,7 +63,7 @@ export class GameSession {
     this.clocks = clocks
     this.random = random
     this.onEvent = onEvent
-    this.view = { status: 'loading', save: newSave(clocks.wall()), line: null }
+    this.view = { status: 'loading', save: newSave(clocks.wall()), line: null, now: NOTHING_YET }
     this.idle = createIdleSession({
       clocks,
       awayCapMs: AWAY.mostSteps * AWAY.stepSeconds * 1000,
@@ -97,6 +104,7 @@ export class GameSession {
       return
     this.idle.pause()
     this.stopTimer()
+    this.tapWaits = false
     await this.write()
   }
 
@@ -117,14 +125,26 @@ export class GameSession {
       this.keep({ ...this.view.save, step: 'playing', startedAt: this.clocks.wall() })
   }
 
-  /** "Won't be long now". False if it was too soon to count. */
+  /** "Won't be long now". One a second counts, and one more waits its turn. False if there's one waiting already. */
   tap(): boolean {
     this.idle.tick()
-    const now = this.clocks.steady()
-    const queue = tap(this.view.save.queue, (now - this.tappedAt) / 1000, this.going())
-    if (queue === this.view.save.queue || this.view.save.step !== 'playing')
+    if (this.sayIt())
+      return true
+    if (this.tapWaits || this.view.save.step !== 'playing')
       return false
+    this.tapWaits = true
+    return true
+  }
+
+  private sayIt(): boolean {
+    const now = this.clocks.steady()
+    const before = this.view.save.queue
+    const queue = tap(before, (now - this.tappedAt) / 1000, this.going())
+    if (queue.people <= before.people || this.view.save.step !== 'playing')
+      return false
+    this.tapWaits = false
     this.tappedAt = now
+    this.show({ now: this.happenings.tapped(before, queue) })
     this.setQueue(queue)
     return true
   }
@@ -274,8 +294,10 @@ export class GameSession {
   }
 
   private pay(ms: number, mode: IdlePayMode) {
-    if (this.view.save.step !== 'playing' || mode === 'away')
+    if (this.view.save.step !== 'playing' || mode === 'away') {
+      this.tapWaits = false
       return
+    }
     // The phone went to sleep without telling the app, so this wasn't playing.
     if (ms > CLOCK.asleepAfterMs) {
       this.awayFrom(ms / 1000, ms / 1000)
@@ -285,7 +307,12 @@ export class GameSession {
     for (let left = ms / 1000 * this.speed; left > 0; left -= LONGEST_STEP)
       queue = play(queue, Math.min(left, LONGEST_STEP), this.going())
     this.talk(ms)
+    const now = this.happenings.played(this.view.save.queue, queue, ms / 1000)
+    if (now !== this.view.now)
+      this.show({ now })
     this.setQueue(queue)
+    if (this.tapWaits)
+      this.sayIt()
   }
 
   private countAway(run: () => { paidMs: number, forfeitMs: number }) {

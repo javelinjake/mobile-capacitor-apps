@@ -1,10 +1,12 @@
 import { FREE_UNTIL_PLACE, writeSummary } from '@ld/the-queue-core'
 import { useMemo } from 'react'
+import { TeaSeller } from '@/components/Person'
 import { useGame, useQueue, useSettings } from '@/lib/game/game'
 import { CrowdRow } from './CrowdRow'
-import { layoutFor, peopleDrawn, rowsAt, SCENE, shufflesSoFar } from './layout'
+import { layoutFor, rowsAt, SCENE, YOU } from './layout'
 import { Scenery } from './Scenery'
 import { Speech } from './Speech'
+import { YourTags } from './YourTags'
 
 /** Where the queue has got to, and everybody in it. */
 export function Scene() {
@@ -18,8 +20,8 @@ export function Scene() {
   const layout = useMemo(() => isByTheSea
     ? layoutFor({ place: FREE_UNTIL_PLACE, people, rows: 2, bigger })
     : layoutFor({ place, people, rows, bigger }), [place, people, rows, bigger, isByTheSea])
-  const drawn = peopleDrawn(layout)
-  const shuffles = useQueue(queue => shufflesSoFar(queue, drawn))
+  const shuffles = useGame(view => view.now.shuffles)
+  const you = bigger ? YOU.bigger : YOU.usual
   const summary = useQueue(writeSummary)
   // Nobody talks over While you were away.
   const line = useGame(view => view.save.away ? null : view.line)
@@ -33,7 +35,9 @@ export function Scene() {
           <path d={layout.ground} className="fill-none stroke-ink" strokeWidth="6" />
           {layout.rows.map(row => <CrowdRow key={row.number} row={row} shuffles={shuffles} />)}
         </g>
+        <TeaSeller {...you} />
       </svg>
+      <YourTags you={you} />
       {line === null ? null : <Speech key={line} line={line} layout={layout} />}
     </div>
   )

@@ -1,8 +1,8 @@
 import type { Layout } from './layout'
 import { SCENE } from './layout'
 
-/** Anyone nearer the edge than this could be half off the screen. */
-const KEEP_IN = 40
+/** Anyone nearer the edge than this could be half off the screen, or on the left, behind you and your tea. */
+const KEEP_IN = { left: 150, right: 40 }
 const HEAD = 52
 
 /** How wide the words are, in letters, so a short line gets a small bubble and a long one goes over three lines. */
@@ -17,7 +17,7 @@ function speakerIn(layout: Layout, line: string): { x: number, top: number } | n
   if (!row)
     return null
   const places = Array.from({ length: row.people }, (_, slot) => row.frontX + row.direction * row.spacing * slot)
-    .filter(x => x > KEEP_IN && x < SCENE.width - KEEP_IN)
+    .filter(x => x > KEEP_IN.left && x < SCENE.width - KEEP_IN.right)
   const x = places[line.length % Math.max(1, places.length)]
   return x === undefined ? null : { x, top: row.y - HEAD * row.scale }
 }

@@ -51,12 +51,24 @@ export function writePrice(price: number, { plain = false }: NumberStyle = {}): 
 
 /** People joining: "1 / 8 s" when it's slower than one a second, then "2.4 / s" and "33 / s". */
 export function writeArrivals(arrivals: number): string {
+  if (arrivals <= 0)
+    return '0 / s'
   const secondsEach = Math.round(1 / arrivals)
   if (arrivals < 1 && secondsEach > 1)
     return `1 / ${secondsEach} s`
   if (arrivals >= 10 || arrivals < 1)
     return `${bigNumber(Math.max(1, arrivals))} / s`
   return `${inUnits(arrivals, 1)} / s`
+}
+
+/** What a tap brought: "+1 joined", "+1,666 joined". */
+export function writeJoined(people: number): string {
+  return `+${writePeople(people)} joined`
+}
+
+/** What an upgrade does, to the nearest half below: 2.05 times is "×2" and 1.55 is "×1.5". */
+export function writeEffect(times: number): string {
+  return `×${Math.floor(times * 2) / 2}`
 }
 
 /** How many times faster: 1.38 is "1.3". */

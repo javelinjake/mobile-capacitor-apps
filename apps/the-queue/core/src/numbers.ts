@@ -24,8 +24,8 @@ export const ON_SALE = 3
 export const TAP = {
   /** A tap adds this many seconds of arrivals... */
   secondsOfArrivals: 1 / 3,
-  /** ...or this many people, if that's more. */
-  atLeast: 0.34,
+  /** ...or this many people, if that's more. Never under one, so every tap that counts can be seen. */
+  atLeast: 1,
   /** One tap counts in this many seconds. */
   everySeconds: 1,
 }
@@ -58,6 +58,16 @@ export const CLOCK = {
 
 /** What people say: one line at a time, this far apart, and how long each stays up. In seconds. */
 export const TALK = { soonest: 20, latest: 40, first: 4, shownFor: 7 }
+
+/** What the picture shows happening, in seconds. None of it changes the game. */
+export const PICTURE = {
+  /** Everybody shuffles up for somebody new, this far apart at the closest. */
+  betweenShuffles: 2.5,
+  /** The tea sold since last time rises off the table, this far apart. */
+  betweenSales: 3,
+  /** How long "+1 joined" stays over your head. */
+  joinedFor: 1.2,
+}
 
 /** Never more people drawn than this. */
 export const MOST_DRAWN = 200

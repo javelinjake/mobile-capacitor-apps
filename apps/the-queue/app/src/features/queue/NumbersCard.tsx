@@ -1,11 +1,11 @@
 import { writeArrivals, writeMoney, writePeople } from '@ld/the-queue-core'
-import { useQueue } from '@/lib/game/game'
+import { game, useGame, useQueue } from '@/lib/game/game'
 import { sizeFor, widthInEms } from './fit-numbers'
 
 /** How many are waiting, how fast they're joining, and what's in the tin. */
 export function NumbersCard() {
   const waiting = useQueue(queue => writePeople(queue.people))
-  const joining = useQueue(queue => writeArrivals(queue.arrivals))
+  const joining = useGame(({ save }) => writeArrivals(game.isStopped() ? 0 : save.queue.arrivals))
   const takings = useQueue(queue => writeMoney(queue.money))
   const three = [waiting, joining, takings]
   // A size down when they don't fit, and never wider than the card on a narrow phone.
