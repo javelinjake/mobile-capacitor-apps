@@ -11,7 +11,7 @@ import { isMockBuild } from '@/lib/build'
 import { haptics } from '@/lib/feedback'
 import { game } from '@/lib/game/game'
 import { atLastRace, atRoom } from '@/lib/game/playtest'
-import { usePrefs } from '@/lib/prefs'
+import { prefs } from '@/lib/prefs'
 import { PALETTE } from '@/lib/race'
 import { router } from '@/routes/router'
 
@@ -31,8 +31,7 @@ if (isMockBuild) {
 }
 
 export function App() {
-  const prefs = usePrefs()
-  useReducedEffects(prefs.motion)
+  useReducedEffects(prefs.use().motion)
   // Buttons sink when pressed and tick under the thumb, unless Vibration is off in Settings.
   useNativeFeel(haptics)
 

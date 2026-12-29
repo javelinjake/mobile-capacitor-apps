@@ -114,7 +114,7 @@
     border: 2px solid var(--color-keyline);
   }
 
-  /* Coins rising from a tap, a lap or a battery. Moved by src/lib/floaters.ts. */
+  /* Coins rising from a tap, a lap or a battery. Moved by `Floaters` in @ld/game. */
   .sb-floater {
     position: absolute;
     top: 0;

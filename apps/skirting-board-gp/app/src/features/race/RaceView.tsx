@@ -1,18 +1,13 @@
 import type { QualityTier } from '@ld/game'
 import type { CarLook, FieldSnapshot, RaceScene, Spot, StageInsets } from '@/lib/race'
+import { useStageCanvas } from '@ld/game'
 import { TRACK } from '@ld/skirting-board-gp-core'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { canDrawRace, RaceStage } from '@/lib/race'
+import { useEffect, useRef } from 'react'
+import { RaceStage } from '@/lib/race'
 
-/** Times the race is rebuilt after the phone takes the graphics away, before settling for the plain view. */
-const MAX_REBUILDS = 4
-/** A pause before rebuilding: straight after losing its graphics a phone often refuses new ones. */
-const REBUILD_AFTER_MS = 400
 /** How long after the last change the next circuit is built: between frames that matter, or before a race is started. */
 const PREPARE_AFTER_MS = 2500
 const PREPARE_SOON_MS = 350
-/** A race that has run this long is healthy again, and earlier losses are forgotten. */
-const HEALTHY_AFTER_MS = 60_000
 
 export interface RaceViewProps {
   /** The circuit in use, kept by identity: a new object is a new circuit. */
@@ -42,55 +37,20 @@ export interface RaceViewProps {
  */
 export function RaceView(props: RaceViewProps) {
   const { spot, nextSpot, soon, field, look, race, tier, reducedMotion, insets, active } = props
-  const [stage, setStage] = useState<RaceStage | null>(null)
-  const [canvasKey, setCanvasKey] = useState(0)
-  const [failed, setFailed] = useState(() => !canDrawRace())
-  const losses = useRef(0)
-  // Callbacks change every render; the stage is built once and reads the latest through this.
+  // The stage is built once and calls back through this, so it always reaches the latest screen.
   const latest = useRef(props)
   latest.current = props
-
-  // The stage lives exactly as long as its canvas.
-  const attach = useCallback((canvas: HTMLCanvasElement | null) => {
-    if (!canvas)
-      return
-    let built: RaceStage | null = null
-    let timer: ReturnType<typeof setTimeout> | null = null
-    const lost = () => {
-      setStage(null)
-      latest.current.onStage?.(null)
-      losses.current++
-      if (timer)
-        clearTimeout(timer)
-      timer = setTimeout(() => losses.current > MAX_REBUILDS ? setFailed(true) : setCanvasKey(key => key + 1), REBUILD_AFTER_MS)
-    }
-    try {
-      const first = latest.current
-      built = new RaceStage(canvas, {
-        track: TRACK,
-        look: first.look,
-        tier: first.tier,
-        reducedMotion: first.reducedMotion,
-        onStepDown: (next, fps) => latest.current.onStepDown?.(next, fps),
-        onLost: lost,
-      }, first.spot)
-      setStage(built)
-      first.onStage?.(built)
-      timer = setTimeout(() => {
-        losses.current = 0
-      }, HEALTHY_AFTER_MS)
-    }
-    catch {
-      lost()
-    }
-    return () => {
-      if (timer)
-        clearTimeout(timer)
-      latest.current.onStage?.(null)
-      setStage(null)
-      built?.dispose()
-    }
-  }, [])
+  const { stage, canvas } = useStageCanvas({
+    build: (element, onLost) => new RaceStage(element, {
+      track: TRACK,
+      look,
+      tier,
+      reducedMotion,
+      onStepDown: (next, fps) => latest.current.onStepDown?.(next, fps),
+      onLost,
+    }, spot),
+    onStage: props.onStage,
+  })
 
   useEffect(() => stage?.setTier(tier), [stage, tier])
   useEffect(() => stage?.setReducedMotion(reducedMotion), [stage, reducedMotion])
@@ -118,7 +78,7 @@ export function RaceView(props: RaceViewProps) {
     return () => clearTimeout(timer)
   }, [stage, nextSpot, soon])
 
-  if (failed) {
+  if (!canvas) {
     return (
       <div className="absolute inset-0 flex items-center justify-center px-8 text-center" data-testid="race-fallback">
         <p className="text-base-content/70">{race ? `This phone can't draw the track, but the race is on. Keep tapping.` : `This phone can't draw the track, but your ${field.phases.length === 1 ? 'car is' : `${field.phases.length} cars are`} racing. Keep tapping.`}</p>
@@ -126,5 +86,5 @@ export function RaceView(props: RaceViewProps) {
     )
   }
 
-  return <canvas key={canvasKey} ref={attach} className="absolute inset-0 block size-full" aria-hidden="true" />
+  return <canvas key={canvas.key} ref={canvas.ref} className="absolute inset-0 block size-full" aria-hidden="true" />
 }

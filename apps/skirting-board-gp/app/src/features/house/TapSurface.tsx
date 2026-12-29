@@ -2,14 +2,21 @@ import type { CelebrationContent } from './Celebration'
 import type { RaceRun } from '@/lib/game/race-run'
 import type { GameView } from '@/lib/game/session'
 import type { RaceStage, StageInsets } from '@/lib/race'
+import { Floaters } from '@ld/game'
 import { batteryNow, placeOf, rulesFor } from '@ld/skirting-board-gp-core'
 import { formatCompact } from '@ld/utils/number/format-number'
 import { useCallback, useEffect, useRef } from 'react'
 import { haptics } from '@/lib/feedback'
-import { Floaters } from '@/lib/floaters'
 import { game } from '@/lib/game/game'
 import { playSound, playTap } from '@/lib/sounds'
 import { LooseBattery } from './LooseBattery'
+
+/** Coins from a tap, a lucky one, a lap and a caught battery. Styled by `.sb-floater` in base.css. */
+const COINS = {
+  className: 'sb-floater',
+  kinds: { tap: { px: 70, ms: 650, peak: 1.1 }, lucky: { px: 110, ms: 1100 }, lap: { px: 46, ms: 900 }, bonus: { px: 120, ms: 1500 } },
+}
+type CoinFloaters = Floaters<keyof typeof COINS.kinds>
 
 /**
  * The whole race is the button. Every finger that lands pays at once, where it lands, so two thumbs earn twice as fast.
@@ -26,12 +33,12 @@ export function TapSurface({ view, run, stage, insets, reducedMotion, onCelebrat
 }) {
   const { economy } = view.save
   const { balance } = placeOf(economy)
-  const floaters = useRef<Floaters | null>(null)
+  const floaters = useRef<CoinFloaters | null>(null)
   const surface = useRef<HTMLButtonElement>(null)
   const layer = useCallback((element: HTMLDivElement | null) => {
     if (!element)
       return
-    const made = new Floaters(element)
+    const made = new Floaters(element, COINS)
     floaters.current = made
     return () => {
       floaters.current = null

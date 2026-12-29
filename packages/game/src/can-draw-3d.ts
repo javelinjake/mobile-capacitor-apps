@@ -1,7 +1,7 @@
-/** Whether this device can draw the race in 3D. Asked once; a canvas is made and thrown away to find out. */
 let answer: boolean | null = null
 
-export function canDrawRace(): boolean {
+/** Whether this device can draw with WebGL at all. Asked once; a canvas is made and thrown away to find out. */
+export function canDraw3d(): boolean {
   if (answer === null) {
     try {
       const canvas = document.createElement('canvas')
