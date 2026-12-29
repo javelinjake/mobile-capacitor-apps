@@ -1,0 +1,171 @@
+/*
+ * The hall. Its files are 640 by 670 units, with the middle 390 always in view and the rest there to fill a wider
+ * screen. `--u` is one unit, whatever size it ends up, so everything placed by hand is in the units it was drawn in.
+ */
+.hall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* As big as shows all of the middle, and never so small that an edge shows. */
+.hall-art {
+  --w: max(min(164.1cqw, (100cqh - var(--safe-top)) * 1.505), 100cqw, (100cqh - var(--safe-top)) * 1.067);
+  --u: calc(var(--w) / 640);
+  position: absolute;
+  top: calc(var(--safe-top) - 70 * var(--u));
+  left: 50%;
+  width: var(--w);
+  height: calc(670 * var(--u));
+  transform: translateX(-50%);
+}
+
+.hall-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hall-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--color-sky), var(--color-sky-low) 40%);
+}
+[data-weather="cloud"] .hall-sky, [data-weather="rain"] .hall-sky {
+  background: linear-gradient(var(--color-sky-grey), var(--color-sky-grey-low) 40%);
+}
+
+.hall-clouds {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 220%;
+  height: 40%;
+  opacity: 0.85;
+  background:
+    radial-gradient(9% 22% at 20% 30%, white 40%, transparent 70%),
+    radial-gradient(7% 16% at 25% 38%, white 40%, transparent 72%),
+    radial-gradient(8% 18% at 15% 40%, white 40%, transparent 70%),
+    radial-gradient(10% 20% at 62% 55%, white 40%, transparent 70%),
+    radial-gradient(7% 14% at 69% 60%, white 40%, transparent 70%),
+    radial-gradient(9% 22% at 88% 24%, white 40%, transparent 70%);
+  animation: hall-drift 70s linear infinite alternate;
+}
+[data-weather="rain"] .hall-clouds { opacity: 0.45; }
+/* The rain, on the glass. */
+[data-weather="rain"] .hall-sky::after {
+  content: "";
+  position: absolute;
+  inset: -4rem 0 0;
+  background: repeating-linear-gradient(104deg, transparent 0 9px, rgb(255 255 255 / 0.5) 9px 10px, transparent 10px 23px);
+  mask-image: repeating-linear-gradient(0deg, black 0 14px, transparent 14px 40px);
+  animation: hall-rain 0.5s linear infinite;
+}
+
+/* In through the hole, and into the bucket. */
+.hall-drip {
+  position: absolute;
+  top: calc(130 * var(--u));
+  left: calc((125 + 80) * var(--u));
+  width: calc(3.5 * var(--u));
+  height: calc(9 * var(--u));
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: rgb(160 212 236 / 0.95);
+  animation: hall-drip 1.8s cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--after) * 1s) infinite both;
+}
+
+.hall-clock {
+  position: absolute;
+  top: calc((70 + 177) * var(--u));
+  left: calc((125 + 176) * var(--u));
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+}
+.hall-second { animation: hall-turn 60s steps(60) infinite; }
+
+.hall-steam {
+  position: absolute;
+  top: calc((70 + 296) * var(--u));
+  left: calc((125 + 306) * var(--u));
+  width: calc(16 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.75), transparent);
+  animation: hall-steam 2.2s ease-out calc(var(--after) * 1s) infinite both;
+}
+
+.hall-mote {
+  position: absolute;
+  top: calc((70 + var(--down)) * var(--u));
+  left: calc((125 + var(--across)) * var(--u));
+  width: calc(3 * var(--u));
+  height: calc(3 * var(--u));
+  border-radius: 50%;
+  background: rgb(255 250 225 / 0.85);
+  animation: hall-mote 9s ease-in-out calc(var(--after) * -1s) infinite;
+}
+
+.hall-person {
+  position: absolute;
+  top: calc((70 + var(--feet) - 100) * var(--u));
+  left: calc((125 + var(--across) - 27) * var(--u));
+  width: calc(54 * var(--u));
+  height: calc(100 * var(--u));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 2px rgb(42 13 5 / 0.35));
+  animation: hall-wander 11s ease-in-out calc(var(--delay) * -1s) infinite;
+}
+
+/* A job that has just been paid for. */
+.hall-new { animation: hall-new 900ms ease-out 550ms both; }
+.hall-dust {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side at 50% 50%, rgb(255 246 230 / 0.95), rgb(255 246 230 / 0.6) 45%, transparent 75%);
+  animation: hall-dust 1500ms ease-out both;
+}
+
+@keyframes hall-drift { to { transform: translateX(16%); } }
+@keyframes hall-rain { to { transform: translate(-10px, 40px); } }
+@keyframes hall-drip {
+  0% { transform: none; opacity: 0; }
+  12% { opacity: 1; }
+  92% { transform: translateY(calc(316 * var(--u))); opacity: 1; }
+  100% { transform: translateY(calc(316 * var(--u))) scale(2, 0.2); opacity: 0; }
+}
+@keyframes hall-turn { to { transform: rotate(360deg); } }
+@keyframes hall-steam {
+  from { transform: translateY(40%) scale(0.5); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(-70%) scale(1.3); opacity: 0; }
+}
+@keyframes hall-mote {
+  0%, 100% { transform: none; opacity: 0.1; }
+  50% { transform: translate(calc(14 * var(--u)), calc(-26 * var(--u))); opacity: 0.9; }
+}
+@keyframes hall-wander {
+  0%, 30%, 100% { transform: none; }
+  33%, 39% { transform: translateX(calc(var(--wanders) * 0.3 * var(--u))) rotate(2.5deg); }
+  36%, 42% { transform: translateX(calc(var(--wanders) * 0.7 * var(--u))) rotate(-2.5deg); }
+  45%, 80% { transform: translateX(calc(var(--wanders) * var(--u))); }
+  84%, 92% { transform: translateX(calc(var(--wanders) * 0.6 * var(--u))) rotate(2.5deg); }
+  88%, 96% { transform: translateX(calc(var(--wanders) * 0.3 * var(--u))) rotate(-2.5deg); }
+}
+@keyframes hall-new {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hall-dust {
+  0% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+/* With less movement asked for, it is a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .hall *, .hall-sky::after { animation: none !important; }
+  .hall-drip, .hall-steam, .hall-dust { display: none; }
+}

@@ -195,9 +195,14 @@
         "packageName": "@ld/flea-market-core",
         "path": "apps/flea-market/core"
       },
-      "web": "playtest",
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/settings",
+        "/unlock"
+      ],
       "budget": {
-        "initialJsKb": 400
+        "initialJsKb": 220
       },
       "deployable": false
     }

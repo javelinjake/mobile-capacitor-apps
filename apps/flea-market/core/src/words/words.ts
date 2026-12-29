@@ -23,10 +23,10 @@ export function oneOf(thing: Thing): string {
 
 export const theThing = (thing: Thing) => nameOf(thing).toLowerCase()
 
-const WORDS: Record<Pronoun, { they: string, theyd: string, theyve: string }> = {
-  he: { they: 'he', theyd: 'He’d', theyve: 'He’s' },
-  she: { they: 'she', theyd: 'She’d', theyve: 'She’s' },
-  they: { they: 'they', theyd: 'They’d', theyve: 'They’ve' },
+const WORDS: Record<Pronoun, { them: string, theyd: string, theyve: string }> = {
+  he: { them: 'him', theyd: 'He’d', theyve: 'He’s' },
+  she: { them: 'her', theyd: 'She’d', theyve: 'She’s' },
+  they: { them: 'them', theyd: 'They’d', theyve: 'They’ve' },
 }
 
 const wordsFor = ({ pronoun }: PersonFacts) => WORDS[pronoun]
@@ -34,8 +34,14 @@ const wordsFor = ({ pronoun }: PersonFacts) => WORDS[pronoun]
 const wantsOrWant = (person: PersonFacts) => person.id === 'twins' ? 'want' : 'wants'
 const hasOrHave = (person: PersonFacts) => person.id === 'twins' ? 'have' : 'has'
 
+/** Their name in the middle of a sentence: “Pat”, “the twins”. */
+export const nameWithin = ({ name }: PersonFacts) => name.replace(/^The /, 'the ')
+
 /** “Jas wants a teacup.” */
 export const wantsOne = (person: PersonFacts, thing: Thing) => `${person.name} ${wantsOrWant(person)} ${oneOf(thing)}.`
+
+/** “Pat will have the alarm clock. Tap her to talk about the price.” */
+export const willHaveIt = (person: PersonFacts, thing: Thing) => `${person.name} will have the ${theThing(thing)}. Tap ${wordsFor(person).them} to talk about the price.`
 
 /** “Pat has gone” */
 export const hasGone = (person: PersonFacts) => `${person.name} ${hasOrHave(person)} gone`

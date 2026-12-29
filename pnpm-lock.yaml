@@ -141,6 +141,9 @@ catalogs:
     '@fontsource/barlow-condensed':
       specifier: ^5.3.0
       version: 5.3.0
+    '@fontsource/cabin':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource/ibm-plex-mono':
       specifier: ^5.3.0
       version: 5.3.2
@@ -150,6 +153,9 @@ catalogs:
     '@fontsource/nunito':
       specifier: ^5.3.0
       version: 5.3.0
+    '@fontsource/sansita-swashed':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource/work-sans':
       specifier: ^5.2.0
       version: 5.3.0
@@ -624,30 +630,18 @@ importers:
       '@aparajita/capacitor-secure-storage':
         specifier: 'catalog:'
         version: 8.0.1
-      '@capacitor-community/in-app-review':
-        specifier: 'catalog:'
-        version: 8.0.0(@capacitor/core@8.7.1)
-      '@capacitor-community/keep-awake':
-        specifier: 'catalog:'
-        version: 8.0.1(@capacitor/core@8.7.1)
       '@capacitor/app':
         specifier: 'catalog:'
         version: 8.1.1(@capacitor/core@8.7.1)
       '@capacitor/browser':
         specifier: 'catalog:'
         version: 8.0.5(@capacitor/core@8.7.1)
-      '@capacitor/camera':
-        specifier: 'catalog:'
-        version: 8.2.4(@capacitor/core@8.7.1)
       '@capacitor/clipboard':
         specifier: 'catalog:'
         version: 8.0.1(@capacitor/core@8.7.1)
       '@capacitor/core':
         specifier: 'catalog:'
         version: 8.7.1
-      '@capacitor/device':
-        specifier: 'catalog:'
-        version: 8.0.3(@capacitor/core@8.7.1)
       '@capacitor/filesystem':
         specifier: 'catalog:'
         version: 8.1.5(@capacitor/core@8.7.1)
@@ -657,9 +651,6 @@ importers:
       '@capacitor/keyboard':
         specifier: 'catalog:'
         version: 8.0.5(@capacitor/core@8.7.1)
-      '@capacitor/local-notifications':
-        specifier: 'catalog:'
-        version: 8.3.1(@capacitor/core@8.7.1)
       '@capacitor/network':
         specifier: 'catalog:'
         version: 8.0.1(@capacitor/core@8.7.1)
@@ -678,27 +669,24 @@ importers:
       '@capacitor/status-bar':
         specifier: 'catalog:'
         version: 8.0.3(@capacitor/core@8.7.1)
-      '@capawesome/capacitor-app-update':
+      '@fontsource/cabin':
         specifier: 'catalog:'
-        version: 8.1.1(@capacitor/core@8.7.1)
-      '@capawesome/capacitor-background-task':
+        version: 5.3.1
+      '@fontsource/sansita-swashed':
         specifier: 'catalog:'
-        version: 8.0.3(@capacitor/core@8.7.1)
-      '@capawesome/capacitor-badge':
-        specifier: 'catalog:'
-        version: 8.0.4(@capacitor/core@8.7.1)
-      '@capgo/capacitor-social-login':
-        specifier: 'catalog:'
-        version: 8.7.7(@capacitor/core@8.7.1)
+        version: 5.3.1
       '@ld/api-client':
         specifier: workspace:*
         version: link:../../../packages/api-client
       '@ld/app-kit':
         specifier: workspace:*
         version: link:../../../packages/app-kit
-      '@ld/forms':
+      '@ld/flea-market-core':
         specifier: workspace:*
-        version: link:../../../packages/forms
+        version: link:../core
+      '@ld/game':
+        specifier: workspace:*
+        version: link:../../../packages/game
       '@ld/mobile-ui':
         specifier: workspace:*
         version: link:../../../packages/mobile-ui
@@ -741,15 +729,9 @@ importers:
       react-router:
         specifier: 'catalog:'
         version: 7.18.8(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      valibot:
-        specifier: 'catalog:'
-        version: 1.5.0(typescript@5.9.3)
       workbox-window:
         specifier: 'catalog:'
         version: 7.4.1
-      zustand:
-        specifier: 'catalog:'
-        version: 5.0.15(@types/react@19.3.0)(react@19.3.1)
     devDependencies:
       '@axe-core/playwright':
         specifier: 'catalog:'
@@ -787,6 +769,9 @@ importers:
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.3(vite@7.3.8(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@trapezedev/configure':
         specifier: 'catalog:'
         version: 7.1.10
@@ -6154,6 +6139,9 @@ packages:
   '@fontsource/barlow-condensed@5.3.0':
     resolution: {integrity: sha512-RA7MmIx0v3eQ6Gcf74qLVLOwLB0GpPOzx+eU9iG/AmCnSJGcIWYeU8y6CEMGZ210MGwGg5CZhzLkkvyZdTTk1g==}
 
+  '@fontsource/cabin@5.3.1':
+    resolution: {integrity: sha512-ujCgWKiY+ZENH4nuauyHxDghcBWLMkyl0Ek8mjWikrhSaQvX8TAA3WdhzP0bSOt477H1bNAkXSFKXu47/H4PvQ==}
+
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
@@ -6162,6 +6150,9 @@ packages:
 
   '@fontsource/nunito@5.3.0':
     resolution: {integrity: sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==}
+
+  '@fontsource/sansita-swashed@5.3.1':
+    resolution: {integrity: sha512-MGNIO55udCMwo1Obvr8VnSeuQwLrOhwOTg4ZXhFYcKW79YjPDQ1mjlZ3JaPM+WC7fTsEiYOLCpPDM8r4SbFejw==}
 
   '@fontsource/work-sans@5.3.0':
     resolution: {integrity: sha512-3cKV28+bEiLGdyOl0VgEGCFWE1XdZJu/K+nH4Jt76XC3T//XrRtm2EF7jA61GSMIy8sYp6ZFTE01nD3lLaBV9A==}
@@ -13683,11 +13674,15 @@ snapshots:
 
   '@fontsource/barlow-condensed@5.3.0': {}
 
+  '@fontsource/cabin@5.3.1': {}
+
   '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@fontsource/jersey-10@5.3.0': {}
 
   '@fontsource/nunito@5.3.0': {}
+
+  '@fontsource/sansita-swashed@5.3.1': {}
 
   '@fontsource/work-sans@5.3.0': {}
 

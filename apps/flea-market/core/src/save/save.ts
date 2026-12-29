@@ -8,6 +8,8 @@ export const SAVE_VERSION = 1 as const
 
 export interface Settings {
   voices: boolean
+  /** China, clocks and coins. */
+  sounds: boolean
   music: boolean
   /** Words under each picture. */
   names: boolean
@@ -22,6 +24,7 @@ export interface Settings {
 
 export const FIRST_SETTINGS: Settings = {
   voices: true,
+  sounds: true,
   music: true,
   names: false,
   nobodyLeaves: false,

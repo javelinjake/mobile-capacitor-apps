@@ -94,6 +94,7 @@ const save = z.object({
   name: z.string(),
   settings: z.object({
     voices: z.boolean(),
+    sounds: z.boolean(),
     music: z.boolean(),
     names: z.boolean(),
     nobodyLeaves: z.boolean(),

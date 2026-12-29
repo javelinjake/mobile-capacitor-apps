@@ -1,0 +1,100 @@
+/*
+ * In the utilities layer so they beat daisyUI's own rules, which are in a layer inside it. `:where` keeps them weaker
+ * than a Tailwind class on the control itself.
+ */
+@layer utilities {
+  :where(.btn) {
+    min-height: 3.5rem;
+    border-color: transparent;
+    border-radius: 1rem;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  /* The one main button on a screen. */
+  :where(.btn-main) {
+    min-height: 4rem;
+    border-radius: 1.125rem;
+    font-size: 1.3125rem;
+    box-shadow: 0 4px 0 var(--color-teal-dark);
+  }
+  :where(.btn-main:active) { box-shadow: none; }
+  :where(.btn-main:disabled) { box-shadow: none; }
+
+  /* Can't be afforded yet, or nothing to do. Still readable, because it says why. */
+  :where(.btn:disabled, .btn[aria-disabled="true"]) {
+    background-color: var(--color-cannot);
+    color: var(--color-quiet);
+    opacity: 1;
+  }
+
+  :where(.btn-ghost) { color: inherit; }
+
+  /* A button that is only words, underlined so it looks like something to press. */
+  :where(.btn-words) {
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+    background-color: transparent;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-quiet);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  /* Switches: white knob, teal when it’s on. */
+  :where(.toggle) {
+    --size: 2rem;
+    width: 3.5rem;
+    border-color: transparent;
+    background-color: #B08B80;
+    color: #FFFFFF;
+  }
+  :where(.toggle:checked) {
+    background-color: var(--color-teal);
+    color: #FFFFFF;
+  }
+
+  /* The price. A thick track and a knob big enough for any thumb. */
+  .price-slider {
+    --at: 50%;
+    width: 100%;
+    height: 3rem;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .price-slider::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    background: linear-gradient(90deg, var(--color-awning) var(--at), var(--color-take) var(--at));
+    box-shadow: inset 0 1px 2px rgb(58 27 18 / 0.25);
+  }
+  .price-slider::-moz-range-track {
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    background: linear-gradient(90deg, var(--color-awning) var(--at), var(--color-take) var(--at));
+  }
+  .price-slider::-webkit-slider-thumb {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: -0.75rem;
+    appearance: none;
+    border: 4px solid var(--color-paper);
+    border-radius: 50%;
+    background: var(--color-awning);
+    box-shadow: 0 2px 6px rgb(58 27 18 / 0.45);
+  }
+  .price-slider::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 4px solid var(--color-paper);
+    border-radius: 50%;
+    background: var(--color-awning);
+    box-shadow: 0 2px 6px rgb(58 27 18 / 0.45);
+  }
+}

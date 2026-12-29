@@ -67,3 +67,11 @@ export const FAIR = {
   /** The first week of the first round of fifteen pairs. A Sunday. */
   firstSunday: '2026-12-27',
 } as const
+
+/** What makes a first morning a good one to learn on. */
+export const FIRST_MORNING = {
+  /** Two the same, that somebody at the stall wants made up, are out of the van by now. */
+  outOfTheVan: 4,
+  /** How many games to look through for one. About one in four will do. */
+  tries: 100,
+} as const
