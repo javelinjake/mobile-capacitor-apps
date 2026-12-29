@@ -54,7 +54,7 @@ export default function SettingsPage() {
             <SettingsRow label="Effects" value={<Range label="Effects volume" min={0} max={1} step={0.05} value={prefs.effectsVolume} onChange={effectsVolume => update({ effectsVolume })} />} />
             <SwitchRow label="Mute everything" checked={prefs.muted} onChange={muted => update({ muted })} />
             <SwitchRow label="Reduced motion" checked={prefs.reducedMotion} onChange={reducedMotion => update({ reducedMotion })} />
-            <SwitchRow label="Simpler graphics (slower phones)" checked={prefs.graphics === 'simple'} onChange={simple => update({ graphics: simple ? 'simple' : 'full' })} />
+            <SwitchRow label="Simpler graphics (slower phones)" checked={prefs.graphics === 'simple'} onChange={simple => update({ graphics: simple ? 'simple' : 'full', graphicsChosen: true })} />
             <SwitchRow label="Show frame rate" checked={prefs.showFrameRate} onChange={showFrameRate => update({ showFrameRate })} />
             <SwitchRow label="Vibration" checked={vibration} onChange={setVibration} />
             <SettingsRow label="Tips" value={<button type="button" className="btn-nav !min-h-10 !text-sm" onClick={() => update({ tutorialSeen: [] })}>Show them again</button>} />

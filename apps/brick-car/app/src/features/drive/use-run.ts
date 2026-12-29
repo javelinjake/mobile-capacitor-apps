@@ -5,6 +5,7 @@ import type { EngineSound } from '@/lib/audio/engine-sound'
 import type { DriveStage } from '@/lib/engine/drive-stage'
 import { compileVehicle, endRun, getChallenge, getDefinition, initialRun, momentOnClock, PHYSICS_V1, planReset, ReplayRecorder, runReadout, startRun, worthAFilm } from '@ld/brick-car-core'
 import { useAppState } from '@ld/native/react'
+import { useToast } from '@ld/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createEngineSound } from '@/lib/audio/engine-sound'
@@ -12,6 +13,7 @@ import { play, stopMusic } from '@/lib/audio/sounds'
 import { TickCountdown } from '@/lib/countdown'
 import { ENVIRONMENTS } from '@/lib/environments'
 import { buzz } from '@/lib/feedback'
+import { drawSimply } from '@/lib/graphics'
 import { bindKeyboard } from '@/lib/input/drive-input'
 import { saveRun } from '@/lib/run-session'
 import { getCar } from '@/lib/storage/db'
@@ -33,6 +35,7 @@ const OFFER_FOR = 9000
  */
 export function useRun(challengeId: string, carId: string, canvasRef: RefObject<HTMLCanvasElement | null>) {
   const navigate = useNavigate()
+  const toast = useToast()
   const stageRef = useRef<DriveStage | null>(null)
   const runRef = useRef<RunState>(initialRun())
   const carRef = useRef<CarDocument | null>(null)
@@ -137,6 +140,11 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
    * steps between frames, and on a slow phone frames that long left it waiting for many seconds.
    */
   function goTo(to: string, options?: { replace: boolean }) {
+    const { prefs, update } = usePrefs.getState()
+    if (stageRef.current?.watch.struggling && !prefs.graphicsChosen && !drawSimply(prefs)) {
+      update({ graphics: 'simple' })
+      toast.push('Simpler graphics are on now, to keep the game smooth. You can change it in Settings.', 'info')
+    }
     stageRef.current?.stop()
     void navigate(to, options)
   }
@@ -215,7 +223,7 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
         steeringHelp: settings.steeringHelp,
         cameraMode: settings.camera,
         effects: !settings.reducedMotion,
-        lowQuality: settings.graphics === 'simple',
+        lowQuality: drawSimply(settings),
       })
       if (disposed) {
         if (result.ok)

@@ -44,7 +44,7 @@ const TABS = [
       'Chase follows from behind. Close is lower. High sees more.',
       'Smart picks a view when the road is calm. Lock stops it changing.',
       'Steering is always from the car, whichever view you use.',
-      'If the picture is not smooth on your phone, turn on Simpler graphics in Settings.',
+      'On a phone that struggles, simpler graphics come on by themselves. You can choose in Settings.',
     ],
   },
 ]

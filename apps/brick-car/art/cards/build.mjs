@@ -19,6 +19,14 @@ const sharp = createRequire(join(here, '../../../../tooling/brand/package.json')
 const out = join(here, '../../app/src/assets/game/cards')
 const base = process.env.BASE_URL ?? 'http://localhost:5173'
 
+/** Full graphics, whatever this machine can manage: a computer with no graphics chip would get the simple ones. */
+async function chooseFullGraphics(page) {
+  await page.goto(`${base}/settings`)
+  const simpler = page.getByRole('switch', { name: /Simpler graphics/ }).or(page.getByRole('checkbox', { name: /Simpler graphics/ })).first()
+  await simpler.click()
+  await simpler.click()
+}
+
 /**
  * car: which starter. hold: what is held down. until: when to stop, asked every 1/30 s (`t` is seconds since Go).
  * eye and look: where the camera is and what it faces, metres ahead of the car, to its left and up. No eye: the
@@ -99,6 +107,7 @@ function pose(shot) {
 async function garage(context, names) {
   const page = await context.newPage()
   const cars = new Map()
+  await chooseFullGraphics(page)
   for (const name of names) {
     await page.goto(`${base}/starter`)
     await page.getByRole('button', { name: new RegExp(name, 'i') }).first().click()

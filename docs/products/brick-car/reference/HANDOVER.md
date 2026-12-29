@@ -4,6 +4,9 @@ Summary: V1 handover: how to run it and what was built from the build spec.
 
 Built from `Brick_Car_Game_Build_Spec.md` v1.0 on branch `feat/brick-car` (one commit per milestone, nothing pushed).
 
+This describes the first version. The places, parts, challenges and numbers have changed since: see
+[real places, races, crashes and photo cars](../archive/2026-12-29-places-races-crashes-photos.md).
+
 ## Run it
 
 ```bash

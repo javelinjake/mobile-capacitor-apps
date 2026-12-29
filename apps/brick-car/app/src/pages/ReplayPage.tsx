@@ -3,6 +3,7 @@ import { formatRunClock, getChallenge } from '@ld/brick-car-core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ENVIRONMENTS } from '@/lib/environments'
+import { drawSimply } from '@/lib/graphics'
 import { getRun, getSnapshot } from '@/lib/storage/db'
 import { getReplay } from '@/lib/storage/replays'
 import { usePrefs } from '@/stores/prefs.store'
@@ -48,7 +49,7 @@ export default function ReplayPage() {
         return
       }
       const { ReplayStage: Stage } = await import('@/lib/engine/replay-stage')
-      stage = await Stage.create(canvas, snapshot.car, ENVIRONMENTS[definition.environmentId]!, replay, { lowQuality: usePrefs.getState().prefs.graphics === 'simple' })
+      stage = await Stage.create(canvas, snapshot.car, ENVIRONMENTS[definition.environmentId]!, replay, { lowQuality: drawSimply(usePrefs.getState().prefs) })
       if (disposed) {
         stage?.dispose()
         return

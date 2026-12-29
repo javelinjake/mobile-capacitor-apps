@@ -17,3 +17,9 @@ game's copies:
 
 Run it again only to add or change something: `pnpm --filter @ld/app-brick-car art:places`. It needs the internet. To
 add an object, put it in `assets.json`, run the script, and give its size in `../core/src/places/models.ts`.
+
+## Challenge pictures
+
+`cards/build.mjs` plays each challenge in a browser and takes its picture for the Play screen. With the app running
+(`pnpm --filter @ld/app-brick-car dev`), run `pnpm --filter @ld/app-brick-car art:cards`, or add challenge ids to do only
+those. Run it again when a place, a challenge or a starter car changes.

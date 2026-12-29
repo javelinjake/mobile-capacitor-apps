@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { finishRun, freshGarage, startFrom } from './helpers'
+import { finishRun, freshGarage, PLACE_LOADS, startFrom } from './helpers'
 
 test.describe('first play (AC01)', () => {
   test('Try a car goes straight to driving', { tag: '@smoke' }, async ({ page }) => {
@@ -7,7 +7,7 @@ test.describe('first play (AC01)', () => {
     await page.getByRole('button', { name: 'Try a car' }).click()
     await expect(page).toHaveURL(/\/run\/kitchen_sprint/)
     await expect(page.locator('canvas')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Brake' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Brake' })).toBeVisible(PLACE_LOADS)
   })
 
   test('Build a car offers Racer, Buggy and Start empty', async ({ page }) => {

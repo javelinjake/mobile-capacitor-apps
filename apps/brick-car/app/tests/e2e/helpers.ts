@@ -7,11 +7,14 @@ export async function freshGarage(page: Page) {
   await expect(page.getByRole('link', { name: 'Build a car' })).toBeVisible()
 }
 
+/** A place loads its photo and objects before the controls show: seconds, on a machine drawing them in software. */
+export const PLACE_LOADS = { timeout: 20_000 }
+
 /** Chooses a starter and lands in the builder with that car open. */
 export async function startFrom(page: Page, starter: 'Racer' | 'Buggy' | 'Start empty') {
   await page.goto('/starter')
   await page.getByRole('button', { name: new RegExp(starter, 'i') }).click()
-  await expect(page).toHaveURL(/\/build\//)
+  await expect(page).toHaveURL(/\/build\//, PLACE_LOADS)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
 }
 

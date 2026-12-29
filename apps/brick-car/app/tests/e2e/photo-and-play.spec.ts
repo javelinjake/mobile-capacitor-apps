@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { Buffer } from 'node:buffer'
 import { expect, test } from '@playwright/test'
-import { freshGarage, startFrom } from './helpers'
+import { freshGarage, PLACE_LOADS, startFrom } from './helpers'
 
 /** A picture of a red car, side on with its front on the left, in front of a plain wall. */
 async function photoOfACar(page: Page) {
@@ -88,9 +88,9 @@ test.describe('ways to play', () => {
     await startFrom(page, 'Racer')
     const car = new URL(page.url()).pathname.split('/').at(-1)
     await page.goto(`/run/kitchen_drift?car=${car}`)
-    await expect(page.getByRole('button', { name: 'Slide' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Slide' })).toBeVisible(PLACE_LOADS)
     await page.goto(`/run/kitchen_sprint?car=${car}`)
-    await expect(page.getByRole('button', { name: 'Brake' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Brake' })).toBeVisible(PLACE_LOADS)
     await expect(page.getByRole('button', { name: 'Slide' })).toHaveCount(0)
   })
 })

@@ -6,6 +6,7 @@ import type { VehicleSnapshot } from '@/lib/sim/vehicle-sim'
 import { compileVehicle, FILM, getDefinition, PHYSICS_V1, sightLine, smartFraming } from '@ld/brick-car-core'
 import { createFixedStep } from '@ld/game'
 import * as THREE from 'three'
+import { FrameWatch } from '@/lib/graphics'
 import { DriveInput } from '@/lib/input/drive-input'
 import { DriveWorld, rivalCar } from '@/lib/sim/drive-world'
 import { loadRapier } from '@/lib/sim/rapier'
@@ -76,6 +77,8 @@ export class DriveStage {
   private paused = false
   private running = true
   private frameMs = 16
+  /** How well the phone has kept up with the driving. */
+  readonly watch = new FrameWatch()
   private readonly forward = new THREE.Vector3()
 
   private constructor(private readonly drive: DriveWorld, private readonly view: GameView, private readonly options: StageOptions, readonly warnings: DriveProblem[]) {
@@ -333,6 +336,8 @@ export class DriveStage {
 
   private frame = (now: number) => {
     this.raf = requestAnimationFrame(this.frame)
+    if (this.running && !this.paused)
+      this.watch.add(now - this.last)
     const delta = Math.min(now - this.last, 100)
     this.last = now
     if (delta > 0)
