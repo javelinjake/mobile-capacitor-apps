@@ -6,9 +6,9 @@ import type { Reward } from '@/features/tour/Arrival'
 import type { HouseContext } from '@/lib/house-context'
 import type { QualitySetting } from '@/lib/prefs'
 import type { RaceStage, Spot } from '@/lib/race'
-import { DockedSheet, MobileShell } from '@ld/mobile-ui'
+import { DockedSheet, MobileShell, SaveProblem } from '@ld/mobile-ui'
 import { useAppState, useBackButton } from '@ld/native/react'
-import { useReducedEffects } from '@ld/react-utils'
+import { useElementHeight, useReducedEffects } from '@ld/react-utils'
 import { currentTrack, findRace, houseOfRace, houseWon, lookOf, nextTrack, placeFor, placeOf, roomWon, rulesFor, yearsWon } from '@ld/skirting-board-gp-core'
 import { LoadingState, useToast } from '@ld/ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -18,7 +18,6 @@ import { Celebration } from '@/features/house/Celebration'
 import { Hud } from '@/features/house/Hud'
 import { MoveOnDialog } from '@/features/house/MoveOn'
 import { ReturnSummary } from '@/features/house/ReturnSummary'
-import { SaveProblem } from '@/features/house/SaveProblem'
 import { TapSurface } from '@/features/house/TapSurface'
 import { RaceView } from '@/features/race/RaceView'
 import { RaceHud, RacePanel, StartLights } from '@/features/raceday/RacePanel'
@@ -30,9 +29,14 @@ import { YearEnd } from '@/features/tour/YearEnd'
 import { raceLabel } from '@/lib/career/tour-words'
 import { game } from '@/lib/game/game'
 import { useGame } from '@/lib/game/use-game'
-import { startingTier, usePrefs } from '@/lib/prefs'
+import { prefs as devicePrefs, startingTier } from '@/lib/prefs'
 import { inkOf, PALETTE } from '@/lib/race'
-import { useHeight } from '@/lib/use-height'
+
+const SAVE_WORDS = {
+  future: 'This house was saved by a newer version of Skirting Board GP. Update the app to carry on. Your progress is kept until then.',
+  corrupt: 'Both copies of your house on this phone are damaged. You can start a new house.',
+  startAgain: 'Start a new house',
+}
 
 /** A panel over the running game: the season's end, a year's end on tour, or the house the team has just reached. */
 type Panel = { kind: 'season' } | { kind: 'year', year: number } | { kind: 'arrival', reward: Reward }
@@ -54,7 +58,7 @@ function spotAfter(economy: EconomyState, planned: Race | null): Spot | null {
  */
 export function HouseScreen() {
   const view = useGame()
-  const prefs = usePrefs()
+  const prefs = devicePrefs.use()
   const reduced = useReducedEffects(prefs.motion)
   const { isActive, onPause, onResume } = useAppState()
   const navigate = useNavigate()
@@ -65,8 +69,8 @@ export function HouseScreen() {
   // `auto` drops to fewer frames a second when the phone misses them; a chosen setting resets it.
   const [stepped, setStepped] = useState<{ from: QualitySetting, tier: QualityTier } | null>(null)
   const [celebration, setCelebration] = useState<CelebrationContent & { serial: number } | null>(null)
-  const [hudRef, hudHeight] = useHeight<HTMLDivElement>()
-  const [panelRef, panelHeight] = useHeight<HTMLDivElement>()
+  const [hudRef, hudHeight] = useElementHeight<HTMLDivElement>()
+  const [panelRef, panelHeight] = useElementHeight<HTMLDivElement>()
 
   const { run, scene, result, start, leave, dismiss } = useRaceDay(isActive)
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -174,7 +178,7 @@ export function HouseScreen() {
   if (status === 'future' || status === 'corrupt') {
     return (
       <MobileShell column background="bg-base-100">
-        <SaveProblem kind={status} />
+        <SaveProblem kind={status} words={SAVE_WORDS} buttonClassName="sb-clip" onStartAgain={() => void game.reset()} />
       </MobileShell>
     )
   }

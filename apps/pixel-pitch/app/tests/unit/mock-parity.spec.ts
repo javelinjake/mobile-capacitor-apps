@@ -82,7 +82,9 @@ describe('the parity scenario, on the mock', () => {
     expect(await refusal(() => gameApi.decidePack({ packNo: pack.no + 1, playerIds: pack.playerIds, decisions: ['sign', 'sign', 'sign'] }))).toBe(PACK_CHANGED)
     const signed = await gameApi.decidePack({ packNo: pack.no, playerIds: pack.playerIds, decisions: ['sign', 'sign', 'sign'] })
     expect(signed.club.state.pendingPack).toBeNull()
-    expect(heldOf(signed, pack.playerIds)).toEqual(heldOf(opened, pack.playerIds).map(count => count + 1))
+    // One more of each for every time they were in the pack: about one pack in 36 holds the same player twice.
+    const inPack = pack.playerIds.map(id => pack.playerIds.filter(other => other === id).length)
+    expect(heldOf(signed, pack.playerIds)).toEqual(heldOf(opened, pack.playerIds).map((count, at) => count + inPack[at]!))
 
     // Ten hours on: the league matches due are played, saved and listed newest first, within the history kept.
     vi.setSystemTime(T0 + 10 * HOUR)

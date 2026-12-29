@@ -1,17 +1,17 @@
-import { addTone, clipSamples, createAudioManager, SYNTH_SAMPLE_RATE, synthBuffer } from '@ld/game'
+import type { SynthSound } from '@ld/game'
+import { addTone, createSynthPlayer } from '@ld/game'
 import { renderNow } from './clock'
-import { getPrefs } from './prefs'
+import { prefs } from './prefs'
 
 /**
  * The game's sounds, made in memory (there are no audio files). Taps climb in pitch as the turbo fills, so the ear
  * knows it is coming. Off with the Sound switch in Settings, and silent while the app is in the background.
  */
 const TAP_STEPS = 6
-const LATE_MS = 150
 /** Five notes of a pentatonic scale and the octave: any run of them sounds right. */
 const TAP_NOTES = [523, 587, 659, 784, 880, 1047]
 
-const SOUNDS: Record<string, { seconds: number, draw: (samples: Float32Array) => void }> = {
+const SOUNDS: Record<string, SynthSound> = {
   lucky: { seconds: 0.4, draw: s => [1047, 1319, 1568].forEach((frequency, index) => addTone(s, { at: index * 0.06, seconds: 0.26, frequency, gain: 0.4, decay: 12 })) },
   buy: {
     seconds: 0.22,
@@ -46,41 +46,13 @@ TAP_NOTES.forEach((frequency, step) => {
 
 export type SoundName = 'lucky' | 'buy' | 'turbo' | 'build' | 'battery' | 'light' | 'go' | 'medal' | 'flag'
 
-let manager: ReturnType<typeof createAudioManager> | null = null
-
-/** Made on the first tap: a web view only lets a page make sound after one. */
-function audio() {
-  if (!manager && typeof AudioContext !== 'undefined') {
-    manager = createAudioManager({ sfx: Object.fromEntries(Object.keys(SOUNDS).map(name => [name, name])), music: {} }, {
-      loadBuffer: async (context, name) => {
-        const { seconds, draw } = SOUNDS[name]!
-        const samples = new Float32Array(Math.floor(seconds * SYNTH_SAMPLE_RATE))
-        draw(samples)
-        return synthBuffer(context, clipSamples(samples))
-      },
-    })
-    void manager.preload().catch(() => {})
-  }
-  return manager
-}
-
-function playNamed(name: string) {
-  if (!getPrefs().sound)
-    return
-  const player = audio()
-  if (!player)
-    return
-  // Nearly every sound answers a touch, so this also wakes audio the phone has put to sleep. One that could not start at once
-  // is dropped: played late, a run of taps would come out as a burst.
-  const asked = renderNow()
-  void player.unlock().then(() => renderNow() - asked < LATE_MS ? player.playSfx(name) : undefined).catch(() => {})
-}
+const player = createSynthPlayer({ sounds: SOUNDS, soundOn: () => prefs.get().sound, now: renderNow })
 
 export function playSound(name: SoundName) {
-  playNamed(name)
+  player.play(name)
 }
 
 /** A tap's tick, higher the fuller the turbo is (`charge` from 0 to 1). */
 export function playTap(charge: number) {
-  playNamed(`tap${Math.min(TAP_STEPS - 1, Math.floor(charge * TAP_STEPS))}`)
+  player.play(`tap${Math.min(TAP_STEPS - 1, Math.floor(charge * TAP_STEPS))}`)
 }

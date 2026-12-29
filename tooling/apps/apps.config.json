@@ -182,6 +182,20 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "mudfest",
+      "packageName": "@ld/app-mudfest",
+      "path": "apps/mudfest/app",
+      "core": {
+        "packageName": "@ld/mudfest-core",
+        "path": "apps/mudfest/core"
+      },
+      "web": "playtest",
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
     }
   ]
 }

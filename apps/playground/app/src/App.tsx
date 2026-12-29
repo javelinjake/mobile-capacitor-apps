@@ -7,6 +7,7 @@ import { FormsSection } from '@/sections/FormsSection'
 import { IdleSection } from '@/sections/IdleSection'
 import { MobileSection } from '@/sections/MobileSection'
 import { MobileSectionMore } from '@/sections/MobileSectionMore'
+import { StageSection } from '@/sections/StageSection'
 import { UiSection } from '@/sections/UiSection'
 import { UtilsSection } from '@/sections/UtilsSection'
 
@@ -67,6 +68,7 @@ export function App() {
           <a className="link" href="#forms">@ld/forms</a>
           <a className="link" href="#react-utils">@ld/react-utils</a>
           <a className="link" href="#idle">idle games</a>
+          <a className="link" href="#stage">3D games</a>
         </nav>
         <main key={replay} className="mx-auto flex max-w-xl flex-col gap-12 px-4 pb-24 pt-4">
           <UiSection />
@@ -76,6 +78,7 @@ export function App() {
           <FormsSection />
           <UtilsSection />
           <IdleSection />
+          <StageSection />
         </main>
       </div>
     </ToastProvider>

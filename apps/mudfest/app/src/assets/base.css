@@ -1,0 +1,259 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. Both SIL Open Font License. */
+@import "@fontsource/rubik/latin-500.css";
+@import "@fontsource/rubik/latin-600.css";
+@import "@fontsource/rubik/latin-700.css";
+@import "@fontsource/rubik-dirt/latin-400.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+@source "../../../../../packages/game/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Poster: black panels, one acid yellow and one hot pink, like a cheap festival poster. Yellow is always the thing to do
+ * next. The field is the only place with any other colours in it, and takes them from src/lib/world/palette.ts.
+ *
+ * Contrast: paper #FFF8EC on ink #1B1412 is 17:1 and on base-200 14:1; yellow on ink 15:1; ink on yellow 15:1; pink on ink
+ * 5.6:1; ink on pink 5.6:1; paper at 70% on ink 8:1.
+ */
+@plugin "daisyui/theme" {
+  name: "poster";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #1B1412;
+  --color-base-200: #33241F;
+  --color-base-300: #5A4038;
+  --color-base-content: #FFF8EC;
+  --color-primary: #F5EE1C;
+  --color-primary-content: #1B1412;
+  --color-secondary: #FF3D8B;
+  --color-secondary-content: #1B1412;
+  --color-accent: #4FC3E8;
+  --color-accent-content: #1B1412;
+  --color-neutral: #33241F;
+  --color-neutral-content: #FFF8EC;
+  --color-info: #4FC3E8;
+  --color-info-content: #1B1412;
+  --color-success: #8FD94A;
+  --color-success-content: #1B1412;
+  --color-warning: #F5EE1C;
+  --color-warning-content: #1B1412;
+  --color-error: #FF7A8A;
+  --color-error-content: #1B1412;
+  --radius-selector: 0.375rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Rubik", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rubik Dirt", "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --color-mud: #C98A5A;
+}
+
+[data-theme="poster"] {
+  --ld-display-style: normal;
+  --ld-display-weight: 400;
+  --ld-display-transform: none;
+  --ld-label-font: "Rubik", sans-serif;
+  --ld-slant: 0rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--color-base-content);
+    background-color: var(--color-base-100);
+  }
+
+  /* Every control gets the same outline when reached by keyboard. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .mf-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .mf-logo {
+    font-size: min(5.6rem, 19vw);
+    filter: drop-shadow(0 3px 0 var(--color-base-100)) drop-shadow(0 6px 14px color-mix(in oklab, var(--color-base-100) 70%, transparent));
+  }
+
+  /* Words straight on the field. */
+  .mf-shadow {
+    text-shadow: 0 1px 2px var(--color-base-100), 0 0 10px color-mix(in oklab, var(--color-base-100) 80%, transparent);
+  }
+
+  .mf-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+  }
+  .mf-field[data-drawn] {
+    opacity: 1;
+  }
+
+  /* The top of the screen, darkened just enough to read white on. */
+  .mf-top {
+    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--color-base-100) 92%, transparent) 60%, transparent);
+  }
+  .mf-home {
+    background-image: linear-gradient(to top, color-mix(in oklab, var(--color-base-100) 88%, transparent), transparent 42%);
+  }
+
+  /* A poster with its top edge torn off. */
+  .mf-panel::before {
+    content: "";
+    position: absolute;
+    inset: -9px 0 auto;
+    height: 10px;
+    background-color: var(--color-base-100);
+    clip-path: polygon(0 62%, 3% 30%, 7% 55%, 11% 18%, 16% 48%, 21% 26%, 25% 66%, 31% 22%, 36% 44%, 41% 8%, 46% 50%, 52% 30%, 57% 62%, 62% 20%, 68% 46%, 73% 12%, 79% 54%, 84% 28%, 89% 60%, 94% 24%, 100% 52%, 100% 100%, 0 100%);
+  }
+
+  /* A band, a tool, a field: something to pick up off the poster. */
+  .mf-ticket {
+    border-radius: var(--radius-field);
+  }
+  .mf-held {
+    outline: 3px solid var(--color-primary);
+    outline-offset: -3px;
+  }
+
+  .mf-fill {
+    transition: transform 220ms linear;
+  }
+
+  .mf-star {
+    animation: mf-stamp 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  /* Words jumping out of the field. Moved by `Floaters` in @ld/game. */
+  .mf-floats {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .mf-float {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-base-content);
+    -webkit-text-stroke: 5px var(--color-base-100);
+    paint-order: stroke fill;
+    will-change: transform, opacity;
+  }
+  .mf-float[data-kind="run"] {
+    font-size: 2.3rem;
+    color: var(--color-primary);
+  }
+  .mf-float[data-kind="fun"] {
+    color: var(--color-secondary);
+  }
+  .mf-float[data-kind="dirt"] {
+    font-size: 1.4rem;
+  }
+
+  .mf-hint-line {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    animation: mf-draw 2.2s ease-in-out infinite;
+  }
+  .mf-hint-finger {
+    fill: var(--color-base-content);
+    stroke: var(--color-base-100);
+    stroke-width: 4;
+    animation: mf-follow 2.2s ease-in-out infinite;
+  }
+}
+
+/* Button styles go in a layer inside utilities, after daisyUI's own, or they are ignored. */
+@layer utilities {
+  @layer poster {
+    .btn {
+      font-weight: 700;
+      border-width: 0;
+      box-shadow: none;
+    }
+    .btn.mf-big {
+      min-height: 3.75rem;
+      font-size: 1.35rem;
+    }
+    .btn:is(:disabled, [aria-disabled="true"]) {
+      background-color: var(--color-base-200);
+      color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+    }
+  }
+}
+
+@keyframes mf-stamp {
+  from { opacity: 0; transform: scale(2.4) rotate(-24deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mf-draw {
+  0%, 12% { stroke-dashoffset: 1; opacity: 0.85; }
+  72% { stroke-dashoffset: 0; opacity: 0.85; }
+  92%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes mf-follow {
+  0%, 12% { offset-distance: 0%; opacity: 1; }
+  72% { offset-distance: 100%; opacity: 1; }
+  92%, 100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* Still, not gone: these show their resting state. */
+.reduce-effects :is(.mf-star, .mf-hint-line, .mf-hint-finger) {
+  animation: none;
+}
+.reduce-effects .mf-hint-finger {
+  offset-distance: 100%;
+}
+.reduce-effects :is(.mf-fill, .mf-field) {
+  transition: none;
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-primary);
+}

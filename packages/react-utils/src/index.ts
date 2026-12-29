@@ -1,6 +1,8 @@
 export { countdownState, type CountdownState, serverOffset, useCountdown, useNow, useServerNow } from './clock'
 export { useCountUp } from './count-up'
+export { createDevicePrefs, type DevicePrefs, type DevicePrefsOptions, isOneOf, isSwitch } from './device-prefs'
 export { useDialogFocus } from './dialog-focus'
+export { useElementHeight } from './element-height'
 export { createGameClock, type GameClock, useGameClock, type UseGameClockOptions } from './game-clock'
 export { usePaginationState } from './pagination'
 export { type EffectsSetting, useReducedEffects } from './reduced-effects'

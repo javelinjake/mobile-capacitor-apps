@@ -7,7 +7,7 @@ import { isPlaytestBuild } from '@/lib/build'
 import { haptics } from '@/lib/feedback'
 import { game } from '@/lib/game/game'
 import { useGame } from '@/lib/game/use-game'
-import { updatePrefs, usePrefs } from '@/lib/prefs'
+import { prefs } from '@/lib/prefs'
 
 // Only in the playtest build: a live build folds `isPlaytestBuild` to false and leaves this module out.
 const PlaytestTools = isPlaytestBuild ? lazy(() => import('./PlaytestTools')) : null
@@ -35,7 +35,7 @@ const MOTION: { value: EffectsSetting, label: string }[] = [
 
 export function SettingsSheet() {
   const view = useGame()
-  const prefs = usePrefs()
+  const { sound, motion, quality } = prefs.use()
   const [vibration, setVibration] = haptics.useSetting()
   const [confirming, setConfirming] = useState(false)
 
@@ -43,18 +43,18 @@ export function SettingsSheet() {
     <div className="flex flex-col gap-4 pb-[var(--safe-bottom)]">
       <SettingsGroup label="Feel">
         <SwitchRow label="Vibration" description="A tick on every tap and a buzz when something big happens." checked={vibration} onChange={setVibration} />
-        <SwitchRow label="Sound" checked={prefs.sound} onChange={sound => updatePrefs({ sound })} />
+        <SwitchRow label="Sound" checked={sound} onChange={on => prefs.update({ sound: on })} />
       </SettingsGroup>
 
       <SettingsGroup label="Motion" footer="Auto follows your phone's setting. Reduce cuts to a new track instead of drawing it in, and keeps everything but the cars still.">
         <li className="px-4 py-3">
-          <SegmentedControl label="Motion" variant="blocks" options={MOTION} value={prefs.motion} onChange={value => updatePrefs({ motion: value as EffectsSetting })} />
+          <SegmentedControl label="Motion" variant="blocks" options={MOTION} value={motion} onChange={value => prefs.update({ motion: value as EffectsSetting })} />
         </li>
       </SettingsGroup>
 
       <SettingsGroup label="Drawing" footer="Auto draws at 60 frames a second and drops to 30 if the phone cannot keep up. Still redraws a few times a second and saves the most battery.">
         <li className="px-4 py-3">
-          <SegmentedControl label="Drawing quality" variant="blocks" options={QUALITY} value={prefs.quality} onChange={value => updatePrefs({ quality: value as QualitySetting })} />
+          <SegmentedControl label="Drawing quality" variant="blocks" options={QUALITY} value={quality} onChange={value => prefs.update({ quality: value as QualitySetting })} />
         </li>
       </SettingsGroup>
 

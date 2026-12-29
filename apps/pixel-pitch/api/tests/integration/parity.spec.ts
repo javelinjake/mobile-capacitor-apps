@@ -77,7 +77,9 @@ describe('the parity scenario, on the live api', () => {
     expect(await refusal('packs/decide', { packNo: pack.no + 1, playerIds: pack.playerIds, decisions: ['sign', 'sign', 'sign'] }, T0)).toBe(PACK_CHANGED)
     const signed = (await act(manager, 'packs/decide', { packNo: pack.no, playerIds: pack.playerIds, decisions: ['sign', 'sign', 'sign'] }, { at: T0 })).json as GameResponse
     expect(signed.club.state.pendingPack).toBeNull()
-    expect(heldOf(signed, pack.playerIds)).toEqual(heldOf(opened, pack.playerIds).map(count => count + 1))
+    // One more of each for every time they were in the pack: about one pack in 36 holds the same player twice.
+    const inPack = pack.playerIds.map(id => pack.playerIds.filter(other => other === id).length)
+    expect(heldOf(signed, pack.playerIds)).toEqual(heldOf(opened, pack.playerIds).map((count, at) => count + inPack[at]!))
 
     const at = T0 + 10 * HOUR
     const caught = (await act(manager, 'sync', {}, { at })).json as GameResponse
