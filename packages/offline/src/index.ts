@@ -12,6 +12,7 @@ export {
   type OutboxSnapshot,
   runOrQueue,
 } from './outbox'
+export { createSavedGame, type SavedGame, type SavedGameOptions, type SavedGameStatus, type SavedGameView } from './saved-game'
 export { OUTBOX_STORAGE_VERSION, QUERY_CACHE_STORAGE_VERSION, type ScopedStore, scopeStorageKey } from './scope'
 export {
   checksum,

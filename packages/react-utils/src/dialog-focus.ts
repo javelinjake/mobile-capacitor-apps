@@ -44,3 +44,13 @@ export function useDialogFocus(open: boolean, dialogRef: RefObject<HTMLElement |
     }
   }, [open, dialogRef])
 }
+
+/**
+ * Closes the sheet or dialog on top, if there is one, and says whether it did. For Android's Back button, which should
+ * put away what is on top before it leaves the screen. It presses Escape, which every dialog here already closes on.
+ */
+export function closeTopDialog(): boolean {
+  const dialog = [...document.querySelectorAll('[aria-modal="true"]')].at(-1)
+  dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  return dialog !== undefined
+}
