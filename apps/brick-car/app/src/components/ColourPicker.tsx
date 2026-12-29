@@ -1,9 +1,9 @@
 import { PALETTE } from '@ld/brick-car-core'
 
 /** Every colour as a swatch: plastic, then metal, glass and glow. Each is named too, so it never depends on sight alone. */
-export function ColourPicker({ value, onPick }: { value: string, onPick: (id: string) => void }) {
+export function ColourPicker({ value, onPick, columns = 8 }: { value: string, onPick: (id: string) => void, columns?: 6 | 8 }) {
   return (
-    <div className="panel grid max-h-full grid-cols-8 gap-1.5 overflow-y-auto p-2" role="radiogroup" aria-label="Colour">
+    <div className={`panel grid max-h-full gap-1.5 overflow-y-auto p-2 ${columns === 6 ? 'grid-cols-6' : 'grid-cols-8'}`} role="radiogroup" aria-label="Colour">
       {PALETTE.map(colour => (
         <button
           key={colour.id}

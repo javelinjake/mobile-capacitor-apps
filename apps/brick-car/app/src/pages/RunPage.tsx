@@ -80,7 +80,7 @@ export default function RunPage() {
       )}
 
       {phase === 'countdown' && hands && !prefs.tutorialSeen.includes('drive-hint') && (
-        <div className="panel pointer-events-none absolute inset-x-0 bottom-28 mx-auto w-fit max-w-md px-4 py-2 text-center text-base font-bold" role="status">
+        <div className="panel pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-2xl px-4 py-2 text-center text-base font-bold" role="status">
           {definition.power === 'powered' ? 'Hold the arrows to steer. Hold Go to drive and Brake to stop.' : 'No motor: hold the arrows to steer, and let the hill do the rest.'}
         </div>
       )}

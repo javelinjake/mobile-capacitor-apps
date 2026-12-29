@@ -4,6 +4,7 @@ import { pages } from './pages'
 export const router = createBrowserRouter([
   { path: '/', lazy: pages.home, handle: { title: 'Garage' } },
   { path: '/starter', lazy: pages.starter, handle: { title: 'Choose a starter' } },
+  { path: '/photo', lazy: pages.photo, handle: { title: 'Your own car' } },
   { path: '/build/:carId', lazy: pages.build, handle: { title: 'Build' } },
   { path: '/play', lazy: pages.play, handle: { title: 'Challenges' } },
   { path: '/ready/:challengeId', lazy: pages.ready, handle: { title: 'Ready' } },

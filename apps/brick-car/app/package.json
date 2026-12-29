@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@capacitor/app": "catalog:",
+    "@capacitor/camera": "catalog:",
     "@capacitor/core": "catalog:",
     "@capacitor/haptics": "catalog:",
     "@capacitor/preferences": "catalog:",

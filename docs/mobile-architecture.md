@@ -164,6 +164,7 @@ From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an 
 | In-app browser, file export | Used | Used | Used |  |  | File export | |
 | Keep screen awake | | Used |  | Used |  | Used | |
 | Clipboard | | Used |  | Used |  | | |
+| Camera and photo picker | | | | | Used | | |
 | Orientation lock | | | | | Used | | Used |
 | Tilt (motion sensor) | | | | Used |  | | |
 | Finish writes in the background | Used | | | | | | |
@@ -174,7 +175,7 @@ From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an 
 | Push (FCM) | Wired, off | Wired, off | Wired, off | | | | |
 | Live updates (OTA) | Wired, off | Wired, off | Wired, off | Wired, off | | | |
 
-**Available, not yet used by any app:** camera and photo picker, location, biometrics, barcode scanning, native audio, file picker, store review prompt, store update check, app badge, device summary.
+**Available, not yet used by any app:** location, biometrics, barcode scanning, native audio, file picker, store review prompt, store update check, app badge, device summary.
 
 Muddle Club has no Capacitor native projects committed yet; it runs as a PWA. Brick Car, Gym and Skirting Board GP declare only the plugins they call (`minimalNative: true`). No app has been published to the App Store or Google Play; the [release workflow](../.github/workflows/release-native.yaml) is written but notes that it has not been run.
 

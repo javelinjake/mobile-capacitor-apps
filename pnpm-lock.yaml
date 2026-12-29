@@ -366,6 +366,9 @@ importers:
       '@capacitor/app':
         specifier: 'catalog:'
         version: 8.1.1(@capacitor/core@8.7.1)
+      '@capacitor/camera':
+        specifier: 'catalog:'
+        version: 8.2.4(@capacitor/core@8.7.1)
       '@capacitor/core':
         specifier: 'catalog:'
         version: 8.7.1

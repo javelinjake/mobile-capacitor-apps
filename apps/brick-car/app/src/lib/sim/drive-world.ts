@@ -83,7 +83,8 @@ export class DriveWorld {
     const rigs = [this.player, ...this.rivals.map(rival => rival.rig)]
     this.player.command = running ? command : STILL
     for (const rival of this.rivals)
-      rival.rig.command = running && rival.run.status !== 'finished' ? this.drive(rival) : STILL
+      // Home on a track, a rival keeps going round. Stopping by the line would block it for whoever is still racing.
+      rival.rig.command = running && (this.trace !== null || rival.run.status !== 'finished') ? this.drive(rival) : STILL
     for (const rig of rigs)
       rig.applyForces(DT)
     this.sim.step(DT)

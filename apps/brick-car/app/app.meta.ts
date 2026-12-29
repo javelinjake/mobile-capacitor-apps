@@ -18,8 +18,13 @@ export const appMeta = {
     staging: {},
     prod: {},
   },
-  /** It calls only orientation, haptics, preferences and the status bar, so it declares only those plugins. */
+  /** It calls only the camera, orientation, haptics, preferences and the status bar, so it declares only those plugins. */
   minimalNative: true,
+  /** Why it asks, in the words the phone shows. A photo of a real car becomes a car in the game, and goes nowhere else. */
+  usage: {
+    camera: 'Brick Car uses the camera to turn a photo of your real brick car into one you can drive. The photo stays on your device.',
+    photos: 'Brick Car lets you choose a photo of your real brick car to turn into one you can drive. The photo stays on your device.',
+  },
   themeColor: '#0f2a4a',
   backgroundColor: '#0b1f3a',
   auth: {

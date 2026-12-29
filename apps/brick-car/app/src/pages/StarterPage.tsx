@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { useCarThumbnail } from '@/features/garage/use-car-thumbnail'
-import { idRandom } from '@/lib/ids'
+import { newCarStamp } from '@/lib/ids'
 import { saveCar } from '@/lib/storage/db'
 
 function Card({ name, tagline, onChoose, children }: { name: string, tagline: string, onChoose: () => void, children: ReactNode }) {
@@ -29,7 +29,8 @@ export default function StarterPage() {
   const navigate = useNavigate()
 
   const start = async (id: StarterId | 'empty') => {
-    const car = id === 'empty' ? createEmptyCar({ name: 'My car', now: Date.now(), random: idRandom }) : createStarter(id, Date.now(), idRandom)
+    const { now, random } = newCarStamp()
+    const car = id === 'empty' ? createEmptyCar({ name: 'My car', now, random }) : createStarter(id, now, random)
     await saveCar(car)
     void navigate(`/build/${car.carId}`)
   }
@@ -40,6 +41,7 @@ export default function StarterPage() {
       <div className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 auto-rows-fr grid-cols-4 gap-2 px-3 pb-3 lg:max-h-[36rem]">
         {STARTERS.map(starter => <StarterCard key={starter.id} {...starter} onChoose={() => void start(starter.id)} />)}
         <Card name="Start empty" tagline="Build your own" onChoose={() => void start('empty')}><Icon name="plus" className="h-14 w-14 text-secondary" /></Card>
+        <Card name="From a photo" tagline="Your real brick car" onChoose={() => void navigate('/photo')}><Icon name="camera" className="h-14 w-14 text-secondary" /></Card>
       </div>
     </main>
   )

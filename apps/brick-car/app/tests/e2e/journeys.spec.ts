@@ -146,10 +146,7 @@ test.describe('driving (AC10, AC17, AC29)', () => {
     expect(released).toEqual({ steer: 0, throttle: 0, brake: 0 })
   })
 
-  test('a run finishes with a result, a replay and a way to drive again or change the car', { tag: '@smoke' }, async ({ page, browserName }) => {
-    // Known bug: in Chromium on Linux (CI) the URL reaches /results/… but React never shows the results screen, and
-    // the frozen run screen stays. It passes in WebKit and in Chromium on a Mac. Remove this once that is fixed.
-    test.fixme(browserName === 'chromium' && process.platform === 'linux', 'results screen never shows in Chromium on Linux')
+  test('a run finishes with a result, a replay and a way to drive again or change the car', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Try a car' }).click()
     await finishRun(page)

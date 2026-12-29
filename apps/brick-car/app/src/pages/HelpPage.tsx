@@ -12,6 +12,7 @@ const TABS = [
       'You can also pull a piece out of the tray and drop it on the car.',
       'Both sides puts a matching piece on the other side at the same time.',
       'Tap a piece on the car to pick it up, turn it, colour it or take it off.',
+      'Built a car from real bricks? From a photo, in the starter list, makes it here.',
       'More studs hold a piece better. A tall, heavy piece on two studs is the first to go in a crash.',
     ],
   },

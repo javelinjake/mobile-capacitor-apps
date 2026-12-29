@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Modal } from '@/components/Modal'
 import { useCarThumbnail } from '@/features/garage/use-car-thumbnail'
-import { idRandom } from '@/lib/ids'
+import { newCarStamp } from '@/lib/ids'
 import { deleteCar, listCars, saveCar } from '@/lib/storage/db'
 
 type Action = { kind: 'menu' | 'rename' | 'delete', car: CarDocument } | null
@@ -44,6 +44,10 @@ export default function HomePage() {
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const toast = useToast()
+  const copy = (car: CarDocument) => {
+    const { now, random } = newCarStamp()
+    return saveCar(duplicateCar(car, now, random))
+  }
 
   const refresh = useCallback(() => {
     void listCars().then(setCars, () => setCars([]))
@@ -51,7 +55,8 @@ export default function HomePage() {
   useEffect(refresh, [refresh])
 
   const tryACar = async () => {
-    const car = createStarter('racer', Date.now(), idRandom)
+    const { now, random } = newCarStamp()
+    const car = createStarter('racer', now, random)
     await saveCar(car)
     void navigate(`/run/kitchen_sprint?car=${car.carId}`)
   }
@@ -102,7 +107,7 @@ export default function HomePage() {
           actions={(
             <>
               <button type="button" className="btn-nav" onClick={() => startRename(action.car)}>Rename</button>
-              <button type="button" className="btn-nav" onClick={() => void guarded(() => saveCar(duplicateCar(action.car, Date.now(), idRandom)))}>Duplicate</button>
+              <button type="button" className="btn-nav" onClick={() => void guarded(() => copy(action.car))}>Duplicate</button>
               <button type="button" className="btn-nav !border-error !text-error" onClick={() => setAction({ kind: 'delete', car: action.car })}>Delete</button>
               <button type="button" className="btn-go" onClick={() => setAction(null)}>Done</button>
             </>
@@ -118,7 +123,7 @@ export default function HomePage() {
           actions={(
             <>
               <button type="button" className="btn-nav" onClick={() => setAction(null)}>Cancel</button>
-              <button type="button" className="btn-go" disabled={name.trim().length === 0} onClick={() => void guarded(() => saveCar({ ...action.car, name: name.trim().slice(0, 40), updatedAt: Date.now() }))}>Save</button>
+              <button type="button" className="btn-go" disabled={name.trim().length === 0} onClick={() => void guarded(() => saveCar({ ...action.car, name: name.trim().slice(0, 40), updatedAt: newCarStamp().now }))}>Save</button>
             </>
           )}
         >

@@ -5,7 +5,7 @@ import type { EngineSound } from '@/lib/audio/engine-sound'
 import type { DriveStage } from '@/lib/engine/drive-stage'
 import { compileVehicle, endRun, getChallenge, getDefinition, initialRun, momentOnClock, PHYSICS_V1, planReset, ReplayRecorder, runReadout, startRun, worthAFilm } from '@ld/brick-car-core'
 import { useAppState } from '@ld/native/react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createEngineSound } from '@/lib/audio/engine-sound'
 import { play, stopMusic } from '@/lib/audio/sounds'
@@ -52,10 +52,10 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
   const [frameRate, setFrameRate] = useState('')
   const { onPause } = useAppState()
 
-  function quiet() {
+  const quiet = useCallback(() => {
     engineRef.current?.stop()
     engineRef.current = null
-  }
+  }, [])
 
   function startEngine() {
     const { effectsVolume, muted } = usePrefs.getState().prefs
@@ -63,16 +63,16 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
     engineRef.current = muted || getChallenge(challengeId)?.power !== 'powered' ? null : createEngineSound(effectsVolume)
   }
 
-  function pauseNow() {
+  const pauseNow = useCallback(() => {
     stageRef.current?.setPaused(true)
     quiet()
     setPhase(current => (current === 'running' || current === 'countdown' ? 'paused' : current))
-  }
+  }, [quiet])
 
   useEffect(() => onPause(() => {
     if (stageRef.current)
       pauseNow()
-  }), [onPause])
+  }), [onPause, pauseNow])
 
   /** Save the run as it stands. Used when a run ends and when a progress run is left early. */
   async function save(reason?: string) {
@@ -132,6 +132,15 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
     setNotice(null)
   }
 
+  /**
+   * Go to another screen. The scene stops drawing first and stays on its last picture: React swaps screens in small
+   * steps between frames, and on a slow phone frames that long left it waiting for many seconds.
+   */
+  function goTo(to: string, options?: { replace: boolean }) {
+    stageRef.current?.stop()
+    void navigate(to, options)
+  }
+
   /** Leave through the pause menu. A mud or climb attempt keeps how far it got. */
   async function leave(to: string) {
     const current = getChallenge(challengeId)
@@ -143,7 +152,7 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
         // The attempt is lost, but leaving still works.
       }
     }
-    void navigate(to)
+    goTo(to)
   }
 
   function resume() {
@@ -185,7 +194,7 @@ export function useRun(challengeId: string, carId: string, canvasRef: RefObject<
       setPhase('saving')
       const id = await saved
       if (id && !disposed)
-        void navigate(`/results/${id}`, { replace: true })
+        goTo(`/results/${id}`, { replace: true })
     }
 
     const open = async () => {

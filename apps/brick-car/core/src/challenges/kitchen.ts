@@ -14,7 +14,7 @@ export const KITCHEN_CHALLENGES: ChallengeDefinition[] = [
     objective: 'Roll down the ramp to the finish.',
     power: 'gravity',
     start: { ground: [0, kitchenRamp(0.7), 0.7], yaw: 0, pitch: KITCHEN_RAMP.angle },
-    spawnClearance: { centre: [0, kitchenRamp(0.7) + 0.5, 0.7], half: [0.6, 0.6, 0.8] },
+    spawnClearance: { centre: [0, kitchenRamp(0.7) + 0.5, 0.7], half: [0.6, 0.65, 0.8] },
     checkpoints: [gate('ramp-mid', 0, kitchenRamp(5), 5, 1.3, KITCHEN_RAMP.angle), gate('ramp-foot', 0, 0, 10.5, 1.5), gate('floor-mid', 0, 0, 11.8, 2.5)],
     finish: gate('finish', 0, 0, 13.4, 3),
     outOfBounds: [],

@@ -50,4 +50,12 @@ describe('the countdown', () => {
     })
     world.dispose()
   }, 20000)
+
+  it.each(['lounge_race', 'street_race'])('%s: a slow car can still cross the line after everyone else has', async (id) => {
+    const definition = getChallenge(id)!
+    const { run, rivals } = await execute(createStarter('racer', 0, () => 0.5), definition, policyFor(definition, { pace: 4.4 }), 110)
+    expect(rivals.every(rival => rival.status === 'finished')).toBe(true)
+    expect(run.status).toBe('finished')
+    expect(run.metrics.place).toBe(4)
+  }, 60000)
 })
