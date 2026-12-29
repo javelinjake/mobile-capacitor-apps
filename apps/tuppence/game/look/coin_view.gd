@@ -2,18 +2,27 @@ class_name CoinView
 extends Node3D
 ## Draws every coin and prize. The physics moves in steps, sixty a second; this draws them part way
 ## between steps, so they glide on any screen.
+##
+## Each coin is drawn on its own. Don't change this to a MultiMesh, which draws them all in one go: on
+## some phones a MultiMesh stays as it was first drawn, and the coins hang still while the game goes on.
+## See "Drawing things that move" in docs/products/tuppence/reference/machine.md.
 
-const MOST := 500
-## How many numbers the graphics card wants for each coin: where it is, then which one it is.
-const EACH := 16
 ## A coin dropping further than this in a step is in the air.
 const FALLING := 0.05
+## A coin is drawn up to a fourteenth thicker than it is. How much tells metal.gdshader which kind it
+## is, its own number, and whether it's falling. Nobody can see it, and it costs nothing to send.
+const TELL := 0.01
+const TELL_FALLING := 4.0
 
 var metal := ShaderMaterial.new()
 
 var _machine: CoinMachine
-var _many := MultiMesh.new()
-var _numbers := PackedFloat32Array()
+var _shape := Shapes.mesh("coin")
+var _height := ShaderMaterial.new()
+## The coins as drawn, and each one again for the picture of heights. Spare ones are hidden, not thrown away.
+var _drawn: Array[MeshInstance3D] = []
+var _seen_from_above: Array[MeshInstance3D] = []
+var _shown := 0
 var _ducks: Dictionary[int, MeshInstance3D] = {}
 var _duck_paint: Array[ShaderMaterial] = []
 var _shelf: MeshInstance3D
@@ -21,15 +30,9 @@ var _shelf: MeshInstance3D
 
 func _init(machine: CoinMachine, light: Array[ShaderMaterial]) -> void:
 	_machine = machine
-	_numbers.resize(MOST * EACH)
-	_many.transform_format = MultiMesh.TRANSFORM_3D
-	_many.use_custom_data = true
-	_many.mesh = Shapes.mesh("coin")
-	_many.instance_count = MOST
 	metal.shader = preload("res://look/metal.gdshader")
 	metal.set_shader_parameter("faces", preload("res://art/coin_faces.png"))
 	light.append(metal)
-	add_child(_drawn(metal, 1))
 	for prize in Prizes.ALL:
 		_duck_paint.append(duck_paint(prize))
 		light.append(_duck_paint[-1])
@@ -44,28 +47,22 @@ static func duck_paint(prize: Dictionary) -> ShaderMaterial:
 	return paint
 
 
-func _drawn(material: ShaderMaterial, layer: int) -> MultiMeshInstance3D:
-	var shown := MultiMeshInstance3D.new()
-	shown.multimesh = _many
-	shown.material_override = material
-	shown.layers = layer
-	# It never needs working out whether they're on screen: they always are.
-	shown.custom_aabb = AABB(Vector3(-8, -6, -4), Vector3(16, 18, 18))
-	return shown
+func _piece(shape: Mesh, material: ShaderMaterial, layer: int) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = shape
+	piece.material_override = material
+	piece.layers = layer
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return piece
 
 
 ## A small picture of the coins from straight above, coloured by height, and a blurred copy of it.
 ## The soft shade between coins comes from these.
 func _add_height_picture(light: Array[ShaderMaterial]) -> void:
-	var height := ShaderMaterial.new()
-	height.shader = preload("res://look/height.gdshader")
-	add_child(_drawn(height, 2))
+	_height.shader = preload("res://look/height.gdshader")
 	var top := PlaneMesh.new()
 	top.size = Vector2(10, 6)
-	_shelf = MeshInstance3D.new()
-	_shelf.mesh = top
-	_shelf.material_override = height
-	_shelf.layers = 2
+	_shelf = _piece(top, _height, 2)
 	add_child(_shelf)
 	var above := _picture(Vector2i(320, 320))
 	var eye := Camera3D.new()
@@ -117,37 +114,29 @@ func _process(_delta: float) -> void:
 			_place_duck(coin, at)
 			ducks_left.erase(coin.id)
 			continue
-		if i >= MOST:
-			break
-		_write(i * EACH, at, coin)
+		_place_coin(i, coin, at)
 		i += 1
-	_many.visible_instance_count = i
-	RenderingServer.multimesh_set_buffer(_many.get_rid(), _numbers)
+	for spare in range(i, _shown):
+		_drawn[spare].visible = false
+	_shown = i
 	for id: int in ducks_left:
 		_ducks[id].queue_free()
 		_ducks.erase(id)
 
 
-func _write(start: int, at: Transform3D, coin: Coin) -> void:
+func _place_coin(i: int, coin: Coin, at: Transform3D) -> void:
+	if i == _drawn.size():
+		_drawn.append(_piece(_shape, metal, 1))
+		_seen_from_above.append(_piece(_shape, _height, 2))
+		_drawn[i].add_child(_seen_from_above[i])
+		add_child(_drawn[i])
+	var falling := coin.before.origin.y - coin.now.origin.y > FALLING
+	var tell := coin.kind + 0.02 + coin.luck * 0.96 + (TELL_FALLING if falling else 0.0)
 	var wide: float = Tuning.RADIUS[coin.kind] * 2.0
-	var x := at.basis.x * wide
-	var y := at.basis.y
-	var z := at.basis.z * wide
-	_numbers[start] = x.x
-	_numbers[start + 1] = y.x
-	_numbers[start + 2] = z.x
-	_numbers[start + 3] = at.origin.x
-	_numbers[start + 4] = x.y
-	_numbers[start + 5] = y.y
-	_numbers[start + 6] = z.y
-	_numbers[start + 7] = at.origin.y
-	_numbers[start + 8] = x.z
-	_numbers[start + 9] = y.z
-	_numbers[start + 10] = z.z
-	_numbers[start + 11] = at.origin.z
-	_numbers[start + 12] = coin.kind
-	_numbers[start + 13] = coin.luck
-	_numbers[start + 14] = 1.0 if coin.before.origin.y - coin.now.origin.y > FALLING else 0.0
+	_drawn[i].transform = Transform3D(at.basis.orthonormalized(), at.origin).scaled_local(Vector3(wide, 1.0 + tell * TELL, wide))
+	_drawn[i].visible = true
+	# A coin still falling casts no shade until it lands.
+	_seen_from_above[i].visible = not falling
 
 
 func _place_duck(coin: Coin, at: Transform3D) -> void:

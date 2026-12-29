@@ -5,8 +5,6 @@ render_mode unshaded, shadows_disabled, ambient_light_disabled, cull_disabled;
 varying float high;
 
 void vertex() {
-	// A coin still falling casts no shade; it shrinks to nothing here until it lands.
-	VERTEX *= 1.0 - step(0.5, INSTANCE_CUSTOM.z);
 	high = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y / 4.0;
 }
 

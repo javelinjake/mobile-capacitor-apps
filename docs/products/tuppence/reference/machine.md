@@ -7,9 +7,17 @@ Summary: How Tuppence is drawn and how its coins move, and the numbers that matt
 The aim is a machine that looks like a photograph and still runs at full speed on a phone.
 
 1. **The machine is a finished picture laid over real shapes.** Blender draws it once with proper light: reflections, soft shadows, glowing bulbs. The game has the same shapes as simple models and shines that picture back onto them from where Blender's camera stood (`look/plate.gdshader`). Because the shapes are real, coins pass behind the frame, and the view can lean as you tilt the phone.
-2. **The coins are drawn live.** All of them go to the graphics chip in one go. Each reflects a small map of the inside of the machine (`shine.png`), with its design stamped into the metal, and a different amount of wear. **Polish the coins** makes them shinier.
+2. **The coins are drawn live**, each on its own. Each reflects a small map of the inside of the machine (`shine.png`), with its design stamped into the metal, and a different amount of wear. **Polish the coins** makes them shinier.
 3. **Shade comes from a view from above.** Each frame, a small picture of how high the coins are is drawn from the top, then blurred. Any coin or shelf can then tell how closed-in it is (`shade_at` in `look/light.gdshaderinc`). It costs far less than real shadows and looks softer.
 4. **The colours match.** The game bends bright light into colour the same way Blender does (`film`), so live coins sit in the drawn machine without a join.
+
+### Drawing things that move
+
+Don't draw anything that moves or changes with a `MultiMesh`. It's the usual way to draw lots of the same thing, and it works on a computer and on an emulator. On the owner's phone the picture stays as it was, so the coins hung still while the game went on ([what happened](../playtests/2026-12-29.md)).
+
+So each coin is its own `MeshInstance3D`, about 300 things to draw in all. The shader still needs to know which coin it's drawing, and a coin's thickness tells it: each is drawn up to a fourteenth thicker than it is, too little to see (`TELL` in `look/coin_view.gd`). The bulbs are one shape that never changes, and `look/lights.gdshaderinc` works out how bright each is from the time. `tests/look_test.gd` fails if a batch comes back.
+
+### On a slow phone
 
 If a phone can't keep up, `look/quality.gd` draws the 3D slightly smaller, in four steps. Words and buttons stay sharp.
 

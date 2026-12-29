@@ -21,7 +21,11 @@ void vertex() {
 	across = normalize(MODEL_MATRIX[0].xyz);
 	up = normalize(MODEL_MATRIX[1].xyz);
 	along = normalize(MODEL_MATRIX[2].xyz);
-	which = INSTANCE_CUSTOM.xyz;
+	// How much thicker than a plain coin it is says which one it is. See TELL in coin_view.gd.
+	float tell = (length(MODEL_MATRIX[1].xyz) - 1.0) * 100.0;
+	float falling = step(4.0, tell);
+	tell -= falling * 4.0;
+	which = vec3(floor(tell), (fract(tell) - 0.02) / 0.96, falling);
 	local = VERTEX;
 	leaning = NORMAL;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

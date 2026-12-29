@@ -2,11 +2,14 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, ambient_light_disabled;
 // The glow round a bulb, always facing the player.
 
+#include "lights.gdshaderinc"
+
 varying flat float lit;
 
 void vertex() {
-	lit = INSTANCE_CUSTOM.r;
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	lit = brightness(CUSTOM0.w);
+	vec2 out_from_middle = (VERTEX - CUSTOM0.xyz).xy;
+	VERTEX = CUSTOM0.xyz + INV_VIEW_MATRIX[0].xyz * out_from_middle.x + INV_VIEW_MATRIX[1].xyz * out_from_middle.y;
 }
 
 void fragment() {

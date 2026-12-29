@@ -4,7 +4,7 @@ extends Node
 ## Add `-- rules` or `-- machine` for just one file, and `part=1/3` to share the tests between three
 ## copies running side by side.
 
-const FILES := ["money", "rules", "fall", "save", "measurements", "machine"]
+const FILES := ["money", "rules", "fall", "save", "measurements", "machine", "look"]
 
 
 func _ready() -> void:
@@ -30,6 +30,8 @@ func _ready() -> void:
 			turn += 1
 			if turn % parts != part:
 				continue
+			# The same coins in the same places every time, so a test that passes keeps passing.
+			seed(5)
 			var test: Check = script.new()
 			add_child(test)
 			await test.call(method.name)

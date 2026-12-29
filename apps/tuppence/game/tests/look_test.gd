@@ -1,0 +1,70 @@
+extends Check
+## What's drawn, against what's really in the machine.
+
+
+## A machine being played, drawn. Returns the table and the stage.
+func _playing(seconds: float) -> Array:
+	var random := seeded()
+	var table := Table.new(play_with(), random)
+	add_child(table)
+	var stage := Stage.new(table.machine)
+	add_child(stage)
+	for i in roundi(seconds):
+		table.drop_at(random.randf_range(-4.0, 4.0))
+		await wait(1.0)
+	return [table, stage]
+
+
+func _drawn_coins(stage: Stage) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for piece in stage.coins.get_children():
+		if piece is MeshInstance3D and piece.visible and piece.material_override == stage.coins.metal:
+			found.append(piece)
+	return found
+
+
+func test_every_coin_is_drawn_where_it_is() -> void:
+	# 1. Set up: a machine that's been played for six seconds, so some coins are in the air.
+	var playing: Array = await _playing(6.0)
+	var table: Table = playing[0]
+	# 2. Do one thing: draw it.
+	(playing[1] as Stage).coins._process(0.0)
+	var drawn := _drawn_coins(playing[1])
+	# 3. Check: one for each coin, no further from it than it can go in a step.
+	same(drawn.size(), table.machine.coins.size(), "coins drawn")
+	var furthest := 0.0
+	for i in mini(drawn.size(), table.machine.coins.size()):
+		var coin := table.machine.coins[i]
+		furthest = maxf(furthest, drawn[i].position.distance_to(coin.now.origin) - coin.now.origin.distance_to(coin.before.origin))
+	yes(furthest < 0.01, "one is drawn %.2f away from where it is" % furthest)
+
+
+func test_nothing_is_drawn_in_a_batch() -> void:
+	# 1. Set up: a machine being played. On some phones a batch (a MultiMesh) stays as it was first
+	#    drawn, so the coins hung still while the game went on.
+	var playing: Array = await _playing(1.0)
+	# 2. Do one thing: look for batches.
+	var batches: Array[Node] = (playing[1] as Stage).find_children("*", "MultiMeshInstance3D", true, false)
+	# 3. Check: there are none.
+	same(batches.size(), 0, "batches")
+
+
+func test_each_coin_says_which_one_it_is() -> void:
+	# 1. Set up: a machine that's been played for a few seconds.
+	var playing: Array = await _playing(3.0)
+	var table: Table = playing[0]
+	# 2. Do one thing: draw it, and read each coin's thickness the way metal.gdshader does.
+	(playing[1] as Stage).coins._process(0.0)
+	var drawn := _drawn_coins(playing[1])
+	var worst := 0.0
+	var wrong_kind := 0
+	for i in drawn.size():
+		var tell := (drawn[i].basis.y.length() - 1.0) / CoinView.TELL
+		if tell >= CoinView.TELL_FALLING:
+			tell -= CoinView.TELL_FALLING
+		wrong_kind += 1 if floori(tell) != table.machine.coins[i].kind else 0
+		worst = maxf(worst, absf((fposmod(tell, 1.0) - 0.02) / 0.96 - table.machine.coins[i].luck))
+	# 3. Check: it's the right kind, with its own number.
+	same(drawn.size(), table.machine.coins.size(), "coins drawn")
+	same(wrong_kind, 0, "coins of the wrong kind")
+	yes(worst < 0.005, "a coin's number is out by %.4f" % worst)

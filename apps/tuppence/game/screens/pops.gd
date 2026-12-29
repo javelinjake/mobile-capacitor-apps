@@ -5,6 +5,7 @@ extends Control
 
 const MOST := 40
 const BIG_GONE := 1.9
+const EDGE := 56.0
 const COIN := preload("res://art/icon_coin.png")
 
 class Pop:
@@ -102,7 +103,8 @@ func big_fall_over(coins: int, pence: float, stays := 1.54) -> void:
 
 func _pop(at: Vector2, text: String, colour: Color, big: int) -> void:
 	var pop := Pop.new()
-	pop.at = at
+	# One won by a side wall would be half off the screen.
+	pop.at = Vector2(clampf(at.x, EDGE, size.x - EDGE), at.y)
 	pop.text = text
 	pop.colour = colour
 	pop.size = big

@@ -41,7 +41,7 @@ func _apply() -> void:
 
 
 func _process(delta: float) -> void:
-	_label.position = Vector2(20, get_viewport().get_visible_rect().size.y - 26)
+	_label.position = Vector2(20, get_viewport().get_visible_rect().size.y - 48)
 	# A pause while the app was away isn't a slow frame.
 	if delta > 0.5:
 		return
@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 	_all_frames += _frames
 	_all_time += _time
 	slowest = minf(slowest, a_second)
-	_label.text = "%d frames a second, step %d of %d" % [roundi(a_second), _step + 1, STEPS.size()]
+	_label.text = "%d frames a second, step %d of %d\n%s, %s" % [roundi(a_second), _step + 1, STEPS.size(), OS.get_model_name(), RenderingServer.get_video_adapter_name()]
 	_slow_in_a_row = _slow_in_a_row + 1 if a_second < WANTED else 0
 	if _slow_in_a_row >= 2 and _step < STEPS.size() - 1:
 		_step += 1
@@ -67,4 +67,4 @@ func _process(delta: float) -> void:
 func report() -> String:
 	if _all_time <= 0.0:
 		return ""
-	return "%d frames a second on average, %d at the slowest. Picture size %d of %d. %s" % [roundi(_all_frames / _all_time), roundi(slowest), _step + 1, STEPS.size(), OS.get_model_name()]
+	return "%d frames a second on average, %d at the slowest. Picture size %d of %d. %s, %s" % [roundi(_all_frames / _all_time), roundi(slowest), _step + 1, STEPS.size(), OS.get_model_name(), RenderingServer.get_video_adapter_name()]

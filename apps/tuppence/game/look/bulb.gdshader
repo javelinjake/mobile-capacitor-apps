@@ -1,11 +1,13 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled, ambient_light_disabled;
-// One warm glass bulb: a bright middle, a deeper edge and a glint. Red holds how brightly it's lit.
+// One warm glass bulb: a bright middle, a deeper edge and a glint.
+
+#include "lights.gdshaderinc"
 
 varying flat float lit;
 
 void vertex() {
-	lit = INSTANCE_CUSTOM.r;
+	lit = brightness(CUSTOM0.w);
 }
 
 void fragment() {
