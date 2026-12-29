@@ -6,7 +6,8 @@ import { squareOf } from './state'
 
 /** Now and then deep mud has hold of a wellie and will not let go. */
 export function mayStick(w: Weekend, person: Person, dt: number, rng: Rng, events: FieldEvent[]): boolean {
-  if (person.glad > 0 || person.wary > 0 || rng.next() >= FUN.stuckChance * dt)
+  const chance = FUN.stuckChance * (w.t - person.late < FUN.newFor ? FUN.newStuck : 1)
+  if (person.glad > 0 || person.wary > 0 || rng.next() >= chance * dt)
     return false
   person.stuck = FUN.stuckFor
   person.moving = false

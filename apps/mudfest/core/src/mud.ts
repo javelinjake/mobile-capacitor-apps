@@ -168,6 +168,18 @@ export function churn(w: Weekend, x0: number, y0: number, x1: number, y1: number
   events?.push({ kind: 'splat', x: (x0 + x1) / 2, y: (y0 + y1) / 2, amount: 1 })
 }
 
+/** Where the cows stood all week. Deep in the middle, ragged at the edge, and there before anybody has set foot in the field. */
+export function layBog(w: Weekend) {
+  const { x, y, wide, long } = FIELDS[w.field].bog
+  for (let cell = 0; cell < w.mud.length; cell++) {
+    const dx = ((cell % MW + 0.5) / SUB - x) / wide
+    const dy = ((Math.floor(cell / MW) + 0.5) / SUB - y) / long
+    const round = Math.atan2(dy, dx)
+    const edge = 1 + 0.13 * Math.sin(round * 3 + w.seed) + 0.08 * Math.sin(round * 7 + w.seed * 2)
+    w.mud[cell] = Math.max(w.mud[cell]!, Math.min(1, MUD.bog * (1 - Math.hypot(dx, dy) / edge)))
+  }
+}
+
 /** All the mud there is, in squares. */
 export function totalMud(w: Weekend): number {
   let sum = 0

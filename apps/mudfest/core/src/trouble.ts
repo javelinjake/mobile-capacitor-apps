@@ -33,7 +33,7 @@ function nothing() {}
 const busiest = (w: Weekend, type: Stall['type']) => w.stalls.filter(stall => stall.type === type && !stall.shut).sort((a, b) => b.line.length - a.line.length || a.id - b.id)[0]
 
 /** Somewhere in the middle of the field that can be fenced off without cutting anybody's way through. */
-function openMiddle(w: Weekend): [number, number] | null {
+export function openMiddle(w: Weekend): [number, number] | null {
   let best: [number, number] | null = null
   let least = Infinity
   for (let gy = 9; gy < GH - 3; gy++) {

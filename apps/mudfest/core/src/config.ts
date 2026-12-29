@@ -31,11 +31,23 @@ export const DAYS = [
   { people: 210, rain: [[0, 46], [84, 170]], tickets: 3600, boards: 90 },
 ] as const satisfies readonly { people: number, rain: readonly (readonly [number, number])[], tickets: number, boards: number }[]
 
+export interface Field {
+  id: string
+  wet: number
+  slope: number
+  river: number | null
+  bridges: readonly number[]
+  /** Where the cows have been standing all week, and how far it spreads each way: mud from the minute the gates open. */
+  bog: { x: number, y: number, wide: number, long: number }
+  price: number
+  stars: number
+}
+
 export const FIELDS = [
-  { id: 'bottom', wet: 0.15, slope: 0, river: null, bridges: [], price: 0, stars: 0 },
-  { id: 'hill', wet: 0.15, slope: 0.0085, river: null, bridges: [], price: 9000, stars: 4 },
-  { id: 'meadow', wet: 0.45, slope: 0, river: 12, bridges: [2, 3, 11, 12], price: 12000, stars: 5 },
-] as const satisfies readonly { id: string, wet: number, slope: number, river: number | null, bridges: readonly number[], price: number, stars: number }[]
+  { id: 'bottom', wet: 0.15, slope: 0, river: null, bridges: [], bog: { x: 7.5, y: 17.9, wide: 4.6, long: 1.9 }, price: 0, stars: 0 },
+  { id: 'hill', wet: 0.15, slope: 0.0085, river: null, bridges: [], bog: { x: 7.5, y: 17.9, wide: 4.6, long: 1.9 }, price: 9000, stars: 4 },
+  { id: 'meadow', wet: 0.45, slope: 0, river: 12, bridges: [2, 3, 11, 12], bog: { x: 7.5, y: 17.9, wide: 5, long: 2.1 }, price: 12000, stars: 5 },
+] as const satisfies readonly Field[]
 
 export const START_MONEY = 6000
 
@@ -114,6 +126,8 @@ export const MUD = {
   dries: 0.0006,
   overnight: 0.85,
   overnightBoards: 0.6,
+  /** How deep the mud is in the middle of the bog by the gate, before it thins out at the edge. */
+  bog: 1.5,
   /** Mud above 1 is a heap. Nothing piles higher than this. */
   heap: 3,
   /** How steep mud can stand before it slumps, dry and soaked, and how fast it goes. */
@@ -176,6 +190,9 @@ export const FUN = {
   glad: 42,
   stuckFrom: 0.7,
   stuckChance: 0.03,
+  /** Straight off the bus nobody looks where they are going: this many times as likely, for this long after they turn up. */
+  newStuck: 6,
+  newFor: 12,
   stuckMost: 6,
   stuckFor: 16,
   /** Once out, nobody gets stuck again for this long. */

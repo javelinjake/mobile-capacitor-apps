@@ -5,16 +5,17 @@ import { stepCrews } from './crews'
 import { forgetFlows } from './flow'
 import { putKit, settleKit } from './kit'
 import { stepLines } from './lines'
-import { ooze, weather } from './mud'
+import { layBog, ooze, weather } from './mud'
 import { newCrowd, stepPeople } from './people'
 import { raining } from './show'
 import { at, newMoans, newTally, newWeekend, rollsFor } from './state'
 import { driveTractor } from './tractor'
 import { meetTrouble, planTroubles } from './trouble'
 
-/** A new weekend as the farm hands it over: one bar, one block of loos, and Friday's bands to choose from. */
+/** A new weekend as the farm hands it over: one bar, one block of loos, a bog, and Friday's bands to choose from. */
 export function startWeekend({ seed, field = 0, money = START_MONEY }: { seed: number, field?: FieldIndex, money?: number }): Weekend {
   const w = newWeekend({ seed, field, money })
+  layBog(w)
   putKit(w, 'bar', 3, 10, true)
   putKit(w, 'loos', 10, 10, true)
   makeOffers(w)

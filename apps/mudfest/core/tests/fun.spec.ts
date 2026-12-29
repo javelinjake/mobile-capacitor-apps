@@ -1,6 +1,6 @@
 import type { FieldEvent } from '../src/index'
 import { describe, expect, it } from 'vitest'
-import { churn, FUN, pullOut, SLIDE, whatIsAt } from '../src/index'
+import { bookBands, churn, FUN, openGates, pullOut, sendTractor, SLIDE, startWeekend, totalMud, whatIsAt } from '../src/index'
 import { addPerson, addStall, lineUp, openField, run } from './helpers'
 
 describe('getting stuck', () => {
@@ -40,6 +40,29 @@ describe('getting stuck', () => {
     expect(whatIsAt(w, 2, 6)).toBeNull()
     w.jobs.push({ id: 77, type: 'loos', stall: 0, x: 7.2, y: 12, done: 0, takes: 7, sent: false, since: 0 })
     expect(whatIsAt(w, 7, 12)).toEqual({ kind: 'job', id: 77 })
+  })
+})
+
+describe('the bog in the gateway', () => {
+  // The first thing anybody does is walk through it, so there is somebody to pull out before the first song.
+  it.each([1, 2, 3, 4, 5])('has somebody stuck in the first half minute, weekend %i', (seed) => {
+    const w = startWeekend({ seed })
+    bookBands(w, [0, 0, 0])
+    openGates(w)
+    const events = run(w, 30, () => w.asking >= 0)
+    expect(events.filter(({ kind }) => kind === 'stuck').length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('can be ploughed away in a couple of goes', () => {
+    const w = startWeekend({ seed: 1 })
+    bookBands(w, [0, 0, 0])
+    openGates(w)
+    const before = totalMud(w)
+    for (const y of [17.4, 18.4]) {
+      sendTractor(w, [[12, y], [7, y], [0.2, y]])
+      run(w, 12)
+    }
+    expect(totalMud(w)).toBeLessThan(before * 0.5)
   })
 })
 
