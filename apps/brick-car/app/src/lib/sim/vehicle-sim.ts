@@ -1,4 +1,4 @@
-import type { Collider, RigidBody } from '@dimforge/rapier3d-compat'
+import type { Collider, RigidBody, TempContactManifold } from '@dimforge/rapier3d-compat'
 import type { CompiledVehicle, PhysicsConfiguration, SurfaceId } from '@ld/brick-car-core'
 import type { Quat, V3 } from './vec'
 import type { SimWorld } from './world'
@@ -10,6 +10,8 @@ export interface DriveCommand {
   steer: number
   throttle: number
   brake: number
+  /** Waiting for the start: the brakes are on, and holding them never turns into reverse. */
+  parked?: boolean
 }
 
 export interface VehicleOptions {
@@ -95,9 +97,11 @@ export class VehicleSim {
   ) {
     this.options = options
     const R = sim.rapier
-    const perWheelWeight = (vehicle.mass * config.gravity) / vehicle.wheels.length
+    // A wreck can have no wheels left at all.
+    const count = Math.max(1, vehicle.wheels.length)
+    const perWheelWeight = (vehicle.mass * config.gravity) / count
     this.spring = perWheelWeight / (config.suspension.restCompression * config.suspension.travel)
-    this.damper = 2 * config.suspension.dampingRatio * Math.sqrt(this.spring * (vehicle.mass / vehicle.wheels.length))
+    this.damper = 2 * config.suspension.dampingRatio * Math.sqrt(this.spring * (vehicle.mass / count))
     this.spins = vehicle.wheels.map(() => 0)
     this.compressionState = vehicle.wheels.map(() => config.suspension.restCompression)
 
@@ -152,7 +156,7 @@ export class VehicleSim {
     this.brakeInput = approach(this.brakeInput, clamp(this.command.brake, 0, 1), steering.pedalRate * brakes.pedalRateScale, dt)
     // Time spent holding the brake while stopped: reverse only begins after a deliberate pause at standstill.
     const stoppedNow = Math.abs(forwardSpeed) < brakes.stoppedSpeed || forwardSpeed < 0
-    this.brakeHeld = this.command.brake > brakes.reverseHold && stoppedNow ? this.brakeHeld + dt : 0
+    this.brakeHeld = !this.command.parked && this.command.brake > brakes.reverseHold && stoppedNow ? this.brakeHeld + dt : 0
 
     const braking = brakeOrReverse(config, this.brakeInput, forwardSpeed, this.brakeHeld, this.options.motor)
     this.reversing = braking.reversing
@@ -278,21 +282,11 @@ export class VehicleSim {
     const up = rotate(rotation, [0, 1, 0])
     let bodyContact = false
     let hitSolid = false
-    for (const collider of this.colliders) {
-      this.sim.world.contactPairsWith(collider, (other) => {
-        this.sim.world.contactPair(collider, other, (manifold) => {
-          for (let i = 0; i < manifold.numContacts(); i++) {
-            if (manifold.contactDist(i) < this.config.body.contactDistance) {
-              bodyContact = true
-              if (this.sim.solidKindOf(other))
-                hitSolid = true
-            }
-          }
-        })
-      })
-      if (bodyContact)
-        break
-    }
+    this.eachTouch((other) => {
+      bodyContact = true
+      if (this.sim.solidKindOf(other))
+        hitSolid = true
+    })
     this.lastBodyContact = bodyContact
     this.snapshotCache = {
       position: [t.x, t.y, t.z],
@@ -311,6 +305,49 @@ export class VehicleSim {
       bodyContact: this.lastBodyContact,
       hitSolid,
     }
+  }
+
+  /** Everything the car's bricks (not its wheels) are touching now. */
+  private eachTouch(touch: (other: Collider, manifold: TempContactManifold) => void) {
+    for (const collider of this.colliders) {
+      this.sim.world.contactPairsWith(collider, (other) => {
+        this.sim.world.contactPair(collider, other, (manifold) => {
+          for (let i = 0; i < manifold.numContacts(); i++) {
+            if (manifold.contactDist(i) < this.config.body.contactDistance) {
+              touch(other, manifold)
+              return
+            }
+          }
+        })
+      })
+    }
+  }
+
+  /** Each point in the world where the car's bricks are touching something. */
+  eachContact(visit: (point: V3) => void) {
+    this.eachTouch((_, manifold) => {
+      for (let i = 0; i < manifold.numSolverContacts(); i++) {
+        const point = manifold.solverContactPoint(i)
+        if (point)
+          visit([point.x, point.y, point.z])
+      }
+    })
+  }
+
+  /** What the player is part-way through doing, for a car that carries on with some pieces missing. */
+  handOver() {
+    return { inputs: [this.steerInput, this.throttleInput, this.brakeInput] as const, command: this.command }
+  }
+
+  /** Carry on from another car: the same motion and the same thumbs on the controls. */
+  takeOver(motion: ReturnType<VehicleSim['handOver']> & { rotation: Quat, linear: V3, angular: V3 }) {
+    const [x, y, z, w] = motion.rotation
+    this.body.setRotation({ x, y, z, w }, true)
+    this.body.setLinvel({ x: motion.linear[0], y: motion.linear[1], z: motion.linear[2] }, true)
+    this.body.setAngvel({ x: motion.angular[0], y: motion.angular[1], z: motion.angular[2] }, true);
+    [this.steerInput, this.throttleInput, this.brakeInput] = motion.inputs
+    this.command = motion.command
+    this.refreshSnapshot()
   }
 
   private snapshotCache!: VehicleSnapshot

@@ -10,7 +10,7 @@ const definition = CHALLENGES.find(challenge => challenge.id === 'kitchen_sprint
 
 function replay(id: string, runId: string, createdAt: number, sizeBytes = 100): ReplayRecord {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id,
     runId,
     carSnapshotId: car.revisionId,
@@ -19,6 +19,10 @@ function replay(id: string, runId: string, createdAt: number, sizeBytes = 100): 
     samples: [],
     events: [],
     cameraHints: [],
+    clumps: [],
+    rivals: [],
+    loose: [],
+    moment: null,
     duration: 1,
     sizeBytes,
     pinned: false,

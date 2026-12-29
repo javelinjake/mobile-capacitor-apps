@@ -4,7 +4,7 @@ import { addTone, clipSamples, SYNTH_SAMPLE_RATE as SAMPLE_RATE, synthNoise } fr
  * Sounds made from arithmetic, because the game ships no audio files yet. They are placeholders in the handover: each is
  * a short, plain waveform that can be replaced by recorded sound without changing anything that plays them.
  */
-export type SoundName = 'snap' | 'tap' | 'bump' | 'finish' | 'count' | 'go' | 'error'
+export type SoundName = 'snap' | 'tap' | 'bump' | 'smash' | 'finish' | 'count' | 'go' | 'error'
 
 function tone(samples: Float32Array, at: number, seconds: number, frequency: number, gain: number, decay: number) {
   addTone(samples, { at, seconds, frequency, gain, decay })
@@ -12,7 +12,7 @@ function tone(samples: Float32Array, at: number, seconds: number, frequency: num
 
 export function renderSound(name: SoundName): Float32Array {
   const rand = synthNoise(name.length * 7919)
-  const length = { snap: 0.09, tap: 0.05, bump: 0.22, finish: 0.7, count: 0.12, go: 0.3, error: 0.35 }[name]
+  const length = { snap: 0.09, tap: 0.05, bump: 0.22, smash: 0.75, finish: 0.7, count: 0.12, go: 0.3, error: 0.35 }[name]
   const samples = new Float32Array(Math.floor(length * SAMPLE_RATE))
   switch (name) {
     case 'snap':
@@ -27,6 +27,14 @@ export function renderSound(name: SoundName): Float32Array {
       tone(samples, 0, 0.22, 85, 0.9, 16)
       for (let i = 0; i < 1800; i++)
         samples[i]! += rand() * 0.4 * (1 - i / 1800)
+      break
+    case 'smash':
+      // A thump, then a scatter of little plastic clicks as the pieces land.
+      tone(samples, 0, 0.2, 70, 0.9, 14)
+      for (let click = 0; click < 26; click++) {
+        const share = click / 26
+        tone(samples, 0.02 + share * share * 0.6, 0.05, 900 + Math.abs(rand()) * 2600, 0.34 * (1 - share * 0.7), 70)
+      }
       break
     case 'finish':
       tone(samples, 0, 0.25, 523, 0.45, 5)

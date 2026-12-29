@@ -1,0 +1,47 @@
+{
+  "source": "https://polyhaven.com",
+  "licence": "CC0 1.0 (public domain). No credit is required; the names are kept so each file can be found again.",
+  "photos": {
+    "kitchen": "small_empty_house",
+    "garden": "suburban_garden",
+    "lounge": "studio_country_hall",
+    "garage": "garage",
+    "street": "suburban_parking_area"
+  },
+  "textures": {
+    "plywood": { "id": "plywood", "size": 512 },
+    "planks": { "id": "weathered_brown_planks", "size": 512 },
+    "mud": { "id": "brown_mud", "size": 512 },
+    "concrete": { "id": "concrete_floor_02", "size": 512 },
+    "grass": { "id": "leafy_grass", "size": 512 }
+  },
+  "models": {
+    "chair": { "id": "painted_wooden_chair_02", "triangles": 1246, "texture": 512 },
+    "stool": { "id": "wooden_stool_01", "triangles": 1500, "texture": 512 },
+    "apple": { "id": "food_apple_01", "triangles": 700, "texture": 256 },
+    "lemon": { "id": "lemon", "triangles": 500, "texture": 256 },
+    "food_box": { "id": "long_life_food", "triangles": 900, "texture": 512 },
+    "wet_sign": { "id": "WetFloorSign_01", "triangles": 1200, "texture": 512 },
+    "plant": { "id": "potted_plant_04", "triangles": 3500, "texture": 512 },
+    "flower_pot": { "id": "planter_pot_clay", "triangles": 700, "texture": 256 },
+    "watering_can": { "id": "watering_can_metal_01", "triangles": 2000, "texture": 512 },
+    "football": { "id": "dirty_football", "triangles": 1200, "texture": 512 },
+    "rock": { "id": "rock_07", "triangles": 900, "texture": 512 },
+    "boots": { "id": "rubber_boots", "triangles": 2500, "texture": 512 },
+    "books": { "id": "book_encyclopedia_set_01", "triangles": 3000, "texture": 1024 },
+    "armchair": { "id": "modern_arm_chair_01", "triangles": 3000, "texture": 512 },
+    "coffee_table": { "id": "modern_coffee_table_01", "triangles": 1500, "texture": 512 },
+    "duck": { "id": "rubber_duck_toy", "triangles": 1500, "texture": 512 },
+    "baseball": { "id": "baseball_01", "triangles": 700, "texture": 256 },
+    "tyre": { "id": "old_tyre", "triangles": 1500, "texture": 512 },
+    "toolbox": { "id": "metal_toolbox", "triangles": 2500, "texture": 512 },
+    "drill": { "id": "Drill_01", "triangles": 1800, "texture": 512 },
+    "crate": { "id": "plastic_crate_02", "triangles": 2500, "texture": 512 },
+    "cardboard": { "id": "cardboard_box_01", "triangles": 2000, "texture": 512 },
+    "tin": { "id": "cleaner_tin_01", "triangles": 700, "texture": 512 },
+    "barrier": { "id": "concrete_road_barrier_02", "triangles": 1800, "texture": 512 },
+    "barrel": { "id": "Barrel_01", "triangles": 1400, "texture": 512 },
+    "wood_crate": { "id": "wooden_crate_01", "triangles": 1800, "texture": 512 },
+    "hydrant": { "id": "fire_hydrant", "triangles": 2500, "texture": 512 }
+  }
+}

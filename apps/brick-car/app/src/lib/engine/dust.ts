@@ -9,6 +9,9 @@ const COLOURS: Partial<Record<SurfaceId, string>> = {
   plank: '#d9b98a',
   tile: '#ffffff',
   plastic: '#ffffff',
+  wood: '#e6d3b8',
+  concrete: '#cfcbc2',
+  tarmac: '#c9ccd2',
 }
 
 const vertex = `

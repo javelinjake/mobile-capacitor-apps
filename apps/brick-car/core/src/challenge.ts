@@ -1,3 +1,6 @@
+import type { Course } from './course'
+import type { PlaceId } from './environment'
+import type { StarterId } from './starters'
 import type { Vec3 } from './units'
 
 /** A line across the route, crossed in one direction. */
@@ -16,9 +19,47 @@ export interface Gate {
 
 export type ChallengeId
   = | 'kitchen_sprint' | 'kitchen_acceleration' | 'kitchen_braking' | 'kitchen_drift'
-    | 'kitchen_coast' | 'garden_mud' | 'garden_climb' | 'garden_jump' | 'free_kitchen' | 'free_garden'
+    | 'kitchen_coast' | 'garden_mud' | 'garden_climb' | 'garden_jump'
+    | 'lounge_race' | 'lounge_roll' | 'garage_crash' | 'garage_drop' | 'garage_smash'
+    | 'street_race' | 'street_derby' | 'street_ski' | 'street_leap'
+    | 'free_kitchen' | 'free_garden' | 'free_lounge' | 'free_garage' | 'free_street'
 
 export type MetricId = 'time' | 'accelerationTime' | 'stoppingDistance' | 'driftScore' | 'exitSpeed' | 'jumpDistance' | 'progress' | 'entrySpeed'
+  | 'rollDistance' | 'survivedSpeed' | 'survivedHeight' | 'jumpPoints' | 'smashed'
+  /** Where the car came in a race: 1 is first. */
+  | 'place'
+  /** How much of the car was still in one piece at the end, 0 to 100. */
+  | 'kept'
+
+/** What kind of fun it is: the label and picture on its card. */
+export type ChallengeKind = 'race' | 'jump' | 'crash' | 'speed' | 'skill' | 'free'
+
+export interface RivalSpec {
+  starter: StarterId
+  /** Where it starts, like the player's own start. */
+  start: { ground: Vec3, yaw: number, pitch: number }
+  /** The fastest it tries to go, m/s. */
+  pace: number
+  /** How hard it takes corners, m/s of sideways change a second. */
+  corner: number
+  /** How far left of the middle of the track it likes to drive, metres. */
+  line: number
+}
+
+export interface RaceSpec {
+  rivals: RivalSpec[]
+  laps: number
+  /** The track to follow. Without one it is a straight run down +z. */
+  course?: Course
+}
+
+/** A test that is done again and again, harder each time, until something falls off. */
+export interface EnduranceSpec {
+  /** Thrown at a wall, or dropped on the floor. */
+  test: 'wall' | 'drop'
+  /** Where it hits: the wall's face, or the middle of the landing spot. */
+  target: Vec3
+}
 
 export interface VolumeBox {
   centre: Vec3
@@ -28,7 +69,8 @@ export interface VolumeBox {
 export interface ChallengeDefinition {
   id: ChallengeId
   version: number
-  environmentId: 'kitchen' | 'garden'
+  environmentId: PlaceId
+  kind: ChallengeKind
   name: string
   objective: string
   power: 'gravity' | 'powered'
@@ -42,7 +84,9 @@ export interface ChallengeDefinition {
   outOfBounds: VolumeBox[]
   /** Lowest ground height the car may be at before the run counts as fallen off. */
   fallBelow: number
-  rule: 'sprint' | 'acceleration' | 'braking' | 'drift' | 'coast' | 'mud' | 'climb' | 'jump' | 'free'
+  rule: 'sprint' | 'acceleration' | 'braking' | 'drift' | 'coast' | 'mud' | 'climb' | 'jump' | 'race' | 'roll' | 'stunt' | 'endurance' | 'smash' | 'free'
+  race?: RaceSpec
+  endurance?: EnduranceSpec
   /** Targets, tolerances and scoring numbers. Provisional: tuned by playing. */
   params: Record<string, number>
   primary: { metric: MetricId, better: 'lower' | 'higher', unit: string, label: string }
@@ -68,6 +112,14 @@ export interface TickSample {
   upsideDown: boolean
   /** Wheels sliding while the car is stationary or spinning. */
   wheelspin: boolean
+  /** How much of the car is still on it, 0 to 1. Missing means all of it. */
+  kept?: number
+  /** The car's bricks are touching something. */
+  scraping?: boolean
+  /** Races: how many rivals have already finished. */
+  rivalsHome?: number
+  /** How many of the loose bricks have been knocked over. */
+  toppled?: number
 }
 
 export type RunStatus = 'ready' | 'running' | 'finished' | 'ended'
@@ -168,6 +220,10 @@ export function restartPoint(definition: ChallengeDefinition, run: Pick<RunState
   return { ground: gate.centre, yaw: Math.atan2(gate.direction[0], gate.direction[1]), pitch: gate.pitch ?? 0 }
 }
 
+/** One go is the whole challenge: there is nowhere on the way to carry on from, so there is no Reset, only Restart. */
+const ONE_GO = new Set<ChallengeDefinition['rule']>(['roll', 'stunt', 'endurance'])
+export const canReset = (definition: Pick<ChallengeDefinition, 'rule'>) => !ONE_GO.has(definition.rule)
+
 /**
  * What the Reset button does now, or null when it does nothing (the countdown, or a run that is over). Free drive has
  * no run to score, so it always puts the car back at the start and changes nothing else. A scored run goes back to its
@@ -176,7 +232,7 @@ export function restartPoint(definition: ChallengeDefinition, run: Pick<RunState
 export function planReset(definition: ChallengeDefinition, run: RunState): { point: { ground: Vec3, yaw: number, pitch: number }, run: RunState, scored: boolean } | null {
   if (definition.rule === 'free')
     return { point: restartPoint(definition, { nextCheckpoint: 0 }), run, scored: false }
-  if (run.status !== 'running')
+  if (run.status !== 'running' || !canReset(definition))
     return null
   return { point: restartPoint(definition, run), run: applyReset(run), scored: true }
 }

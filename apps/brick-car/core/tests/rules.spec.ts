@@ -181,8 +181,8 @@ describe('rule numbers live in the versioned config', () => {
     expect(getChallenge('kitchen_drift')!.params).toMatchObject({ zoneOverrun: 0.05, backslide: 0.001, finishShort: 0.02 })
     expect(getChallenge('kitchen_coast')!.params.brakeThreshold).toBe(0.1)
     expect(getChallenge('garden_jump')!.params).toMatchObject({ takeoffTicks: 3, landingTicks: 3 })
-    expect(CHALLENGE_VERSIONS()).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-    expect(PHYSICS_V1.version).toBe(2)
+    expect(CHALLENGE_VERSIONS()).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+    expect(PHYSICS_V1.version).toBe(3)
     // The simulation's numbers that used to be written in the app's code.
     expect(PHYSICS_V1.body).toEqual({ angularDamping: 0.15, friction: 0.35, restitution: 0.05, contactDistance: 0.005, uprightMin: 0.25 })
     expect(PHYSICS_V1.ground).toEqual({ friction: 0.5, restitution: 0 })

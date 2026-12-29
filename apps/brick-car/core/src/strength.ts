@@ -40,6 +40,25 @@ export const STRENGTH_V1: StrengthConfiguration = {
   studCap: 16,
 }
 
+/** How the simulation turns what happens to a car into knocks. */
+export const IMPACT_V1 = {
+  /** A crash is over a few ticks at most: the change in speed is added up over this many. */
+  windowTicks: 3,
+  /** Or it is over as soon as a tick changes the speed by less than this share of what the crash has so far. */
+  quietShare: 0.25,
+  /** The springs take some of a landing: this share of the falling speed reaches the bricks. */
+  landingShare: 0.9,
+  /** Off the ground for this many ticks before a landing counts. */
+  airTicks: 6,
+  /** After a knock, another only counts within this long (s) if it is clearly harder. */
+  settleSeconds: 0.25,
+  harder: 1.15,
+  /** Pieces that come off keep this share of the speed the car had, and are flung out by this share of the knock. */
+  carryOn: 0.65,
+  fling: 0.16,
+  lift: 0.14,
+} as const
+
 /** A crash, in the car's own lattice frame (metres from the lattice origin, before turning to face forward). */
 export interface Knock {
   /** Where the car was hit. */

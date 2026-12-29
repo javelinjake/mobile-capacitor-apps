@@ -7,7 +7,7 @@ type Manager = ReturnType<typeof createAudioManager>
 
 let manager: Manager | null = null
 
-const NAMES: SoundName[] = ['snap', 'tap', 'bump', 'finish', 'count', 'go', 'error']
+const NAMES: SoundName[] = ['snap', 'tap', 'bump', 'smash', 'finish', 'count', 'go', 'error']
 
 function create(): Manager | null {
   if (manager)

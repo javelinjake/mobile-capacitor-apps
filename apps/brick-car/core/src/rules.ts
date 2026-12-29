@@ -1,13 +1,7 @@
 import type { ChallengeDefinition, RunState, TickSample } from './challenge'
 import { crossesGate, endRun } from './challenge'
-
-function flag(run: RunState, reason: string): RunState {
-  return run.practiceReasons.includes(reason) ? run : { ...run, practiceReasons: [...run.practiceReasons, reason] }
-}
-
-const bump = (run: RunState, values: Record<string, number>): RunState => ({ ...run, scratch: { ...run.scratch, ...values } })
-
-const horizontal = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0]! - b[0]!, a[2]! - b[2]!)
+import { bump, elapsed, finish, flag } from './rules-shared'
+import { endurance, roll, smash, stunt } from './rules-tests'
 
 function inside(point: readonly number[], box: { centre: readonly number[], half: readonly number[] }) {
   return Math.abs(point[0]! - box.centre[0]!) <= box.half[0]! && Math.abs(point[1]! - box.centre[1]!) <= box.half[1]! && Math.abs(point[2]! - box.centre[2]!) <= box.half[2]!
@@ -15,14 +9,6 @@ function inside(point: readonly number[], box: { centre: readonly number[], half
 
 /** How far along a route (0 to 1) a car is, measured on the ground's forward axis. */
 const routeProgress = (z: number, from: number, to: number) => Math.min(1, Math.max(0, (z - from) / (to - from)))
-
-function elapsed(run: RunState, tick: number, rate: number) {
-  return run.startTick === null ? 0 : (tick - run.startTick) / rate
-}
-
-function finish(run: RunState, tick: number, metrics: Record<string, number>): RunState {
-  return { ...run, status: 'finished', endTick: tick, metrics: { ...run.metrics, ...metrics } }
-}
 
 /** Acceleration: time from the go signal until the target speed has been held. */
 function acceleration(run: RunState, s: TickSample, p: Record<string, number>, rate: number): RunState {
@@ -187,6 +173,12 @@ function jump(run: RunState, s: TickSample, def: ChallengeDefinition, rate: numb
  * when every checkpoint was crossed in order first, and an incomplete run never gets a time or a score.
  */
 export function stepRun(run: RunState, sample: TickSample, definition: ChallengeDefinition, tickRate: number): RunState {
+  const next = advance(run, sample, definition, tickRate)
+  // However it ended, the result says how much of the car made it.
+  return next.status === 'running' || next === run || sample.kept === undefined || next.metrics.kept !== undefined ? next : { ...next, metrics: { ...next.metrics, kept: Math.round(sample.kept * 100) } }
+}
+
+function advance(run: RunState, sample: TickSample, definition: ChallengeDefinition, tickRate: number): RunState {
   if (run.status !== 'running' || definition.rule === 'free')
     return run
   let next: RunState = { ...run, peakSpeed: Math.max(run.peakSpeed, sample.speed), previous: sample.position }
@@ -235,9 +227,19 @@ export function stepRun(run: RunState, sample: TickSample, definition: Challenge
       return crossedFinish && next.scratch.cut === 1 ? finish(coast(next, sample, definition), sample.tick, { exitSpeed: sample.forwardSpeed }) : coast(next, sample, definition)
     case 'jump':
       return jump(next, sample, definition, tickRate)
+    case 'race':
+      if (crossedFinish)
+        return finish(next, sample.tick, { time: elapsed(next, sample.tick, tickRate), place: 1 + (sample.rivalsHome ?? 0) })
+      return elapsed(next, sample.tick, tickRate) > definition.params.timeLimit! ? endRun(next, sample.tick, 'time') : next
+    case 'roll':
+      return roll(next, sample, definition, tickRate)
+    case 'stunt':
+      return stunt(next, sample, definition, tickRate)
+    case 'endurance':
+      return endurance(next, sample, definition, tickRate)
+    case 'smash':
+      return smash(next, sample, definition, tickRate)
     default:
       return next
   }
 }
-
-export { horizontal }
