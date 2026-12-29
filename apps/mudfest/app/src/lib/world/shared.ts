@@ -6,10 +6,11 @@ import { PALETTE } from './palette'
  * What every material on the field needs to know, kept in one place and changed in place. Materials hold these same
  * objects, so setting a value here changes all of them without anybody rebuilding a shader.
  */
-export function createShared(noise: Texture) {
+export function createShared(noise: Texture, clods: Texture) {
   return {
     uTime: { value: 0 },
     uNoise: { value: noise },
+    uClods: { value: clods },
     /** The baked field: which way the ground faces (r, g), how muddy (b) and how high (a). */
     uGround: { value: null as Texture | null },
     uSkyTop: { value: new Color() },

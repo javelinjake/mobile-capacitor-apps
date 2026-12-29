@@ -102,6 +102,8 @@ export class KitModels {
 
   update(w: Weekend, dt: number, now: number, moves: boolean, first: boolean, night = 0) {
     this.glow.opacity = night * 0.42
+    // Not drawn at all by day, when it would light nothing.
+    this.glow.visible = night > 0.01
     for (const stall of w.stalls) {
       if (!this.standing.has(stall.id))
         this.add(stall, moves && !first)

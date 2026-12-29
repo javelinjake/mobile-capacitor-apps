@@ -96,7 +96,7 @@ export class Festival {
       return this.publish({ status: loaded.kind })
     if (loaded.kind === 'loaded') {
       const { career, weekend } = loaded.value
-      this.publish({ career, weekend, fellBack: loaded.fellBack, shown: this.posterOf(weekend?.field ?? 0) })
+      this.publish({ career, weekend, fellBack: loaded.fellBack, shown: this.posterOf(weekend?.field ?? career.last?.field ?? 0) })
     }
     this.publish({ status: 'ready' })
   }
@@ -110,9 +110,10 @@ export class Festival {
 
   // Getting about.
 
-  /** From the title: into the weekend that is waiting, or a new one on this field. */
-  play(field: FieldIndex = 0) {
+  /** From the title: into the weekend that is waiting, or a new one on the field last played. */
+  play() {
     const { weekend, career } = this.view
+    const field = career.last?.field ?? 0
     if (weekend) {
       this.enter(weekend)
       return

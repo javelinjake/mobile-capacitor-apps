@@ -1,6 +1,6 @@
 import type { BufferGeometry, Material } from 'three'
 import type { Shared } from './shared'
-import { BoxGeometry, BufferAttribute, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three'
+import { BoxGeometry, BufferAttribute, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { share, STAGE_LIGHT } from './shared'
@@ -9,13 +9,13 @@ export interface Turn { rx?: number, ry?: number, rz?: number, sx?: number, sy?:
 
 export interface Materials {
   /** Painted wood, plastic and cloth: every solid thing on the field, each vertex its own colour. */
-  solid: MeshStandardMaterial
+  solid: MeshLambertMaterial
   /** Bulbs, screens and signs, which shine on their own. */
   lit: MeshBasicMaterial
 }
 
 export function createMaterials(shared: Shared): Materials {
-  const solid = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 })
+  const solid = new MeshLambertMaterial({ vertexColors: true })
   solid.onBeforeCompile = shader => paintSolid(shader, shared)
   return { solid, lit: new MeshBasicMaterial({ vertexColors: true }) }
 }

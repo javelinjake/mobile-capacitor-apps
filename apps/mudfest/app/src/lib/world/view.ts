@@ -75,12 +75,17 @@ export class View {
     return this.zoom > 1.04
   }
 
-  /** Two fingers: how much further apart they are, and how far their middle moved, in pixels. */
-  pinch(by: number, dx: number, dy: number) {
-    this.zoom = MathUtils.clamp(this.zoom * by, 1, 2.8)
+  /** Two fingers: how much further apart they are, how far their middle moved, and where it is, all in pixels. */
+  pinch(by: number, dx: number, dy: number, px: number, py: number) {
+    const { top, bottom } = this.insets
     const squares = this.squaresPerPixel()
-    this.panX -= dx * squares
-    this.panZ -= dy * squares * 1.25
+    const before = this.zoom
+    this.zoom = MathUtils.clamp(this.zoom * by, 1, 2.8)
+    // Whatever is between the fingers stays between them.
+    const closer = 1 - before / this.zoom
+    const middle = top + (this.size.height - top - bottom) / 2
+    this.panX += ((px - this.size.width / 2) * closer - dx) * squares
+    this.panZ += ((py - middle) * closer - dy) * squares * 1.25
     const room = 1 - 1 / this.zoom
     this.panX = MathUtils.clamp(this.panX, -7.6 * room, 7.6 * room)
     this.panZ = MathUtils.clamp(this.panZ, -10.5 * room, 10.5 * room)

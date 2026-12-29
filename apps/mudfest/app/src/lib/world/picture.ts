@@ -6,6 +6,8 @@ export interface WorldOptions {
   /** Things that jump about sit still instead. */
   reducedMotion: boolean
   lessRain: boolean
+  /** How finely it is drawn, once and for all: a phone never has to change it in the middle of a day. */
+  sharpness?: 'full' | 'less'
 }
 
 /** How the field is being looked at this moment. Everything else shown, it reads out of the weekend. */
@@ -31,7 +33,7 @@ export interface Picture {
   setLine: (line: readonly (readonly [number, number])[] | null, end?: RouteEnd) => void
   showGhost: (type: KitType, gx: number, gy: number, fits: boolean) => void
   hideGhost: () => void
-  pinch: (by: number, dx: number, dy: number) => void
+  pinch: (by: number, dx: number, dy: number, px: number, py: number) => void
   resetZoom: () => void
   fieldAt: (px: number, py: number) => [number, number]
   screenAt: (x: number, y: number, high?: number) => [number, number]

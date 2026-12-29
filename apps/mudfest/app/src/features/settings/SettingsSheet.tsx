@@ -59,7 +59,7 @@ export function SettingsSheet() {
 
       <SettingsGroup label="Drawing" footer="Auto draws at 60 frames a second and drops to 30 if the phone cannot keep up. 30 saves battery.">
         <li className="px-4 py-3">
-          <SegmentedControl label="Drawing" variant="blocks" options={QUALITY} value={quality} onChange={value => prefs.update({ quality: value as QualitySetting })} />
+          <SegmentedControl label="Drawing" variant="blocks" options={QUALITY} value={quality} onChange={value => prefs.update({ quality: value as QualitySetting, tired: false })} />
         </li>
       </SettingsGroup>
 

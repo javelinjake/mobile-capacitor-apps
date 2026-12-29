@@ -7,12 +7,14 @@ export type QualitySetting = 'auto' | 'standard' | 'eco'
 /** Settings for this phone. They are not progress, so starting again leaves them alone. */
 export const prefs = createDevicePrefs({
   key: 'mudfest-prefs',
-  defaults: { sound: true, music: true, motion: 'auto' as EffectsSetting, quality: 'auto' as QualitySetting, stopForSigns: false, lessRain: false },
+  defaults: { sound: true, music: true, motion: 'auto' as EffectsSetting, quality: 'auto' as QualitySetting, tired: false, stopForSigns: false, lessRain: false },
   allows: {
     sound: isSwitch,
     music: isSwitch,
     motion: isOneOf('auto', 'on', 'off'),
     quality: isOneOf('auto', 'standard', 'eco'),
+    /** This phone could not keep up, so from the next launch the field is drawn a little less sharp. Nobody sets it by hand. */
+    tired: isSwitch,
     stopForSigns: isSwitch,
     lessRain: isSwitch,
   },

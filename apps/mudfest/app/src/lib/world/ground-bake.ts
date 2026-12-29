@@ -67,11 +67,9 @@ vec2 groundAt(vec2 uv) {
 }
 
 void main() {
-  vec2 e = vec2(0.032) / uField;
   vec2 here = groundAt(vUv);
-  float right = groundAt(vUv + vec2(e.x, 0.0)).y;
-  float down = groundAt(vUv + vec2(0.0, e.y)).y;
-  vec2 slope = vec2(here.y - right, here.y - down) / 0.032;
+  // The pixels next door have just worked their height out too.
+  vec2 slope = -vec2(dFdx(here.y), dFdy(here.y)) * ${glsl(PIXELS)};
   gl_FragColor = vec4(clamp(slope * 0.42 + 0.5, 0.0, 1.0), here.x, clamp((here.y + ${glsl(-HEIGHT_FROM)}) / ${glsl(HEIGHT_SPAN)}, 0.0, 1.0));
 }
 `

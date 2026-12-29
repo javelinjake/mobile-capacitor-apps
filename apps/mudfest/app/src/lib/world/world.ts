@@ -14,7 +14,7 @@ import { GroundBake } from './ground-bake'
 import { KitModels } from './kit-models'
 import { mudMaterial, TractorModel } from './machines'
 import { Marks } from './marks'
-import { createNoise } from './noise'
+import { createClods, createNoise } from './noise'
 import { PALETTE } from './palette'
 import { Particles } from './particles'
 import { Rain } from './rain'
@@ -31,7 +31,8 @@ import { takeThumbs } from './thumbs'
 import { Tracks } from './tracks'
 import { View } from './view'
 
-const MAX_PIXEL_RATIO = 2
+/** The most pixels drawn for each of the screen's own points, each way. */
+const MAX_PIXEL_RATIO = { full: 2, less: 1.4 }
 /** How far the hill leans, in radians: enough to see, and nobody rolls off it. */
 const HILL = 0.105
 /** Beats a second. */
@@ -47,7 +48,8 @@ export class World implements Picture {
   private readonly scene = new Scene()
   private readonly field = new Holder()
   private readonly noise = createNoise()
-  private readonly shared = createShared(this.noise)
+  private readonly clods = createClods()
+  private readonly shared = createShared(this.noise, this.clods)
   private readonly materials = createMaterials(this.shared)
   private readonly mud = mudMaterial(this.shared)
   private readonly tracks = new Tracks()
@@ -86,7 +88,7 @@ export class World implements Picture {
 
   constructor(canvas: HTMLCanvasElement, private options: WorldOptions) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO))
+    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO[options.sharpness ?? 'full']))
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.toneMappingExposure = 1.12
     this.renderer.shadowMap.enabled = true
@@ -184,9 +186,9 @@ export class World implements Picture {
     this.kit.hideGhost()
   }
 
-  /** Two fingers on the field: how much further apart they are, and how far their middle has moved. */
-  pinch(by: number, dx: number, dy: number) {
-    this.view.pinch(by, dx, dy)
+  /** Two fingers on the field: how much further apart they are, how far their middle has moved, and where it is. */
+  pinch(by: number, dx: number, dy: number, px: number, py: number) {
+    this.view.pinch(by, dx, dy, px, py)
   }
 
   resetZoom() {
@@ -384,6 +386,7 @@ export class World implements Picture {
     for (const material of [this.materials.solid, this.materials.lit, this.mud])
       material.dispose()
     this.noise.dispose()
+    this.clods.dispose()
     this.renderer.dispose()
   }
 }

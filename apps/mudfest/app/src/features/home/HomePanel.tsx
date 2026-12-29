@@ -1,17 +1,17 @@
 import type { Ref } from 'react'
 import type { FestivalView } from '@/lib/game/festival'
-import { isOver } from '@ld/mudfest-core'
+import { isOver, START_MONEY } from '@ld/mudfest-core'
 import { Link } from 'react-router'
 import { playSound, wakeSound } from '@/lib/audio'
 import { festival } from '@/lib/game/game'
-import { DAY_NAMES, FIELD_WORDS, timeWords } from '@/lib/words'
+import { cash, DAY_NAMES, FIELD_WORDS, timeWords } from '@/lib/words'
 
 const LINKS = [['/fields', 'Fields'], ['/bands', 'Bands'], ['/settings', 'Settings']] as const
 
 /** What the one big button says, and where that leaves you. */
 function nextUp({ weekend, career }: FestivalView): { go: string, where: string } {
   if (!weekend)
-    return { go: 'Start Friday', where: career.weekends > 0 ? 'A new weekend, and dry ground' : `${FIELD_WORDS[0].name}. £6,000. Three days` }
+    return { go: 'Start Friday', where: `${FIELD_WORDS[career.last?.field ?? 0].name}. ${cash(START_MONEY)}. Three days` }
   const day = DAY_NAMES[weekend.day]
   const field = FIELD_WORDS[weekend.field].name
   if (isOver(weekend))

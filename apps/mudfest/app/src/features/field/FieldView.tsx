@@ -12,6 +12,7 @@ export interface FieldViewProps {
   /** What the sign over the stage says while nobody is on. */
   sign: string
   tier: QualityTier
+  sharpness: 'full' | 'less'
   reducedMotion: boolean
   lessRain: boolean
   /** Whether the app is in front: nothing is drawn, and no time passes, while it is not. */
@@ -26,12 +27,12 @@ export interface FieldViewProps {
  * drawn in 3D at all, a flat map stands in and the game plays the same.
  */
 export function FieldView(props: FieldViewProps) {
-  const { shot, insets, sign, tier, reducedMotion, lessRain, active } = props
+  const { shot, insets, sign, tier, sharpness, reducedMotion, lessRain, active } = props
   const latest = useRef(props)
   latest.current = props
   const [flat, setFlat] = useState<FieldStage | null>(null)
   const { stage: solid, canvas } = useStageCanvas({
-    build: (element, onLost) => new FieldStage(element, new World(element, { reducedMotion, lessRain }), festival, { tier, onLost, onStepDown: next => latest.current.onStepDown(next) }),
+    build: (element, onLost) => new FieldStage(element, new World(element, { reducedMotion, lessRain, sharpness }), festival, { tier, onLost, onStepDown: next => latest.current.onStepDown(next) }),
     onStage: props.onStage,
   })
   const flatRef = useCallback((element: HTMLCanvasElement | null) => {

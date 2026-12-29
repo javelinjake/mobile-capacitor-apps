@@ -72,7 +72,7 @@ function aboutWords({ place, weekend }: FestivalView): string | undefined {
  */
 export function FestivalScreen() {
   const view = useFestival()
-  const { motion, quality, lessRain } = prefs.use()
+  const { motion, quality, lessRain, tired } = prefs.use()
   const still = useReducedEffects(motion)
   const { isActive, onPause, onResume } = useAppState()
   const navigate = useNavigate()
@@ -173,7 +173,11 @@ export function FestivalScreen() {
           reducedMotion={still}
           lessRain={lessRain}
           active={isActive}
-          onStepDown={next => setStepped({ from: quality, tier: next })}
+          sharpness={quality === 'eco' || (quality === 'auto' && tired) ? 'less' : 'full'}
+          onStepDown={(next) => {
+            setStepped({ from: quality, tier: next })
+            prefs.update({ tired: true })
+          }}
           onStage={setStage}
         />
         <FieldSurface view={view} picture={stage?.picture ?? null} still={still} />

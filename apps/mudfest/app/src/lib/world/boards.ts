@@ -1,7 +1,7 @@
 import type { Weekend } from '@ld/mudfest-core'
 import type { Materials } from './shapes'
 import { GH, GW } from '@ld/mudfest-core'
-import { Color, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { Color, InstancedMesh, Matrix4, MeshLambertMaterial, Quaternion, Vector3 } from 'three'
 import { PALETTE } from './palette'
 import { Model } from './shapes'
 
@@ -11,7 +11,7 @@ const UP = new Vector3(0, 1, 0)
 export class Boards {
   readonly planks: InstancedMesh
   readonly wellies: InstancedMesh
-  private readonly plankMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72 })
+  private readonly plankMaterial = new MeshLambertMaterial({ vertexColors: true })
   private readonly clean = new Color(0xFFFFFF)
   private readonly dirty = new Color(PALETTE.mudDark).multiplyScalar(2.2)
   private readonly colour = new Color()

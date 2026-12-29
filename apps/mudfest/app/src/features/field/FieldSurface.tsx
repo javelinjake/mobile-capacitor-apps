@@ -226,7 +226,8 @@ export function FieldSurface({ view, picture, still }: { view: FestivalView, pic
       const other = a === finger ? b : a
       const before = Math.hypot(finger.x - other.x, finger.y - other.y)
       const after = Math.hypot(event.clientX - other.x, event.clientY - other.y)
-      picture.pinch(after / Math.max(1, before), (event.clientX - finger.x) / 2, (event.clientY - finger.y) / 2)
+      const box = event.currentTarget.getBoundingClientRect()
+      picture.pinch(after / Math.max(1, before), (event.clientX - finger.x) / 2, (event.clientY - finger.y) / 2, (event.clientX + other.x) / 2 - box.left, (event.clientY + other.y) / 2 - box.top)
     }
     finger.x = event.clientX
     finger.y = event.clientY

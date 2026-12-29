@@ -40,6 +40,19 @@ function clods(cells: number, seed: number): (x: number, y: number) => number {
   }
 }
 
+/** A picture that can be laid side by side for ever, and looked at from any distance. */
+function tiling(data: Uint8Array<ArrayBuffer>): DataTexture {
+  const texture = new DataTexture(data, SIZE, SIZE, RGBAFormat)
+  texture.wrapS = RepeatWrapping
+  texture.wrapT = RepeatWrapping
+  texture.magFilter = LinearFilter
+  texture.minFilter = LinearMipmapLinearFilter
+  texture.generateMipmaps = true
+  texture.anisotropy = 4
+  texture.needsUpdate = true
+  return texture
+}
+
 /** One small picture of noise that all the shaders share. Red is broad, green is finer, blue is clods, alpha is grit. */
 export function createNoise(): DataTexture {
   const broad = [hills(4, 1), hills(8, 2), hills(16, 3)] as const
@@ -57,13 +70,29 @@ export function createNoise(): DataTexture {
       data[i + 3] = 255 * grit.next()
     }
   }
-  const texture = new DataTexture(data, SIZE, SIZE, RGBAFormat)
-  texture.wrapS = RepeatWrapping
-  texture.wrapT = RepeatWrapping
-  texture.magFilter = LinearFilter
-  texture.minFilter = LinearMipmapLinearFilter
-  texture.generateMipmaps = true
-  texture.anisotropy = 4
-  texture.needsUpdate = true
-  return texture
+  return tiling(data)
+}
+
+/** What mud looks like close up: clods, big and small, as which way they lean (red, green) and how high they stand (blue). */
+export function createClods(): DataTexture {
+  const big = clods(9, 21)
+  const small = clods(23, 22)
+  const gritty = hills(64, 23)
+  const height = new Float32Array(SIZE * SIZE)
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++)
+      height[y * SIZE + x] = (1 - big(x, y) ** 2) * 0.62 + (1 - small(x, y) ** 2) * 0.28 + gritty(x, y) * 0.1
+  }
+  const at = (x: number, y: number) => height[((y + SIZE) % SIZE) * SIZE + (x + SIZE) % SIZE]!
+  const data = new Uint8Array(SIZE * SIZE * 4)
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const i = (y * SIZE + x) * 4
+      data[i] = Math.min(255, Math.max(0, 128 + (at(x - 1, y) - at(x + 1, y)) * 900))
+      data[i + 1] = Math.min(255, Math.max(0, 128 + (at(x, y - 1) - at(x, y + 1)) * 900))
+      data[i + 2] = 255 * Math.min(1, at(x, y))
+      data[i + 3] = 255
+    }
+  }
+  return tiling(data)
 }

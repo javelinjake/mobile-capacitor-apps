@@ -1,7 +1,7 @@
 import type { Shared } from './shared'
 import { GH, GW } from '@ld/mudfest-core'
 import { createRng } from '@ld/utils/random/rng'
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial } from 'three'
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshLambertMaterial } from 'three'
 import { GROUND_LOOKUP } from './ground'
 import { PALETTE } from './palette'
 import { share, STAGE_LIGHT } from './shared'
@@ -11,7 +11,7 @@ const TUFTS = 3000
 /** Tufts of grass, each a few blades that blow about. They lie down and vanish as the ground under them is trodden to mud. */
 export class Grass {
   readonly mesh: Mesh
-  private readonly material = new MeshStandardMaterial({ roughness: 0.9, side: DoubleSide })
+  private readonly material = new MeshLambertMaterial({ side: DoubleSide })
 
   constructor(shared: Shared) {
     const rng = createRng(77)

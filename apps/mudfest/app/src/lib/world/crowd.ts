@@ -7,7 +7,7 @@ import { share, STAGE_LIGHT } from './shared'
 /** Everybody who could be on the field at once: the crowd, a wedding party, three crews of two and a band. */
 export const MOST_PEOPLE = 256
 /** How tall a person is, in squares. Taller than they ought to be, or a phone would show nothing but hats. */
-export const TALL = 0.98
+export const TALL = 1.14
 
 /** What somebody is doing, for the shader. */
 export const POSE = { up: 0, stuck: 1, flop: 2, slide: 3 } as const
@@ -120,9 +120,6 @@ uniform vec3 uMudColour;
 ${STAGE_LIGHT}
 `
 
-/** A bit bigger than life, so a face can be made out on a phone. */
-const BIG = '1.16'
-
 /** Every person on the field, in one draw. */
 export class Crowd {
   readonly group = new Group()
@@ -168,7 +165,7 @@ export class Crowd {
           vUp = position.y;
           move(stood, objectNormal);`)
         .replace('#include <begin_vertex>', `
-          vec3 transformed = stood * ${BIG} + aPlace.xyz;
+          vec3 transformed = stood + aPlace.xyz;
           vField = (modelMatrix * vec4(transformed, 1.0)).xyz;
           vOut = normalize(mat3(modelMatrix) * objectNormal);
           vMud = aLook.x;
