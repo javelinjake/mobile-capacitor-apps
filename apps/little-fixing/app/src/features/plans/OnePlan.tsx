@@ -1,7 +1,7 @@
 import type { Plan, PlanTurn, PlinthId, Save } from '@ld/little-fixing-core'
 import type { ReactNode } from 'react'
 import { isAsking, isBuilt, isPeggedOut, planWords, plinthWords, pounds, soFarOn, turnWords } from '@ld/little-fixing-core'
-import { haptics } from '@/lib/feedback'
+import { Pick } from '@/components/Pick'
 import { planUrl } from '@/world/art/plans/picture'
 import { inYourBag, lookOfPlan, progressLines, toPrintWords } from './words'
 
@@ -72,37 +72,5 @@ function Named({ name, about }: { name: string, about: string }) {
       {name}
       <span className="block text-sm">{about}</span>
     </span>
-  )
-}
-
-/** One of a few, with radio buttons underneath, so the arrow keys and a screen reader know what they are. */
-function Pick<Option extends string | number>({ label, columns, options, value, onPick, children }: {
-  label: string
-  columns: string
-  options: readonly Option[]
-  /** Nothing until you have said. */
-  value: string | number | undefined
-  onPick: (option: Option) => void
-  children: (option: Option) => ReactNode
-}) {
-  return (
-    <fieldset className={`grid gap-2 ${columns}`}>
-      <legend className="mb-1">{label}</legend>
-      {options.map(option => (
-        <label key={option} className="lf-choice">
-          <input
-            type="radio"
-            name={label}
-            className="sr-only"
-            checked={option === value}
-            onChange={() => {
-              haptics.tick()
-              onPick(option)
-            }}
-          />
-          {children(option)}
-        </label>
-      ))}
-    </fieldset>
   )
 }

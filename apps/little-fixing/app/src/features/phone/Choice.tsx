@@ -1,6 +1,6 @@
-import { haptics } from '@/lib/feedback'
+import { Pick } from '@/components/Pick'
 
-/** One of a few, all in sight. Radio buttons underneath, so the arrow keys and a screen reader know what they are. */
+/** One of a few settings, each in a word or two. */
 export function Choice<Value extends string>({ label, columns, options, words, looks, value, onChange }: {
   label: string
   columns: string
@@ -12,23 +12,8 @@ export function Choice<Value extends string>({ label, columns, options, words, l
   onChange: (value: Value) => void
 }) {
   return (
-    <fieldset className={`grid gap-2 ${columns}`}>
-      <legend className="mb-1">{label}</legend>
-      {options.map(option => (
-        <label key={option} className="lf-choice">
-          <input
-            type="radio"
-            name={label}
-            className="sr-only"
-            checked={option === value}
-            onChange={() => {
-              haptics.tick()
-              onChange(option)
-            }}
-          />
-          <span className={looks?.[option]}>{words[option]}</span>
-        </label>
-      ))}
-    </fieldset>
+    <Pick label={label} columns={columns} options={options} value={value} onPick={onChange}>
+      {option => <span className={looks?.[option]}>{words[option]}</span>}
+    </Pick>
   )
 }

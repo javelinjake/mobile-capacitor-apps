@@ -20,7 +20,6 @@ const { left, top, width, height } = TEA_ROOM_PICTURE
 
 const WINDOW = { x: 0, y: -52, wide: 32, tall: 36 }
 export const TEA_LAMP = { x: 25, y: 4, drop: 22 }
-export const STRAPS = { x: 175, feet: 18 }
 
 export function paintTeaRoom() {
   return picture(width, height, (brush) => {

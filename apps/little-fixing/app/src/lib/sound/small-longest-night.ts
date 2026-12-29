@@ -6,7 +6,6 @@ import { addCall, addHush, away, swell } from './draw'
 
 /** Five notes that never quarrel, twice over. Whichever lamps you touch, and in whatever order, it is some sort of tune. */
 const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880] as const
-export const LAMP_NOTES = NOTES.length
 
 /** A jam jar, tapped with a fingernail. Glass has a second note in it, a bit too high to be polite. */
 function jar(samples: Float32Array, at: number, hertz: number, gain: number) {

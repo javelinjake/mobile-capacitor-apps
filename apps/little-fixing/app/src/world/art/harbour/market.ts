@@ -4,7 +4,6 @@ import { roof } from '../kit/roofs'
 import { hangs, line, oval, roundThing } from '../kit/shapes'
 import { awning } from '../kit/signs'
 import { TIN, tinWall } from '../kit/walls'
-import { reflection } from '../kit/water'
 import { box, CORAL, CREAM, outlined, picture, PLUM, shade, TEAL, YELLOW } from '../paint'
 import { paintVisitor } from '../people'
 
@@ -265,6 +264,3 @@ export function paintBarrier() {
     outlined(brush, '#33456E', 1, 56, 10, 9)
   })
 }
-
-/** One lamp on the water. */
-export const lampOnWater = (brush: Brush, x: number, y: number) => reflection(brush, x, y, 24)

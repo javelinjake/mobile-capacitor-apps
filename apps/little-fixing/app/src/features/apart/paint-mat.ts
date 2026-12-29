@@ -185,5 +185,3 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
 
   return { paint, touched }
 }
-
-export type MatPainter = ReturnType<typeof createMatPainter>

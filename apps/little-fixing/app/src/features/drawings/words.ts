@@ -68,5 +68,3 @@ export function given(save: Save): Given[] {
     .sort((one, two) => save.presents[two.who]! - save.presents[one.who]!)
     .map(({ who, key, room }) => ({ who, words: `The ${armWords(key).toLowerCase()}. ${room.outside ? areaName(village, room.area) : rooms[room.id].name}.` }))
 }
-
-export const howManyDrawings = (save: Save): number => yourDesigns(village, save).length
