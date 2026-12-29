@@ -36,11 +36,19 @@ function requireName(typed: unknown, longest: number): string {
   return name
 }
 
+/** The table with this code, if anybody is still at it. */
+const findTable = (ctx: ActionContext, code: unknown) => findByInviteCode<TableDoc>(ctx.req, { collection: 'tables', field: 'inviteCode', code, where: { closedAt: { exists: false } } })
+
+const noSuchTable = () => refuse('no-such-table', 'There’s no table with that code.', 404)
+
 async function sitDown(ctx: ActionContext, table: TableDoc, name: string) {
   const mine = await myTableIds(ctx)
   if (!mine.includes(table.id) && mine.length >= TABLE.mostTables)
     throw refuse('too-many-tables', `You can be at ${TABLE.mostTables} tables. Leave one first.`)
   await joinGroup(ctx.req, { scope: TABLE_GROUP, groupId: table.id, userId: me(ctx), maxMembers: TABLE.mostSeats, data: { name }, now: serverNow(ctx.req) })
+  // Whoever was last there may have left while this waited for the table. Throwing takes the seat back.
+  if (!await findTable(ctx, table.inviteCode))
+    throw noSuchTable()
 }
 
 export const startTableAction = defineAction({
@@ -63,10 +71,10 @@ export const joinTableAction = defineAction({
   handler: async (ctx) => {
     const date = requireSunday(ctx)
     const name = requireName(ctx.body.name, TABLE.longestName)
-    const table = await findByInviteCode<TableDoc>(ctx.req, { collection: 'tables', field: 'inviteCode', code: ctx.body.code, where: { closedAt: { exists: false } } })
+    const table = await findTable(ctx, ctx.body.code)
     if (!table)
-      throw refuse('no-such-table', 'There’s no table with that code.', 404)
-    await sitDown(ctx, table as TableDoc, name)
+      throw noSuchTable()
+    await sitDown(ctx, table, name)
     return { body: await tablesFor(ctx, date) }
   },
 })

@@ -1,10 +1,11 @@
 import type { Save } from '@ld/flea-market-core'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
 /** Every test is played on a Sunday, so the fair is on. */
 export const SUNDAY = '2026-12-27'
 const SIX_IN_THE_EVENING = new Date(2026, 11, 27, 18)
+export const JUST_AFTER_MIDNIGHT = new Date(2026, 11, 28, 0, 5)
 
 interface Hook { __fleaMarketPlaytest: { change: (part: Partial<Save>) => void, save: () => Save, skipDays: (days: number) => void } }
 
@@ -108,7 +109,18 @@ export async function sellAtTheFirstOffer(page: Page): Promise<string> {
   return offer
 }
 
+/** A person who taps everything twice: two taps in one place, a tenth of a second apart, whatever the first one did. */
+export async function doubleTap(page: Page, what: Locator) {
+  await expect(what).toBeVisible()
+  // Time to see it. Any sooner, and this is the second half of whatever opened it.
+  await page.waitForTimeout(500)
+  const { x, y, width, height } = (await what.boundingBox())!
+  await page.touchscreen.tap(x + width / 2, y + height / 2)
+  await page.waitForTimeout(100)
+  await page.touchscreen.tap(x + width / 2, y + height / 2)
+}
+
 export async function packUp(page: Page) {
   await page.getByRole('button', { name: /^Pack up/ }).click()
-  await page.getByRole('dialog', { name: /^Pack up with/ }).getByRole('button', { name: 'Pack up' }).click()
+  await page.getByRole('dialog', { name: /^Pack up/ }).getByRole('button', { name: 'Pack up' }).click()
 }

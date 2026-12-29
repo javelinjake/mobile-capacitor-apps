@@ -1,5 +1,6 @@
 import type { Save } from '@ld/flea-market-core'
 import { useAppState, useDeepLinks, useNativeFeel, useNetworkStatus } from '@ld/native/react'
+import { useDoubleTapGuard } from '@ld/react-utils'
 import { PersistedQueryProvider } from '@ld/react-utils/query'
 import { ToastProvider } from '@ld/ui'
 import { useEffect } from 'react'
@@ -52,6 +53,8 @@ export function App() {
   useSounds(isActive)
   // Buttons sink when pressed and tick under the thumb, unless “Buzz” is off in Settings.
   useNativeFeel(haptics)
+  // The second half of a double tap never presses what has just appeared under it.
+  useDoubleTapGuard()
   // An invite to a Sunday table, tapped in a message.
   useDeepLinks(path => void router.navigate(path))
 

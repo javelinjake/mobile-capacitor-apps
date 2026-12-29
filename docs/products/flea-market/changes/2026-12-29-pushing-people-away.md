@@ -49,6 +49,10 @@ three patience in place of two.
 It is a small change to `core/src/day/play.ts`, one line of words, and a new number for `RULES`, so that a phone with the
 old rules can’t send a Sunday the server would work out differently.
 
+A Sunday on the phone doesn’t say which rules it was played with (`FairGo` in `core/src/save/save.ts`). One left half
+played over the update could then be impossible to carry on with. Write the rules number on each go in the same change,
+and let one from the old rules be packed up as it stands.
+
 ## Done when
 
 - “Double, then halfway” takes longer than “Has learned each person”, checked in `balance.spec.ts`.

@@ -2,6 +2,7 @@ import type { SealedDay } from '../day/sealed'
 import type { Happened, Move } from '../day/types'
 import type { Facing, FairGo, Save } from './save'
 import { playDay } from '../day/sealed'
+import { FAIR } from '../numbers'
 import { isSunday } from '../sunday/theme'
 
 /** How many Sundays are kept. Long enough for one to reach a table after a month with no signal. */
@@ -36,6 +37,9 @@ export function fairTapped(save: Save, date: string, day: SealedDay, move: Move)
   const after = playDay(day, move)
   if (after.happened.kind === 'nothing')
     return { save, ...after }
+  // Swapping two things back and forth all day would make a list too long to read back.
+  if (after.happened.kind === 'moved' && go.moves.length >= FAIR.mostBeforeTidy)
+    return { save, day, happened: { kind: 'nothing' } }
   const isOver = after.happened.kind === 'sold' || after.happened.kind === 'gone'
   return { save: withGo(save, date, { moves: [...go.moves, move], facing: isOver ? null : go.facing }), ...after }
 }

@@ -1,10 +1,8 @@
 import type { Place } from '../day/types'
 import { z } from 'zod'
 import { LAST_STEP, LINES } from '../goods/things'
-import { STALL } from '../numbers'
+import { FAIR, STALL } from '../numbers'
 
-/** More than anybody could do with 46 things, however much they moved them about. */
-const MOST_MOVES = 2000
 const DEAREST = 1000
 
 const at = z.number().int().min(0).max(STALL.spaces - 1)
@@ -28,4 +26,4 @@ export const moveListSchema = z.array(z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('scrap'), at }),
   z.object({ kind: z.literal('ask'), at, place: placeSchema, price }),
   z.object({ kind: z.literal('take'), at, place: placeSchema }),
-])).max(MOST_MOVES)
+])).max(FAIR.mostMoves)

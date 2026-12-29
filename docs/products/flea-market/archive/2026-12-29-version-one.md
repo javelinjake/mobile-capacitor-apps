@@ -93,7 +93,9 @@ people before anything else here is polished.
 | Packed up is shown over the stall | Shown over the hall | So a job paid for is seen being mended |
 | The buy screen comes after the fourth job | It comes up by itself once, on the way to the next morning, and can always be reached from the hall | Being asked every night would be the thing this game says it isn’t |
 | One switch for how lively it is | Sound and Buzz are separate switches | The other apps here do that |
-| Nothing said about scrapping by mistake | Anything worth £20 or more asks first. So does packing up with things left in the van | Neither can be undone |
+| Nothing said about scrapping by mistake | Anything worth £20 or more asks first. So does packing up with things left in the van, and always at the Sunday fair | None of it can be undone |
+| Best takings by midnight | A Sunday still going at midnight can be finished the next day | Leaving it at five past twelve would otherwise throw away the one go. The server takes it anyway, for as long as it is Sunday somewhere |
+| Your table shows who has done best | Until you’ve had your own go it shows their takings, and not their best price | Everybody gets the same customers, so “£12 out of Lady Blythe” is a hint |
 | “New” is not on the board | A thing made for the first time says so | It’s what Everything found is collecting |
 | Pictures drawn on a canvas | SVG files | They stay sharp on an iPad, and are read by the browser once |
 | Saves copied to iCloud or Google’s backup | An iPhone should copy it to iCloud by itself, though nobody has checked. **An Android phone does not** | `native:configure` turns Android’s backup off for every app here, on purpose: it would bring back sign-ins whose keys stay on the old phone. Copying only the save is a change to that shared tool, and the owner’s call |

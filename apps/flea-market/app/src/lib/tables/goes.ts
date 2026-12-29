@@ -48,6 +48,10 @@ function openOutbox(): Outbox | null {
   outbox?.register(GO, async (payload, item) => {
     const go = payload as Go
     await tablesApi.send(go, item.id)
+    if (refused?.date === go.date) {
+      refused = null
+      tell()
+    }
     // Asked for again, not taken from the answer: a go sent twice gets the first answer back, which may be old.
     await queryClient.invalidateQueries({ queryKey: tablesKey(go.date) })
   })

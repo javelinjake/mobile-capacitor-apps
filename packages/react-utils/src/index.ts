@@ -1,6 +1,7 @@
 export { countdownState, type CountdownState, serverOffset, useCountdown, useNow, useServerNow } from './clock'
 export { useCountUp } from './count-up'
 export { closeTopDialog, useDialogFocus } from './dialog-focus'
+export { guardDoubleTaps, useDoubleTapGuard } from './double-tap'
 export { createGameClock, type GameClock, useGameClock, type UseGameClockOptions } from './game-clock'
 export { usePaginationState } from './pagination'
 export { type EffectsSetting, usePrefersReducedMotion, useReducedEffects } from './reduced-effects'

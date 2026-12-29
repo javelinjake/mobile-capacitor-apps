@@ -1,6 +1,7 @@
 import type { FairGo, TablesResponse } from '@ld/flea-market-core'
 import { createOperations, operationAnswered } from '@ld/api-client'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { preferenceStorage } from '@/lib/platform/storage'
 import { sendGo } from './goes'
 import { signInForTables, useMe } from './me'
@@ -9,15 +10,35 @@ import { tablesApi } from './tables-api'
 
 const EVERY_MINUTE = 60_000
 
-/** The tables this player is at, as they stood on a Sunday. Somebody at none never asks the server anything. */
-export function useTables(date: string) {
+export type Tables
+  = { kind: 'here', tables: TablesResponse['tables'] }
+  /** At a table or two, but they have not come yet, or cannot. */
+    | { kind: 'coming' }
+    | { kind: 'no signal' }
+
+/**
+ * The tables this player is at, as they stood on a Sunday. Somebody at none never asks the server anything. A Sunday that
+ * has been packed up and is not on them yet goes up: they may have only just joined, or the game may have been closed
+ * before it was sent. Sent twice, it counts once.
+ */
+export function useTables(date: string, go: FairGo | null): Tables {
   const me = useMe()
-  return useQuery({
+  const { data, failureCount, fetchStatus } = useQuery({
     queryKey: tablesKey(date),
     queryFn: () => tablesApi.read(date),
     enabled: me !== null,
     refetchInterval: EVERY_MINUTE,
   })
+  const isMissing = data !== undefined && data.tables.length > 0 && !data.tables.some(({ rows }) => rows.some(({ isMe }) => isMe))
+  const packedUp = go?.isPackedUp ? go.moves : null
+  useEffect(() => {
+    if (isMissing && packedUp)
+      void sendGo(date, packedUp)
+  }, [isMissing, packedUp, date])
+
+  if (me === null || data)
+    return { kind: 'here', tables: data?.tables ?? [] }
+  return { kind: failureCount > 0 || fetchStatus === 'paused' ? 'no signal' : 'coming' }
 }
 
 /**
@@ -55,14 +76,5 @@ function make(date: string, move: TableMove): Promise<TablesResponse> {
   return once('leave', { date, table: move.table }, tablesApi.leave)
 }
 
-/** Starts, joins or leaves a table. A Sunday that is already packed up goes up on the first table joined. */
-export function useTableMove(date: string, go: FairGo | null) {
-  return useMutation({
-    mutationFn: (move: TableMove) => make(date, move),
-    onSuccess: ({ tables }) => {
-      const isUp = tables.some(table => table.rows.some(row => row.isMe))
-      if (tables.length > 0 && !isUp && go?.isPackedUp)
-        void sendGo(date, go.moves)
-    },
-  })
-}
+/** Starts, joins or leaves a table. */
+export const useTableMove = (date: string) => useMutation({ mutationFn: (move: TableMove) => make(date, move) })

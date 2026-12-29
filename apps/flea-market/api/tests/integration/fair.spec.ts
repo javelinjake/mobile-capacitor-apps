@@ -84,6 +84,18 @@ describe('a Sunday table', () => {
     expect(refusal(await ask(marcus, 'join', { code, name: 'Marcus' }))).toEqual([404, 'no-such-table'])
   })
 
+  it('never seats somebody at a table the last player is just leaving', async () => {
+    for (let i = 0; i < 6; i++) {
+      const host = await guest()
+      const { id, code } = await tableFor(host)
+      const late = await guest()
+      const [, joined] = await Promise.all([ask(host, 'leave', { table: id }), ask(late, 'join', { code, name: 'Late' })])
+      const tables = (await ask(late, 'tables')).json.tables
+      const friend = await ask(await guest(), 'join', { code, name: 'Friend' })
+      expect([tables.length, friend.status]).toEqual(joined.status === 200 ? [1, 200] : [0, 404])
+    }
+  })
+
   it('can be looked at and joined all week, until the next Sunday', async () => {
     const { code } = await tableFor(priya)
     await ask(priya, 'send', sunday(one))
@@ -107,7 +119,8 @@ describe('a Sunday', () => {
   it('keeps what everybody did a secret until you have had your own go', async () => {
     await tableFor(priya, [marcus, 'Marcus'])
     await ask(priya, 'send', sunday(two))
-    expect((await theTable(marcus)).rows[0].moves).toBeNull()
+    // His best price would say how high somebody Marcus is about to meet will go.
+    expect((await theTable(marcus)).rows[0]).toMatchObject({ takings: takingsOf(two), best: null, moves: null })
     await ask(marcus, 'send', sunday(one))
     expect((await theTable(marcus)).rows.map((row: { moves: string }) => row.moves).sort()).toEqual([sunday(one).moves, sunday(two).moves].sort())
   })

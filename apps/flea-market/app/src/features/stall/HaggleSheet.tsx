@@ -63,7 +63,7 @@ export function HaggleSheet({ customer, isKnown, hasButtons, onAsk, onTake, onLe
         <>
           <div className="flex gap-2.5">
             <button type="button" className="btn flex-1 bg-take px-2 text-quiet" onClick={onTake}>{`Take ${inPounds(offer)}`}</button>
-            <button type="button" className="btn btn-primary flex-[1.4] px-2" disabled={price <= offer} data-autofocus onClick={() => onAsk(price)}>{`Ask for ${inPounds(price)}`}</button>
+            <button type="button" className="btn btn-primary flex-[1.4] px-2" disabled={price <= offer} data-autofocus data-one-tap onClick={() => onAsk(price)}>{`Ask for ${inPounds(price)}`}</button>
           </div>
           <p className="mt-2.5 min-h-[1.4rem] text-center text-[1.0625rem] text-quiet">{cameUp > 0 ? cameUpBy(person, cameUp) : ''}</p>
           <button type="button" className="btn btn-ghost btn-words mx-auto flex" onClick={onLeave}>Leave it for now</button>

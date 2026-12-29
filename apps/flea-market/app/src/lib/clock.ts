@@ -57,6 +57,8 @@ export interface Sundays {
   /** Today if it is a Sunday, or the last one. Its tables are the ones to look at. */
   latest: string
   isOn: boolean
+  /** The day after. A go that was still under way at midnight can be finished, and the server still takes it. */
+  isDayAfter: boolean
   next: string
   left: string
 }
@@ -66,5 +68,5 @@ export function useSundays(): Sundays {
   const now = useNow(60_000)
   const date = dayAt(now)
   const latest = lastSunday(date)
-  return { latest, isOn: latest === date, next: nextSunday(date), left: timeLeft(now) }
+  return { latest, isOn: latest === date, isDayAfter: addDays(latest, 1) === date, next: nextSunday(date), left: timeLeft(now) }
 }

@@ -53,7 +53,7 @@ export function NightScreen({ night, onBack, onOpenDoors, onUnlock, onTomorrow }
               {next.isLocked
                 ? <button type="button" className="btn btn-primary shrink-0 px-4" onClick={onUnlock}>See the rest</button>
                 : (
-                    <button type="button" className="btn btn-primary min-w-[6rem] shrink-0 px-4" disabled={!next.canPay} onClick={pay}>
+                    <button type="button" className="btn btn-primary min-w-[6rem] shrink-0 px-4" disabled={!next.canPay} data-one-tap onClick={pay}>
                       <span className="only-said">{`${next.job.name}, `}</span>
                       {inPounds(next.job.cost)}
                     </button>

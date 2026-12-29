@@ -66,6 +66,10 @@ export const FAIR = {
   likeDay: 14,
   /** The first week of the first round of fifteen pairs. A Sunday. */
   firstSunday: '2026-12-27',
+  /** The longest list of moves a Sunday can be. A real one is under 200. */
+  mostMoves: 2000,
+  /** After this many, things stop being moved about. Everything else there is to do fits in what is left. */
+  mostBeforeTidy: 1500,
 } as const
 
 /** What makes a first morning a good one to learn on. */

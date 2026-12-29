@@ -20,7 +20,7 @@
     box-shadow: 0 4px 0 var(--color-teal-dark);
   }
   :where(.btn-main:active) { box-shadow: none; }
-  :where(.btn-main:disabled) { box-shadow: none; }
+  :where(.btn-main:disabled, .btn-main[aria-disabled="true"]) { box-shadow: none; }
 
   /* Can't be afforded yet, or nothing to do. Still readable, because it says why. */
   :where(.btn:disabled, .btn[aria-disabled="true"]) {

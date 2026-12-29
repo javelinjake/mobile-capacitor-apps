@@ -9,16 +9,17 @@ import { keyOfRow, sayRow } from './words'
 
 /** Every table this player is at, or how to get one. The fair itself never waits for any of it. */
 export function Tables({ date, isOn, go, invited }: { date: string, isOn: boolean, go: FairGo | null, invited: string | null }) {
-  const { data } = useTables(date)
+  const found = useTables(date, go)
   const [form, setForm] = useState<'start' | 'join' | null>(invited ? 'join' : null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [looking, setLooking] = useState<TableRow | null>(null)
-  const tables = data?.tables ?? []
+  const tables = found.kind === 'here' ? found.tables : []
 
   return (
     <>
       {tables.map(table => <Table key={table.id} table={table} isOn={isOn} onOpen={() => setOpenId(table.id)} onLook={setLooking} />)}
-      {tables.length === 0
+      {found.kind === 'here' ? null : <p role="status" className="px-1 text-[1.0625rem] leading-snug">{found.kind === 'coming' ? 'Finding your tables.' : 'Your tables need signal. The fair doesn’t, and your takings go up later.'}</p>}
+      {found.kind === 'here' && tables.length === 0
         ? (
             <section className="px-1">
               <h2 className="big-words text-[1.375rem]">Get a table</h2>
@@ -26,7 +27,7 @@ export function Tables({ date, isOn, go, invited }: { date: string, isOn: boolea
             </section>
           )
         : null}
-      {tables.length < TABLE.mostTables
+      {found.kind === 'here' && tables.length < TABLE.mostTables
         ? (
             <div className="grid grid-cols-2 gap-2.5">
               <button type="button" className="btn btn-neutral px-2 text-[1.0625rem]" onClick={() => setForm('start')}>Start a table</button>
@@ -37,7 +38,6 @@ export function Tables({ date, isOn, go, invited }: { date: string, isOn: boolea
       <TableForm
         kind={form}
         date={date}
-        go={go}
         invited={invited}
         onClose={() => setForm(null)}
         onDone={(id) => {

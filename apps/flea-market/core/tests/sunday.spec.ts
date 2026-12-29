@@ -1,7 +1,7 @@
 import type { Move } from '../src'
 import { addDays, weekday } from '@ld/utils/date/local-time'
 import { describe, expect, it } from 'vitest'
-import { compareFairs, fairOpened, fairPackedUp, fairTapped, favouredOn, isOnSomewhere, isSunday, lastSunday, lookAt, newSave, nextSunday, playFair, readMoves, resultOf, startFair, themeOf, unlock, writeMoves } from '../src'
+import { compareFairs, decodeSave, fairOpened, fairPackedUp, fairTapped, favouredOn, isOnSomewhere, isSunday, lastSunday, lookAt, newSave, nextSunday, playFair, readMoves, resultOf, startFair, themeOf, unlock, writeMoves } from '../src'
 import { unseal } from '../src/day/sealed'
 
 const SUNDAY = '2026-12-27'
@@ -112,6 +112,23 @@ describe('one go each Sunday', () => {
 
     expect(save.fairs[SUNDAY]!.moves).toEqual([{ kind: 'van' }])
     expect(playFair(SUNDAY, save.fairs[SUNDAY]!.moves)).toEqual(day)
+  })
+
+  it('can still be read back after somebody swaps two things all afternoon', () => {
+    let save = fairOpened(newSave(), SUNDAY)
+    let day = startFair(SUNDAY)
+    const tap = (move: Move) => {
+      const after = fairTapped(save, SUNDAY, day, move)
+      save = after.save
+      day = after.day
+      return after.happened.kind
+    }
+    vanTaps(1).forEach(tap)
+    for (let i = 0; i < 2500; i++)
+      tap({ kind: 'put', from: i % 2 === 0 ? 0 : 1, to: i % 2 === 0 ? 1 : 0 })
+    expect(decodeSave(JSON.parse(JSON.stringify(save))).ok).toBe(true)
+    // Everything else still works.
+    expect(tap({ kind: 'van' })).toBe('out')
   })
 
   it('is over once you’ve packed up', () => {

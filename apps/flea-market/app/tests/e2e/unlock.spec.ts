@@ -21,6 +21,7 @@ test('the game is offered once by itself, on the way to the day after the free j
 
 test('buying it opens the next job', async ({ page }) => {
   await openGame(page, FREE_JOBS_DONE)
+  await expect(page.getByText('£300 put by. The next job comes with the rest of the hall.')).toBeVisible()
   await page.getByRole('button', { name: 'The hall' }).click()
   await page.getByRole('button', { name: 'Mend the rest of it' }).click()
   await page.getByRole('button', { name: 'Buy it for £4.99' }).click()

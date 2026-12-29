@@ -11,7 +11,7 @@ import { useTableMove } from '@/lib/tables/use-tables'
 export function TableSheet({ table, date, onClose }: { table: TableView | null, date: string, onClose: () => void }) {
   const toast = useToast()
   const [isLeaving, setLeaving] = useState(false)
-  const move = useTableMove(date, null)
+  const move = useTableMove(date)
 
   async function invite(to: TableView) {
     const invitation = inviteTo(to)

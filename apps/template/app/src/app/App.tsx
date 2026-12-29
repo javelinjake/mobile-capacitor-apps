@@ -2,6 +2,7 @@ import { useFormDirty } from '@ld/forms'
 import { finishInBackground, hideSplashScreen, isNativePlatform, setStatusBarAppearance } from '@ld/native'
 import { useAppState, useBackButton, useDeepLinks, useNativeFeel } from '@ld/native/react'
 import { ReloadPrompt, useServiceWorker } from '@ld/pwa'
+import { useDoubleTapGuard } from '@ld/react-utils'
 import { ToastProvider } from '@ld/ui'
 import { useEffect, useState } from 'react'
 import { RouterProvider, useNavigate } from 'react-router'
@@ -25,6 +26,8 @@ export function App() {
 
   // Buttons sink when pressed and tick under the thumb (switch in Settings).
   useNativeFeel(haptics)
+  // The second half of a double tap never presses what has just appeared under it.
+  useDoubleTapGuard()
 
   useEffect(() => {
     if (status !== 'bootstrapping') {

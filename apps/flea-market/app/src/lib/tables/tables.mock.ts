@@ -27,7 +27,7 @@ export function createMockTables(storage: () => MockSessionStorage): TablesApi {
   function viewOf(date: string, { id, name, code, me }: Stored['tables'][number], moves: string | undefined): TableView {
     const isShared = id === '1'
     const mine = moves === undefined ? null : playFair(date, readMoves(moves) ?? [])
-    const others = isShared ? neighboursOn(date).map(row => ({ ...row, isMe: false, moves: mine ? row.moves : null })) : []
+    const others = isShared ? neighboursOn(date).map(row => ({ ...row, isMe: false, ...mine ? {} : { best: null, moves: null } })) : []
     const waiting = isShared ? STILL_TO_PLAY.map(neighbour => ({ name: neighbour, isMe: false })) : []
     return {
       id,

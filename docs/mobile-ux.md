@@ -150,6 +150,11 @@ three). `pnpm review` checks the ones marked **checked**.
   affordable shows how near it is, and answers a press.
 - **Destructive actions ask first** (`ConfirmDialog`), with what will happen and whether it can be undone. Never
   `window.confirm` or `alert`. **Checked.**
+- **A double tap never presses what has just appeared** (`useDoubleTapGuard`, once in `App`; on in the template). Plenty of
+  people tap twice. In Flea Market the second tap on “Back to the stall” landed on “Pack up”, and could spend the week's
+  one Sunday go. A button that stays put but means something new each time (pay for the next job, ask again) also takes
+  `data-one-tap`. It leaves a mouse alone, so a
+  browser test that means to tap twice uses `page.touchscreen.tap`.
 - **Never pick the first of several for the player.** With more than one league (or team, or save), ask which, and let
   the destination switch between them.
 - **A choice in a sheet is a button, not a line of text** (`ActionSheet`): solid, 56px high, with a smaller second

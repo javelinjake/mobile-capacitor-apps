@@ -23,7 +23,7 @@ interface SundayScreenProps {
 /** The Sunday fair: what this week’s is, and how everybody you know got on. */
 export function SundayScreen({ invited, onOpen, onUnlock, onBack }: SundayScreenProps) {
   const save = useSave()
-  const { latest, isOn, next, left } = useSundays()
+  const { latest, isOn, isDayAfter, next, left } = useSundays()
   const news = useGoNews(latest)
   const go = save.fairs[latest] ?? null
   const mine = useMemo(() => {
@@ -31,7 +31,8 @@ export function SundayScreen({ invited, onOpen, onUnlock, onBack }: SundayScreen
     return day ? resultOf(day) : null
   }, [go, latest])
   const isPacked = go?.isPackedUp === true
-  const canGo = isOn && !isPacked
+  const isUnfinished = go !== null && !isPacked
+  const canGo = (isOn && !isPacked) || (isDayAfter && isUnfinished)
   const canPlay = canPlayFair(save, latest)
   const shown = isOn ? latest : next
 
@@ -49,7 +50,7 @@ export function SundayScreen({ invited, onOpen, onUnlock, onBack }: SundayScreen
           </div>
           <p className="mt-2 text-[1.0625rem] leading-snug">{isOn ? 'The same van and the same customers for everyone. One go. Best takings by midnight.' : 'It’s only on a Sunday. The same van and the same customers for everyone, and one go each.'}</p>
         </section>
-        {mine && (isPacked || !isOn) ? <Mine result={mine} date={latest} isPacked={isPacked} isOn={isOn} /> : null}
+        {mine && (isPacked || !isOn) ? <Mine result={mine} date={latest} isOn={isOn} left={isPacked ? null : canGo ? 'You’re still in the middle of it. Finish it today and it counts.' : 'You never packed up, so it didn’t go on a table.'} /> : null}
         {news ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-[1.0625rem] font-semibold">{news}</p> : null}
         <Tables date={latest} isOn={isOn} go={go} invited={invited} />
       </ScreenBody>
@@ -68,15 +69,15 @@ export function SundayScreen({ invited, onOpen, onUnlock, onBack }: SundayScreen
   )
 }
 
-/** How your own go went. */
-function Mine({ result, date, isPacked, isOn }: { result: FairResult, date: string, isPacked: boolean, isOn: boolean }) {
+/** How your own go went. `left` is what there is to say about one that was never packed up. */
+function Mine({ result, date, isOn, left }: { result: FairResult, date: string, isOn: boolean, left: string | null }) {
   const extra = sayRow(result, [result])
   const tally = sayTally(result)
   return (
     <section className="rounded-2xl bg-secondary px-4 py-3">
       <h2 className="big-words text-[1.5rem]">{`You took ${inPounds(result.takings)}`}</h2>
       <p className="mt-1 text-[1.0625rem] font-semibold leading-snug">{`${isOn ? '' : `On ${dateName(date)}. `}${tally}.${extra === tally ? '' : ` ${extra}.`}`}</p>
-      {isPacked ? null : <p className="mt-0.5 text-[1.0625rem] leading-snug">You didn’t pack up before midnight, so it never went on a table.</p>}
+      {left ? <p className="mt-0.5 text-[1.0625rem] leading-snug">{left}</p> : null}
     </section>
   )
 }

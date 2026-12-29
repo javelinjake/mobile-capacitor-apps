@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { changeSave, getTwoTheSame, makeSomethingWanted, openGame, openStall, packUp, putTogether, readSave, readyCustomer, sellAtTheFirstOffer, SUNDAY } from './player'
+import { changeSave, getTwoTheSame, JUST_AFTER_MIDNIGHT, makeSomethingWanted, openGame, openStall, packUp, putTogether, readSave, readyCustomer, sellAtTheFirstOffer, SUNDAY } from './player'
 
 const takings = (price: string) => `Takings ${price}`
 
@@ -97,6 +97,21 @@ test('a Sunday is one go, and it goes up on the table', async ({ page }) => {
   await table.getByRole('button', { name: /Leah/ }).click()
   await expect(page.getByRole('dialog', { name: 'How Leah did it' }).getByRole('listitem').first()).toBeVisible()
   expect((await readSave(page)).fairs[SUNDAY]!.isPackedUp).toBe(true)
+})
+
+test('a Sunday that was still going at midnight can be finished the next day', async ({ page }) => {
+  await openGame(page, { hasMade: true })
+  await page.getByRole('button', { name: 'Sundays' }).click()
+  await page.getByRole('button', { name: 'Open the stall' }).click()
+  await getTwoTheSame(page)
+  await page.clock.setFixedTime(JUST_AFTER_MIDNIGHT)
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await expect(page.getByText('You’re still in the middle of it. Finish it today and it counts.')).toBeVisible()
+  await page.getByRole('button', { name: 'Back to the stall' }).click()
+  await packUp(page)
+  await expect(page.getByRole('heading', { name: 'You took £0' })).toBeVisible()
+  expect((await readSave(page)).fairs[SUNDAY]!.isPackedUp).toBe(true)
+  await expect(page.getByRole('button', { name: /the stall$/ })).toBeHidden()
 })
 
 test('a link somebody sent goes straight to joining their table', async ({ page }) => {

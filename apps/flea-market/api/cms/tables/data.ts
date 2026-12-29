@@ -69,7 +69,10 @@ async function fairsOf(ctx: ActionContext, owners: number[], date: string): Prom
   return new Map((docs as unknown as FairDoc[]).map(doc => [idOf(doc.owner), finished(doc)]))
 }
 
-/** What the others did is kept back until this player has had their own go, or it would be a list of answers. */
+/**
+ * What the others did is kept back until this player has had their own go, or it would be a list of answers. That goes
+ * for their best price too: the same people turn up for everybody, so it says how high one of them will go.
+ */
 function viewOf(table: TableDoc, seats: SeatDoc[], fairs: Map<number, Finished>, self: number): TableView {
   const hasPlayed = fairs.has(self)
   const people = seats.map(seat => ({ name: seat.name, isMe: idOf(seat.owner) === self, fair: fairs.get(idOf(seat.owner)) }))
@@ -77,7 +80,7 @@ function viewOf(table: TableDoc, seats: SeatDoc[], fairs: Map<number, Finished>,
     id: String(table.id),
     name: table.name,
     code: table.inviteCode,
-    rows: people.flatMap(({ name, isMe, fair }) => fair ? [{ name, isMe, ...fair, moves: hasPlayed ? fair.moves : null }] : []).sort(compareFairs),
+    rows: people.flatMap(({ name, isMe, fair }) => fair ? [{ name, isMe, ...fair, ...hasPlayed ? {} : { best: null, moves: null } }] : []).sort(compareFairs),
     stillToPlay: people.flatMap(({ name, isMe, fair }) => fair ? [] : [{ name, isMe }]).sort((a, b) => a.name.localeCompare(b.name)),
   }
 }

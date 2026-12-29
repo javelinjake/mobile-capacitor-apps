@@ -1,5 +1,5 @@
 import type { Save } from '@ld/flea-market-core'
-import { inPounds, JOBS, nextJob } from '@ld/flea-market-core'
+import { inPounds, JOBS, needsUnlock, nextJob } from '@ld/flea-market-core'
 import { HallFrame } from '@/components/hall/HallFrame'
 import { JobBar } from '@/components/JobBar'
 import { useSave } from '@/lib/save/game'
@@ -12,6 +12,8 @@ function whatIsNext(save: Save): string {
     return 'Sell what’s in the van, argue about the price, and mend the hall with what you make.'
   if (!job)
     return `${inPounds(pot)} put by. The doors have been open since day ${openedOn ?? day}.`
+  if (needsUnlock(save))
+    return `${inPounds(pot)} put by. The next job comes with the rest of the hall.`
   return pot >= job.cost ? `${inPounds(pot)} put by. That’s enough to do ${jobsDone === 0 ? 'the first job' : 'the next job'}.` : `${inPounds(pot)} put by. ${job.name} costs ${inPounds(job.cost)}.`
 }
 

@@ -376,13 +376,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 510 in total.
+**Test files:** 513 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 390 | Shared packages (116), game rules in each `core` (120 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Flea Market), app logic, the room server, tooling (24) |
+| Unit | 392 | Shared packages (117), game rules in each `core` (120 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Flea Market), app logic, the room server, tooling (24) |
 | Integration | 73 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12, Flea Market 5) and the Muddle Club Worker (1) |
-| End-to-end | 47 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template and Flea Market |
+| End-to-end | 48 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template and Flea Market |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 

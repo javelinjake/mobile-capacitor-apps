@@ -1,4 +1,3 @@
-import type { FairGo } from '@ld/flea-market-core'
 import type { SubmitEvent } from 'react'
 import { TABLE } from '@ld/flea-market-core'
 import { BottomSheet } from '@ld/mobile-ui'
@@ -13,7 +12,6 @@ interface TableFormProps {
   /** Null while it is shut. */
   kind: 'start' | 'join' | null
   date: string
-  go: FairGo | null
   /** The code of a table they have been sent a link to. */
   invited: string | null
   onClose: () => void
@@ -22,20 +20,20 @@ interface TableFormProps {
 }
 
 /** Starting a table, or joining one with the code somebody sent. */
-export function TableForm({ kind, date, go, invited, onClose, onDone }: TableFormProps) {
+export function TableForm({ kind, date, invited, onClose, onDone }: TableFormProps) {
   return (
     <BottomSheet open={kind !== null} title={kind === 'join' ? 'Join a table' : 'Start a table'} onClose={onClose}>
-      {kind ? <Fields key={kind} kind={kind} date={date} go={go} invited={invited} onDone={onDone} /> : null}
+      {kind ? <Fields key={kind} kind={kind} date={date} invited={invited} onDone={onDone} /> : null}
     </BottomSheet>
   )
 }
 
-function Fields({ kind, date, go, invited, onDone }: { kind: 'start' | 'join', date: string, go: FairGo | null, invited: string | null, onDone: (id: string) => void }) {
+function Fields({ kind, date, invited, onDone }: { kind: 'start' | 'join', date: string, invited: string | null, onDone: (id: string) => void }) {
   const save = useSave()
   const [name, setName] = useState(save.name)
   const isJoining = kind === 'join'
   const [other, setOther] = useState(isJoining && invited ? invited.slice(0, LONGEST_CODE) : '')
-  const move = useTableMove(date, go)
+  const move = useTableMove(date)
   const isReady = name.trim() !== '' && other.trim() !== '' && !move.isPending
 
   function send(event: SubmitEvent) {

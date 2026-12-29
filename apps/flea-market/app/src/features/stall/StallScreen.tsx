@@ -90,10 +90,11 @@ export function StallScreen({ stall, onBack, onPackUp, packing, children }: Stal
               {view.van < 1 ? 'Van’s empty' : 'Get the next thing out'}
               {view.van < 1 ? null : <span className="text-[1.0625rem] font-medium short:text-[0.9375rem]">{`${view.van} left in the van`}</span>}
             </button>
+            {/* These two are one button to the browser, so a double tap could scrap a thing and then pack up. */}
             {thing && picked !== null
-              ? <button type="button" className="btn bg-base-100 px-2 text-quiet short:flex-1 short:text-base" onClick={() => usualPrice(thing) >= WORTH_ASKING ? setAsking('scrap') : screen.scrap(picked)}>{`Scrap it, ${inPounds(scrapPrice(thing))}`}</button>
+              ? <button type="button" className="btn bg-base-100 px-2 text-quiet short:flex-1 short:text-base" data-one-tap onClick={() => usualPrice(thing) >= WORTH_ASKING ? setAsking('scrap') : screen.scrap(picked)}>{`Scrap it, ${inPounds(scrapPrice(thing))}`}</button>
               : (
-                  <button type="button" className={`btn gap-1 px-2 short:flex-1 short:text-base ${view.van < 1 ? 'btn-primary' : 'bg-base-100 text-quiet'}`} onClick={() => view.van > 0 ? setAsking('pack') : onPackUp()}>
+                  <button type="button" className={`btn gap-1 px-2 short:flex-1 short:text-base ${view.van < 1 ? 'btn-primary' : 'bg-base-100 text-quiet'}`} data-one-tap onClick={() => view.van > 0 || stall.isFair ? setAsking('pack') : onPackUp()}>
                     Pack up
                     {packing.isDay ? <span className="short:hidden"> for the day</span> : null}
                   </button>
@@ -120,7 +121,7 @@ export function StallScreen({ stall, onBack, onPackUp, packing, children }: Stal
       {outcome ? <OutcomeSheet outcome={outcome} tellsMore={settings.wouldHavePaid} onDone={finish} /> : null}
       <ConfirmDialog
         open={asking === 'pack'}
-        title={`Pack up with ${view.van} left in the van?`}
+        title={view.van > 0 ? `Pack up with ${view.van} left in the van?` : 'Pack up?'}
         body={packing.body}
         confirmLabel="Pack up"
         onCancel={() => setAsking(null)}

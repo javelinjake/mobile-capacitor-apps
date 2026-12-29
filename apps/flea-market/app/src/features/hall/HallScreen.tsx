@@ -36,7 +36,7 @@ export function HallScreen({ onBack, onOpenDoors, onUnlock }: HallScreenProps) {
             <>
               {next.isLocked
                 ? <button type="button" className="btn btn-primary btn-main w-full" onClick={onUnlock}>Mend the rest of it</button>
-                : <button type="button" className="btn btn-primary btn-main w-full" disabled={!next.canPay} onClick={pay}>{`${next.job.name}, ${inPounds(next.job.cost)}`}</button>}
+                : <button type="button" className="btn btn-primary btn-main w-full" disabled={!next.canPay} data-one-tap onClick={pay}>{`${next.job.name}, ${inPounds(next.job.cost)}`}</button>}
               <p className="mt-2 min-h-[1.4rem] text-center text-[1.0625rem] text-quiet">{whyNot()}</p>
             </>
           )
