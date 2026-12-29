@@ -30,6 +30,9 @@ pointing/emulate_touch_from_mouse=true
 ; The machine leans a little as the phone does.
 sensors/enable_gravity=true
 sensors/enable_accelerometer=true
+; A slow emulator gets readings faster than it can clear them, and never draws.
+sensors/enable_gravity.emulator=false
+sensors/enable_accelerometer.emulator=false
 
 [physics]
 
