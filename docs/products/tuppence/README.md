@@ -28,7 +28,7 @@ How the documents here work: [product documents](../README.md).
 
 | Document | Date | Summary |
 | --- | --- | --- |
-| [Could Tuppence be made without Godot?](research/2026-12-29-without-godot.md) | 2026-12-29 | Yes, with three.js in the shared app stack, at something like 16 MB instead of 38. It means building the same game twice, so stay with Godot, which can be brought down to about 25 MB. |
+| [Could Tuppence be made without Godot?](research/2026-12-29-without-godot.md) | 2026-12-29 | Yes, with three.js in the shared app stack, at something like 20 MB instead of 42. It means building the same game twice, so stay with Godot, which can be brought down to about 29 MB. |
 
 ## Reference
 

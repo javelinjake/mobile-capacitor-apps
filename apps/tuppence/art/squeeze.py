@@ -5,6 +5,10 @@ to something you'd download on a train. Anything with a hard edge that's looked 
 shader reads numbers out of, is kept exactly as it was drawn. Run it after adding a picture: Godot writes
 the .import file the first time it sees one, and this changes the lines that matter.
 
+Pictures on something solid also carry smaller copies of themselves, for when they're drawn small. Without
+them every coin is a mess of specks that crawl as it moves. Godot leaves them out of a new picture, so
+they're put in here.
+
 The shapes leave out what this game never uses: a second copy for casting shadows, and the directions a
 bumpy surface would need."""
 import re
@@ -12,9 +16,12 @@ import re
 from kit import GAME
 
 ART = GAME / "art"
-# How good, out of 1. Anything not here is kept exact.
-QUALITY = {"cabinet.png": 0.90, "props.png": 0.92, "late.png": 0.92, "title.png": 0.90, "coins.png": 0.94, "dad.png": 0.90, "dad_empty.png": 0.90, "bag.png": 0.90, "card.png": 0.85}
+# How good, out of 1. Anything not here is kept exact. Not coins.png: it says which way the metal leans, and
+# squeezed it looks like a stain.
+QUALITY = {"cabinet.png": 0.90, "props.png": 0.92, "late.png": 0.92, "title.png": 0.90, "dad.png": 0.90, "dad_empty.png": 0.90, "bag.png": 0.90, "card.png": 0.85}
 PRIZES = 0.92
+# Drawn flat on the screen, or numbers for a shader, so no smaller copies.
+FLAT = {"coin.png", "shine.png", "card.png"}
 
 done = 0
 for path in sorted(ART.rglob("*.png")):
@@ -27,6 +34,9 @@ for path in sorted(ART.rglob("*.png")):
     text = re.sub(r"compress/mode=\d", f"compress/mode={1 if good else 0}", text)
     if good:
         text = re.sub(r"compress/lossy_quality=[\d.]+", f"compress/lossy_quality={good}", text)
+    # Everything in a machine's own folder is on the machine.
+    if path.parent != ART and path.parent.name != "prizes" and path.name not in FLAT:
+        text = text.replace("mipmaps/generate=false", "mipmaps/generate=true")
     done += text != note.read_text()
     note.write_text(text)
 for note in sorted(ART.rglob("*.glb.import")):

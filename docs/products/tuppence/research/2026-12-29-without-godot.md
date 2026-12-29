@@ -1,29 +1,29 @@
 # Could Tuppence be made without Godot?
 
-Summary: Yes, with three.js in the shared app stack, at something like 16 MB instead of 38. It means building the same game twice, so stay with Godot, which can be brought down to about 25 MB.
+Summary: Yes, with three.js in the shared app stack, at something like 20 MB instead of 42. It means building the same game twice, so stay with Godot, which can be brought down to about 29 MB.
 
 Asked after [the third round of the playtest](../playtests/2026-12-29.md): "how would this work without Godot? Worth looking into? I just noticed that the build is pretty large at 48mb." Everything here was measured on 29 December 2026 unless it says it's an estimate.
 
 ## Answer
 
-**Stay with Godot, and make Godot smaller.** Before the game goes to the stores, compile the engine ourselves with only the parts Tuppence uses. That halves it.
+**Stay with Godot, and make Godot smaller.** Before the game goes to the stores, compile the engine ourselves with only the parts Tuppence uses. That halves the engine.
 
 | The whole APK | |
 | --- | --- |
 | One machine, as played (0.1.2) | 47.6 MB |
-| Five machines, now (0.2.0) | 38.5 MB |
-| Five machines on our own cut-down Godot | About 25 MB (estimate) |
-| Five machines in three.js | About 16 MB (estimate) |
+| Five machines, now (0.2.1) | 42.2 MB |
+| Five machines on our own cut-down Godot | About 29 MB (estimate) |
+| Five machines in three.js | About 20 MB (estimate) |
 
 ## Where the 48 MB went
 
-| | One machine (0.1.2) | Five machines (0.2.0) |
+| | One machine (0.1.2) | Five machines (0.2.1) |
 | --- | --- | --- |
 | Godot itself | 25.5 MB | 25.5 MB |
-| Pictures, shapes, sounds and fonts | 18.6 MB | 9.4 MB |
+| Pictures, shapes, sounds and fonts | 18.6 MB | 13.1 MB |
 | Android's own parts | 3.5 MB | 3.5 MB |
 
-The pictures had been packed with no squeezing at all, and one was in there twice. They are now WebP at 90% (`apps/tuppence/art/squeeze.py`), and I couldn't see a difference side by side. The shapes lost data the game never uses.
+The pictures had been packed with no squeezing at all, and one was in there twice. Most are now WebP at 90% (`apps/tuppence/art/squeeze.py`), and I couldn't see a difference side by side. The coin faces have to stay exact, which costs about 4 MB: 0.2.0 squeezed them too, was 38.5 MB, and its coins were speckled. The shapes lost data the game never uses.
 
 ## How small Godot can get
 
@@ -47,7 +47,7 @@ The way Brick Car and Skirting Board GP are made: three.js for the drawing, a ph
 | Physics, 270 coins, one step | 8.7 ms | 9.7 ms |
 | Drawing 300 lit coins on a phone | Works on the owner's phone | **Not tested** |
 
-The 16 MB is Brick Car's APK plus Tuppence's pictures, shapes and sounds.
+The 20 MB is Brick Car's APK plus Tuppence's pictures, shapes and sounds.
 
 The physics was timed on the same computer, on one core. I expected the web to be far behind and it wasn't, so the coins themselves would probably be fine. Drawing them is the open question. A web view has to send every coin to the graphics chip through more layers, and the usual cure is batches, which seem to be what froze on the owner's phone.
 

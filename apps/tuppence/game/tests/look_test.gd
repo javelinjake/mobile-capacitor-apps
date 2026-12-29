@@ -89,3 +89,20 @@ func test_a_fortune_leaves_the_buttons_on_the_screen() -> void:
 		yes(card.get_combined_minimum_size().x <= 500.0, "%s needs %d of 500" % [Money.say(pence), card.get_combined_minimum_size().x])
 		yes(card._money.get_theme_font_size("font_size") >= 18, "%s is too small to read" % Money.say(pence))
 	card.queue_free()
+
+
+func test_pictures_on_the_machine_can_be_drawn_small() -> void:
+	# 1. Set up: every picture that goes on something solid. See art/squeeze.py.
+	var on_it: Array[String] = ["res://art/big/bag.png"]
+	for number in Looks.ALL.size():
+		for picture: String in ["cabinet.png", "props.png", "coins.png", "dad.png", "dad_empty.png"]:
+			on_it.append(Looks.art(number, picture).resource_path)
+	for path in on_it:
+		# 2. Do one thing: read how it was packed.
+		var packed := ConfigFile.new()
+		same(packed.load(path + ".import"), OK, "reading %s.import" % path)
+		# 3. Check: without smaller copies of itself it's a mess of specks. The coin faces are numbers for the
+		#    light to use, and packed like a photo they come out stained.
+		yes(packed.get_value("params", "mipmaps/generate", false), "%s has no smaller copies" % path)
+		if path.ends_with("coins.png"):
+			same(packed.get_value("params", "compress/mode", -1), 0, "%s, 0 is exact" % path)

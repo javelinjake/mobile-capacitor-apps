@@ -19,9 +19,12 @@ So each coin is its own `MeshInstance3D`, about 300 things to draw in all. The s
 
 ### How the pictures are packed
 
-`art/squeeze.py` sets this. Big pictures are squeezed the way a photo is (WebP at 90%), which takes a cabinet from 6.8 MB to about 0.24 MB. Side by side, the difference can't be seen. Anything a shader reads numbers from is kept exact, and so is `shine.png`.
+`art/squeeze.py` sets this. Big pictures are squeezed the way a photo is (WebP at 90%), which takes a cabinet from 6.8 MB to about 0.24 MB. Side by side, the difference can't be seen. Two things have to stay as they are, and `tests/look_test.gd` checks both:
 
-A new picture is imported without squeezing until that script is run, so run it after adding one.
+- **`coins.png` is kept exact, and so is `shine.png`.** They hold numbers for the light to use, not colours. The coin faces say which way the metal leans, and squeezed they look stained.
+- **Every picture on the machine has mipmaps**, which are smaller copies of itself for when it's drawn small. Without them the coins are covered in specks that crawl as they move. 0.2.0 went out like that.
+
+Godot does neither for a new picture, so run the script after adding one, then import again.
 
 ### On a slow phone
 
