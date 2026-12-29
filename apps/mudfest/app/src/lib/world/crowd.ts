@@ -120,6 +120,9 @@ uniform vec3 uMudColour;
 ${STAGE_LIGHT}
 `
 
+/** A bit bigger than life, so a face can be made out on a phone. */
+const BIG = '1.16'
+
 /** Every person on the field, in one draw. */
 export class Crowd {
   readonly group = new Group()
@@ -165,7 +168,7 @@ export class Crowd {
           vUp = position.y;
           move(stood, objectNormal);`)
         .replace('#include <begin_vertex>', `
-          vec3 transformed = stood + aPlace.xyz;
+          vec3 transformed = stood * ${BIG} + aPlace.xyz;
           vField = (modelMatrix * vec4(transformed, 1.0)).xyz;
           vOut = normalize(mat3(modelMatrix) * objectNormal);
           vMud = aLook.x;

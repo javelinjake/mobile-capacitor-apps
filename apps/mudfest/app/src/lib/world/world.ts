@@ -1,5 +1,6 @@
 import type { FieldEvent, KitType, Weekend } from '@ld/mudfest-core'
 import type { Group, Mesh } from 'three'
+import type { Look, Picture, WorldOptions } from './picture'
 import type { RouteEnd } from './route'
 import type { Insets, Shot } from './view'
 import { bladeOf, FIELDS, onStage, raining, TRACTOR } from '@ld/mudfest-core'
@@ -26,6 +27,7 @@ import { Signs } from './signs'
 import { Sky } from './sky'
 import { createDome } from './skydome'
 import { surroundings } from './surround'
+import { takeThumbs } from './thumbs'
 import { Tracks } from './tracks'
 import { View } from './view'
 
@@ -35,26 +37,11 @@ const HILL = 0.105
 /** Beats a second. */
 const TEMPO = 2.1
 
-export interface WorldOptions {
-  /** Things that jump about sit still instead. */
-  reducedMotion: boolean
-  lessRain: boolean
-}
-
-/** How the field is being looked at this moment. Everything else the world shows, it reads out of the weekend. */
-export interface Look {
-  /** Seconds, steady. */
-  now: number
-  dt: number
-  /** How far on from the last step of the rules the screen is, 0 to 1. */
-  between: number
-}
-
 /**
  * The festival in 3D. It is handed a weekend and draws it; it decides nothing. Nothing about the graphics is remade while a
  * day is on: the drawing buffer changes size only with the screen, and every shader is built before the first frame.
  */
-export class World {
+export class World implements Picture {
   readonly renderer: WebGLRenderer
   readonly view = new View()
   private readonly scene = new Scene()
@@ -90,6 +77,11 @@ export class World {
   private building = false
   private drawing: { line: readonly (readonly [number, number])[], end: RouteEnd } | null = null
   private lastTractor = [0, 0]
+  /** How far the tractor has gone since it last threw mud up. */
+  private churned = 0
+  private sign = 'Mudfest'
+  /** Pictures of everything there is to buy, once it is ready to draw. */
+  thumbs: Partial<Record<KitType, string>> = {}
   private readonly spare = new Vector3()
 
   constructor(canvas: HTMLCanvasElement, private options: WorldOptions) {
@@ -190,6 +182,20 @@ export class World {
 
   hideGhost() {
     this.kit.hideGhost()
+  }
+
+  /** Two fingers on the field: how much further apart they are, and how far their middle has moved. */
+  pinch(by: number, dx: number, dy: number) {
+    this.view.pinch(by, dx, dy)
+  }
+
+  resetZoom() {
+    this.view.resetZoom()
+  }
+
+  /** What the sign over the stage says while nobody is on. */
+  setSign(words: string) {
+    this.sign = words
   }
 
   /** The place on the field under a point on the screen. */
@@ -298,13 +304,16 @@ export class World {
       this.kit.changed = false
       this.renderer.shadowMap.needsUpdate = true
     }
-    const name = show.band && show.on ? show.band.name : w.phase === 'night' ? 'Good night' : 'Mudfest'
+    const name = show.band && show.on ? show.band.name : this.sign
     this.stage.setName(name, show.on)
     this.stage.update(now, live && show.on ? 0.5 + Math.min(1, show.pull) * 0.5 : 0, shared.uNight.value, moves)
     this.marks.update(w, now, moves)
     this.particles.update(Math.min(dt, 0.05), height)
     this.view.update(now, dt, moves)
-    this.signs.group.visible = live
+    const gate = this.around?.getObjectByName('gate')
+    if (gate)
+      gate.visible = !this.view.isLow
+    this.signs.group.visible = live && w.asking < 0
     this.signs.update(w, now, Math.min(1.25, this.view.squaresPerPixel() * 44), moves, this.actors.placeOf)
     this.showLine(w, height)
     this.route.update(now)
@@ -339,8 +348,6 @@ export class World {
     }
   }
 
-  private churned = 0
-
   private showLine(w: Weekend, height: (x: number, y: number) => number) {
     if (this.drawing) {
       this.route.show(this.drawing.line, this.drawing.end, TRACTOR.blade, height)
@@ -357,6 +364,7 @@ export class World {
   async prepare() {
     this.renderer.shadowMap.needsUpdate = true
     await this.renderer.compileAsync(this.scene, this.view.camera)
+    this.thumbs = takeThumbs(this.renderer, this.materials, this.mud)
   }
 
   /** What the last frame cost, for the playtest tools. */

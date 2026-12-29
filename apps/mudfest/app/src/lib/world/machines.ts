@@ -175,7 +175,7 @@ export class SlideModel {
     this.wobble = 1
   }
 
-  update({ fill }: Stall, dt: number, now: number) {
+  update({ fill }: Pick<Stall, 'fill'>, dt: number, now: number) {
     this.wobble = Math.max(0, this.wobble - dt * 1.4)
     const shake = Math.sin(now * 26) * this.wobble * 0.05
     this.group.scale.set(1 + shake, 1 - shake, 1 + shake)

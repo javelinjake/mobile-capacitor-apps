@@ -40,7 +40,6 @@ export function surroundings(field: FieldIndex, materials: Materials): Group {
     }
   }
   carPark(model, between, () => rng.pick(CARS))
-  gate(model)
   // Hills with fields on them, a long way off.
   for (const [x, z, r, colour] of [[-14, -34, 17, 0x74A848], [8, -42, 22, 0x5F9440], [30, -34, 17, 0x7CB050], [-32, -20, 15, 0x86B858], [44, -16, 15, 0x6CA04A]] as const)
     flat.ball(r, x, -r * 0.62, z, colour, { sy: 0.86, sz: 0.7 })
@@ -51,6 +50,11 @@ export function surroundings(field: FieldIndex, materials: Materials): Group {
     ground.castShadow = false
     group.add(ground)
   }
+  const wayIn = new Model()
+  gate(wayIn)
+  const arch = wayIn.build(materials)
+  arch.name = 'gate'
+  group.add(arch)
   return group
 }
 

@@ -1,4 +1,7 @@
 export { PALETTE } from './palette'
+export type { Picture, WorldOptions } from './picture'
+export { PlainField } from './plain-field'
 export type { RouteEnd } from './route'
+export { troubleSpot } from './spots'
 export type { Insets, Shot } from './view'
 export { World } from './world'

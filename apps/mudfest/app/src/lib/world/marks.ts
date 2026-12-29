@@ -1,6 +1,6 @@
 import type { Mark, Weekend } from '@ld/mudfest-core'
 import type { Materials } from './shapes'
-import { GW } from '@ld/mudfest-core'
+import { GW, openMiddle, TROUBLES } from '@ld/mudfest-core'
 import { Group } from 'three'
 import { PALETTE } from './palette'
 import { Model } from './shapes'
@@ -44,17 +44,23 @@ export class Marks {
     if (!live)
       return
     const time = moves ? now : 0
-    const has = (mark: Mark) => w.marks.includes(mark)
-    if (has('badger') && w.holes.length > 0) {
+    // While a trouble waits for its answer, the thing it is about is already there to look at.
+    const asking = TROUBLES[w.asking]?.id
+    const has = (mark: Mark) => w.marks.includes(mark) || asking === mark
+    const den = asking === 'badger' ? openMiddle(w) : w.holes.length > 0 ? [w.holes[0]! % GW, Math.floor(w.holes[0]! / GW)] as const : null
+    if (has('badger') && den) {
       const one = this.get('badger', () => this.badger())
       one.visible = true
-      one.position.set((w.holes[0]! % GW) + 0.5, 0, Math.floor(w.holes[0]! / GW) + 0.5)
+      one.position.set(den[0] + 0.5, 0, den[1] + 0.5)
       one.children[0]!.position.y = -0.1 + Math.max(0, Math.sin(time * 0.9)) * 0.22
     }
-    if (has('cow')) {
+    if (has('cow') || asking === 'farmer') {
       const one = this.get('cow', () => cow().build(this.materials))
       one.visible = true
-      one.position.set(10.6, DECK, 2.3)
+      if (asking === 'farmer')
+        one.position.set(0.7, 0, 8.2)
+      else
+        one.position.set(10.6, DECK, 2.3)
       one.rotation.set(0, -0.5 + Math.sin(time * 1.1) * 0.12, 0)
     }
     if (has('dog')) {
@@ -66,9 +72,12 @@ export class Marks {
     if (has('wedding')) {
       const one = this.get('wedding', () => arch().build(this.materials))
       one.visible = true
-      one.position.set(12.9, 0, 5)
+      if (asking === 'wedding')
+        one.position.set(7.5, 0, 17.8)
+      else
+        one.position.set(12.9, 0, 5)
     }
-    if (has('gazebo')) {
+    if (w.marks.includes('gazebo')) {
       const one = this.get('gazebo', () => gazebo().build(this.materials))
       one.visible = true
       one.position.set(-0.35, 0.7, 8.6)
@@ -80,7 +89,7 @@ export class Marks {
       one.position.set(10.9, 0, 21.2)
       one.rotation.y = Math.PI
     }
-    const flying = w.jobs.find(({ type }) => type === 'gazebo')
+    const flying = asking === 'gazebo' ? { x: 2.4, y: 8.6, done: 0 } : w.jobs.find(({ type }) => type === 'gazebo')
     if (flying) {
       const one = this.get('flying', () => gazebo().build(this.materials))
       one.visible = true
@@ -89,7 +98,7 @@ export class Marks {
       one.rotation.set(Math.sin(time * 1.9) * 0.4 * loose, time * 0.6 * loose, Math.sin(time * 2.3) * 0.35 * loose)
     }
     const loose = w.jobs.find(({ type }) => type === 'sheep')
-    if (has('zoo') || loose) {
+    if (has('zoo') || loose || asking === 'sheep') {
       const flock = this.get('flock', () => this.flock())
       flock.visible = true
       flock.position.set(loose?.x ?? 8, 0, loose?.y ?? 12)

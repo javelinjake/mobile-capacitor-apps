@@ -4,6 +4,8 @@
  */
 export const PALETTE = {
   ink: 0x1B1412,
+  /** Buttons on a black panel: base-200 in base.css. */
+  panel: 0x33241F,
   yellow: 0xF5EE1C,
   pink: 0xFF3D8B,
   white: 0xFFF8EC,
