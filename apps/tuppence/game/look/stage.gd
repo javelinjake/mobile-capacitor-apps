@@ -128,6 +128,8 @@ func _process(delta: float) -> void:
 	_move_late_parts(delta)
 	if _table.ending and not _table.ending.is_over():
 		show_of.show_ending(_table.ending, delta)
+	var bought := _table.ending != null and _table.ending.kind == Ending.Kind.BOUGHT and not _table.ending.is_over()
+	coins.metal.set_shader_parameter("golden", minf(_table.ending.age / 2.6, 1.0) if bought else 0.0)
 	var floating := _table.ending != null and _table.ending.kind == Ending.Kind.FLOAT
 	for material in _lit:
 		material.set_shader_parameter("house_light", show_of.light * _house)

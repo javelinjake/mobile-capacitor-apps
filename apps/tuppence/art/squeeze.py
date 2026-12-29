@@ -3,7 +3,10 @@
 The big ones are squeezed the way a photo is, which can't be seen on a phone and takes the app from 48 MB
 to something you'd download on a train. Anything with a hard edge that's looked at closely, or that a
 shader reads numbers out of, is kept exactly as it was drawn. Run it after adding a picture: Godot writes
-the .import file the first time it sees one, and this changes the two lines that matter."""
+the .import file the first time it sees one, and this changes the lines that matter.
+
+The shapes leave out what this game never uses: a second copy for casting shadows, and the directions a
+bumpy surface would need."""
 import re
 
 from kit import GAME
@@ -26,4 +29,11 @@ for path in sorted(ART.rglob("*.png")):
         text = re.sub(r"compress/lossy_quality=[\d.]+", f"compress/lossy_quality={good}", text)
     done += text != note.read_text()
     note.write_text(text)
+for note in sorted(ART.rglob("*.glb.import")):
+    text = note.read_text()
+    slim = text
+    for extra in ("meshes/ensure_tangents", "meshes/create_shadow_meshes", "animation/import"):
+        slim = slim.replace(f"{extra}=true", f"{extra}=false")
+    done += slim != text
+    note.write_text(slim)
 print("changed", done)

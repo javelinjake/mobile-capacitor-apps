@@ -327,6 +327,8 @@ func _break() -> void:
 	hud.leave()
 	hud.pops.is_breaking = true
 	table.spill()
+	# It knows when to leave.
+	stage.gull.go(false)
 	var kind := table.ending.kind
 	sounds.once(BREAK_SOUNDS[kind], -2.0)
 	haptics.spill(table.ending.lasts())

@@ -36,10 +36,16 @@ void fragment() {
 	float foam = 0.0;
 	float there = 0.62;
 	if (shape == 1) {
-		float lace = 0.5 + 0.5 * sin(place.x * 9.0 + shimmer * 3.0 + TIME * 4.0);
-		foam = smoothstep(0.93, 1.08, lift + lace * 0.16) + smoothstep(0.80, 0.97, UV.y + lace * 0.10) * 0.75 + smoothstep(0.93, 1.0, lace) * 0.25;
-		// Thin and glassy at the back, thick where it rears up, and gone to froth at the very front.
-		there = mix(0.10, 0.80, smoothstep(0.05, 0.6, UV.y)) * smoothstep(0.0, 0.2, UV.y) * (1.0 - smoothstep(0.93, 1.0, UV.y + lace * 0.05));
+		// A wave out of a picture book: a scalloped white crest, a dark body with light running up it, and
+		// froth at its feet. `down` is how far down the front of it you are.
+		float down = smoothstep(0.76, 1.0, UV.y);
+		float crest = 0.20 + 0.16 * abs(sin(place.x * 2.3 + TIME * 1.3)) + 0.07 * abs(sin(place.x * 5.7 - TIME * 2.1));
+		float feet = 0.90 - 0.10 * abs(sin(place.x * 3.1 - TIME * 2.6));
+		foam = (1.0 - smoothstep(crest - 0.03, crest + 0.03, down)) * smoothstep(0.60, 0.74, UV.y) + smoothstep(feet - 0.03, feet + 0.03, down);
+		float streak = smoothstep(0.72, 0.95, sin(place.x * 6.5 + sin(place.x * 2.2) * 1.5 + down * 2.5 + TIME * 1.5));
+		water = mix(light, deep, smoothstep(0.1, 0.95, down)) + vec3(0.10, 0.20, 0.18) * streak * (1.0 - down * 0.6);
+		// Thin and glassy at the back, thick where it rears up.
+		there = mix(0.05, 0.93, smoothstep(0.25, 0.72, UV.y)) * (1.0 - smoothstep(0.985, 1.0, UV.y));
 	} else if (shape == 0) {
 		foam = smoothstep(0.90, 1.0, sin(place.x * 3.0 + shimmer * 2.0) * sin(place.z * 2.4 + TIME)) * 0.5;
 		there = 0.66;

@@ -57,7 +57,7 @@ func begin(play: Play) -> void:
 	visible = true
 	_part = Part.NEWS
 	_story.text = "The machines, the pier and the lease on the doughnut stall. Dad cried. He says it’s the wind."
-	_numbers.text = "%s, %s coins and %d of %d prizes." % [EndCard.say_time(play.seconds), Money.commas(play.dropped), play.prizes.size(), Prizes.how_many()]
+	_numbers.text = "%s, %s and %d of %d prizes." % [EndCard.say_time(play.seconds), "1 coin" if play.dropped == 1 else Money.commas(play.dropped) + " coins", play.prizes.size(), Prizes.how_many()]
 	_news.rise()
 
 

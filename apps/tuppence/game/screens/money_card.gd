@@ -6,13 +6,15 @@ signal prizes_asked
 signal settings_asked
 
 const HIGH := 80.0
+const BIGGEST := 38
 
-var _money := Style.label("0p", Style.bungee, 38, Style.accent)
+var _money := Style.label("0p", Style.bungee, BIGGEST, Style.accent)
 var _rate := Style.label("0p", Style.strong, 21, Style.INK)
 var _prizes: Button
 var _prize_count := Style.label("", Style.heavy, 17, Style.WHITE)
 var _shown := 0.0
 var _bump := 0.0
+var _fitted: Array = []
 
 
 func _init() -> void:
@@ -67,14 +69,31 @@ func show_play(play: Play, delta: float) -> void:
 	# The count runs up to the real amount rather than jumping.
 	var behind := play.money - _shown
 	_shown = play.money if absf(behind) < 1.0 else _shown + behind * (1.0 - exp(-14.0 * delta))
-	_money.text = Money.say(_shown)
-	_rate.text = Money.say(play.takings.a_minute())
+	_say(Money.say(_shown), Money.say(play.takings.a_minute()))
 	_prizes.visible = play.setting("prize_every") > 0.0 or not play.prizes.is_empty()
 	_prize_count.text = str(play.prizes.size())
 	_prize_count.visible = not play.prizes.is_empty()
 	_bump = move_toward(_bump, 0.0, delta * 5.0)
 	_money.pivot_offset = Vector2(0, _money.size.y / 2.0)
 	_money.scale = Vector2.ONE * (1.0 + _bump * 0.07)
+
+
+## A fortune is written smaller, so it can't push the buttons off the screen.
+func _say(money: String, rate: String) -> void:
+	_money.text = money
+	_rate.text = rate
+	var others := 2 if _prizes.visible else 1
+	var fitted := [money.length(), rate, others, size.x]
+	if fitted == _fitted:
+		return
+	_fitted = fitted
+	var room := size.x - others * (HIGH + 10.0) - (_rate.get_parent() as Control).get_combined_minimum_size().x - 52.0
+	# Measured as eights, the widest number, so it doesn't twitch as it counts.
+	var widest := ""
+	for letter in money:
+		widest += "8" if letter.is_valid_int() else letter
+	var wide := Style.bungee.get_string_size(widest, HORIZONTAL_ALIGNMENT_LEFT, -1, BIGGEST).x
+	_money.add_theme_font_size_override("font_size", clampi(floori(BIGGEST * room / maxf(wide, 1.0)), 18, BIGGEST))
 
 
 func bump() -> void:

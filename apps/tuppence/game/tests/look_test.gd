@@ -68,3 +68,24 @@ func test_each_coin_says_which_one_it_is() -> void:
 	same(drawn.size(), table.machine.coins.size(), "coins drawn")
 	same(wrong_kind, 0, "coins of the wrong kind")
 	yes(worst < 0.005, "a coin's number is out by %.4f" % worst)
+
+
+func test_a_fortune_leaves_the_buttons_on_the_screen() -> void:
+	# 1. Set up: the top of a small phone, with a prize won.
+	var card := MoneyCard.new()
+	add_child(card)
+	var play := play_with([], 4)
+	play.prizes.assign([Prizes.number(0, 0)])
+	for pence: float in [14.0, 85000000.0, 9900000000.0]:
+		play.money = pence
+		play.takings.add(pence / 20.0)
+		card.begin(play)
+		# 2. Do one thing: show it, for long enough to be laid out.
+		for i in 4:
+			card.size = Vector2(500, MoneyCard.HIGH)
+			card.show_play(play, 0.1)
+			await get_tree().process_frame
+		# 3. Check.
+		yes(card.get_combined_minimum_size().x <= 500.0, "%s needs %d of 500" % [Money.say(pence), card.get_combined_minimum_size().x])
+		yes(card._money.get_theme_font_size("font_size") >= 18, "%s is too small to read" % Money.say(pence))
+	card.queue_free()

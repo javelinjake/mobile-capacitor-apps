@@ -18,6 +18,8 @@ uniform vec3 core_dull = vec3(0.42, 0.44, 0.47);
 uniform float core_reach = 0.0;
 // 0 is forty summers of thumbs, 1 is polished, 2 is polished again.
 uniform float polish = 0.0;
+// How far through turning to gold they all are, one after another. Only at the very end.
+uniform float golden = 0.0;
 
 varying flat vec3 across;
 varying flat vec3 along;
@@ -70,6 +72,9 @@ void fragment() {
 	vec3 bright = which.x < 0.5 ? mix(plain_bright, core_bright, core) : which.x < 1.5 ? vec3(0.80, 0.83, 0.87) : gold_bright;
 	vec3 dull = which.x < 0.5 ? mix(plain_dull, core_dull, core) : which.x < 1.5 ? vec3(0.42, 0.44, 0.47) : gold_dull;
 	vec3 metal = mix(bright, dull, worn);
+	float turned = smoothstep(which.y * 0.7, which.y * 0.7 + 0.3, golden);
+	metal = mix(metal, vec3(1.0, 0.74, 0.17) * 1.25, turned);
+	worn = mix(worn, 0.08, turned);
 	float facing = clamp(1.0 + dot(view, normal), 0.0, 1.0);
 	metal = mix(metal, vec3(1.0), pow(facing, 5.0) * 0.55);
 
@@ -77,6 +82,8 @@ void fragment() {
 	float open = shade_at(world, FRAGCOORD.xy);
 	vec3 light = reflected(world, reflect(view, normal), rough) * mix(0.35, 1.0, open);
 	light = light * mix(0.98, 0.80, worn) + lit_from(normal) * mix(0.10, 0.30, worn);
+	// The hall's light is so red that gold in it looks like copper, so the gold ones see it nearly white.
+	light = mix(light, vec3(dot(light, vec3(0.34, 0.40, 0.26))), turned * 0.85);
 	// In the air it catches the bulbs all round it.
 	light *= 1.0 + which.z * 0.45;
 	ALBEDO = film(light * metal * open * clamp(deep, 0.25, 1.5)) * house_light;

@@ -370,7 +370,8 @@ def hall():
     rays = paint("Ray", "#FFB23E", 0.6, glow=0.3)
     for i in range(18):
         a, b = math.tau * i / 18, math.tau * (i + 0.5) / 18
-        slab(f"Ray{i}", [(0, 5.55), (8 * math.cos(a), 5.55 + 8 * math.sin(a)), (8 * math.cos(b), 5.55 + 8 * math.sin(b))], 0.02, facing(-2.49), rays)
+        ray = _within([(0, 5.55), (8 * math.cos(a), 5.55 + 8 * math.sin(a)), (8 * math.cos(b), 5.55 + 8 * math.sin(b))], -5.6, 2.7, 5.6, 9.0)
+        slab(f"Ray{i}", ray, 0.02, facing(-2.49), rays)
     import faces
     import stills
     coin = stills.coin_thing("Giant", stills.stamped(faces.tuppence_front(), "GiantCopper", "#C9652F", 0.28))
@@ -397,6 +398,21 @@ def hall():
         t = (i + 0.5) / 17
         x, y = -5.1 + 10.2 * t, 8.05 - 0.42 * abs(math.sin(t * math.pi * 2))
         slab(f"Flag{i}", [(x - 0.24, y), (x, y - 0.46), (x + 0.24, y)], 0.03, facing(-1.05), flags[i % 4], bevel=0.008)
+
+
+def _within(shape, left, low, right, high):
+    """The part of a flat shape that's inside a box, so nothing pokes out of the top of the machine."""
+    for axis, edge, way in ((0, left, 1), (0, right, -1), (1, low, 1), (1, high, -1)):
+        kept = []
+        for one, two in zip(shape, shape[1:] + shape[:1]):
+            here, there = (one[axis] - edge) * way, (two[axis] - edge) * way
+            if here >= 0:
+                kept.append(one)
+            if here * there < 0:
+                part = here / (here - there)
+                kept.append((one[0] + (two[0] - one[0]) * part, one[1] + (two[1] - one[1]) * part))
+        shape = kept
+    return shape
 
 
 def _curtains(brass):

@@ -18,8 +18,8 @@ enum Party { TIDE, LIGHTS, CANNON, METEOR, HANDBAG }
 const BALLS := 3
 const BALL_EVERY := 0.55
 const TIDE_TAKES := 1.7
-const BAG_COINS := 12
-const BAG_EVERY := 0.09
+const BAG_COINS := 26
+const BAG_EVERY := 0.055
 ## How long a cannonball gets to roll off by itself.
 const BALL_LASTS := 7.0
 
@@ -157,11 +157,11 @@ func meteor() -> Coin:
 	return _balls[-1] if party() == Party.METEOR and _sent == 1 and _balls else null
 
 
-## Nan's sixpences are old ones. They pay five times over.
+## Nan's sixpences are old ones. They pay double.
 func _tip_one_out() -> void:
 	_sent += 1
 	var at := Vector3(_random.randf_range(-1.1, 1.1), 3.6, 5.0)
-	_rain(at, _table.play.coin_worth() * 5.0, Vector3(_random.randf_range(-2.4, 2.4), -2.0, _random.randf_range(0.0, 3.0)))
+	_rain(at, _table.play.coin_worth() * 2.0, Vector3(_random.randf_range(-2.4, 2.4), -2.0, _random.randf_range(1.5, 4.5)))
 	party_moment.emit(&"handbag", at)
 
 
