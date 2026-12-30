@@ -74,11 +74,17 @@ static func open(play: Play, save: Dictionary) -> void:
 
 
 ## Until 0.3 you could only go forwards and nothing was kept of the machines behind you, so in a save from
-## before then every machine before this one was broken. They're all mended now.
+## before then every machine before this one was broken. They're all mended now. START AGAIN, after the credits,
+## went back to Penny Falls and kept only the prizes, so the prizes say how far you'd got.
 static func _find_broken(play: Play, save: Dictionary) -> void:
 	play.broken = _numbers(save, "broken", Machines.ALL.size())
 	if not save.has("broken"):
-		play.broken.assign(range(play.machine))
+		var farthest := play.machine
+		for prize in play.prizes:
+			farthest = maxi(farthest, Prizes.machine_of(prize))
+		play.broken.assign(range(farthest))
+		if play.machine < farthest and farthest == Play.LAST:
+			play.broken.append(farthest)
 	if play.is_broken() and play.machine not in play.broken:
 		play.broken.append(play.machine)
 	var others: Dictionary = save.others if save.get("others") is Dictionary else {}

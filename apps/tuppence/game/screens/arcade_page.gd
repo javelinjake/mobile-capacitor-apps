@@ -87,9 +87,11 @@ func _how_it_is(number: int) -> String:
 	var prizes := "all 5 prizes" if found == Prizes.EACH else "%d of 5 prizes" % found
 	if number == Play.GHOST and not _play.others.has(number) and _play.machine != number:
 		return "Nobody’s been in for years"
-	if number in _play.broken:
-		return "Mended, " + prizes
-	return "You’re here, " + prizes if number == _play.machine else "Half done, " + prizes
+	# One you've broken before can be played again from the start, and then it isn't mended until it breaks.
+	if number == _play.machine:
+		return ("Mended, " if _play.mended or _play.is_broken() else "You’re here, ") + prizes
+	var kept: Dictionary = _play.others.get(number, {})
+	return ("Mended, " if kept.get("mended", false) else "Half done, ") + prizes
 
 
 ## A picture with a name and a line under it, and all of it is the button.

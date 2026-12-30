@@ -122,3 +122,16 @@ func test_a_finished_0_2_1_save_owns_the_arcade() -> void:
 	SaveGame.open(play, {"machine": 4.0, "owned": ids, "prizes": [], "paid": true, "seconds": 20000.0})
 	# 3. Check: every machine's open, the ghost train too.
 	yes(play.owns_arcade() and range(6).all(play.is_open), "all six are open")
+
+
+func test_starting_again_in_0_2_1_doesnt_take_the_arcade_away() -> void:
+	# 1. Set up: saves as 0.2.1 wrote them after START AGAIN. One had seen the end, one had got to Space Race.
+	var old := {"charge": 0.0, "dropped": 0.0, "machine": 0.0, "money": 0.0, "most_at_once": 0.0, "owned": [], "paid": true, "seconds": 0.0, "seconds_here": 0.0, "times_away": 0.0, "usual": 0.0, "won": 0.0, "left_at": 1000.0}
+	var finished := play_with()
+	var part_way := play_with()
+	# 2. Do one thing: open them.
+	SaveGame.open(finished, old.merged({"prizes": [0.0, 1.0, 6.0, 11.0, 16.0, 22.0]}))
+	SaveGame.open(part_way, old.merged({"prizes": [0.0, 6.0, 16.0]}))
+	# 3. Check: Penny Falls is there to play from the start, and so is everywhere they'd been.
+	same([finished.machine, finished.mended, finished.owns_arcade(), range(6).all(finished.is_open)], [0, false, true, true], "seen the end")
+	same([part_way.owns_arcade(), range(6).map(part_way.is_open)], [false, [true, true, true, true, false, false]], "got to Space Race")
