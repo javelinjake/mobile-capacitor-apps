@@ -1,0 +1,33 @@
+{
+ "tall": 2.4,
+ "views": {
+  "duck": {
+   "pitch": 47.0,
+   "distance": 26.0,
+   "target": [
+    0.0,
+    0.0,
+    3.6
+   ],
+   "wide": 25.0
+  },
+  "tins": {
+   "pitch": 13.0,
+   "distance": 27.0,
+   "target": [
+    0.0,
+    3.1,
+    0.0
+   ],
+   "wide": 25.0
+  }
+ },
+ "pool": {
+  "half": 4.55,
+  "back": -2.6,
+  "front": 9.4,
+  "round": 4.4,
+  "water": 0.0,
+  "rim": 0.42
+ }
+}

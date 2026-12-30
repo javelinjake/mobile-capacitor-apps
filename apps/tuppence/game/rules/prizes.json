@@ -1,0 +1,44 @@
+[
+	{"kind": "duck", "from": "Penny Falls", "prizes": [
+		{"name": "Yellow duck", "paints": ["#FFC928", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "The classic. Has seen things in the bath it won’t discuss.", "does": "Every coin’s worth a bit more.", "gives": {"worth": 1.05}},
+		{"name": "Pink duck", "paints": ["#FF7FAF", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Was red. Spent one summer in the window.", "does": "The hopper fills a quarter faster.", "gives": {"refill": 1.25}},
+		{"name": "Blue duck", "paints": ["#58BDEB", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Not sad. Just blue. People keep asking.", "does": "Six more in the hopper.", "gives": {"hopper": 6}},
+		{"name": "White duck", "paints": ["#F6F2E8", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Technically a goose. Nobody’s told it.", "does": "Frightens the gull. It drops twice as much.", "gives": {"gull": 2}},
+		{"name": "Night duck", "paints": ["#2A2C38", "#FFD84A", "#FFFFFF", "#FFFFFF"], "line": "Only comes out after ten. Keeps its own hours.", "does": "Everything pays double from ten at night till six.", "gives": {"night": 2}}
+	]},
+	{"kind": "rock", "from": "Golden Mile", "prizes": [
+		{"name": "Pink rock", "paints": ["#FFF6F2", "#FF4F87", "#FFFFFF", "#FFFFFF"], "line": "It’s supposed to say Golden Mile all the way through. It says Golden Mill.", "does": "Pure sugar. The party piece is ready sooner.", "gives": {"party": 0.8}},
+		{"name": "Blue rock", "paints": ["#FFF6F2", "#2F6FE0", "#FFFFFF", "#FFFFFF"], "line": "Blue raspberry. There’s no such fruit, and this proves it.", "does": "Also sugar. The shelf goes a bit faster.", "gives": {"speed": 1.08}},
+		{"name": "Green rock", "paints": ["#FFF6F2", "#1FA36B", "#FFFFFF", "#FFFFFF"], "line": "Mint. Or toothpaste. Nobody’s ever finished one.", "does": "Freshens up the shelf. It slides a bit further.", "gives": {"stroke": 1.08}},
+		{"name": "Orange rock", "paints": ["#FFF6F2", "#F08A24", "#FFFFFF", "#FFFFFF"], "line": "Found down the back of a tram seat. Still good.", "does": "Finds things. One coin in ten pays double.", "gives": {"found": 0.1}},
+		{"name": "Purple rock", "paints": ["#FFF6F2", "#7A3FD0", "#FFFFFF", "#FFFFFF"], "line": "The dentist has asked after this one by name.", "does": "Fillings. A few more of your coins are gold.", "gives": {"gold": 0.01}}
+	]},
+	{"kind": "parrot", "from": "Treasure Cove", "prizes": [
+		{"name": "Red parrot", "paints": ["#E5383B", "#2F6FE0", "#FFFFFF", "#FFD84A"], "line": "Says one word. We’ve asked it not to.", "does": "Shouts it at big falls. They pay a quarter more.", "gives": {"big": 1.25}},
+		{"name": "Green parrot", "paints": ["#1FA36B", "#FFD84A", "#FFFFFF", "#F08A24"], "line": "Does a very good telephone. Dad’s answered it four times.", "does": "Keeps Dad on his toes. He drops a third faster.", "gives": {"dad": 1.33}},
+		{"name": "Blue parrot", "paints": ["#2F6FE0", "#FFD84A", "#FFFFFF", "#3A3A3F"], "line": "Says it’s sailed round the Horn. It’s been round the back.", "does": "Keeps Dad talking. He’ll stay twice as long while you’re out.", "gives": {"away_most": 2}},
+		{"name": "Orange parrot", "paints": ["#F08A24", "#1FA36B", "#FFFFFF", "#FFD84A"], "line": "Knows where the treasure is. Wants a biscuit first.", "does": "The next prize turns up sooner.", "gives": {"prizes": 0.75}},
+		{"name": "White parrot", "paints": ["#F4F1EA", "#FF8FB8", "#FFFFFF", "#3A3A3F"], "line": "Strictly speaking it’s a cockatoo. It brings this up a lot.", "does": "Winds Dad up. His dares pay half as much again.", "gives": {"dares": 1.5}}
+	]},
+	{"kind": "alien", "from": "Space Race", "prizes": [
+		{"name": "Green alien", "paints": ["#8BE04E", "#4E9A1E", "#FFFFFF", "#8BE04E"], "line": "Came in peace. Stayed for the chips.", "does": "Good with machines. Whatever this one’s trick is, it pays a quarter more.", "gives": {"way": 1.25}},
+		{"name": "Pink alien", "paints": ["#FF8FB8", "#C4487A", "#FFFFFF", "#FF8FB8"], "line": "Only has the one eye, so nobody knows when it’s winking.", "does": "Winks at your lucky 2p. It pays double.", "gives": {"lucky": 2}},
+		{"name": "Blue alien", "paints": ["#7FD0F2", "#2F86B5", "#FFFFFF", "#7FD0F2"], "line": "Phoned home. Reversed the charges.", "does": "Dad makes half as much again while you’re out.", "gives": {"away": 1.5}},
+		{"name": "Purple alien", "paints": ["#C79BFF", "#7A3FD0", "#FFFFFF", "#C79BFF"], "line": "Crossed four galaxies. Couldn’t find a parking space.", "does": "Parks on your coins. They shove harder.", "gives": {"weight": 1.15}},
+		{"name": "Orange alien", "paints": ["#FFB04A", "#B8690A", "#FFFFFF", "#FFB04A"], "line": "Asked to see our leader. We showed it Nan.", "does": "Likes a weekend. A quarter more on Saturdays and Sundays.", "gives": {"weekend": 1.25}}
+	]},
+	{"kind": "dog", "from": "The Big Tuppence", "prizes": [
+		{"name": "Brown-eared dog", "paints": ["#FFFDF8", "#C4622E", "#F0B400", "#F0B400"], "line": "Nan’s favourite. The others know.", "does": "Every coin’s worth a tenth more. Favourites get treats.", "gives": {"worth": 1.1}},
+		{"name": "Black-eared dog", "paints": ["#FFFDF8", "#22242A", "#F0B400", "#F0B400"], "line": "Been glued twice. Don’t tell her.", "does": "Doesn’t mind a knock. Bang the glass twice as often.", "gives": {"temper": 0.5}},
+		{"name": "Blue-eared dog", "paints": ["#FFFDF8", "#2F6FE0", "#F0B400", "#F0B400"], "line": "A wedding present. She’s never said whose.", "does": "Half of a pair. One drop in eight brings a spare coin.", "gives": {"spare": 0.125}},
+		{"name": "Pink-eared dog", "paints": ["#FFFDF8", "#C4487A", "#F0B400", "#F0B400"], "line": "Gets turned to face the wall when the vicar’s round.", "does": "Up with the milk. Everything pays double before nine.", "gives": {"early": 2}},
+		{"name": "Gold-eared dog", "paints": ["#FFE9A8", "#B98400", "#F0B400", "#F0B400"], "line": "The good one. Nobody’s allowed to look at it for long.", "does": "Gold coins pay a quarter more. Obviously.", "gives": {"gold_pays": 1.25}}
+	]},
+	{"kind": "ghost", "from": "The Ghost Train", "prizes": [
+		{"name": "White ghost", "paints": ["#F4F1FF", "#2A2440", "#FF9DB8", "#FFFFFF"], "line": "It’s Keith in a sheet. Nobody’s said anything.", "does": "Keith drops a coin every few seconds. Through the sheet.", "gives": {"sheet": 0.3}},
+		{"name": "Green ghost", "paints": ["#8DF08A", "#1C3A2A", "#FFFFFF", "#FFFFFF"], "line": "Glows in the dark. Very hard to get to sleep with.", "does": "Whatever this machine’s trick is, it pays half as much again.", "gives": {"way": 1.5}},
+		{"name": "Pink ghost", "paints": ["#FF9CCB", "#5A1C44", "#FFFFFF", "#FFFFFF"], "line": "Walks through walls. Forgets to stop.", "does": "Brings back half of what goes down the sides.", "gives": {"sides": 0.5}},
+		{"name": "Blue ghost", "paints": ["#8CC8FF", "#1B2E5C", "#FFFFFF", "#FFFFFF"], "line": "Always cold. Won’t wear a cardigan.", "does": "The party piece fills the hopper too.", "gives": {"party_fills": 1}},
+		{"name": "Black ghost", "paints": ["#3A3550", "#F6E27A", "#B9A7FF", "#FFFFFF"], "line": "Only haunts number thirteen. It moved here specially.", "does": "Every thirteenth coin pays four times over.", "gives": {"thirteenth": 4}}
+	]}
+]
