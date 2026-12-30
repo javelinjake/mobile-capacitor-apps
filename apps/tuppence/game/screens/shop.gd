@@ -1,14 +1,17 @@
 class_name Shop
 extends PanelContainer
-## The three upgrades on offer. The whole row buys, not just the price.
+## The three upgrades on offer. The whole row buys, not just the price. On a mended machine there's nothing to
+## buy, so it shows the prizes instead.
 
 signal wanted(id: StringName)
+signal fresh_asked
 
 const ROW_HIGH := 84.0
 
 var _rows: Array[ShopRow] = []
 var _list := VBoxContainer.new()
 var _push := LastPush.new()
+var _mended := MendedCard.new()
 var _hint := Style.label("", Style.strong, 22, Style.INK, true)
 
 
@@ -31,6 +34,9 @@ func _init() -> void:
 	_list.add_child(_hint)
 	_push.custom_minimum_size.y = ROW_HIGH + 22.0
 	_list.add_child(_push)
+	_mended.custom_minimum_size.y = ROW_HIGH * Config.OFFERS
+	_mended.fresh_asked.connect(fresh_asked.emit)
+	_list.add_child(_mended)
 
 
 func show_play(play: Play) -> void:
@@ -39,7 +45,10 @@ func show_play(play: Play) -> void:
 		_rows[i].visible = i < offers.size()
 		if i < offers.size():
 			_rows[i].show_offer(offers[i], play.money)
-	var left := play.upgrades().size() - play.owned.size()
+	_mended.visible = play.mended
+	if play.mended:
+		_mended.show_play(play)
+	var left := 0 if play.mended else play.upgrades().size() - play.owned.size()
 	_hint.visible = left > 1 and left <= Config.HINTS_AT
 	if _hint.visible:
 		_hint.text = play.about().hint

@@ -1,6 +1,7 @@
-"""Pictures that never move: python stills.py coin|bag|cards|icon|title [samples] [percent]
+"""Pictures that never move: python stills.py coin|lucky|bag|cards|icon|title [samples] [percent] [machines]
 
 coin     each machine's coin, small, for the hopper lights
+lucky    a big 2p, face on, to scratch your initials on
 bag      Nan's handbag
 cards    a little picture of each machine, cut from its cabinet.png
 """
@@ -87,7 +88,7 @@ def studio(z=6):
 
 
 # What each machine's plain coin is made of: the outside, and the middle if that's different.
-METALS = {"falls": ("#F0A06C", None), "mile": ("#D9DEE6", None), "cove": ("#D9DEE6", None), "space": ("#FFC24A", "#D9DEE6"), "big": ("#FF8A58", None)}
+METALS = {"falls": ("#F0A06C", None), "mile": ("#D9DEE6", None), "cove": ("#D9DEE6", None), "space": ("#FFC24A", "#D9DEE6"), "big": ("#FF8A58", None), "ghost": ("#D9DEE6", "#FFC24A")}
 
 
 def plain_coin(machine):
@@ -107,7 +108,7 @@ def plain_coin(machine):
 
 
 def coin(samples, percent):
-    for machine in ORDER:
+    for machine in sys.argv[4:] or ORDER:
         fresh()
         glow_all_round("#FFE9DC", 0.5)
         studio()
@@ -117,8 +118,19 @@ def coin(samples, percent):
         render(OUT / machine / "coin.png", samples)
 
 
+def lucky(samples, percent):
+    fresh()
+    glow_all_round("#FFE9DC", 0.55)
+    studio()
+    plain_coin("falls")
+    # How far across the picture it goes is REACH in game/screens/scratch_page.gd.
+    flat_camera(1 / 0.955, (640, 640))
+    bpy.context.scene.render.film_transparent = True
+    render(OUT / "lucky_2p.png", samples)
+
+
 def cards(samples, percent):
-    for machine in ORDER:
+    for machine in sys.argv[4:] or ORDER:
         whole = Image.open(OUT / machine / "cabinet.png").convert("RGB")
         wide, tall = whole.size
         part = whole.crop((int(0.175 * wide), int(0.153 * tall), int(0.825 * wide), int(0.302 * tall)))
@@ -307,4 +319,4 @@ def _title_pier():
 
 if __name__ == "__main__":
     what = sys.argv[1]
-    {"coin": coin, "bag": bag, "cards": cards, "icon": icon, "title": title}[what](int(sys.argv[2]) if len(sys.argv) > 2 else 64, int(sys.argv[3]) if len(sys.argv) > 3 else 100)
+    {"coin": coin, "lucky": lucky, "bag": bag, "cards": cards, "icon": icon, "title": title}[what](int(sys.argv[2]) if len(sys.argv) > 2 else 64, int(sys.argv[3]) if len(sys.argv) > 3 else 100)

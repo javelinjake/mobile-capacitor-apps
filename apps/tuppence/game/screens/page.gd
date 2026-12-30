@@ -5,6 +5,7 @@ extends Control
 signal closed
 
 var body := VBoxContainer.new()
+var _title := Style.label("", Style.bungee, 34)
 var _panel := PanelContainer.new()
 var _open := 0.0
 var _opening := false
@@ -39,10 +40,10 @@ func _init(title: String, long := false) -> void:
 	leave.add_theme_stylebox_override("pressed", Style.sheet(Style.NOT_YET, 20, 18))
 	leave.pressed.connect(close)
 	top.add_child(leave)
-	var name_of := Style.label(title.to_upper(), Style.bungee, 34)
-	name_of.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_of.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	top.add_child(name_of)
+	name_page(title)
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	top.add_child(_title)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
@@ -57,9 +58,22 @@ func _init(title: String, long := false) -> void:
 	roll.add_child(body)
 
 
+func name_page(title: String) -> void:
+	_title.text = title.to_upper()
+
+
 func open() -> void:
+	# A page that scrolls has to feel a drag that starts on one of its buttons.
+	for button: Control in body.find_children("*", "BaseButton", true, false):
+		button.mouse_filter = Control.MOUSE_FILTER_PASS
 	visible = true
 	_opening = true
+
+
+## Already there, without sliding in.
+func open_at_once() -> void:
+	open()
+	_open = 1.0
 
 
 func close() -> void:

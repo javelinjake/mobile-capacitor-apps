@@ -14,6 +14,8 @@ var _wave: MeshInstance3D
 var _sea: MeshInstance3D
 var _fall: MeshInstance3D
 var _bag: Card
+var _spook: MeshInstance3D
+var _spook_age := 9.0
 var _clock := 0.0
 var _smoking := 0.0
 ## How much of the flood stays in at the end.
@@ -67,6 +69,9 @@ func _moment(what: StringName, at: Vector3) -> void:
 			bits.sparks(at + Vector3(0, 0.5, 0), 16, Color(1.0, 0.6, 0.25))
 		&"handbag":
 			bits.sparks(at, 1, Color(1.0, 1.0, 0.9))
+		&"boo":
+			_spook_age = 0.0
+			bits.smoke(at + Vector3(0, -0.6, 0.4), 5, Color(0.72, 1.0, 0.62, 0.6))
 
 
 func feathers(at: Vector3) -> void:
@@ -81,6 +86,7 @@ func _process(delta: float) -> void:
 	_colour_the_light()
 	_trail(delta)
 	_tip_the_bag()
+	_jump_out(delta)
 
 
 func _roll_the_wave() -> void:
@@ -130,6 +136,26 @@ func _tip_the_bag() -> void:
 	_bag.position = Vector3(0.0, 4.7 + (1.0 - down) * 8.0, 5.2)
 
 
+## Keith, out of the wall, arms up, and straight back in again.
+func _jump_out(delta: float) -> void:
+	_spook_age += delta
+	if _spook == null and _spook_age < 1.0:
+		_spook = MeshInstance3D.new()
+		_spook.mesh = Shapes.mesh("ghost")
+		var paint := CoinView.prize_paint([Color("#F7F8FF"), Color("#2A2440"), Color("#FF9DB8"), Color.WHITE])
+		paint.set_shader_parameter("in_machine", false)
+		paint.set_shader_parameter("shine", Looks.art(Play.GHOST, "shine.png"))
+		paint.set_shader_parameter("glow", 0.25)
+		_spook.material_override = paint
+		add_child(_spook)
+	if _spook == null:
+		return
+	var out := smoothstep(0.0, 0.14, _spook_age) - smoothstep(0.5, 0.75, _spook_age)
+	_spook.visible = out > 0.01
+	_spook.position = Vector3(0.0, 3.2 + out * 0.9, 0.2 + out * 3.6)
+	_spook.basis = Basis(Vector3.RIGHT, -0.45) * Basis(Vector3.BACK, sin(_spook_age * 30.0) * 0.06).scaled(Vector3.ONE * maxf(out, 0.01) * 4.2)
+
+
 ## How bright the arcade is as the machine goes, where 1 is as usual.
 func house_light(ending: Ending) -> float:
 	var t := ending.age
@@ -144,6 +170,8 @@ func house_light(ending: Ending) -> float:
 			return lerpf(1.0, 0.8, smoothstep(0.5, Ending.RISES, t))
 		Ending.Kind.FLOAT:
 			return 0.8 if not ending.is_letting_go() else 1.0
+		Ending.Kind.RUNAWAY:
+			return 0.85 if calm or sin(t * 37.0) * sin(t * 15.0) > -0.1 else 0.35
 	return 1.0 + 0.10 * sin(t * 5.0)
 
 
@@ -155,6 +183,8 @@ func shaking(ending: Ending) -> float:
 			return 0.12 if not ending.is_letting_go() else 0.95
 		Ending.Kind.BOUGHT:
 			return 0.3
+		Ending.Kind.RUNAWAY:
+			return minf(0.2 + ending.age * 0.28, 1.0)
 	return 0.95
 
 

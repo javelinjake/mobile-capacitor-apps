@@ -18,11 +18,11 @@ const LINES: Array[String] = [
 
 
 ## Pence, or nothing if you weren't gone long enough or the phone's clock has gone backwards.
-static func pay(usual: float, left_at: float, now: float) -> float:
+static func pay(usual: float, left_at: float, now: float, longer := 1.0) -> float:
 	var gone := now - left_at
 	if left_at <= 0.0 or gone < Config.AWAY_LEAST:
 		return 0.0
-	return usual * minf(gone, Config.AWAY_MOST) * Config.AWAY_SHARE
+	return usual * minf(gone, Config.AWAY_MOST * longer) * Config.AWAY_SHARE
 
 
 static func line(times: int) -> String:

@@ -1,4 +1,4 @@
-"""The things you can win, and the gull, as shapes: duck, rock, parrot, alien, dog, gull.
+"""The things you can win, and the gull, as shapes: duck, rock, parrot, alien, dog, ghost, gull.
 
 python models.py shapes      writes one .glb for each into the game
 python models.py pictures    writes a small picture of every prize, for the prize shelf
@@ -15,21 +15,13 @@ from PIL import Image
 
 from kit import *
 import stills
+import tricks
 
 SITS_AT = -0.42  # the bottom of every prize
 BODY, SECOND, BLACK, GLINT, THIRD, FOURTH = range(6)
 
 
-def egg(name, middle, size, turn=0.0, roll=0.0):
-    build = bmesh.new()
-    bmesh.ops.create_uvsphere(build, u_segments=32, v_segments=20, radius=1.0)
-    x, y, z = size
-    spin = Matrix.Translation(at(*middle)) @ Matrix.Rotation(turn, 4, "X") @ Matrix.Rotation(roll, 4, "Y") @ Matrix.Diagonal((x, z, y, 1))
-    bmesh.ops.transform(build, matrix=spin, verts=build.verts)
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    return keep(mesh, name, paint("Plain", "#FFC928", 0.3), smooth=True)
+egg = tricks.egg
 
 
 def weld(things, detail, target):
@@ -133,6 +125,33 @@ def dog():
     return {BODY: [body], SECOND: ears + patches, BLACK: dark + nose, GLINT: glints, THIRD: [collar, locket]}
 
 
+def ghost():
+    """Keith in a sheet."""
+    build = bmesh.new()
+    around, profile = 84, [(0.0, SITS_AT)] + [(0.66 - 0.34 * t ** 0.62, SITS_AT + 0.92 * t) for t in [i / 22 for i in range(23)]] + [(0.32 * math.cos(a), 0.5 + 0.36 * math.sin(a)) for a in [math.pi / 2 * i / 14 for i in range(1, 14)]] + [(0.0, 0.86)]
+
+    def spot(r, y, i):
+        a, low = math.tau * i / around, max(0.0, 1 - (y - SITS_AT) / 0.75)
+        out = r * (1 + 0.13 * low ** 1.5 * math.cos(9 * a + 0.4))
+        return at(out * math.cos(a), y, out * math.sin(a) * 0.92)
+
+    rings = [[build.verts.new(spot(max(r, 0.002), y, i)) for i in range(around)] for r, y in profile]
+    for a, b in zip(rings, rings[1:]):
+        for i in range(around):
+            build.faces.new([a[i], b[i], b[(i + 1) % around], a[(i + 1) % around]])
+    bmesh.ops.recalc_face_normals(build, faces=build.faces)
+    mesh = bpy.data.meshes.new("Sheet")
+    build.to_mesh(mesh)
+    build.free()
+    plain_paint = paint("Plain", "#FFC928", 0.3)
+    sheet = keep(mesh, "Sheet", plain_paint, smooth=True)
+    arms = [weld([egg(f"Arm{s}", (s * 0.36, 0.14, 0.22), (0.14, 0.12, 0.28), -0.3), egg(f"Cuff{s}", (s * 0.38, 0.05, 0.42), (0.12, 0.16, 0.09), -0.2)], 0.022, 0.3) for s in (-1, 1)]
+    holes = [egg(f"Hole{s}", (s * 0.125, 0.56, 0.262), (0.072, 0.108, 0.05), -0.12) for s in (-1, 1)] + [egg("Mouth", (0, 0.335, 0.30), (0.07, 0.095, 0.045))]
+    glints = [ball(f"Glint{s}", (s * 0.125 - 0.025, 0.605, 0.306), 0.024, paint("Glint", "#FFFFFF", 0.1), 5) for s in (-1, 1)]
+    cheeks = [egg(f"Cheek{s}", (s * 0.225, 0.42, 0.235), (0.05, 0.035, 0.03)) for s in (-1, 1)]
+    return {BODY: [sheet] + arms, SECOND: holes, GLINT: glints, THIRD: cheeks}
+
+
 def gull():
     """Everything but the wings and legs, which move."""
     body = weld([egg("Body", (0, 0.0, 0.0), (0.34, 0.33, 0.62), 0.12), egg("Neck", (0, 0.26, 0.42), (0.2, 0.30, 0.2), -0.35), egg("Head", (0, 0.55, 0.52), (0.235, 0.225, 0.25)),
@@ -165,8 +184,8 @@ def gull_leg():
     return {THIRD: leg + [foot]}
 
 
-PRIZES = {"duck": duck, "rock": rock, "parrot": parrot, "alien": alien, "dog": dog}
-OTHERS = {"gull": gull, "gull_wing": gull_wing, "gull_leg": gull_leg}
+PRIZES = {"duck": duck, "rock": rock, "parrot": parrot, "alien": alien, "dog": dog, "ghost": ghost}
+OTHERS = {"gull": gull, "gull_wing": gull_wing, "gull_leg": gull_leg, **tricks.SHAPES}
 
 
 def soft_normals(points, faces):
@@ -206,7 +225,7 @@ def picture(kind, number, prize, samples=48):
     thing = bpy.data.objects.new("Side", view)
     scene = bpy.context.scene
     scene.collection.objects.link(thing)
-    thing.location = at(*{"duck": (3.3, 1.5, 3.0), "rock": (2.6, 1.9, 3.3), "parrot": (2.6, 1.2, 3.7), "alien": (1.3, 1.1, 4.4), "dog": (1.9, 1.1, 4.1)}[kind])
+    thing.location = at(*{"duck": (3.3, 1.5, 3.0), "rock": (2.6, 1.9, 3.3), "parrot": (2.6, 1.2, 3.7), "alien": (1.3, 1.1, 4.4), "dog": (1.9, 1.1, 4.1), "ghost": (1.7, 1.0, 4.2)}[kind])
     thing.rotation_euler = (at(0, {"rock": -0.15, "dog": 0.22}.get(kind, 0.24), 0) - thing.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera, scene.render.film_transparent = thing, True
     scene.render.resolution_x = scene.render.resolution_y = 256

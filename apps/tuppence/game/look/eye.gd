@@ -10,6 +10,8 @@ const EASE := 5.0
 ## How hard the machine is shaking, from 0 to 1. It dies away by itself.
 var shake := 0.0
 var allow_shake := true
+## Which way the phone's tilted, from -1 to 1 each way, measured from how it's usually held.
+var tilted := Vector2.ZERO
 
 var _stand: Transform3D
 var _target: Vector3
@@ -67,7 +69,8 @@ func way_to(spot: Vector2) -> Vector3:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_lean = _lean.lerp(_tilt(delta), 1.0 - exp(-EASE * delta))
+	tilted = _tilt(delta)
+	_lean = _lean.lerp(tilted, 1.0 - exp(-EASE * delta))
 	var right := _stand.basis.x * _lean.x * LEAN.x
 	var up := _stand.basis.y * _lean.y * LEAN.y
 	var place := Transform3D(Basis.IDENTITY, _stand.origin + right + up).looking_at(_target)
@@ -79,7 +82,6 @@ func _process(delta: float) -> void:
 	transform = place
 
 
-## Which way the phone is tilted, from -1 to 1 each way, measured from how it's usually held.
 func _tilt(delta: float) -> Vector2:
 	var pull := Input.get_gravity()
 	if pull == Vector3.ZERO:

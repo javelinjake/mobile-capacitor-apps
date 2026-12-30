@@ -2,6 +2,10 @@
 
 uniform int mood = 0;
 uniform bool calm = false;
+// The Golden Mile: how much of the front is lit so far. Below 0 on every other machine.
+uniform float front = -1.0;
+// The Big Tuppence: how much it's each side's moment, left then right. Below 0 on every other machine.
+uniform vec2 sides = vec2(-1.0);
 
 // The switch-on: every bulb its own colour, and the colours go round.
 vec3 party_colour(float i) {
@@ -18,6 +22,12 @@ float brightness(float i) {
 	}
 	if (mood == 2 && !calm) {
 		return sin(TIME * 31.0 + i * 12.9898) * sin(TIME * 17.0 + i * 4.1) > 0.1 ? 1.0 : 0.08;
+	}
+	if (mood == 0 && front >= 0.0) {
+		return i + 0.5 < front * 38.0 ? 1.15 : 0.16 + (calm ? 0.0 : 0.08 * sin(TIME * 2.0 + i));
+	}
+	if (mood == 0 && sides.x >= 0.0) {
+		return mix(0.14, 1.25, i < 18.5 ? sides.x : sides.y);
 	}
 	if (calm) {
 		return 0.85;

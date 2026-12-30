@@ -19,6 +19,19 @@ var mood := Mood.IDLE:
 		mood = value
 		_tell()
 
+## How much of the front is lit on the Golden Mile, from 0 to 1.
+var front := -1.0:
+	set(value):
+		if value != front:
+			front = value
+			_tell()
+## How much it's each side's moment on The Big Tuppence.
+var sides := Vector2(-1, -1):
+	set(value):
+		if value != sides:
+			sides = value
+			_tell()
+
 var _paints: Array[ShaderMaterial] = []
 
 
@@ -65,3 +78,5 @@ func _tell() -> void:
 	for paint in _paints:
 		paint.set_shader_parameter("mood", mood)
 		paint.set_shader_parameter("calm", calm)
+		paint.set_shader_parameter("front", front)
+		paint.set_shader_parameter("sides", sides)

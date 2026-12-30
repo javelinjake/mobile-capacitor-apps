@@ -7,12 +7,7 @@ extends Node3D
 enum Scene { HOME, PLAYING, BREAKING, OVER, FINALE }
 
 const SAVE_EVERY := 5.0
-## How near a finger has to be to the gull, in the game's units.
-const GULL_WIDE := 92.0
-const BREAK_SOUNDS: Array[String] = ["spill", "dark", "flood", "gravity", "spill"]
-
-## Set before the scene starts again, to go straight into the next machine instead of the first screen.
-static var straight_in := false
+const BREAK_SOUNDS: Array[String] = ["spill", "dark", "flood", "gravity", "spill", "runaway"]
 
 var settings := Settings.new()
 var play: Play
@@ -24,6 +19,8 @@ var sounds: Sounds
 var haptics: Haptics
 var quality := Quality.new()
 var reactions: Reactions
+var fingers: Fingers
+var camera: Camera
 
 var _random := RandomNumberGenerator.new()
 var _scene := Scene.HOME
@@ -31,8 +28,6 @@ var _save_in := SAVE_EVERY
 ## What came out when it broke.
 var _swept := 0.0
 var _swept_coins := 0
-var _holding := {}
-var _hold_wait := 0.0
 var _hold_offered := false
 ## What Dad made while you were out, how long that was, and the save it was worked out from. That save is
 ## kept until he's been paid, so closing the game again doesn't lose it.
@@ -60,16 +55,23 @@ func _ready() -> void:
 	add_child(pages)
 	add_child(quality)
 	reactions = Reactions.new(table, stage, hud, sounds, haptics, _random)
+	fingers = Fingers.new(stage, table, settings)
+	add_child(fingers)
+	camera = Camera.new(table, stage, sounds)
+	add_child(camera)
 	_join_up()
 	_apply_settings()
 	_set_running(false)
-	if straight_in:
-		straight_in = false
+	if Route.straight_in:
 		pages.home.visible = false
 		pages.curtain.show_machine(play.machine)
 		_start()
 	else:
 		pages.home.show_play(play)
+		if Route.to_arcade:
+			pages.open_arcade(true)
+	Route.straight_in = false
+	Route.to_arcade = false
 
 
 func _open_save() -> void:
@@ -80,13 +82,13 @@ func _open_save() -> void:
 		settings.be_calm()
 	play = Play.new(_random)
 	if save.get("play") is Dictionary:
-		play.from_save(save.play)
+		SaveGame.open(play, save.play)
 		_see_what_dad_made(save.play)
 
 
 func _see_what_dad_made(save: Dictionary) -> void:
 	var now := Time.get_unix_time_from_system()
-	var pence := play.away_pay(save, now)
+	var pence := SaveGame.away_pay(play, save, now)
 	if pence >= 1.0:
 		_minded = pence
 		_away_for = now - float(save.left_at)
@@ -104,7 +106,24 @@ func _join_up() -> void:
 	)
 	pages.away.taken.connect(_take_away_pay)
 	pages.finale.last_drop.connect(_last_drop)
-	pages.finale.home_asked.connect(_go_home)
+	pages.finale.home_asked.connect(_go_to_arcade)
+	pages.end.stay_asked.connect(func() -> void: _visit(play.machine))
+	pages.arcade.machine_asked.connect(_visit)
+	pages.arcade.stall_asked.connect(func(number: int) -> void: _leave_for(Route.STALLS[number]))
+	pages.arcade.rattle_asked.connect(func() -> void: _leave_for(Route.RATTLE))
+	pages.fifty_asked.connect(func() -> void: _leave_for(Route.FIFTY))
+	pages.scratch.done.connect(_scratched)
+	pages.prizes.stood.connect(_stood)
+	pages.photo.closed.connect(func() -> void: _set_running(_scene == Scene.PLAYING))
+	camera.took.connect(hud.show_photo)
+	camera.posing.connect(hud.pose)
+	hud.photo_asked.connect(_show_photo)
+	hud.shop.fresh_asked.connect(func() -> void:
+		play.start_machine(play.machine)
+		_next_machine()
+	)
+	fingers.tapped.connect(_drop)
+	fingers.gull_tapped.connect(table.extras.shoo)
 	pages.settings_page.start_again_asked.connect(_start_again)
 	pages.settings_page.machine_asked.connect(_jump_to)
 	pages.settings_page.nudge_asked.connect(_nudge)
@@ -133,9 +152,8 @@ func _join_up() -> void:
 # From one machine to the next.
 
 func _play_pressed() -> void:
-	if play.is_finished():
-		play.start_over()
-		_next_machine()
+	if play.is_finished() or play.is_broken() and play.machine == Play.GHOST:
+		pages.open_arcade()
 	elif play.is_broken():
 		_onward()
 	else:
@@ -147,50 +165,89 @@ func _start() -> void:
 	sounds.once("buy", -8.0)
 	_set_running(true)
 	_scene = Scene.PLAYING
-	hud.hint(play.dropped == 0)
+	hud.hint(play.seconds_here < 1.0 and not play.mended)
+	if not play.lucky.asked:
+		_set_running(false)
+		pages.scratch.ask()
 	if _minded > 0.0:
 		pages.away.show_pay(play, _minded, _away_for)
 
 
-## Next door: through the page that opens the other four, the first time.
+## The 2p's been scratched, or handed to Dad to do.
+func _scratched(lines: Array[PackedVector2Array]) -> void:
+	play.lucky.scratches = lines
+	play.lucky.asked = true
+	stage.coins.scratch(play.lucky)
+	hud.ready_row.lucky = LuckyCoin.small(play.lucky)
+	sounds.once("new_prize", -9.0)
+	_set_running(true)
+	_save()
+
+
+## Next door: through the page that opens the other four, the first time, and past a side stall when it's
+## somewhere new. Anywhere you've already been, it's back to the arcade to choose.
 func _onward() -> void:
-	if play.go_next_door():
-		_next_machine()
-	elif play.needs_unlocking():
+	if play.needs_unlocking():
 		pages.open_next_door()
+	elif play.machine < Play.LAST and play.is_new_next_door():
+		Route.next_door = true
+		_leave_for(Route.stall_after(play.machine))
+	else:
+		_go_to_arcade()
+
+
+## Any machine that's open, just as you left it.
+func _visit(number: int) -> void:
+	if play.visit(number):
+		_next_machine()
 
 
 func _next_machine() -> void:
 	_minded = 0.0
-	straight_in = true
+	Route.straight_in = true
 	_begin_again()
 
 
-func _go_home() -> void:
-	straight_in = false
+func _go_to_arcade() -> void:
+	Route.to_arcade = true
 	_begin_again()
+
+
+## Off to something that isn't a machine.
+func _leave_for(scene: String) -> void:
+	_leave()
+	Route.go(self, scene)
 
 
 ## Saves and loads everything afresh, with whichever machine `play` is on now.
 func _begin_again() -> void:
+	_leave()
+	Route.go(self, Route.GAME)
+
+
+func _leave() -> void:
 	_save()
 	# So nothing left over from this machine writes over that on its way out.
 	set_process(false)
 	_scene = Scene.OVER
-	PhysicsServer3D.set_active(true)
-	get_tree().reload_current_scene.call_deferred()
+	fingers.listening = false
 
 
+## Everything goes: the machines, the prizes and the initials.
 func _start_again() -> void:
-	play.start_over()
-	play.prizes.clear()
-	play.paid = false
+	play = Play.new(_random)
 	_next_machine()
 
 
 ## For playtests.
 func _jump_to(number: int) -> void:
 	play.paid = true
+	for before in number:
+		if before not in play.broken:
+			play.broken.append(before)
+			play.others[before] = SaveGame.all_mended(before)
+	play.others.erase(number)
+	play.others.erase(play.machine)
 	play.start_machine(number)
 	_next_machine()
 
@@ -202,7 +259,7 @@ func _nudge(what: String) -> void:
 		"party":
 			while play.owned.size() < Config.PARTY_AT:
 				table.give(play.offers()[0].id)
-			play.charge = play.about().party.takes
+			play.charge = play.party_takes()
 		"gull":
 			table.extras.gull.hurry()
 		"dare":
@@ -211,6 +268,11 @@ func _nudge(what: String) -> void:
 			for upgrade: Dictionary in play.upgrades().slice(0, -1):
 				table.give(upgrade.id)
 			play.money = maxf(play.money, play.last_upgrade().cost)
+		"prizes":
+			for prize in Prizes.how_many():
+				play.collect(prize)
+		"photo":
+			table.best_fall.emit(maxi(play.best_fall, 5))
 	stage.show_upgrades(play)
 
 
@@ -277,27 +339,6 @@ func _on_won(coin: Coin, first: bool) -> void:
 			hud.pops.big_fall(_swept_coins, _swept)
 
 
-# Taps. Every finger counts, so two thumbs can drop at once.
-func _unhandled_input(event: InputEvent) -> void:
-	if _scene != Scene.PLAYING or pages.is_covering():
-		return
-	if event is InputEventScreenTouch:
-		if event.pressed and _is_on_gull(event.position):
-			table.extras.shoo()
-		elif event.pressed and stage.is_over_glass(event.position):
-			_holding[event.index] = event.position
-			_hold_wait = 0.45
-			_drop(event.position)
-		elif not event.pressed:
-			_holding.erase(event.index)
-	elif event is InputEventScreenDrag and _holding.has(event.index):
-		_holding[event.index] = event.position
-
-
-func _is_on_gull(tap: Vector2) -> bool:
-	return stage.gull.is_standing() and tap.distance_to(stage.on_screen(stage.gull.position)) < GULL_WIDE
-
-
 func _drop(tap: Vector2) -> void:
 	if table.drop_at(stage.aim(tap)):
 		sounds.once("slot", -11.0, randf_range(0.95, 1.06))
@@ -308,22 +349,26 @@ func _drop(tap: Vector2) -> void:
 		sounds.once("empty", -15.0)
 
 
-func _keep_dropping(delta: float) -> void:
-	if not settings.hold_to_drop or _holding.is_empty() or _scene != Scene.PLAYING:
-		return
-	_hold_wait -= delta
-	if _hold_wait <= 0.0:
-		_hold_wait += 1.0 / Config.HOLD_RATE
-		for finger: int in _holding:
-			if play.ready >= 1.0:
-				_drop(_holding[finger])
+## A prize has been stood on top, or taken down.
+func _stood() -> void:
+	table.apply()
+	stage.show_upgrades(play)
+	sounds.once("buy", -8.0)
+	haptics.buy()
+	_save()
+
+
+## The machine waits while you look at the picture.
+func _show_photo() -> void:
+	_set_running(false)
+	pages.photo.show_picture(camera.picture, camera.coins, play.machine)
 
 
 # The end of a machine.
 
 func _break() -> void:
 	_scene = Scene.BREAKING
-	_holding.clear()
+	fingers.let_go()
 	hud.leave()
 	hud.pops.is_breaking = true
 	table.spill()
@@ -338,13 +383,13 @@ func _break() -> void:
 
 
 func _process(delta: float) -> void:
-	_keep_dropping(delta)
+	fingers.listening = _scene == Scene.PLAYING and not pages.is_covering()
 	if _scene == Scene.BREAKING:
 		_fall_apart()
 	stage.fit(hud.machine_top(), hud.shop_high())
 	hud.lay_out(table, stage, delta)
 	stage.dad.show_coming(play.dad_is_coming() if _scene == Scene.PLAYING and table.extras.glass.sulking <= 0.0 else 0.0, table.dad_aims_at)
-	sounds.tick(delta, absf(table.machine.shelf_now - table.machine.shelf_before) * 60.0, _scene == Scene.PLAYING)
+	sounds.tick(delta, table.machine.works.how_fast(), _scene == Scene.PLAYING)
 	reactions.calm_down()
 	if _scene != Scene.PLAYING:
 		return
@@ -389,7 +434,7 @@ func _last_drop() -> void:
 
 func _save() -> void:
 	_save_in = SAVE_EVERY
-	var kept := _left_behind if _minded > 0.0 else play.to_save(Time.get_unix_time_from_system())
+	var kept := _left_behind if _minded > 0.0 else SaveGame.from(play, Time.get_unix_time_from_system())
 	Store.write({"play": kept, "settings": settings.to_save()})
 
 

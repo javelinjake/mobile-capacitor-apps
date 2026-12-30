@@ -36,11 +36,15 @@ const COIN_HEIGHT := 0.15
 const GRAVITY := 30.0
 
 ## TUPPENCE is the machine's plain coin, whatever that is: a 10p on the Golden Mile, and so on. A BALL is a
-## cannonball or a meteor. It isn't worth anything, but it isn't half heavy.
-enum Kind { TUPPENCE, TENPENCE, GOLD, PRIZE, BALL }
+## cannonball or a meteor. It isn't worth anything, but it isn't half heavy. LUCKY is your own 2p, on every
+## machine, and CHEST is what's buried in Treasure Cove. The first three are drawn together.
+enum Kind { TUPPENCE, TENPENCE, GOLD, PRIZE, BALL, LUCKY, CHEST }
 ## Radius, and weight against a plain coin. The order matches Kind.
-const RADIUS: Array[float] = [0.5, 0.462, 0.462, 0.8, 0.55]
-const WEIGHT: Array[float] = [1.0, 1.0, 1.6, 2.2, 14.0]
+const RADIUS: Array[float] = [0.5, 0.462, 0.462, 0.8, 0.55, 0.5, 1.0]
+const WEIGHT: Array[float] = [1.0, 1.0, 1.6, 2.2, 14.0, 1.0, 20.0]
+## The chest: how wide, how tall and how deep.
+const CHEST := Vector3(2.1, 1.1, 1.4)
+const CHEST_FRICTION := 1.0
 
 const COIN_MASS := 1.0
 const COIN_FRICTION := 0.24
@@ -50,6 +54,9 @@ const FALL_SPIN := 6.0
 const FALL_TIME := 1.6
 ## How much of a falling coin's sideways speed it keeps each step, so it lands near where you aimed.
 const FALL_DRIFT := 0.92
+## Where there's hardly any gravity: the air a drifting coin feels, and the longest one can take to come down.
+const DRIFT_DAMP := 1.1
+const DRIFTS_AT_MOST := 9.0
 
 ## A coin past the end and below this has been won. It is only taken away once it's out of sight.
 const WON_BELOW := -0.4
@@ -89,6 +96,7 @@ const PRIZE_HOOPS := {
 	"parrot": [[-0.42, 0.34, 0.36, 0.1], [0.05, 0.46, 0.46, -0.05], [0.85, 0.28, 0.30, 0.12]],
 	"alien": [[-0.42, 0.52, 0.50, 0.0], [0.0, 0.60, 0.56, 0.0], [0.60, 0.30, 0.28, 0.0]],
 	"dog": [[-0.42, 0.42, 0.52, 0.0], [0.0, 0.42, 0.46, 0.0], [0.80, 0.32, 0.30, 0.16]],
+	"ghost": [[-0.42, 0.58, 0.50, 0.0], [0.1, 0.46, 0.42, 0.0], [0.80, 0.26, 0.26, 0.0]],
 }
 
 ## Where the pins are, seen from the front. No pin stands less than a coin and a bit from a side

@@ -24,7 +24,7 @@ func _init() -> void:
 
 func show_machine(machine: int) -> void:
 	_shade.color = Style.accent_dark
-	_number.text = "Machine %d of %d" % [machine + 1, Machines.ALL.size()]
+	_number.text = "Round the back" if machine == Play.GHOST else "Machine %d of %d" % [machine + 1, Play.LAST + 1]
 	_name.text = String(Machines.ALL[machine].name).to_upper()
 	_age = 0.0
 	visible = true

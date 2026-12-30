@@ -1,4 +1,4 @@
-"""What's different about each of the five machines: the colours, the words and the picture behind the pins."""
+"""What's different about each of the six machines: the colours, the words and the picture behind the pins."""
 
 LOOKS = {
     "falls": {
@@ -23,13 +23,19 @@ LOOKS = {
         "name": "SPACE RACE", "rules": "NO FOOD, DRINK OR GRAVITY",
         "frame": "#5B3BC4", "sign": "#3C2391", "stripe": "#C9B6FF", "paper": "#F7F3FF", "letters": "#BFF4FF",
         "bed": "#E2E4FC", "shelf": "#C9CCF7", "wall": "#2C2580", "gully": "#070520", "chute": "#0B0828",
-        "ramp": "#B9B4DC", "left": "#B08CFF", "right": "#7FF0FF", "around": "#DDD6FF", "scene": "space",
+        "ramp": "#B9B4DC", "pins": False, "left": "#B08CFF", "right": "#7FF0FF", "around": "#DDD6FF", "scene": "space",
     },
     "big": {
         "name": "THE BIG TUPPENCE", "rules": "NAN IS WATCHING",
         "frame": "#A32018", "sign": "#74110B", "stripe": "#FFC46B", "paper": "#FFF6E9", "letters": "#FFE3A3",
         "bed": "#F6E2D2", "shelf": "#F2C6A4", "wall": "#8E3A1C", "gully": "#1C0803", "chute": "#2C0E05",
-        "ramp": "#C98B4E", "left": "#FFB070", "right": "#FFD890", "around": "#FFE6CC", "scene": "hall",
+        "ramp": "#C98B4E", "left": "#FFB070", "right": "#FFD890", "around": "#FFE6CC", "scene": "hall", "halves": ("THE BIG", "TUPPENCE"),
+    },
+    "ghost": {
+        "name": "GHOST TRAIN", "rules": "ARMS INSIDE. BOTH OF THEM",
+        "frame": "#343A46", "sign": "#171B24", "stripe": "#B9E583", "paper": "#F7F8EA", "letters": "#C6F76A",
+        "bed": "#D6E4DA", "shelf": "#A6C9B2", "wall": "#45306E", "gully": "#08060E", "chute": "#130C20",
+        "ramp": "#7A6FA0", "left": "#A8FF8A", "right": "#FFB06A", "around": "#DFEBDC", "scene": "haunted",
     },
 }
 ORDER = list(LOOKS)

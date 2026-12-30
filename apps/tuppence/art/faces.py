@@ -295,9 +295,66 @@ def clover_back():
     return face
 
 
+def shooting_star():
+    """What a coin turns into when it catches a star."""
+    face = Stamp()
+    face.beads(32, 0.875, 34)
+    shape(face, [(a - MIDDLE + 90, b - MIDDLE + 90) for a, b in star(MIDDLE, MIDDLE, 430, 188, turn=-60)], 1.5, 100)
+    face.text("X5", 210, x=90, y=100, lift=1.95, edge=14)
+    strokes(face, [[(-560 + i * 40, -150 - i * 170), (-330 + i * 70, -20 - i * 150)] for i in range(3)], 52, 0.95, 24)
+    return face
+
+
+def orbit_back():
+    face = Stamp()
+    face.beads(32, 0.875, 34)
+    ring = lambda turn: [(560 * math.cos(a) * math.cos(turn) - 190 * math.sin(a) * math.sin(turn), 560 * math.cos(a) * math.sin(turn) + 190 * math.sin(a) * math.cos(turn)) for a in np.linspace(0, math.tau, 80)]
+    strokes(face, [ring(i * math.pi / 3 + 0.3) for i in range(3)], 34, 0.9, 15)
+    spots(face, [(0, 0, 130)], 1.4, 100)
+    spots(face, [(ring(i * math.pi / 3 + 0.3)[8 + i * 22]) + (62,) for i in range(3)], 1.2, 40)
+    return face
+
+
+def ghost_back():
+    """You can see right through it, if you look."""
+    face = Stamp()
+    face.ring(0.87, 40)
+    side = [(330 + 70 * t, -160 + 520 * t) for t in np.linspace(0, 1, 10)]
+    hem = [(400 - 800 * t, 360 + 72 * math.cos(t * math.tau * 3.5)) for t in np.linspace(0, 1, 60)]
+    top = [(330 * math.cos(a), -160 - 340 * math.sin(a)) for a in np.linspace(math.pi, 0, 40)]
+    shape(face, side + hem + [(-x, y) for x, y in side[::-1]] + top, 1.4, 110)
+    face.sink(lambda pen, _: [pen.ellipse([MIDDLE + s * 125 - 62, MIDDLE - 250, MIDDLE + s * 125 + 62, MIDDLE - 70], fill=255) for s in (-1, 1)] + [pen.ellipse([MIDDLE - 60, MIDDLE - 20, MIDDLE + 60, MIDDLE + 150], fill=255)], 1.0, 24)
+    for x, y in ((-460, -330), (460, -330)):
+        shape(face, [(a - MIDDLE + x, b - MIDDLE + y) for a, b in star(MIDDLE, MIDDLE, 74, 24, 4)], 0.9, 14)
+    return face
+
+
+def pumpkin_front():
+    face = Stamp()
+    face.beads(40, 0.875, 28)
+    for x, wide in ((-300, 190), (300, 190), (-165, 215), (165, 215), (0, 200)):
+        face.raise_up(lambda pen, _, x=x, wide=wide: pen.ellipse([MIDDLE + x - wide, MIDDLE - 290, MIDDLE + x + wide, MIDDLE + 400], fill=255), 1.35, 100)
+    strokes(face, [[(0, -270), (20, -400), (90, -500)]], 90, 1.2, 40)
+    face.sink(lambda pen, _: [pen.polygon([(MIDDLE + s * 90, MIDDLE + 20), (MIDDLE + s * 300, MIDDLE + 20), (MIDDLE + s * 215, MIDDLE - 160)], fill=255) for s in (-1, 1)], 1.3, 20)
+    grin = [(-330, 110), (-200, 175), (-150, 130), (-90, 200), (90, 200), (150, 130), (200, 175), (330, 110), (210, 290), (110, 330), (70, 270), (-10, 270), (-50, 335), (-210, 290)]
+    face.sink(lambda pen, _: pen.polygon([(MIDDLE + x, MIDDLE + y) for x, y in grin], fill=255), 1.3, 20)
+    return face
+
+
+def bat_back():
+    face = Stamp()
+    face.beads(40, 0.875, 28)
+    spots(face, [(0, -60, 430)], 0.55, 60)
+    half = [(0, -170), (62, -270), (100, -160), (300, -330), (580, -200), (500, -60), (430, 70), (330, -20), (230, 130), (120, 50), (0, 260)]
+    shape(face, half + [(-x, y) for x, y in half[::-1][1:-1]], 1.4, 60)
+    face.sink(lambda pen, _: [pen.ellipse([MIDDLE + s * 34 - 17, MIDDLE - 130, MIDDLE + s * 34 + 17, MIDDLE - 96], fill=255) for s in (-1, 1)], 0.9, 8)
+    return face
+
+
 ten = lambda: number("10", "TENPENCE", "PENNY PIER")
 fifty = lambda: number("50", "FIFTY", "PENNY PIER", 600)
 two_pounds = lambda: number("£2", "TWO QUID", "PENNY PIER", 520)
+twenty_pounds = lambda: number("£20", "TWENTY QUID", "PENNY PIER", 400)
 sixpence = lambda: number("6", "SIXPENCE", "GOOD LUCK", 680)
 
 # A column for each kind of coin a machine has, plain one first.
@@ -305,6 +362,7 @@ SHEETS = {
     "falls": [(tuppence_front, pier_back), (ten, shell_back), (gold_front, sun_back)],
     "mile": [(ten, tower_back), (gold_front, wheel_back)],
     "cove": [(fifty, anchor_back), (skull_front, map_back)],
-    "space": [(two_pounds, rocket_back), (moon_front, planet_back)],
+    "space": [(two_pounds, rocket_back), (shooting_star, orbit_back), (moon_front, planet_back)],
+    "ghost": [(twenty_pounds, ghost_back), (pumpkin_front, bat_back)],
     "big": [(big_front, teapot_back), (sixpence, clover_back)],
 }

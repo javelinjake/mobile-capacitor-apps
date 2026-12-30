@@ -9,6 +9,10 @@ var dad: Dad
 var gull: GullView
 ## The party piece and the ending.
 var show_of: Show
+## What this machine's own way of playing looks like.
+var way: WayView
+## The three prizes stood on top of it.
+var on_top: OnTop
 ## 0 to 2: how many times the coins have been polished. It eases across, so you see it happen.
 var polish := 0.0
 
@@ -20,7 +24,8 @@ var _machine: CoinMachine
 var _table: Table
 var _house := 1.0
 var _facts := Shapes.facts()
-var _shelf: MeshInstance3D
+## As many as the machine has.
+var _shelves: Array[MeshInstance3D] = []
 var _guards: MeshInstance3D
 var _magnet: MeshInstance3D
 var _plank: MeshInstance3D
@@ -42,7 +47,8 @@ func _init(table: Table) -> void:
 	var moving := _plate(Looks.art(number, "props.png"), Rect2(props[0], props[1], props[2] - props[0], props[3] - props[1]))
 	_lit.append_array([still, moving])
 	_piece(Machines.ALL[number].id + "/cabinet", still)
-	_shelf = _piece("shelf", moving)
+	for half: String in ["shelf"] if _machine.works.shelves.size() == 1 else [Machines.ALL[number].id + "/shelf_left", Machines.ALL[number].id + "/shelf_right"]:
+		_shelves.append(_piece(half, moving))
 	_guards = _piece("guards", moving)
 	_magnet = _piece("magnet", moving)
 	var late: Array = _facts.late
@@ -52,10 +58,14 @@ func _init(table: Table) -> void:
 	_sign = _piece("sign", last)
 	_plank.visible = false
 	_sign.visible = false
-	coins = CoinView.new(_machine, number, _lit)
+	coins = CoinView.new(_machine, number, table.play.lucky, _lit)
 	add_child(coins)
 	gull = GullView.new(coins.metal, _lit)
 	add_child(gull)
+	way = WayView.of(table.way, self)
+	add_child(way)
+	on_top = OnTop.new(_point("head"))
+	add_child(on_top)
 	for material in _lit:
 		material.set_shader_parameter("shine", Looks.art(number, "shine.png"))
 	for name_of: String in ["heights", "soft_heights"]:
@@ -74,6 +84,11 @@ func _init(table: Table) -> void:
 	_add_rings()
 
 
+## The middle of the top of its frame.
+func head() -> Vector3:
+	return _point("head")
+
+
 func _point(name_of: String) -> Vector3:
 	return Vector3(_facts[name_of][0], _facts[name_of][1], _facts[name_of][2])
 
@@ -90,6 +105,13 @@ func _add_rings() -> void:
 	_rings.position = Vector3(0, 0.55, Tuning.BED_END - 1.6)
 	_rings.visible = false
 	add_child(_rings)
+
+
+## Something else in the machine that the arcade's light falls on.
+func paint(colours: Array[Color]) -> ShaderMaterial:
+	var made := CoinView.prize_paint(colours)
+	_lit.append(made)
+	return made
 
 
 ## Fits the machine between the money and the shop. Both are in the screen's units.
@@ -117,12 +139,14 @@ func _piece(name_of: String, material: ShaderMaterial) -> MeshInstance3D:
 func show_upgrades(play: Play) -> void:
 	_guards.visible = play.setting("guards") > 0.0
 	_magnet.visible = play.setting("magnet") > 0.0
+	on_top.show_prizes(play.standing)
 	polish = 2.0 if play.setting("value") >= 4.0 else 1.0 if play.setting("value") >= 2.0 else 0.0
 
 
 func _process(delta: float) -> void:
-	var forward := lerpf(_machine.shelf_before, _machine.shelf_now, Engine.get_physics_interpolation_fraction())
-	_shelf.position.z = forward - float(_facts.shelf_at)
+	for i in _shelves.size():
+		var shelf := _machine.works.shelves[i]
+		_shelves[i].position.z = lerpf(shelf.before, shelf.now, Engine.get_physics_interpolation_fraction()) - float(_facts.shelf_at)
 	var shown: float = coins.metal.get_shader_parameter("polish") if coins.metal.get_shader_parameter("polish") != null else polish
 	coins.metal.set_shader_parameter("polish", move_toward(shown, polish, delta * 0.7))
 	_move_late_parts(delta)
@@ -132,7 +156,7 @@ func _process(delta: float) -> void:
 	coins.metal.set_shader_parameter("golden", minf(_table.ending.age / 2.6, 1.0) if bought else 0.0)
 	var floating := _table.ending != null and _table.ending.kind == Ending.Kind.FLOAT
 	for material in _lit:
-		material.set_shader_parameter("house_light", show_of.light * _house)
+		material.set_shader_parameter("house_light", show_of.light * _house * way.light)
 		material.set_shader_parameter("shade_by", 0.25 if floating else 1.0)
 	_pull_age += delta
 	_rings.visible = _pull_age < 0.9

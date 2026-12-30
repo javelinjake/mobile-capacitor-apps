@@ -8,7 +8,9 @@ const VOICES := 26
 const CLIMB := 14.0
 const SINGLES: Array[String] = [
 	"slot", "empty", "buy", "quack", "magnet", "spill", "power_down", "tap", "big_fall", "new_prize", "tada", "bang", "alarm",
-	"gull", "flap", "tide", "lights", "cannon", "meteor", "bag", "dare", "dare_lost", "rock", "parrot", "alien", "dog", "dark", "flood", "gravity",
+	"gull", "flap", "tide", "lights", "cannon", "meteor", "bag", "dare", "dare_lost", "rock", "parrot", "alien", "dog", "ghost", "dark", "flood", "gravity", "runaway",
+	"lamp", "chest_came", "chest", "star", "on_time", "train", "aboard", "train_paid", "boo", "slow", "camera", "scratch", "lucky", "rattle",
+	"splash", "throw", "tin_01", "tin_02", "tin_03", "tin_04", "whistle", "nan",
 ]
 
 var settings: Settings
@@ -86,6 +88,8 @@ func once(name: String, loud := -6.0, pitch := 1.0) -> void:
 
 ## A falling coin has hit something: a pin, the ramp or the pile.
 func knock(coin: Coin, hard: float) -> void:
+	if coin.kind == Tuning.Kind.CHEST:
+		return
 	var now := Time.get_ticks_msec()
 	if now < _quiet_until:
 		return
@@ -106,6 +110,13 @@ func win(coin: Coin) -> void:
 	_play(_trays.pick(), -7.0 if _in_a_row < 12 else -10.0, pow(2.0, up / 12.0) * randf_range(0.985, 1.015))
 	if coin.kind == Tuning.Kind.PRIZE:
 		once(of_prize(coin), -5.0)
+
+
+## The same sound, `step` notes up a cheerful scale.
+func note(name: String, step: int, loud := -8.0) -> void:
+	const SCALE: Array[int] = [0, 2, 4, 7, 9]
+	@warning_ignore("integer_division")
+	once(name, loud, pow(2.0, (SCALE[step % 5] + 12 * mini(step / 5, 1)) / 12.0))
 
 
 ## The noise a prize makes.

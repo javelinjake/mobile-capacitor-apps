@@ -12,6 +12,8 @@ uniform vec3 fourth : source_color = vec3(1.0);
 // 1 for a prize you haven't won yet.
 uniform float missing = 0.0;
 uniform bool in_machine = true;
+// Some things shine by themselves.
+uniform float glow = 0.0;
 
 varying vec3 world;
 varying vec3 normal;
@@ -38,6 +40,6 @@ void fragment() {
 	float edge = 0.04 + 0.5 * pow(clamp(1.0 + dot(view, n), 0.0, 1.0), 4.0);
 	vec3 gloss = reflected(where, reflect(view, n), 0.35) * edge * (1.0 - missing);
 	bool glint = part > 2.5 && part < 3.5;
-	vec3 light = glint ? vec3(1.0 - missing) : paint * soft * under * 1.25 + gloss;
+	vec3 light = glint ? vec3(1.0 - missing) : paint * (soft * under * 1.25 + glow) + gloss;
 	ALBEDO = film(light * mix(0.4, 1.0, open)) * house_light;
 }

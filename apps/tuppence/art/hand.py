@@ -8,12 +8,13 @@ from kit import *
 from looks import ORDER
 
 # Skin, cuff, sleeve and stripe. Dad in his jumper, Dad borrowing a tram driver's coat, Keith in a stripy
-# top, Dad in a space suit, and Nan in her good cardigan.
+# top, Dad in a space suit, Nan in her good cardigan, and Dad in the same sheet as Keith.
 SLEEVES = {
     "falls": ("#F0B08C", "#FFF4EC", "#17606C", GOLD),
     "mile": ("#F0B08C", "#E9B64A", "#1B2558", "#E9B64A"),
     "cove": ("#C98B62", "#FFF6E9", "#FFF6E9", "#1E2A3A"),
     "space": ("#F0B08C", "#F2405F", "#F4F6FC", "#FF8A2A"),
+    "ghost": ("#F0B08C", "#E4E8F4", "#F7F8FF", "#DDE2F0"),
     "big": ("#F2BFA4", "#F6EBFF", "#A98BD8", "#F6EBFF"),
 }
 

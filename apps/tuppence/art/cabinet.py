@@ -1,11 +1,12 @@
 """A machine: the cabinet, the picture behind the pins, the bed and the chute. Everything that never moves.
 
-All five are the same shape. `wear()` says which one is being built: see looks.py.
+All six are nearly the same shape. `wear()` says which one is being built: see looks.py.
 """
 import math
 
 from kit import *
 import backdrops
+import haunted
 from looks import LOOKS
 
 # The glass leans back like an old display case, so its frame faces the player.
@@ -14,10 +15,12 @@ FRAME = 0.52
 
 
 look = dict(LOOKS["falls"])
+SCENES = {**vars(backdrops), "haunted": haunted.haunted}
 
 
 def wear(name):
     """Builds the machine called `name` from now on."""
+    look.clear()
     look.update(LOOKS[name])
 
 
@@ -77,20 +80,31 @@ def bulbs():
 
 
 def _board():
-    getattr(backdrops, look["scene"])()
+    SCENES[look["scene"]]()
     # The ramp the coins slide down: the beach, a road or the moon.
     slope = math.hypot(-BOARD_Z, RAMP_TOP - RAMP_FOOT)
     uy, uz = (RAMP_TOP - RAMP_FOOT) / slope, BOARD_Z / slope
     shore = lambda a, b, o: (a, RAMP_FOOT + b * uy - o * uz, b * uz + o * uy)
     slab("Ramp", [(-5, 0), (5, 0), (5, slope), (-5, slope)], 0.1, lambda a, b, o: shore(a, b, o - 0.1), paint("Ramp", look["ramp"], 0.5, coat=0.25, bump=0.25, bump_scale=9))
     brass = paint("Brass", "#E9B64A", 0.18, metal=1.0)
-    for i, (x, y) in enumerate(pins()):
+    # Space Race has no pins: nothing up there to fall off.
+    for i, (x, y) in enumerate(pins() if look.get("pins", True) else ()):
         rod(f"Pin{i}", (x, y, -1.0), (x, y, -0.16), 0.05, brass)
         ball(f"PinHead{i}", (x, y, -0.15), 0.135, brass)
     # The wiper: the wall that holds the coins still. It carries the house rules.
     box("Wiper", (-5, SHELF_TOP + 0.03, -0.35), (5, RAMP_FOOT - 0.01, 0.0), paint("Sign", look["sign"], 0.45, coat=0.25), 0.03)
     box("WiperTrim", (-5, RAMP_FOOT - 0.1, -0.02), (5, RAMP_FOOT + 0.02, 0.05), brass, 0.03)
+    if look["scene"] == "haunted":
+        _rail(brass)
     words("Rules", look["rules"], 0.62 if len(look["rules"]) < 29 else 0.54, facing(0.0), paint("Cream", PAPER, 0.4), 0.04, middle=(0, 2.12), spacing=1.05)
+
+
+def _rail(brass):
+    """What the little train runs along. It hangs on by its far wheels, so the coins can fall past in front."""
+    iron = paint("RailIron", "#3A3550", 0.35, metal=1.0)
+    rod("Rail", (-5, 1.86, 0.06), (5, 1.86, 0.06), 0.06, brass, 12)
+    for i in range(26):
+        box(f"Sleeper{i}", (-4.98 + i * 0.4, 1.7, 0.0), (-4.86 + i * 0.4, 1.8, 0.05), iron, 0.01)
 
 
 def _bed():
@@ -148,6 +162,24 @@ def build_shelf(forward):
     plate = rounded(-2.95, 0.18, 2.95, 1.22, 0.42, 10)
     parts.append(slab("ShelfPlate", plate, 0.1, facing(front - 0.06), paint("Sign", look["sign"], 0.45, coat=0.25), bevel=0.03))
     parts.append(words("ShelfName", look["name"], 0.7 if len(look["name"]) < 14 else 0.58, facing(front + 0.03), paint("Letters", look["letters"], 0.35, coat=0.8), 0.07, middle=(0, 0.69), spacing=1.04))
+    return parts
+
+
+def build_half(side, forward):
+    """One of The Big Tuppence's two shelves: -1 is the left one. They go in and out in turn."""
+    front, gap = SHELF_DEPTH + forward, 0.03
+    ends = sorted((side * 4.97, side * gap))
+    across = lambda y, z: ((ends[0], y, z), (ends[1], y, z))
+    brass = paint("Brass", "#E9B64A", 0.18, metal=1.0)
+    parts = [box(f"HalfTop{side}", *zip(*[ends, (1.3, SHELF_TOP), (front - 5.4, front - 0.1)]), brushed("ShelfSteel", look["shelf"], 0.3, "y", 0.55)),
+             box(f"HalfFace{side}", *zip(*[ends, (0.02, 1.36), (front - 0.4, front - 0.06)]), paint("StripePaper", look["paper"], 0.4, coat=0.6)),
+             rod(f"HalfNose{side}", *across(SHELF_TOP - 0.1, front - 0.1), 0.1, brass, 24)]
+    for i in range(5):
+        left = ends[0] + i * 0.994 + (0 if side < 0 else 0.46)
+        parts.append(box(f"HalfStripe{side}{i}", (left, 0.02, front - 0.2), (min(left + 0.497, ends[1]), 1.36, front - 0.045), paint("Stripe", look["stripe"], 0.4, coat=0.6)))
+    middle = side * 2.5
+    parts.append(slab(f"HalfPlate{side}", rounded(middle - 1.95, 0.18, middle + 1.95, 1.22, 0.42, 10), 0.1, facing(front - 0.06), paint("Sign", look["sign"], 0.45, coat=0.25), bevel=0.03))
+    parts.append(words(f"HalfName{side}", look["halves"][side > 0], 0.62, facing(front + 0.03), paint("Letters", look["letters"], 0.35, coat=0.8), 0.07, middle=(middle, 0.69), spacing=1.04))
     return parts
 
 

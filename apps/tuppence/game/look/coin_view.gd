@@ -17,6 +17,7 @@ const TELL_FALLING := 4.0
 var metal := ShaderMaterial.new()
 
 var _machine: CoinMachine
+var _number := 0
 ## The plain coin's shape, and the shape of every other kind.
 var _plain: Mesh
 var _round := Shapes.mesh("coin")
@@ -25,17 +26,21 @@ var _height := ShaderMaterial.new()
 var _drawn: Array[MeshInstance3D] = []
 var _seen_from_above: Array[MeshInstance3D] = []
 var _shown := 0
-## Prizes, cannonballs and meteors, by the number of the coin each one is.
+## Prizes, cannonballs, meteors, the chest and your lucky 2p, by the number of the coin each one is.
 var _others: Dictionary[int, MeshInstance3D] = {}
 var _prize_shape: Mesh
 var _prize_paint: Array[ShaderMaterial] = []
 var _ball_shape := SphereMesh.new()
 var _ball_paint := ShaderMaterial.new()
-var _shelf: MeshInstance3D
+var _lucky_paint: ShaderMaterial
+var _chest_paint: ShaderMaterial
+## The top of each shelf, for the picture of heights.
+var _tops: Array[MeshInstance3D] = []
 
 
-func _init(coin_machine: CoinMachine, number: int, light: Array[ShaderMaterial]) -> void:
+func _init(coin_machine: CoinMachine, number: int, lucky: Lucky, light: Array[ShaderMaterial]) -> void:
 	_machine = coin_machine
+	_number = number
 	var looks := Looks.ALL[number]
 	_plain = Shapes.mesh(looks.shape) if looks.has("shape") else _round
 	_paint_metal(number, looks)
@@ -51,7 +56,17 @@ func _init(coin_machine: CoinMachine, number: int, light: Array[ShaderMaterial])
 	_ball_paint.set_shader_parameter("hot", 1.0 if number == Extras.Party.METEOR else 0.0)
 	light.append_array(_prize_paint)
 	light.append(_ball_paint)
+	_lucky_paint = LuckyCoin.paint(lucky.scratches)
+	light.append(_lucky_paint)
+	if Machines.ALL[number].way == &"chest":
+		_chest_paint = prize_paint(Looks.CHEST)
+		light.append(_chest_paint)
 	_add_height_picture(light)
+
+
+## Puts new scratches on the lucky 2p.
+func scratch(lucky: Lucky) -> void:
+	_lucky_paint.set_shader_parameter("scratches", LuckyCoin.picture(lucky.scratches))
 
 
 func _paint_metal(number: int, looks: Dictionary) -> void:
@@ -89,10 +104,11 @@ func _piece(shape: Mesh, material: ShaderMaterial, layer: int) -> MeshInstance3D
 ## The soft shade between coins comes from these.
 func _add_height_picture(light: Array[ShaderMaterial]) -> void:
 	_height.shader = preload("res://look/height.gdshader")
-	var top := PlaneMesh.new()
-	top.size = Vector2(10, 6)
-	_shelf = _piece(top, _height, 2)
-	add_child(_shelf)
+	for shelf in _machine.works.shelves:
+		var top := PlaneMesh.new()
+		top.size = Vector2(shelf.wide, 6)
+		_tops.append(_piece(top, _height, 2))
+		add_child(_tops[-1])
 	var above := _picture(Vector2i(320, 320))
 	var eye := Camera3D.new()
 	eye.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -133,8 +149,9 @@ func _picture(size: Vector2i) -> SubViewport:
 
 func _process(_delta: float) -> void:
 	var part := Engine.get_physics_interpolation_fraction()
-	var shelf := lerpf(_machine.shelf_before, _machine.shelf_now, part)
-	_shelf.position = Vector3(0, Tuning.SHELF_TOP, Tuning.SHELF_DEPTH + shelf - 3.0)
+	for s in _tops.size():
+		var shelf := _machine.works.shelves[s]
+		_tops[s].position = Vector3(shelf.x, Tuning.SHELF_TOP, Tuning.SHELF_DEPTH + lerpf(shelf.before, shelf.now, part) - 3.0)
 	var i := 0
 	var others_left := _others.duplicate()
 	for coin in _machine.coins:
@@ -170,10 +187,28 @@ func _place_coin(i: int, coin: Coin, at: Transform3D) -> void:
 
 
 func _place_other(coin: Coin, at: Transform3D) -> void:
-	var ball := coin.kind == Tuning.Kind.BALL
 	if not _others.has(coin.id):
-		_others[coin.id] = _piece(_ball_shape if ball else _prize_shape, _ball_paint if ball else _prize_paint[coin.prize % Prizes.EACH], 1)
+		_others[coin.id] = _make_other(coin)
 		add_child(_others[coin.id])
 	# A prize pops into being rather than just appearing. A cannonball isn't shy.
-	var grown := 1.0 if ball else 1.0 - pow(1.0 - clampf(coin.age / 0.3, 0.0, 1.0), 3.0)
+	var grown := 1.0 if coin.kind != Tuning.Kind.PRIZE else 1.0 - pow(1.0 - clampf(coin.age / 0.3, 0.0, 1.0), 3.0)
 	_others[coin.id].transform = at.scaled_local(Vector3.ONE * maxf(grown, 0.05))
+
+
+func _make_other(coin: Coin) -> MeshInstance3D:
+	match coin.kind:
+		Tuning.Kind.BALL:
+			return _piece(_ball_shape, _ball_paint, 1)
+		Tuning.Kind.LUCKY:
+			var lucky := _piece(_round, _lucky_paint, 1)
+			lucky.add_child(_piece(_round, _height, 2))
+			return lucky
+		Tuning.Kind.CHEST:
+			return _piece(Shapes.mesh("chest"), _chest_paint, 1)
+	if Prizes.machine_of(coin.prize) == _number:
+		return _piece(_prize_shape, _prize_paint[coin.prize % Prizes.EACH], 1)
+	# One from another machine. They only all turn up together once.
+	var paint := prize_paint(Prizes.find(coin.prize).paints)
+	for name_of: String in ["shine", "heights", "soft_heights"]:
+		paint.set_shader_parameter(name_of, metal.get_shader_parameter(name_of))
+	return _piece(Shapes.mesh(Prizes.kind_of(coin.prize)), paint, 1)

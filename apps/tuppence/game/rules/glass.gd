@@ -21,10 +21,11 @@ func tick(delta: float) -> bool:
 enum Got { NOTHING, SHOVE, ALARM }
 
 
-func bang() -> Got:
+## `costs` is how much it minds, against the usual.
+func bang(costs := 1.0) -> Got:
 	if sulking > 0.0:
 		return Got.NOTHING
-	temper += Config.BANG
+	temper += Config.BANG * costs
 	if temper < 1.0:
 		return Got.SHOVE
 	temper = 0.0

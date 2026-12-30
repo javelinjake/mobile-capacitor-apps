@@ -25,10 +25,7 @@ func _ready() -> void:
 			machine = int(word.substr(8)) - 1
 		plain = plain or word == "plain"
 	var play := Play.new(_random)
-	play.start_machine(machine)
-	for prize in machine * Prizes.EACH:
-		if prize % Prizes.EACH:
-			play.collect(prize)
+	Thumb.arrive(play, machine)
 	_table = Table.new(play, _random)
 	add_child(_table)
 	_thumb = Thumb.new(_table, _random)

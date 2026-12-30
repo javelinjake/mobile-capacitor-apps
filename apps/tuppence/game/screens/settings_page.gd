@@ -47,8 +47,9 @@ func _init(settings: Settings) -> void:
 	_list.add_child(Style.label("For the playtest", Style.heavy, 19, Style.QUIET))
 	_switch("Show the frame rate", "", "show_frames")
 	_switch("Earn 20 times faster", "To see the end sooner", "earn_faster")
-	_choices("Go straight to machine", ["1", "2", "3", "4", "5"], func(i: int) -> void: machine_asked.emit(i))
+	_choices("Go straight to machine", ["1", "2", "3", "4", "5", "6"], func(i: int) -> void: machine_asked.emit(i))
 	_choices("Make something happen", ["Party", "Gull", "Dare", "The end"], func(i: int) -> void: nudge_asked.emit(["party", "gull", "dare", "last"][i]))
+	_choices("Or have", ["Every prize", "A photo"], func(i: int) -> void: nudge_asked.emit(["prizes", "photo"][i]))
 	var again := Style.link("Start again from Penny Falls")
 	again.pressed.connect(func() -> void:
 		if _sure:
@@ -57,7 +58,7 @@ func _init(settings: Settings) -> void:
 			start_again_asked.emit()
 		else:
 			_sure = true
-			again.text = "Tap again to lose everything"
+			again.text = "Tap again to lose everything, prizes too"
 	)
 	closed.connect(func() -> void:
 		_sure = false

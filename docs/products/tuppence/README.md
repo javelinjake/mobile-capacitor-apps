@@ -12,6 +12,12 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Now
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [Every machine its own game](changes/2026-12-30-its-own-game.md) | building | large | Each machine plays differently, any machine can be played again, and there's a ghost train, a lucky 2p, prizes with powers, two side stalls, a daily fifty and a second ending. |
+
 ## Playtests
 
 | Document | Date | Summary |

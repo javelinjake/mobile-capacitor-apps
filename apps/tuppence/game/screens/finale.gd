@@ -13,7 +13,7 @@ var _part := Part.WAITING
 var _news := Sheet.new()
 var _story := Style.label("", Style.plain, 24, Style.INK, true)
 var _numbers := Style.label("", Style.strong, 22, Style.QUIET, true)
-var _ask := Style.label("One tuppence left. Tap the glass.", Style.heavy, 25, Style.WHITE)
+var _ask := Style.label("Your lucky 2p. Tap the glass.", Style.heavy, 25, Style.WHITE)
 var _roll := Label.new()
 var _shade := ColorRect.new()
 var _age := 0.0
@@ -42,7 +42,7 @@ func _init() -> void:
 	_news.stack.add_child(Style.label("IT’S YOURS", Style.bungee, 48))
 	_news.stack.add_child(_story)
 	_news.stack.add_child(_numbers)
-	_news.stack.add_child(Style.label("You’ve got 2p left.", Style.heavy, 26))
+	_news.stack.add_child(Style.label("You’ve got 2p left. The lucky one.", Style.heavy, 26, Style.INK, true))
 	var drop := Style.button("DROP IT IN")
 	drop.pressed.connect(func() -> void:
 		if _part == Part.NEWS:
@@ -57,8 +57,12 @@ func begin(play: Play) -> void:
 	visible = true
 	_part = Part.NEWS
 	_story.text = "The machines, the pier and the lease on the doughnut stall. Dad cried. He says it’s the wind."
-	_numbers.text = "%s, %s and %d of %d prizes." % [EndCard.say_time(play.seconds), "1 coin" if play.dropped == 1 else Money.commas(play.dropped) + " coins", play.prizes.size(), Prizes.how_many()]
+	_numbers.text = "%s, %s and %s." % [EndCard.say_time(play.seconds), _many(play.dropped, "coin"), _many(play.prizes.size(), "prize")]
 	_news.rise()
+
+
+static func _many(count: int, what: String) -> String:
+	return "%s %s%s" % [Money.commas(count), what, "" if count == 1 else "s"]
 
 
 func is_waiting_for_drop() -> bool:
@@ -81,7 +85,7 @@ func roll(play: Play) -> void:
 		"TUPPENCE", "", "", "Dropping the coins", "You", "", "Also dropping the coins", "Dad", "", "Dad’s mate", "Keith", "",
 		"Ornaments", "Nan", "", "Electrics", "Nobody we can name", "", "Plumbing", "The sea", "", "Gravity", "On loan", "",
 		"Security", "A seagull", "", "Lost property", "Two flip-flops, not a pair", "", "", "Coins dropped", Money.commas(play.dropped), "",
-		"Real money lost", "None", "", "", "Made by", "Lewis Digital", "", "Runs on", "Godot Engine", "", "", "The pier is open till ten.", "Mind the step.",
+		"Real money lost", "None", "", "", "Made by", "Lewis Digital", "", "Runs on", "Godot Engine", "", "", "The pier is open till ten.", "Mind the step.", "", "", "And something’s making a noise", "round the back.",
 	])
 
 

@@ -12,10 +12,16 @@ signal pulled
 signal bought(id: StringName)
 signal big_fall_started
 signal big_fall_ended(coins: int, pence: float)
+## This fall has just become the biggest there's ever been.
+signal best_fall(coins: int)
+## Your lucky 2p is back in your hand: over the front, or found down the side.
+signal lucky_back(found: bool)
 
 var play: Play
 var machine: CoinMachine
 var extras: Extras
+## What's different about playing this one.
+var way: Way
 var fall := FallCounter.new()
 ## Where Dad will drop his next one.
 var dad_aims_at := 0.0
@@ -26,6 +32,9 @@ var ending: Ending
 
 var _random: RandomNumberGenerator
 var _over := false
+## The biggest fall before the one going on now, and whether this one has already been cheered for.
+var _to_beat := 0
+var _beaten := false
 
 
 func _init(new_play: Play, random: RandomNumberGenerator) -> void:
@@ -33,14 +42,15 @@ func _init(new_play: Play, random: RandomNumberGenerator) -> void:
 	_random = random
 	machine = CoinMachine.new()
 	machine.prize_kind = Prizes.kind_of(Prizes.number(play.machine, 0))
+	way = Way.of(self, random)
 	add_child(machine)
 	machine.coin_won.connect(_on_won)
-	machine.coin_lost.connect(func(coin: Coin) -> void: lost.emit(coin))
+	machine.coin_lost.connect(_on_lost)
 	extras = Extras.new(self, random)
 
 
 func _ready() -> void:
-	_apply_upgrades()
+	apply()
 	fill()
 
 
@@ -49,6 +59,7 @@ func fill() -> void:
 	machine.clear()
 	for place in Pile.load_all():
 		machine.add_coin(Tuning.Kind.TUPPENCE, place, play.about().coin, false)
+	way.filled()
 
 
 func _physics_process(delta: float) -> void:
@@ -67,6 +78,8 @@ func _physics_process(delta: float) -> void:
 		elif happened == Play.MAGNET:
 			machine.pull()
 			pulled.emit()
+	if extras.glass.sulking <= 0.0:
+		way.tick(delta)
 	extras.tick(delta)
 	_follow_fall()
 
@@ -74,7 +87,16 @@ func _physics_process(delta: float) -> void:
 func _follow_fall() -> void:
 	var was_big := fall.big
 	fall.tick(play.seconds)
-	play.most_at_once = maxi(play.most_at_once, fall.within_a_second())
+	var many := fall.within_a_second()
+	play.most_at_once = maxi(play.most_at_once, many)
+	if fall.big and not ending:
+		if not was_big:
+			_to_beat = play.best_fall
+			_beaten = false
+		play.best_fall = maxi(play.best_fall, many)
+		if not _beaten and many >= _to_beat + maxi(Config.BEATS_BY, _to_beat / 8):
+			_beaten = true
+			best_fall.emit(many)
 	if was_big and not fall.big:
 		big_fall_ended.emit(fall.coins, fall.pence)
 
@@ -94,7 +116,10 @@ func _drop(x: float, by_dad: bool) -> bool:
 		var across := clampf(x + drop.aside + _random.randf_range(-0.15, 0.15), -reach, reach)
 		var standing := Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.UP, _random.randf_range(0.0, TAU))
 		var high := Tuning.DROP_Y + absf(drop.aside) * 0.4
-		dropped.emit(machine.add_coin(drop.kind, Transform3D(standing, Vector3(across, high, Tuning.DROP_Z)), drop.worth), by_dad)
+		var coin := machine.add_coin(drop.kind, Transform3D(standing, Vector3(across, high, Tuning.DROP_Z)), drop.worth)
+		coin.by_dad = by_dad
+		way.dropped(coin, across)
+		dropped.emit(coin, by_dad)
 	if falling:
 		_offer_prize()
 	return not falling.is_empty()
@@ -112,27 +137,60 @@ func _offer_prize() -> void:
 
 ## What a coin pays right now, counting double pay and the playtest's speed-up.
 func pays(coin: Coin) -> float:
-	return coin.worth * pays_times * (2.0 if play.doubled > 0.0 else 1.0)
+	return coin.worth * _just_now() * (play.power("big") if fall.big else 1.0)
+
+
+## How many times over everything pays at the moment.
+func _just_now() -> float:
+	return pays_times * (2.0 if play.doubled > 0.0 else 1.0)
 
 
 func _on_won(coin: Coin) -> void:
 	if coin.kind == Tuning.Kind.BALL:
 		return
 	var was_big := fall.big
+	if coin.kind == Tuning.Kind.CHEST:
+		coin.worth = (way as Buried).holds() / 2.0
 	var paid := pays(coin)
 	coin.paid = paid
 	play.earn(paid)
 	fall.add(play.seconds, paid)
 	extras.coin_won(coin)
+	way.won(coin)
+	if coin.kind == Tuning.Kind.LUCKY:
+		hand_back()
 	won.emit(coin, coin.kind == Tuning.Kind.PRIZE and play.collect(coin.prize))
 	if fall.big and not was_big:
 		big_fall_started.emit()
 
 
+## Some of what goes down the sides still pays, if there's a prize on top that says so.
+func _on_lost(coin: Coin) -> void:
+	if coin.kind == Tuning.Kind.LUCKY:
+		hand_back(true)
+	elif coin.kind != Tuning.Kind.BALL and _random.randf() < play.power("sides"):
+		play.earn(pays(coin))
+	lost.emit(coin)
+
+
+## Your lucky 2p always comes back. `found` is when it went down the side.
+func hand_back(found := false) -> void:
+	play.lucky.hand_back()
+	lucky_back.emit(found)
+
+
+## A lot at once that didn't go over the front, such as a trainload. Says what it came to.
+func earn_lots(pence: float, coins: int) -> float:
+	var paid := pence * _just_now()
+	play.earn(paid)
+	play.won += coins - 1
+	return paid
+
+
 func buy(id: StringName) -> bool:
 	if not play.buy(id):
 		return false
-	_apply_upgrades()
+	apply()
 	bought.emit(id)
 	return true
 
@@ -141,13 +199,14 @@ func buy(id: StringName) -> bool:
 func give(id: StringName) -> void:
 	if id not in play.owned:
 		play.owned.append(id)
-		_apply_upgrades()
+		apply()
 
 
 ## The last upgrade goes in and everything comes out. Nothing can be dropped after this, or earned after `stop`.
 func spill() -> void:
 	ending = Ending.new(play.machine)
 	extras.stop()
+	way.stop()
 	machine.stopped = false
 	machine.spill(ending)
 
@@ -171,14 +230,15 @@ func stop() -> void:
 	machine.stop_spilling()
 
 
-## The last coin of all, into an empty machine.
+## The last coin of all, into an empty machine. It's yours.
 func last_drop() -> void:
 	machine.clear()
-	machine.add_coin(Tuning.Kind.TUPPENCE, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.3, Tuning.DROP_Y, Tuning.DROP_Z)), 2.0)
+	machine.add_coin(Tuning.Kind.LUCKY, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.3, Tuning.DROP_Y, Tuning.DROP_Z)), 2.0)
 
 
-func _apply_upgrades() -> void:
-	machine.stroke = Tuning.STROKE * play.setting("stroke") / Tuning.SPEC_STROKE
-	machine.speed = play.setting("speed")
-	machine.set_guards(play.setting("guards") > 0.0)
-	machine.set_tuppence_weight(play.setting("weight"))
+## Fits what's been bought, and what the prizes on top do.
+func apply() -> void:
+	machine.stroke = Tuning.STROKE * play.setting("stroke") * play.power("stroke") / Tuning.SPEC_STROKE
+	machine.speed = play.setting("speed") * play.power("speed")
+	machine.works.shut_guards(play.setting("guards") > 0.0)
+	machine.set_tuppence_weight(play.setting("weight") * play.power("weight"))

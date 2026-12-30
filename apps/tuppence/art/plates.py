@@ -5,7 +5,8 @@ props    the shelf, the side guards and the magnet, on their own with a clear ba
 late     what's only there once the machine is broken: the third shelf and the sign
 shapes   the plain shapes both pictures are hung on
 
-The machine is a name from looks.py. `late` and the moving shapes are the same for all five, so they come from falls.
+The machine is a name from looks.py. `late` and the moving shapes are the same for all six, so they come from falls.
+The Big Tuppence has two half shelves instead of one, and its own shapes for them.
 """
 import json
 import math
@@ -43,6 +44,12 @@ def spread(picture, reach=24):
     return filled
 
 
+def shelves():
+    if "halves" in cabinet.look:
+        return cabinet.build_half(-1, SHELF_AT) + cabinet.build_half(1, SHELF_AT)
+    return cabinet.build_shelf(SHELF_AT)
+
+
 def main():
     what = sys.argv[1]
     machine = sys.argv[2] if len(sys.argv) > 2 else ORDER[0]
@@ -62,7 +69,7 @@ def main():
         for thing in bpy.context.scene.objects:
             thing.visible_camera = False
         if what == "props":
-            cabinet.build_shelf(SHELF_AT), cabinet.build_guards(), cabinet.build_magnet()
+            shelves(), cabinet.build_guards(), cabinet.build_magnet()
         else:
             cabinet.build_plank(), cabinet.build_sign()
         bpy.context.scene.render.film_transparent = True
@@ -78,6 +85,9 @@ def main():
         points, faces = triangles(solid)
         save_shape(own / "cabinet.glb", points, faces)
         print(machine, len(faces), "triangles")
+        if "halves" in cabinet.look:
+            for side, name in ((-1, "shelf_left"), (1, "shelf_right")):
+                save_shape(own / f"{name}.glb", *triangles([t for t in cabinet.build_half(side, SHELF_AT) if t]))
         if machine != ORDER[0]:
             return
         for name, things in (("shelf", cabinet.build_shelf(SHELF_AT)), ("guards", cabinet.build_guards()), ("magnet", cabinet.build_magnet()),

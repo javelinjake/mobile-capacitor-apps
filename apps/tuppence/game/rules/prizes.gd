@@ -1,6 +1,7 @@
 class_name Prizes
-## The 25 prizes, five for each machine, in the order of the machines. A prize's number is its place in
-## the whole list. The names, colours and jokes are in prizes.json, which the art scripts read too.
+## The 30 prizes, five for each machine, in the order of the machines. A prize's number is its place in the
+## whole list. The names, colours, jokes and what each one does are in prizes.json, which the art scripts
+## read too.
 
 const PATH := "res://rules/prizes.json"
 const EACH := 5
@@ -32,7 +33,7 @@ static func find(prize: int) -> Dictionary:
 	return families()[machine_of(prize)].prizes[prize % EACH]
 
 
-## duck, rock, parrot, alien or dog.
+## duck, rock, parrot, alien, dog or ghost.
 static func kind_of(prize: int) -> String:
 	return families()[machine_of(prize)].kind
 
@@ -43,4 +44,4 @@ static func picture(prize: int) -> Texture2D:
 
 ## What this machine's prizes are called, for a sentence.
 static func a_kind(machine: int) -> String:
-	return ["a duck", "a stick of rock", "a parrot", "an alien", "a china dog"][machine]
+	return ["a duck", "a stick of rock", "a parrot", "an alien", "a china dog", "a ghost"][machine]

@@ -6,6 +6,8 @@ extends Control
 signal play_asked
 signal prizes_asked
 signal settings_asked
+signal arcade_asked
+signal fifty_asked
 
 const PICTURE := preload("res://art/title.png")
 const NUMBERS: Array[String] = ["No", "One", "Two", "Three", "Four", "Five"]
@@ -21,6 +23,8 @@ var _play := Style.button("", Style.RASPBERRY, Style.WHITE, 30)
 var _where := Style.label("", Style.plain, 20, Style.QUIET)
 var _more := HBoxContainer.new()
 var _prizes: Button
+var _arcade: Button
+var _fifty := Style.button("", Style.GOLD, Style.INK, 22, Style.heavy)
 var _leaving := -1.0
 var _clock := 0.0
 
@@ -61,7 +65,11 @@ func _init(settings: Settings) -> void:
 	stack.add_child(_play)
 	_where.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(_where)
+	_fifty.custom_minimum_size.y = 64
+	_fifty.pressed.connect(func() -> void: fifty_asked.emit())
+	stack.add_child(_fifty)
 	_more.add_theme_constant_override("separation", 12)
+	_arcade = _small("Arcade", arcade_asked)
 	_prizes = _small("Prizes", prizes_asked)
 	_small("Settings", settings_asked)
 	stack.add_child(_more)
@@ -79,21 +87,29 @@ func _small(says: String, asked: Signal) -> Button:
 func show_play(play: Play) -> void:
 	var broken := play.machines_done()
 	_bar.broken = broken
-	_line.text = "%s broken, %s to go." % [_machines(broken), NUMBERS[Machines.ALL.size() - broken].to_lower()] if broken else "Five machines. Break them all."
+	_line.text = "%s broken, %s to go." % [_machines(broken), NUMBERS[Play.LAST + 1 - broken].to_lower()] if broken else "Five machines. Break them all."
 	_prizes.visible = not play.prizes.is_empty()
 	_prizes.text = "Prizes  %d" % play.prizes.size()
-	if play.is_finished():
+	# The big button goes there once the pier's yours.
+	_arcade.visible = broken > 0 and not (play.owns_arcade() and play.is_broken())
+	_fifty.visible = broken > 0 and not play.fifty.is_done(Fifty.today())
+	_fifty.text = "Today’s fifty: %s" % Machines.ALL[Fifty.machine_for(Fifty.today())].name
+	if play.owns_arcade():
 		_goal.text = "The pier’s yours"
 		_price.text = "Paid"
 		_line.text = "Dad’s put a sign up. It’s spelt wrong."
-		_play.text = "START AGAIN"
-		_where.text = "You keep the prizes."
+	if play.owns_arcade() and play.is_broken():
+		_play.text = "YOUR ARCADE"
+		_where.text = "%d of %d prizes" % [play.prizes.size(), Prizes.how_many()]
 	elif play.is_broken():
 		_play.text = "GO NEXT DOOR"
 		_where.text = "%s is waiting" % Machines.ALL[play.machine + 1].name
+	elif play.mended:
+		_play.text = String(play.about().name).to_upper()
+		_where.text = "Mended. %d of 5 prizes found" % (Prizes.EACH - play.missing_here().size())
 	else:
 		_play.text = String(play.about().name).to_upper()
-		_where.text = "Machine %d of 5, %d of %d upgrades bought" % [play.machine + 1, play.owned.size(), play.upgrades().size()] if play.seconds > 0.0 else "Every drop is free. You can’t lose money."
+		_where.text = "%s, %d of %d upgrades bought" % ["Round the back" if play.machine == Play.GHOST else "Machine %d of 5" % (play.machine + 1), play.owned.size(), play.upgrades().size()] if play.seconds > 0.0 else "Every drop is free. You can’t lose money."
 	_leaving = -1.0
 	visible = true
 
@@ -145,7 +161,7 @@ class Broken:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var many := Machines.ALL.size()
+		var many := Play.LAST + 1
 		var each := (size.x - 8.0 * (many - 1)) / many
 		for i in many:
 			var colour: Color = Looks.ALL[i].accent if i < broken else Style.NOT_YET

@@ -5,9 +5,10 @@ A seaside coin pusher, made with [Godot](https://godotengine.org) 4.7.2. Everyth
 ```
 game/     the Godot project
   rules/    machines, prices, prizes, dares, money and saving. Plain sums, no pictures
-  coins/    the coins and shelves, how they move, the extras and the endings
+  coins/    the coins and shelves, how they move, each machine's own way, the extras and the endings
   look/     how it's drawn: the light, the coins, the bulbs, Dad's hand, the gull
   screens/  the words and buttons
+  stalls/   the side stalls, today's fifty and the last surprise, each a scene of its own
   sound/    what plays when, and the sounds
   tests/    checks on all of the above
   robot/    plays the game by itself, to time it and to take pictures
@@ -15,7 +16,7 @@ game/     the Godot project
 art/      the scripts that draw the pictures and make the sounds
 ```
 
-There are five machines, and they share everything but their pictures, words and prices. Those are in `rules/machines.gd` and `art/<machine>/`. Every size and strength is in `coins/tuning.gd` and `rules/config.gd`.
+There are six machines. Each has its own pictures (`art/<machine>/`), words and prices (`rules/machines.gd`), and one thing about how it plays (`coins/ways/`). They share the rest. Every size and strength is in `coins/tuning.gd` and `rules/config.gd`.
 
 ## Run it
 
@@ -51,6 +52,12 @@ To look at any screen, `robot/walk.tscn` works through a list of things to do an
 xvfb-run -a godot --fixed-fps 60 --path . robot/walk.tscn -- machine=3 out=/tmp/cove do=0.6:start,1.5:tap:270:300,2:own:9,4:party,5:shot:cannon,5.1:quit
 ```
 
+The side stalls, today's fifty and the last surprise have a robot of their own, which plays quite well:
+
+```bash
+xvfb-run -a godot --fixed-fps 60 --path . robot/stalls.tscn -- scene=duck_stall out=/tmp/duck shots=1,5,49
+```
+
 After changing the size or feel of the coins or shelves:
 
 1. Check it still looks alive. `robot/life.tscn` taps for a minute and prints how soon coins drop, the longest wait, and how much of the pile is moving.
@@ -73,7 +80,7 @@ godot --headless --path . --export-debug "Android" ../../../playtest/tuppence-pl
 
 ## Make the art again
 
-The machines, coins, prizes, title, icon and hands are modelled and drawn by Python through Blender 5.2 (`pip install bpy numpy scipy pillow`). The sounds are made from sums and need `ffmpeg`. From `art/`, where a machine is `falls`, `mile`, `cove`, `space` or `big`:
+The machines, coins, prizes, title, icon and hands are modelled and drawn by Python through Blender 5.2 (`pip install bpy numpy scipy pillow`). The sounds are made from sums and need `ffmpeg`. From `art/`, where a machine is `falls`, `mile`, `cove`, `space`, `big` or `ghost`:
 
 ```bash
 python plates.py shapes mile        # the shapes the pictures are laid over
@@ -81,10 +88,11 @@ python plates.py cabinet mile 64    # the machine. The slow one: ten minutes or 
 python plates.py props mile 64      # what moves or arrives: the shelf, the sides, the magnet
 python shine.py /tmp/work.exr mile  # what its coins reflect. The first name is a file to work in
 python hand.py mile
-python stills.py coin               # also: cards, bag, icon, title
+python stills.py coin               # also: cards, bag, icon, title, lucky
+python stalls.py duck 64            # the backdrop of a side stall. Also: tins, cards
 python coins.py                     # the coins' designs
-python models.py shapes             # the prizes and the gull. Then `pictures`, for the prize shelf
-python sounds.py && python sounds_fun.py
+python models.py shapes             # the prizes, the gull, the train and what the stalls use. Then `pictures`, for the prize shelf
+python sounds.py && python sounds_fun.py && python sounds_tricks.py
 python squeeze.py                   # after importing: how each new picture is packed. Then import again
 ```
 

@@ -18,10 +18,10 @@ from kit import GAME
 ART = GAME / "art"
 # How good, out of 1. Anything not here is kept exact. Not coins.png: it says which way the metal leans, and
 # squeezed it looks like a stain.
-QUALITY = {"cabinet.png": 0.90, "props.png": 0.92, "late.png": 0.92, "title.png": 0.90, "dad.png": 0.90, "dad_empty.png": 0.90, "bag.png": 0.90, "card.png": 0.85}
+QUALITY = {"cabinet.png": 0.90, "props.png": 0.92, "late.png": 0.92, "title.png": 0.90, "dad.png": 0.90, "dad_empty.png": 0.90, "bag.png": 0.90, "card.png": 0.85, "duck.png": 0.90, "tins.png": 0.90, "duck_card.png": 0.85, "tin_card.png": 0.85, "lucky_2p.png": 0.92}
 PRIZES = 0.92
 # Drawn flat on the screen, or numbers for a shader, so no smaller copies.
-FLAT = {"coin.png", "shine.png", "card.png"}
+FLAT = {"coin.png", "shine.png", "card.png", "duck.png", "tins.png", "duck_card.png", "tin_card.png"}
 
 done = 0
 for path in sorted(ART.rglob("*.png")):

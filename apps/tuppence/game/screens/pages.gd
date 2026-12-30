@@ -4,15 +4,19 @@ extends CanvasLayer
 ## and the end. It knows which is open and what the back button closes. The game decides what they do.
 
 signal page_opened
+signal fifty_asked
 
 var home: Home
 var settings_page: SettingsPage
 var prizes := PrizePage.new()
 var next_door := NextDoorPage.new()
+var arcade := ArcadePage.new()
 var end := EndCard.new()
 var away := AwayCard.new()
 var finale := Finale.new()
 var curtain := Curtain.new()
+var scratch := ScratchPage.new()
+var photo := PhotoSheet.new()
 
 var _play: Play
 var _words := {
@@ -27,13 +31,16 @@ func _init(play: Play, settings: Settings) -> void:
 	layer = 10
 	home = Home.new(settings)
 	settings_page = SettingsPage.new(settings)
-	for page: Control in [end, away, finale, home, next_door, prizes, settings_page]:
+	for page: Control in [end, away, finale, photo, scratch, home, next_door, arcade, prizes, settings_page]:
 		add_child(page)
 	for page: Control in _words.values():
 		add_child(page)
 	add_child(curtain)
 	home.prizes_asked.connect(open_prizes)
 	home.settings_asked.connect(open_settings)
+	home.arcade_asked.connect(open_arcade)
+	home.fifty_asked.connect(fifty_asked.emit)
+	arcade.fifty_asked.connect(fifty_asked.emit)
 	settings_page.words_asked.connect(func(page: String) -> void: _open(_words[page]))
 
 
@@ -46,6 +53,14 @@ func open_settings() -> void:
 	_open(settings_page)
 
 
+func open_arcade(at_once := false) -> void:
+	arcade.show_play(_play)
+	if at_once:
+		arcade.open_at_once()
+	else:
+		_open(arcade)
+
+
 func open_next_door() -> void:
 	_open(next_door)
 
@@ -56,16 +71,19 @@ func _open(page: Page) -> void:
 
 
 func _all() -> Array:
-	return _words.values() + [settings_page, prizes, next_door]
+	return _words.values() + [settings_page, prizes, arcade, next_door]
 
 
 ## True while something is over the machine, so a tap isn't meant for it.
 func is_covering() -> bool:
-	return home.is_open() or away.is_up() or finale.visible or _all().any(func(page: Page) -> bool: return page.is_open())
+	return home.is_open() or away.is_up() or finale.visible or scratch.is_up() or photo.is_up() or _all().any(func(page: Page) -> bool: return page.is_open())
 
 
 ## Closes whatever is on top. False if nothing was.
 func go_back() -> bool:
+	if photo.is_up():
+		photo.leave()
+		return true
 	for page: Page in _all():
 		if page.is_open():
 			page.close()

@@ -1,6 +1,7 @@
 class_name NextDoorPage
 extends Page
-## The other four machines. The first is free to play to the end; these open together, once. There's no
+## The other four machines. The first is free to play to the end; these open together, once. What's round the
+## back is a surprise, so it isn't mentioned. There's no
 ## shop behind this yet: in a playtest the button just opens them.
 
 signal opened
@@ -14,7 +15,7 @@ func _init() -> void:
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	body.add_child(grid)
-	for i in range(1, Machines.ALL.size()):
+	for i in range(1, Play.LAST + 1):
 		var one := VBoxContainer.new()
 		one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		one.add_child(Style.framed(Looks.art(i, "card.png"), Vector2(0, 142)))
@@ -26,7 +27,7 @@ func _init() -> void:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
 	card.add_child(list)
-	for line: String in ["48 more upgrades and 20 more prizes", "A proper ending, about four hours away", "Nothing else to buy. No coins, no adverts, no extras."]:
+	for line: String in ["Each one plays its own way", "48 more upgrades and 20 more prizes", "A proper ending, about four hours away", "Nothing else to buy. No coins, no adverts, no extras."]:
 		list.add_child(Style.label(line, Style.strong, 23, Style.INK, true))
 	body.add_child(Style.stretch())
 	var open_them := Style.button("OPEN ALL FOUR")

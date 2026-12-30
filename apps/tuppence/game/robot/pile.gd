@@ -71,7 +71,7 @@ func _fill_up() -> void:
 			next_drop += DROP_EVERY
 			_drop()
 		# The game starts a machine with its shelf right back, so that's when to look.
-		var going_back := _machine.shelf_now < _machine.shelf_before
+		var going_back := _machine.works.shelves[0].now < _machine.works.shelves[0].before
 		if was_going_back and not going_back and step > FULL_AFTER * 60.0:
 			strokes += 1
 			if strokes % EVERY_STROKES == 0:

@@ -4,7 +4,7 @@ Summary: How Tuppence is drawn and how its coins move, and the numbers that matt
 
 ## The picture
 
-The aim is a machine that looks like a photograph and still runs at full speed on a phone. All five machines work the same way: they share their shapes, and each has its own pictures in `art/<machine>/`. `Style.wear` puts the words and buttons in the machine's colours, so it has to run before any screen is made.
+The aim is a machine that looks like a photograph and still runs at full speed on a phone. All six machines work the same way: they share their shapes, and each has its own pictures in `art/<machine>/`. `Style.wear` puts the words and buttons in the machine's colours, so it has to run before any screen is made.
 
 1. **The machine is a finished picture laid over real shapes.** Blender draws it once with proper light: reflections, soft shadows, glowing bulbs. The game has the same shapes as simple models and shines that picture back onto them from where Blender's camera stood (`look/plate.gdshader`). Because the shapes are real, coins pass behind the frame, and the view can lean as you tilt the phone.
 2. **The coins are drawn live**, each on its own. Each reflects a small map of the inside of the machine (`shine.png`), with its design stamped into the metal, and a different amount of wear. Polishing them makes them shinier.
@@ -47,6 +47,43 @@ Godot's physics (Jolt) moves them, sixty steps a second, in units where a coin i
 - Coins aren't saved, only money, upgrades and prizes.
 
 Different phones can round sums differently, so two games never match coin for coin. The rules don't mind: only what falls is counted, and only once. A test checks that every coin is always accounted for.
+
+## Each machine's own way
+
+What's different about a machine is one script in `coins/ways/`, chosen by `way` in `rules/machines.gd`. It can take the pins away, change how coins fall, add a second shelf or put something in the pile. How it looks is the script of the same name in `look/ways/`, and what it sounds like is `_way` in `reactions.gd`.
+
+| Machine | Way | What it does |
+| --- | --- | --- |
+| Penny Falls | `way.gd` | Nothing of its own |
+| Golden Mile | `street.gd` | Some gaps between the pins are lit. A coin through one is worth double, and lights another stretch of the front. All of them lit is the switch-on, so that party piece isn't charged by winning coins |
+| Treasure Cove | `buried.gd` | A chest in the pile, which only pays if it's shoved over the front. Another turns up after 25 coins |
+| Space Race | `floating.gd` | No pins and hardly any pull. Falling coins go where you slide or tilt. A star makes a coin worth five times as much |
+| The Big Tuppence | `two_shelves.gd` | Two shelves, half a turn apart. A coin that lands on the side that's lit is worth double |
+| Ghost Train | `train.gd` | A train crosses every so often. Each coin aboard raises what all of them pay |
+
+- **Dad doesn't do tricks.** Only coins you've dropped count, or the best way to play would be not to.
+- **A miss is an ordinary coin.** No trick takes anything away, and a test holds that.
+- `robot/tricks.tscn` plays a machine and prints how often its trick came off, and what share of the money it made.
+
+### Prizes on top
+
+Each prize does one small thing once it's standing on the machine. What it does is in `rules/prizes.json`, in words (`does`) and numbers (`gives`), and `rules/powers.gd` adds three of them up. Read a power with `play.power("name")`. They only ever help; a test checks every one.
+
+### Your lucky 2p
+
+It has a turn in the hopper like any other coin, and it's the only one that comes back. Lost down the side or taken by the gull, Dad finds it. Your scratches are kept in the save as lines, not as a picture (`rules/lucky.gd`), and `look/lucky.gdshader` cuts them into the metal.
+
+### Slow motion
+
+`camera.gd` turns `Engine.time_scale` down for the biggest fall there's been. The physics takes fewer steps a second and the drawing still slides between them, so it stays smooth. The picture is the screen itself, cut to the glass, with the buttons hidden for that one frame. `album.gd` puts it in the phone's photos or hands it to another app. It needs no permission on Android 10 and later; before that, the button to keep it isn't there.
+
+## Going between machines
+
+Every machine starts the game's scene again from fresh, and `route.gd` remembers where you were off to. The side stalls, today's fifty and the last surprise are scenes in `stalls/`, on one shared base (`stall.gd`). A stall has a painted backdrop, and what moves is drawn live in front of it.
+
+`Play` holds the machine you're at. The rest wait in `others` exactly as you left them, so any can be picked up again (`rules/save_game.gd`). One you've broken comes back mended: everything on it, nothing to buy, and the next prize to land is always one you haven't got.
+
+**Today's fifty** is the same for everybody because the date is the seed, for the pile as well as the coins. It goes round the first five machines in turn. Nothing counts days in a row.
 
 ## The extras
 

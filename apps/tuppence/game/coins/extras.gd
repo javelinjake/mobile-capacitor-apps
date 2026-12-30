@@ -13,13 +13,15 @@ signal gull_came
 signal gull_left(shooed: bool)
 signal dare(what: StringName)
 
-enum Party { TIDE, LIGHTS, CANNON, METEOR, HANDBAG }
+enum Party { TIDE, LIGHTS, CANNON, METEOR, HANDBAG, BOO }
 
 const BALLS := 3
 const BALL_EVERY := 0.55
 const TIDE_TAKES := 1.7
 const BAG_COINS := 26
 const BAG_EVERY := 0.055
+const BOOS := 2
+const BOO_EVERY := 0.9
 ## How long a cannonball gets to roll off by itself.
 const BALL_LASTS := 7.0
 
@@ -107,6 +109,10 @@ func _carry_on(delta: float) -> void:
 			if _sent < BAG_COINS and party_for > 0.7 + _sent * BAG_EVERY:
 				_tip_one_out()
 			_finish_at(2.8)
+		Party.BOO:
+			if _sent < BOOS and party_for > 0.55 + _sent * BOO_EVERY:
+				_boo()
+			_finish_at(2.6)
 
 
 ## The machine's coming apart, so whatever was going on is over.
@@ -171,6 +177,15 @@ func _tip_one_out() -> void:
 	party_moment.emit(&"handbag", at)
 
 
+## Every coin in there gets the fright of its life, and jumps away from the back wall.
+func _boo() -> void:
+	_sent += 1
+	for coin in _table.machine.coins:
+		if coin.landed and not coin.won:
+			_table.machine.push(coin, Vector3(_random.randf_range(-0.8, 0.8), 3.8, 3.4 if coin.now.origin.y < Tuning.SHELF_TOP else 2.2))
+	party_moment.emit(&"boo", Vector3(0, 3.5, 2.0))
+
+
 func _rain(at: Vector3, worth: float, going: Vector3) -> void:
 	var turn := Basis.from_euler(Vector3(_random.randf() * TAU, _random.randf() * TAU, 0))
 	var coin := _table.machine.add_coin(Tuning.Kind.GOLD, Transform3D(turn, at), maxf(worth, 1.0), false)
@@ -189,7 +204,7 @@ func _tidy_balls() -> void:
 # Banging the glass.
 
 func bang() -> Glass.Got:
-	var got := glass.bang()
+	var got := glass.bang(_table.play.power("temper"))
 	if got == Glass.Got.SHOVE:
 		for coin in _table.machine.coins:
 			if coin.landed and not coin.won:
@@ -214,7 +229,7 @@ func shoo() -> bool:
 		return false
 	var at := gull_place()
 	_table.machine.knock(at, 2.4, 2.2, 3.4, 4.5)
-	_rain(at + Vector3(0, 1.4, 0.4), _table.play.takings.usual() * Config.GULL_PAYS, Vector3(0, 3.0, 2.2))
+	_rain(at + Vector3(0, 1.4, 0.4), _table.play.takings.usual() * Config.GULL_PAYS * _table.play.power("gull"), Vector3(0, 3.0, 2.2))
 	gull_left.emit(true)
 	return true
 
@@ -223,7 +238,7 @@ func shoo() -> bool:
 
 ## Dad pays in gold, straight on to the front of the bed.
 func _pay_up() -> void:
-	var each := maxf(_table.play.takings.usual() * Config.DARE_PAYS / Config.DARE_COINS, _table.play.coin_worth())
+	var each := maxf(_table.play.takings.usual() * Config.DARE_PAYS * _table.play.power("dares") / Config.DARE_COINS, _table.play.coin_worth())
 	for i in Config.DARE_COINS:
 		var at := Vector3((i - (Config.DARE_COINS - 1) / 2.0) * 1.3, 5.0 + i % 2 * 0.7, Tuning.BED_END - 2.0)
 		_rain(at, each, Vector3(0, -1.0, 1.0))

@@ -6,7 +6,7 @@ extends Node3D
 ## Then put the prices in rules/machines.gd and run robot/play_through.tscn to check the times.
 
 ## How long each machine should take, in minutes, and how that's shared out between its twelve upgrades.
-const MINUTES: Array[float] = [12, 34, 48, 62, 78]
+const MINUTES: Array[float] = [12, 34, 48, 62, 78, 40]
 const SHARES: Array[float] = [0.022, 0.032, 0.045, 0.057, 0.069, 0.080, 0.090, 0.096, 0.101, 0.108, 0.115, 0.185]
 const SETTLES := 25.0
 
@@ -29,11 +29,7 @@ func _ready() -> void:
 		if word.begins_with("look="):
 			_look = float(word.substr(5))
 	var play := Play.new(_random)
-	play.start_machine(_machine)
-	# You arrive with what you've won so far: about four of each machine's five.
-	for prize in _machine * Prizes.EACH:
-		if prize % Prizes.EACH:
-			play.collect(prize)
+	Thumb.arrive(play, _machine)
 	_table = Table.new(play, _random)
 	add_child(_table)
 	_thumb = Thumb.new(_table, _random)

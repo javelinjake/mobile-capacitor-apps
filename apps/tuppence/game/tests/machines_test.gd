@@ -7,6 +7,7 @@ func test_the_first_machine_is_free_and_the_rest_open_once() -> void:
 	var all := all_but_last()
 	all.append(&"third_shelf")
 	var play := play_with(all)
+	play.broken = [0]
 	play.money = 999.0
 	for prize in 4:
 		play.collect(prize)
@@ -26,6 +27,7 @@ func test_the_other_three_never_ask_again() -> void:
 	play.paid = true
 	for machine in 4:
 		play.owned = [play.last_upgrade().id] as Array[StringName]
+		play.broken.append(machine)
 		# 2. Do one thing: go next door.
 		yes(not play.needs_unlocking() and play.go_next_door(), "through to machine %d" % (machine + 2))
 	# 3. Check: the fifth is the end.
@@ -59,7 +61,7 @@ func test_dad_is_paid_for_up_to_four_hours() -> void:
 	var play := play_with([&"dad"])
 	var save := {"usual": 10.0, "left_at": 1000.0}
 	# 2. Do one thing: come back after five minutes, an hour, four hours and a week.
-	var paid := [300.0, 3600.0, 14400.0, 604800.0].map(func(gone: float) -> float: return play.away_pay(save, 1000.0 + gone))
+	var paid := [300.0, 3600.0, 14400.0, 604800.0].map(func(gone: float) -> float: return SaveGame.away_pay(play, save, 1000.0 + gone))
 	# 3. Check: half the usual rate, and never more than four hours of it.
 	same(paid, [0.0, 18000.0, 72000.0, 72000.0], "pence")
 
@@ -68,16 +70,16 @@ func test_dad_is_not_paid_if_he_was_not_there_or_the_clock_went_back() -> void:
 	# 1. Set up: a save from an hour ago.
 	var save := {"usual": 10.0, "left_at": 5000.0}
 	# 2. Do one thing: open it without Dad, with a clock that's gone backwards, and on a broken machine.
-	var without := play_with([&"hopper"]).away_pay(save, 8600.0)
-	var backwards := play_with([&"dad"]).away_pay(save, 100.0)
-	var broken := play_with([&"dad", &"third_shelf"]).away_pay(save, 8600.0)
+	var without := SaveGame.away_pay(play_with([&"hopper"]), save, 8600.0)
+	var backwards := SaveGame.away_pay(play_with([&"dad"]), save, 100.0)
+	var broken := SaveGame.away_pay(play_with([&"dad", &"third_shelf"]), save, 8600.0)
 	# 3. Check.
 	same([without, backwards, broken], [0.0, 0.0, 0.0], "pence")
 
 
 func test_every_prize_has_a_picture_and_a_story() -> void:
-	# 1. Set up: all twenty-five.
-	same(Prizes.how_many(), 25, "prizes")
+	# 1. Set up: all thirty.
+	same(Prizes.how_many(), 30, "prizes")
 	var names := {}
 	for prize in Prizes.how_many():
 		# 2. Do one thing: look at it.
@@ -85,4 +87,4 @@ func test_every_prize_has_a_picture_and_a_story() -> void:
 		names[found.name] = true
 		# 3. Check.
 		yes(Prizes.picture(prize) != null and String(found.line).length() > 10, "prize %d is all there" % prize)
-	same(names.size(), 25, "different names")
+	same(names.size(), 30, "different names")
