@@ -22,6 +22,7 @@ var _play: Play
 func _init() -> void:
 	super("Prizes", true)
 	body.add_child(Style.label("Each one makes every coin worth 1% more. Stand any three on top of the machine and they help.", Style.strong, 21, Style.INK, true))
+	_add_way_out()
 	_shelves.add_theme_constant_override("separation", 9)
 	body.add_child(_shelves)
 	var card := PanelContainer.new()
@@ -58,6 +59,7 @@ func _init() -> void:
 
 func show_play(play: Play, telling := -1) -> void:
 	_play = play
+	show_way_out(play)
 	for old in _shelves.get_children():
 		old.queue_free()
 	# Nobody mentions the ghost train until you've got the keys.

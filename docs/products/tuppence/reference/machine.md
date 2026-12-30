@@ -83,7 +83,7 @@ Every machine starts the game's scene again from fresh, and `route.gd` remembers
 
 Every scene's `_ready` ends with `Route.set_out(self)`, which puts everything in its place before the first picture. Without it a phone shows a second or so of words piled up in the corner while it gets the machine ready. It asks each node one at a time: `propagate_call` stops anything being added while it runs, and the coins go missing.
 
-`Play` holds the machine you're at. The rest wait in `others` exactly as you left them, so any can be picked up again (`rules/save_game.gd`). One you've broken comes back mended: everything on it, nothing to buy, and the next prize to land is always one you haven't got.
+`Play` holds the machine you're at. The rest wait in `others` exactly as you left them, so any can be picked up again (`rules/save_game.gd`). **Play another machine** is at the top of the prizes and of Settings once one's broken, and on a mended machine's card, so the arcade is never more than two taps away. One you've broken comes back mended: everything on it, nothing to buy, and the next prize to land is always one you haven't got.
 
 **Today's fifty** is the same for everybody because the date is the seed, for the pile as well as the coins. It goes round the first five machines in turn. Nothing counts days in a row.
 

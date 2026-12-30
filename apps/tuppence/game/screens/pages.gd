@@ -41,6 +41,11 @@ func _init(play: Play, settings: Settings) -> void:
 	home.arcade_asked.connect(open_arcade)
 	home.fifty_asked.connect(fifty_asked.emit)
 	arcade.fifty_asked.connect(fifty_asked.emit)
+	for page: Page in [prizes, settings_page]:
+		page.another_asked.connect(func() -> void:
+			open_arcade()
+			page.close()
+		)
 	settings_page.words_asked.connect(func(page: String) -> void: _open(_words[page]))
 
 
@@ -50,9 +55,11 @@ func open_prizes() -> void:
 
 
 func open_settings() -> void:
+	settings_page.show_way_out(_play)
 	_open(settings_page)
 
 
+## Slides over the machine, or is there already when a scene starts on it.
 func open_arcade(at_once := false) -> void:
 	arcade.show_play(_play)
 	if at_once:

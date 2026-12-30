@@ -4,11 +4,13 @@ extends VBoxContainer
 ## the five prizes and which of them you haven't got.
 
 signal fresh_asked
+signal another_asked
 
 var _title := Style.label("", Style.heavy, 23)
 var _line := Style.label("", Style.plain, 19, Style.QUIET)
 var _row := HBoxContainer.new()
-var _again := Style.link("Start this one from scratch")
+var _another := Style.link("Play another machine")
+var _again := Style.link("Start again from scratch")
 var _sure := false
 var _shown := -1
 
@@ -20,20 +22,27 @@ func _init() -> void:
 		add_child(words)
 	_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_row)
-	_again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_again.custom_minimum_size.y = 54
-	_again.add_theme_font_size_override("font_size", 19)
+	var links := HBoxContainer.new()
+	links.alignment = BoxContainer.ALIGNMENT_CENTER
+	links.add_theme_constant_override("separation", 34)
+	add_child(links)
+	for link: LinkButton in [_another, _again]:
+		link.custom_minimum_size.y = 54
+		link.add_theme_font_size_override("font_size", 19)
+		links.add_child(link)
+	_another.pressed.connect(func() -> void: another_asked.emit())
 	_again.pressed.connect(func() -> void:
 		if _sure:
 			fresh_asked.emit()
 		_sure = true
+		_another.visible = false
 		_again.text = "Sure? Tap again. You keep your prizes."
 		get_tree().create_timer(4.0).timeout.connect(func() -> void:
 			_sure = false
-			_again.text = "Start this one from scratch"
+			_another.visible = true
+			_again.text = "Start again from scratch"
 		)
 	)
-	add_child(_again)
 
 
 func show_play(play: Play) -> void:

@@ -82,7 +82,7 @@ func _machine(number: int) -> Button:
 ## Two short lines at most.
 func _how_it_is(number: int) -> String:
 	if not _play.is_open(number):
-		return "Shut till %s breaks" % Machines.ALL[number - 1].name
+		return "Break %s first" % Machines.ALL[number - 1].name
 	var found := _play.prizes.filter(func(prize: int) -> bool: return Prizes.machine_of(prize) == number).size()
 	var prizes := "all 5 prizes" if found == Prizes.EACH else "%d of 5 prizes" % found
 	if number == Play.GHOST and not _play.others.has(number) and _play.machine != number:

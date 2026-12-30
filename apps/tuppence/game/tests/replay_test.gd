@@ -135,3 +135,24 @@ func test_starting_again_in_0_2_1_doesnt_take_the_arcade_away() -> void:
 	# 3. Check: Penny Falls is there to play from the start, and so is everywhere they'd been.
 	same([finished.machine, finished.mended, finished.owns_arcade(), range(6).all(finished.is_open)], [0, false, true, true], "seen the end")
 	same([part_way.owns_arcade(), range(6).map(part_way.is_open)], [false, [true, true, true, true, false, false]], "got to Space Race")
+
+
+func test_the_arcade_is_never_far_from_a_machine() -> void:
+	# 1. Set up: everything that covers a machine, in a new game and in one with a machine broken.
+	for machines in 2:
+		var play := _broken(machines) if machines else play_with()
+		var pages := Pages.new(play, Settings.new())
+		add_child(pages)
+		for page: Page in [pages.prizes, pages.settings_page]:
+			# 2. Do one thing: open the page and look for the way out.
+			if page == pages.prizes:
+				pages.open_prizes()
+			else:
+				pages.open_settings()
+			# 3. Check: it's there once there's somewhere to go, and it goes there.
+			same(page._way_out.visible, machines > 0, "a way out with %d broken" % machines)
+			if machines:
+				page._way_out.pressed.emit()
+				same([page.is_open(), pages.arcade.is_open()], [false, true], "in the arcade")
+				pages.arcade.close()
+		pages.queue_free()

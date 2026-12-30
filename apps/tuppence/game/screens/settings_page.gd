@@ -17,6 +17,7 @@ var _sure := false
 func _init(settings: Settings) -> void:
 	super("Settings", true)
 	_settings = settings
+	_add_way_out()
 	var card := PanelContainer.new()
 	var paper := Style.sheet(Style.WHITE, 26, 22)
 	card.add_theme_stylebox_override("panel", paper)

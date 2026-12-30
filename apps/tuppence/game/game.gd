@@ -119,6 +119,7 @@ func _join_up() -> void:
 	camera.took.connect(hud.show_photo)
 	camera.posing.connect(hud.pose)
 	hud.photo_asked.connect(_show_photo)
+	hud.shop.another_asked.connect(pages.open_arcade)
 	hud.shop.fresh_asked.connect(func() -> void:
 		play.start_machine(play.machine)
 		_next_machine()
@@ -199,7 +200,10 @@ func _onward() -> void:
 
 ## Any machine that's open, just as you left it.
 func _visit(number: int) -> void:
-	if play.visit(number):
+	if number == play.machine and _scene == Scene.PLAYING:
+		# You're stood at it.
+		pages.arcade.close()
+	elif play.visit(number):
 		_next_machine()
 
 

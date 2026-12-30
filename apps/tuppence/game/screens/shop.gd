@@ -5,6 +5,7 @@ extends PanelContainer
 
 signal wanted(id: StringName)
 signal fresh_asked
+signal another_asked
 
 const ROW_HIGH := 84.0
 
@@ -36,6 +37,7 @@ func _init() -> void:
 	_list.add_child(_push)
 	_mended.custom_minimum_size.y = ROW_HIGH * Config.OFFERS
 	_mended.fresh_asked.connect(fresh_asked.emit)
+	_mended.another_asked.connect(another_asked.emit)
 	_list.add_child(_mended)
 
 

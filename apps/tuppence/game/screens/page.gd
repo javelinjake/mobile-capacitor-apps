@@ -3,12 +3,15 @@ extends Control
 ## A full screen that slides over the machine: a back button, a title and whatever goes under them.
 
 signal closed
+## From the middle of a machine, off to the arcade to choose another.
+signal another_asked
 
 var body := VBoxContainer.new()
 var _title := Style.label("", Style.bungee, 34)
 var _panel := PanelContainer.new()
 var _open := 0.0
 var _opening := false
+var _way_out := Style.button("PLAY ANOTHER MACHINE", Style.accent, Style.WHITE, 24)
 
 
 ## `long` is for a page that might not fit: its body scrolls.
@@ -68,6 +71,17 @@ func open() -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
 	visible = true
 	_opening = true
+
+
+## The way to every other machine, once there's another to go to. `show_way_out` says when that is.
+func _add_way_out() -> void:
+	_way_out.pressed.connect(func() -> void: another_asked.emit())
+	_way_out.visible = false
+	body.add_child(_way_out)
+
+
+func show_way_out(play: Play) -> void:
+	_way_out.visible = play.machines_done() > 0
 
 
 ## Already there, without sliding in.
