@@ -30,6 +30,6 @@ The other four machines, coins earned while you're away, anything to buy, and th
 
 ## How it ended
 
-The owner played it on their own phone and asked for the rest: [the playtest](../playtests/2026-12-29.md), [the rest of the game](../changes/2026-12-29-all-five-machines.md). They said it works really well. The frame rate itself was never written down.
+The owner played it on their own phone and asked for the rest: [the playtest](../playtests/2026-12-29.md), [the rest of the game](2026-12-29-all-five-machines.md). They said it works really well. The frame rate itself was never written down.
 
 `PACE` went when the other machines came. Every price now comes from a robot player.

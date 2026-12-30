@@ -12,22 +12,18 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
-## Now
-
-| Change | Status | Size | Summary |
-| --- | --- | --- | --- |
-| [All five machines, and things to do while you play](changes/2026-12-29-all-five-machines.md) | building | large | The other four machines, 20 more prizes, the ending, coins while you're out, and four extras that turn up as you play. |
-
 ## Playtests
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Playtest, 30 December 2026](playtests/2026-12-30.md) | 2026-12-30 | Played right through. "It's good". Asked for ideas for what to add. |
 | [Playtest, 29 December 2026](playtests/2026-12-29.md) | 2026-12-29 |  |
 
 ## Research
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [What could be added to Tuppence?](research/2026-12-30-ideas.md) | 2026-12-30 | 39 ideas for the owner to choose from. The biggest gap is that the five machines look different but play the same: nine of the twelve upgrades are shared by all of them. |
 | [Could Tuppence be made without Godot?](research/2026-12-29-without-godot.md) | 2026-12-29 | Yes, with three.js in the shared app stack, at something like 20 MB instead of 42. It means building the same game twice, so stay with Godot, which can be brought down to about 29 MB. |
 
 ## Reference
@@ -40,6 +36,7 @@ How the documents here work: [product documents](../README.md).
 
 | Change | Status | Date | Summary |
 | --- | --- | --- | --- |
+| [All five machines, and things to do while you play](archive/2026-12-29-all-five-machines.md) | built | 2026-12-29 | The other four machines, 20 more prizes, the ending, coins while you're out, and four extras that turn up as you play. |
 | [The first ten minutes](archive/2026-12-29-first-playtest.md) | built | 2026-12-29 | Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look. |
 
 <!-- /docs:index -->

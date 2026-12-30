@@ -1,6 +1,6 @@
 # All five machines, and things to do while you play
 
-Status: building
+Status: built
 Size: large
 Summary: The other four machines, 20 more prizes, the ending, coins while you're out, and four extras that turn up as you play.
 Priority: 1
@@ -51,3 +51,7 @@ They turn up one at a time as you buy upgrades, so the start stays simple. **Non
 
 - The owner has played it on their phone, at least by jumping between machines.
 - The waits feel right to a person and not only to a robot.
+
+## How it ended
+
+The owner [played it through](../playtests/2026-12-30.md) and said it's good. They didn't say anything about the waits, so ask before changing a price. What could come next is in [the list of ideas](../research/2026-12-30-ideas.md).
