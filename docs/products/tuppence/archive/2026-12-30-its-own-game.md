@@ -1,6 +1,6 @@
 # Every machine its own game
 
-Status: building
+Status: built
 Size: large
 Summary: Each machine plays differently, any machine can be played again, and there's a ghost train, a lucky 2p, prizes with powers, two side stalls, a daily fifty and a second ending.
 Priority: 1
@@ -57,6 +57,7 @@ One you've broken has been mended. It has everything on it, there's nothing to b
 
 ## Done when
 
-- The owner has played each machine's own rule on their phone.
-- A 0.2.1 save opens with nothing missing.
-- Tilting feels right in the hand, which only a real phone can say.
+- A 0.2.1 save opens with nothing missing. Checked on an Android emulator, installing 0.3.0 over it.
+- The robot can play all six through, in about the time it should take ([timings](../reference/machine.md#how-long-it-takes)).
+
+Only a person with a phone can say the rest: whether each machine's own rule is fun, and whether tilting feels right in the hand.

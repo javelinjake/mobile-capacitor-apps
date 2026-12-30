@@ -106,3 +106,31 @@ func test_pictures_on_the_machine_can_be_drawn_small() -> void:
 		yes(packed.get_value("params", "mipmaps/generate", false), "%s has no smaller copies" % path)
 		if path.ends_with("coins.png"):
 			same(packed.get_value("params", "compress/mode", -1), 0, "%s, 0 is exact" % path)
+
+
+func test_a_scene_is_in_its_place_before_its_first_picture() -> void:
+	# 1. Set up: a phone's screen with the front page on it, and the card for a machine. Neither has had a frame.
+	var phone := Control.new()
+	phone.size = Vector2(540, 1140)
+	add_child(phone)
+	var home := Home.new(Settings.new())
+	phone.add_child(home)
+	home.show_play(play_with())
+	var curtain := Curtain.new()
+	phone.add_child(curtain)
+	curtain.show_machine(0)
+	# 2. Do one thing: set them out.
+	Route.set_out(phone)
+	# 3. Check: the panel's at the bottom with the picture above it, and the name's in the middle.
+	yes(home._panel.position.y > 400.0, "the panel starts at %d of 1140" % home._panel.position.y)
+	near(home._panel.position.y + home._panel.size.y, 1140.0, 2.0, "the bottom of the panel")
+	near(curtain._name.position.x + curtain._name.size.x / 2.0, 270.0, 1.0, "the middle of the name")
+	phone.queue_free()
+	# The same for a table of coins, where every coin has to have made it onto the machine.
+	var stall: Stall = (load("res://stalls/fifty_go.tscn") as PackedScene).instantiate()
+	add_child(stall)
+	var coins: CoinView = stall.find_children("*", "CoinView", true, false)[0]
+	yes(coins._shown > 20, "%d coins showing" % coins._shown)
+	for one in coins._drawn:
+		yes(one.is_inside_tree(), "a coin that isn't on the machine")
+	stall.queue_free()

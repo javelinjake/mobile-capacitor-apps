@@ -28,7 +28,7 @@ From `game/`:
 
 ```bash
 godot --headless --path . --import                         # once, and after new art
-godot --headless --fixed-fps 60 --path . tests/run.tscn    # everything, about five minutes
+godot --headless --fixed-fps 60 --path . tests/run.tscn    # everything, about a minute
 godot --headless --fixed-fps 60 --path . tests/run.tscn -- part=1/3   # a third of them, to run three side by side
 ```
 

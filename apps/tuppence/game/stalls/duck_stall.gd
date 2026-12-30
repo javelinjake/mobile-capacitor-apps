@@ -67,6 +67,7 @@ func _ready() -> void:
 	_line.mesh = string
 	_line.material_override = _paint([Color("#FFF4EC")])
 	add_child(_line)
+	Route.set_out(self)
 
 
 func _add_water() -> void:

@@ -37,6 +37,7 @@ func _ready() -> void:
 		_sounds.once({&"lamp": "lamp", &"star": "star", &"on_time": "on_time", &"chest_opened": "chest", &"chest_came": "chest_came"}[what], -7.0)
 		_stage.show_of.bits.sparks(at, 8)
 	)
+	Route.set_out(self)
 
 
 func room_below() -> float:

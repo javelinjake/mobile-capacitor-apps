@@ -72,6 +72,7 @@ func _ready() -> void:
 			pages.open_arcade(true)
 	Route.straight_in = false
 	Route.to_arcade = false
+	Route.set_out(self)
 
 
 func _open_save() -> void:

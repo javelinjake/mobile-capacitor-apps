@@ -59,6 +59,7 @@ func _ready() -> void:
 	_button.pressed.connect(_tell_more)
 	for piece: Control in [Style.gap(2), _coin, _words, _button, Style.gap(4)]:
 		_story.stack.add_child(piece)
+	Route.set_out(self)
 
 
 func begin() -> void:

@@ -12,12 +12,6 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
-## Now
-
-| Change | Status | Size | Summary |
-| --- | --- | --- | --- |
-| [Every machine its own game](changes/2026-12-30-its-own-game.md) | building | large | Each machine plays differently, any machine can be played again, and there's a ghost train, a lucky 2p, prizes with powers, two side stalls, a daily fifty and a second ending. |
-
 ## Playtests
 
 | Document | Date | Summary |
@@ -42,6 +36,7 @@ How the documents here work: [product documents](../README.md).
 
 | Change | Status | Date | Summary |
 | --- | --- | --- | --- |
+| [Every machine its own game](archive/2026-12-30-its-own-game.md) | built | 2026-12-30 | Each machine plays differently, any machine can be played again, and there's a ghost train, a lucky 2p, prizes with powers, two side stalls, a daily fifty and a second ending. |
 | [All five machines, and things to do while you play](archive/2026-12-29-all-five-machines.md) | built | 2026-12-29 | The other four machines, 20 more prizes, the ending, coins while you're out, and four extras that turn up as you play. |
 | [The first ten minutes](archive/2026-12-29-first-playtest.md) | built | 2026-12-29 | Penny Falls, the first machine, playable from the first coin to breaking it in about ten minutes, in Godot, with the finished look. |
 

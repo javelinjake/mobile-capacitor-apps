@@ -81,6 +81,8 @@ It has a turn in the hopper like any other coin, and it's the only one that come
 
 Every machine starts the game's scene again from fresh, and `route.gd` remembers where you were off to. The side stalls, today's fifty and the last surprise are scenes in `stalls/`, on one shared base (`stall.gd`). A stall has a painted backdrop, and what moves is drawn live in front of it.
 
+Every scene's `_ready` ends with `Route.set_out(self)`, which puts everything in its place before the first picture. Without it a phone shows a second or so of words piled up in the corner while it gets the machine ready. It asks each node one at a time: `propagate_call` stops anything being added while it runs, and the coins go missing.
+
 `Play` holds the machine you're at. The rest wait in `others` exactly as you left them, so any can be picked up again (`rules/save_game.gd`). One you've broken comes back mended: everything on it, nothing to buy, and the next prize to land is always one you haven't got.
 
 **Today's fifty** is the same for everybody because the date is the seed, for the pile as well as the coins. It goes round the first five machines in turn. Nothing counts days in a row.
@@ -105,14 +107,15 @@ Once Dad's been bought on the machine you're at, he keeps dropping coins while t
 
 ## How long it takes
 
-Timed by a robot that plays much as a person does: a tap every second or two, the cheapest upgrade as soon as it can, the party piece when it's ready, most gulls, some dares and the odd bang on the glass. The aim is from the spec.
+Timed by a robot that plays much as a person does: a tap every second or two, the cheapest upgrade as soon as it can, the party piece when it's ready, most gulls, some dares and the odd bang on the glass. It has a go at each machine's own trick six times in ten, and arrives with three prizes on top. The aim is from the spec, apart from the ghost train's.
 
 | | Aim | Robot | Longest wait for one upgrade |
 | --- | --- | --- | --- |
-| Penny Falls | 12 minutes | 13 to 14 | 3 minutes |
-| Golden Mile | 34 | 34 | 5 |
-| Treasure Cove | 48 | 47 | 9 |
-| Space Race | 62 | 58 | 11 |
-| The Big Tuppence | 78 | 76 to 78 | 13 |
+| Penny Falls | 12 minutes | 13 | 2 minutes |
+| Golden Mile | 34 | 32 to 34 | 5 |
+| Treasure Cove | 48 | 45 | 8 |
+| Space Race | 62 | 58 | 10 |
+| The Big Tuppence | 78 | 72 | 10 |
+| Ghost Train | 40 | 34 | 7 |
 
-That's just under four hours in all. The long waits are the last few upgrades of each machine, when there's the most going on, and the bar for the last one fills as you go. Whether they feel right is for a person to say.
+That's a bit over three and a half hours to the first ending, and more than four with the ghost train. Finding every prize takes longer. The long waits are the last few upgrades of each machine, when there's the most going on, and the bar for the last one fills as you go. Whether they feel right is for a person to say.

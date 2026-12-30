@@ -24,6 +24,26 @@ static func go(node: Node, scene: String) -> void:
 		node.get_tree().change_scene_to_file.call_deferred(scene)
 
 
+## Everything's put in its place by its `_process`, which comes after the first picture of a new scene has been
+## drawn. While a phone gets a machine ready that picture can be up for a second. So a scene does this last.
+## It's done more than once, as words only know how tall they are once they've been told how wide.
+## Each is asked by hand: nothing can be added to a node while `propagate_call` is going through it.
+static func set_out(scene: Node) -> void:
+	var everything := scene.find_children("*", "", true, false)
+	everything.push_front(scene)
+	for i in 3:
+		for node: Node in everything:
+			# One of them may have been taken away by another.
+			if not is_instance_valid(node):
+				continue
+			if node.is_processing() and node.has_method(&"_process"):
+				node.call(&"_process", 0.0)
+			if node is Container:
+				node.notification(Container.NOTIFICATION_SORT_CHILDREN)
+			if node is Label:
+				(node as Label).update_minimum_size()
+
+
 ## Which stall is between a machine and the next.
 static func stall_after(machine: int) -> String:
 	return STALLS[machine % STALLS.size()]

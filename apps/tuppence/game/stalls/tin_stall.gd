@@ -67,6 +67,7 @@ func _ready() -> void:
 	_next_bag.position = Vector3(0, -3.35, 6.6)
 	add_child(_next_bag)
 	_stack()
+	Route.set_out(self)
 
 
 func left() -> String:

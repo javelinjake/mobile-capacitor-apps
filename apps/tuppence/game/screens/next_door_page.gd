@@ -27,7 +27,7 @@ func _init() -> void:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
 	card.add_child(list)
-	for line: String in ["Each one plays its own way", "48 more upgrades and 20 more prizes", "A proper ending, about four hours away", "Nothing else to buy. No coins, no adverts, no extras."]:
+	for line: String in ["Each one plays its own way", "48 more upgrades and 20 more prizes", "A proper ending, about three and a half hours away", "Nothing else to buy. No coins, no adverts, no extras."]:
 		list.add_child(Style.label(line, Style.strong, 23, Style.INK, true))
 	body.add_child(Style.stretch())
 	var open_them := Style.button("OPEN ALL FOUR")
