@@ -273,6 +273,8 @@ func _nudge(what: String) -> void:
 			for prize in Prizes.how_many():
 				play.collect(prize)
 		"photo":
+			while camera.is_covered:
+				await get_tree().process_frame
 			table.best_fall.emit(maxi(play.best_fall, 5))
 	stage.show_upgrades(play)
 
@@ -385,6 +387,7 @@ func _break() -> void:
 
 func _process(delta: float) -> void:
 	fingers.listening = _scene == Scene.PLAYING and not pages.is_covering()
+	camera.is_covered = pages.is_in_the_picture()
 	if _scene == Scene.BREAKING:
 		_fall_apart()
 	stage.fit(hud.machine_top(), hud.shop_high())

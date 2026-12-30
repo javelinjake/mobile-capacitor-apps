@@ -26,7 +26,9 @@ static func keep(picture: Image, name: String) -> Variant:
 	about.put("_display_name", name + ".jpg")
 	about.put("mime_type", "image/jpeg")
 	about.put("relative_path", "Pictures/Tuppence")
-	var place: JavaObject = photos.insert(JavaClassWrapper.wrap("android.provider.MediaStore$Images$Media").EXTERNAL_CONTENT_URI, about)
+	# Asked for by name: Godot can read a Java class's own numbers and words, but not an address like this one.
+	var album: JavaObject = JavaClassWrapper.wrap("android.provider.MediaStore$Images$Media").getContentUri("external_primary")
+	var place: JavaObject = photos.insert(album, about)
 	if place == null:
 		return null
 	var file: JavaObject = photos.openOutputStream(place)

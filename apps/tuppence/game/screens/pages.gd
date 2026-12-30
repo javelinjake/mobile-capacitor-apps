@@ -79,6 +79,11 @@ func is_covering() -> bool:
 	return home.is_open() or away.is_up() or finale.visible or scratch.is_up() or photo.is_up() or _all().any(func(page: Page) -> bool: return page.is_open())
 
 
+## True until the last of it has slid away, so it would be in a photo.
+func is_in_the_picture() -> bool:
+	return is_covering() or ([home, away, scratch, photo] + _all()).any(func(page: Control) -> bool: return page.visible)
+
+
 ## Closes whatever is on top. False if nothing was.
 func go_back() -> bool:
 	if photo.is_up():

@@ -134,3 +134,29 @@ func test_a_scene_is_in_its_place_before_its_first_picture() -> void:
 	for one in coins._drawn:
 		yes(one.is_inside_tree(), "a coin that isn't on the machine")
 	stall.queue_free()
+
+
+func test_a_phone_that_stutters_still_gets_its_photo() -> void:
+	# 1. Set up: a machine, and somebody with a camera.
+	var table := Table.new(play_with([], 0), seeded())
+	add_child(table)
+	var stage := Stage.new(table)
+	add_child(stage)
+	var sounds := Sounds.new(Settings.new())
+	add_child(sounds)
+	var camera := Camera.new(table, stage, sounds)
+	add_child(camera)
+	var posed := [0]
+	camera.posing.connect(func(on: bool) -> void: posed[0] += 1 if on else 0)
+	# 2. Do one thing: the biggest fall yet, on a phone that stops dead for longer than the whole slow motion.
+	table.best_fall.emit(12)
+	await get_tree().process_frame
+	OS.delay_msec(2200)
+	var began := Time.get_ticks_msec()
+	while camera._is_going and Time.get_ticks_msec() - began < 5000:
+		await get_tree().process_frame
+	# 3. Check: it was taken, once, and the game's back to its usual speed.
+	same(posed[0], 1, "pictures taken")
+	same(Engine.time_scale, 1.0, "speed afterwards")
+	for part: Node in [camera, sounds, stage, table]:
+		part.queue_free()
