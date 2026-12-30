@@ -160,3 +160,20 @@ func test_a_phone_that_stutters_still_gets_its_photo() -> void:
 	same(Engine.time_scale, 1.0, "speed afterwards")
 	for part: Node in [camera, sounds, stage, table]:
 		part.queue_free()
+
+
+func test_a_photo_waits_for_whatever_is_over_the_machine() -> void:
+	# 1. Set up: a machine being played, with nothing over it.
+	var pages := Pages.new(play_with(), Settings.new())
+	add_child(pages)
+	pages.home.visible = false
+	var clear := pages.is_in_the_picture()
+	# 2. Do one thing: put the machine's name up, take it away, then open a page and close it.
+	pages.curtain.show_machine(0)
+	var named := pages.is_in_the_picture()
+	pages.curtain.visible = false
+	pages.open_prizes()
+	pages.prizes.close()
+	# 3. Check: a page is in the way until it's gone, even once it's been closed.
+	same([clear, named, pages.is_covering(), pages.is_in_the_picture()], [false, true, false, true], "in the picture")
+	pages.queue_free()

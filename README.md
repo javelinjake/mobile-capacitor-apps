@@ -414,7 +414,7 @@ The check has its own tests, which build throwaway workspaces and run the real s
 | `pnpm --filter <app> test:e2e` | The full Playwright suite on phone, iPhone and tablet. Local only |
 | `pnpm lighthouse <app>` | Mobile Lighthouse on a mock-data production build. Local only, before a release |
 
-Tuppence's 92 tests run in Godot ([how](apps/tuppence/README.md#test-it)), not in `pnpm review` or CI, and aren't in the counts above.
+Tuppence's 93 tests run in Godot ([how](apps/tuppence/README.md#test-it)), not in `pnpm review` or CI, and aren't in the counts above.
 
 ## Working with AI agents
 
