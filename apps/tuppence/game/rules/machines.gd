@@ -119,7 +119,7 @@ const ALL: Array[Dictionary] = [
 			{"id": &"ghost", "name": "Little ghosts", "line": "New prizes. They glow", "cost": 2800000, "gives": {"prize_every": 24.0}},
 			{"id": &"carriage", "name": "Another carriage", "line": "More room on the train", "cost": 5000000, "gives": {"trick": 3.0}},
 			{"id": &"pair", "name": "Two at a time", "line": "Drops a pair", "cost": 6000000, "gives": {"handful": 2.0}},
-			{"id": &"heavy", "name": "Heavier coins", "line": "They shove harder", "cost": 14000000, "gives": {"weight": 2.2}},
+			{"id": &"heavy", "name": "Heavier coins", "line": "They shove harder", "cost": 14000000, "gives": {"weight": 2.2, "stroke": 70.0}},
 			{"id": &"gold", "name": "Old sovereigns", "line": "One in ten pays 20 times over", "cost": 16000000, "gives": {"gold": 0.1}},
 			{"id": &"guards", "name": "Block the sides", "line": "Nothing gets lost", "cost": 25000000, "gives": {"guards": 1.0}},
 			{"id": &"polish_again", "name": "Dust them again", "line": "Double again", "cost": 28000000, "gives": {"value": 4.0}},

@@ -48,6 +48,8 @@ Godot's physics (Jolt) moves them, sixty steps a second, in units where a coin i
 
 Different phones can round sums differently, so two games never match coin for coin. The rules don't mind: only what falls is counted, and only once. A test checks that every coin is always accounted for.
 
+**How full a machine gets is what it costs a phone**, as every coin is worked out and drawn. They settle at 150 to 230 with everything bought. The ghost train once settled at 320 because its shelf never got longer; pushing further halved that and earned the same. A test keeps every machine under 260.
+
 ## Each machine's own way
 
 What's different about a machine is one script in `coins/ways/`, chosen by `way` in `rules/machines.gd`. It can take the pins away, change how coins fall, add a second shelf or put something in the pile. How it looks is the script of the same name in `look/ways/`, and what it sounds like is `_way` in `reactions.gd`.
@@ -116,6 +118,6 @@ Timed by a robot that plays much as a person does: a tap every second or two, th
 | Treasure Cove | 48 | 45 | 8 |
 | Space Race | 62 | 58 | 10 |
 | The Big Tuppence | 78 | 72 | 10 |
-| Ghost Train | 40 | 34 | 7 |
+| Ghost Train | 40 | 32 to 33 | 7 |
 
 That's a bit over three and a half hours to the first ending, and more than four with the ghost train. Finding every prize takes longer. The long waits are the last few upgrades of each machine, when there's the most going on, and the bar for the last one fills as you go. Whether they feel right is for a person to say.

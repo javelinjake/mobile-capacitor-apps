@@ -88,3 +88,18 @@ func test_every_prize_has_a_picture_and_a_story() -> void:
 		# 3. Check.
 		yes(Prizes.picture(prize) != null and String(found.line).length() > 10, "prize %d is all there" % prize)
 	same(names.size(), 30, "different names")
+
+
+func test_no_machine_gets_too_full_for_a_phone() -> void:
+	# 1. Set up: the two that fill up most, with everything on them.
+	for machine: int in [3, Play.GHOST]:
+		var table := Table.new(play_with(all_but_last(machine), machine), seeded())
+		add_child(table)
+		# 2. Do one thing: tap away for half a minute.
+		for i in 60:
+			table.drop_at(-4.0 + fmod(i * 1.7, 8.0))
+			await wait(0.5)
+		# 3. Check: every coin is something to move and to draw, and 230 ran well on the owner's phone.
+		yes(table.machine.coins.size() < 260, "%s has %d coins in it" % [table.play.about().name, table.machine.coins.size()])
+		table.queue_free()
+		await wait(0.1)
