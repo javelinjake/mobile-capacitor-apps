@@ -6,6 +6,8 @@ extends Node3D
 ## A little up the screen from your thumb, so you can see what you've got.
 const UP := 0.42
 const POINTS_PER_MM := 5.74
+## Enough pictures for the whole of a flick, on a phone that draws 240 a second.
+const MOST_TRAIL := 48
 
 var main: Main
 var held: Slug
@@ -13,6 +15,7 @@ var held: Slug
 var _trail: Array[Vector3] = []
 var _spot := Vector2.ZERO
 var _start := Vector2.ZERO
+var _point := Vector2.ZERO
 var _loop: MeshInstance3D
 ## Tapped, not dragged: it stays in the air until you tap somewhere else.
 var _waiting := false
@@ -21,9 +24,6 @@ var _time := 0.0
 ## When your thumb landed. The trail's timed from here, because a place and a time kept together lose the
 ## small part of a big number.
 var _began := 0.0
-## When the picture before this one was.
-var _last_time := 0.0
-var _last_gap := 0.0
 
 
 func _ready() -> void:
@@ -49,6 +49,7 @@ func _now() -> float:
 func press(spot: Vector2, point: Vector2) -> void:
 	_spot = spot
 	_start = point
+	_point = point
 	_began = _now()
 	_trail.assign([Vector3(0.0, point.x, point.y)])
 	if held and _waiting:
@@ -73,18 +74,27 @@ func press(spot: Vector2, point: Vector2) -> void:
 
 func drag(spot: Vector2, point: Vector2) -> void:
 	_spot = spot
-	_trail.append(Vector3(_now() - _began, point.x, point.y))
-	if _trail.size() > 24:
-		_trail.pop_front()
+	_point = point
 	# With tap to throw on, you can still drag one if that's what your thumb does.
 	if _waiting and point.distance_to(_start) > 26.0:
 		_waiting = false
 
 
+## Where your thumb is at this picture, moving or not.
+func _keep_track() -> void:
+	var now := Vector3(_now() - _began, _point.x, _point.y)
+	if is_equal_approx(_trail[-1].x, now.x):
+		_trail[-1] = now
+	else:
+		_trail.append(now)
+	if _trail.size() > MOST_TRAIL:
+		_trail.pop_front()
+
+
 func let_go(spot: Vector2, point: Vector2) -> void:
 	if not held or _waiting:
 		return
-	var velocity := Flick.velocity(_trail, _now() - _began, point, maxf(_now() - _last_time, _last_gap)) * _thumb()
+	var velocity := Flick.velocity(_trail, _now() - _began, point) * _thumb()
 	var speed := velocity.length()
 	if speed < Flick.PUT_DOWN:
 		_spot = spot
@@ -131,8 +141,8 @@ func empty() -> void:
 
 
 func _process(delta: float) -> void:
-	_last_gap = _now() - _last_time
-	_last_time = _now()
+	if held:
+		_keep_track()
 	if held and main.night and held not in main.night.slugs:
 		held = null
 	_loop.visible = held != null

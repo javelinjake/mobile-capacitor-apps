@@ -62,19 +62,18 @@ func _ready() -> void:
 	quality.layer = _layer
 	quality.garden = garden
 	settings_changed()
+	var curtain := Curtain.new()
+	_layer.add_child(curtain)
 	await _get_ready()
 	show_title()
+	curtain.up(_page as TitlePage)
 	if game.bought:
 		shop.check()
 
 
 ## A phone works out how to draw something the first time it sees it, and that takes long enough to notice. So
-## it sees one of everything now, behind a curtain that looks like the game still opening.
+## it sees one of everything now, behind the curtain.
 func _get_ready() -> void:
-	var curtain := ColorRect.new()
-	curtain.color = Ui.DARK
-	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_layer.add_child(curtain)
 	stage.set_out(game.summer)
 	garden.mood = Garden.Mood.NIGHT
 	garden.light(0.0)
@@ -84,10 +83,6 @@ func _get_ready() -> void:
 	one_of_each.queue_free()
 	garden.mood = Garden.Mood.EVENING
 	garden.light(0.0)
-	var up := create_tween()
-	up.tween_interval(0.1)
-	up.tween_property(curtain, "modulate:a", 0.0, 0.35)
-	up.tween_callback(curtain.queue_free)
 
 
 ## Keeps the screens clear of notches and round corners. The garden goes right to the edges.

@@ -14,7 +14,7 @@ Everything in `game/rules` is plain data and sums. It has no screen, no clock an
 
 ## A flick
 
-`Flick` turns how fast your thumb was going into metres. It looks at the last eighth of a second, so a slow drag with a quick end still counts as a flick. If the phone stutters, the whole flick can arrive with one picture, so then it's timed by how long that picture took. Under 260 points a second it's put back down. Twenty metres or more and it doesn't come back. Past 34 it goes through the greenhouse and costs you 50p.
+`Flick` turns how fast your thumb was going into metres. It looks at the last eighth of a second, so a slow drag with a quick end still counts as a flick. If the phone stutters, the whole flick can happen behind one slow picture, so it's never taken to be slower just because the picture was. Under 260 points a second it's put back down. Twenty metres or more and it doesn't come back. Past 34 it goes through the greenhouse and costs you 50p.
 
 A point is a different size on a tablet, so `Hand` corrects for how big the screen really is.
 

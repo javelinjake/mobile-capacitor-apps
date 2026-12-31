@@ -29,16 +29,24 @@ func test_stopping_before_you_let_go_puts_it_down() -> void:
 
 
 func test_a_stutter_doesnt_spoil_the_flick() -> void:
-	# The phone took a fifth of a second over one picture, and the whole flick happened behind it. Some phones
-	# say everywhere your thumb went and some only say where it got to.
-	for places: Array in [[585.0, 400.0, 315.0], [315.0]]:
-		var trail: Array[Vector3] = [Vector3(5.0, 200.0, 600.0)]
-		for y: float in places:
-			trail.append(Vector3(5.2, 200.0, y))
-		var speed := Flick.velocity(trail, 5.2, Vector2(200.0, 315.0), 0.2).length()
-		yes(speed > 1000.0 and speed < 2500.0, "%d points a second" % speed)
+	# The same flick, from 600 up to 315, however the phone happens to chop it up. Each has where your thumb was
+	# at every picture, and when it found out you'd let go.
+	var ways: Dictionary[String, Array] = {
+		"all behind one picture": [[Vector2(5.0, 600), Vector2(5.2, 600)], 5.4],
+		"letting go comes with the next picture": [[Vector2(5.0, 600), Vector2(5.2, 315)], 5.216],
+		"half in each": [[Vector2(5.0, 600), Vector2(5.2, 450)], 5.3],
+		"even picking it up": [[Vector2(5.2, 600)], 5.2],
+	}
+	for way in ways:
+		var trail: Array[Vector3] = []
+		for one: Vector2 in ways[way][0]:
+			trail.append(Vector3(one.x, 200.0, one.y))
+		var speed := Flick.velocity(trail, ways[way][1], Vector2(200.0, 315.0)).length()
+		yes(speed > 1000.0 and speed < 2500.0, "%s: %d points a second" % [way, speed])
 
 
 func test_a_wobble_as_you_let_go_isnt_a_flick() -> void:
-	var trail: Array[Vector3] = [Vector3(0.0, 200.0, 600.0), Vector3(1.0, 200.0, 595.0)]
-	yes(Flick.velocity(trail, 1.0, Vector2(200.0, 595.0), 0.016).length() < Flick.PUT_DOWN, "it's put down")
+	var trail: Array[Vector3] = []
+	for i in 30:
+		trail.append(Vector3(i / 60.0, 200.0, 600.0))
+	yes(Flick.velocity(trail, 0.5, Vector2(200.0, 595.0)).length() < Flick.PUT_DOWN, "it's put down")

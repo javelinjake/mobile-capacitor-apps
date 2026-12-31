@@ -114,8 +114,9 @@ func flick(from: Vector2, speed: float) -> void:
 	await wait(2)
 
 
-## The same, but the phone stops for a moment in the middle and the whole thing arrives at once.
-func flick_in_a_stutter(from: Vector2, speed: float) -> void:
+## The same, but the phone stops for a moment in the middle and the whole thing arrives at once. Or all but
+## letting go, which comes just after.
+func flick_in_a_stutter(from: Vector2, speed: float, let_go_after: bool) -> void:
 	var at := on_screen(from)
 	touch(at, true)
 	await wait(2)
@@ -123,5 +124,7 @@ func flick_in_a_stutter(from: Vector2, speed: float) -> void:
 	await wait(1)
 	for i in 5:
 		drag(at + Vector2(0.0, -speed * 0.15 * (i + 1) / 5.0))
+	if let_go_after:
+		await wait(1)
 	touch(at + Vector2(0.0, -speed * 0.15), false)
 	await wait(2)

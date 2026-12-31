@@ -2,9 +2,12 @@ class_name TitlePage
 extends Page
 ## The front. One button that matters, and two that don't much.
 
+var logo: TextureRect
+
+
 func _ready() -> void:
 	_dim_the_sky()
-	var logo := Ui.picture(self, "logo", Vector2(340, 190))
+	logo = Ui.picture(self, "logo", Vector2(340, 190))
 	Ui.pin(logo, 0, 44, 0, NAN)
 	logo.offset_bottom = 234
 	var under := sheet(12)
