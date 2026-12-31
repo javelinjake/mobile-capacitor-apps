@@ -147,3 +147,27 @@ func test_better_tools_are_faster() -> void:
 		last = speed
 		hole.queue_free()
 	print("        metres a second straight down:" + said)
+
+
+## Letting go halfway through a piece, or being shifted off it, doesn't waste what he's done.
+func test_what_hes_done_still_counts() -> void:
+	var hole := hole_at(40.0)
+	hole.game.levels.tool = 3
+	var digging := hole.digging
+	digging.stick = Vector2.RIGHT
+	digging.held = true
+	var steps := 0
+	while (not digging.piece or digging.piece.done <= 0.0) and steps < 300:
+		hole.update(1.0 / 60.0)
+		steps += 1
+	var done := digging.piece.done
+	var spot := digging.piece.spot
+	digging.held = false
+	digging.stick = Vector2.LEFT
+	hole.update(1.0 / 60.0)
+	yes(digging.piece == null or digging.piece.spot.distance_to(spot) > 0.3, "turned away from it")
+	digging.stick = Vector2.RIGHT
+	for n in 30:
+		hole.update(1.0 / 60.0)
+	yes(digging.piece != null and digging.piece.done >= done * 0.9, "it's still cracked when he turns back")
+	hole.queue_free()

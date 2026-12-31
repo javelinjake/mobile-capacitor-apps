@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Deeper Than Dave"
-config/version="0.1.0"
+config/version="0.2.0"
 config/description="Dig a hole in your back garden. It never has to end"
 run/main_scene="res://main.tscn"
 config/icon="res://art/app_whole.png"

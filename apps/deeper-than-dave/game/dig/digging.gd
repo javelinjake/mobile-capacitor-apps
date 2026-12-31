@@ -32,6 +32,8 @@ var turn := 0.0
 var swinging := false
 var swings := 0
 
+## One he'd started on and left. If he comes back to it, what he'd done still counts.
+var _begun: Pieces.Piece
 var _aimed := Vector2.DOWN
 var _quick := 1.0
 var _look := 0.0
@@ -40,6 +42,7 @@ var _looked := [Vector2.INF, Vector2.ZERO, -1]
 
 func forget() -> void:
 	piece = null
+	_begun = null
 	held = false
 	stick = Vector2.ZERO
 	swinging = false
@@ -61,6 +64,8 @@ func update(delta: float) -> void:
 	if pushed():
 		aim = straightened(stick)
 	_look -= delta
+	if piece and piece.done > 0.0:
+		_begun = piece
 	if walker.how == Walker.How.FALL and walker.speed.y < -2.5:
 		piece = null
 	elif piece and (absf(aim.angle_to(_aimed)) > TURNED or not pieces.still(piece, walker.at, aim)):
@@ -84,12 +89,14 @@ func _find() -> void:
 	if piece:
 		var deep := -piece.spot.y
 		piece.needs = Config.needs(piece.earth, deep, Layers.kind_at(piece.spot.x, deep))
+		if _begun and _begun.spot.distance_to(piece.spot) < piece.size * 0.6:
+			piece.done = minf(_begun.done, piece.needs * 0.95)
 
 
 func _swing(delta: float) -> void:
 	if not swinging:
 		if not held or not piece:
-					return
+			return
 		swinging = true
 		turn = READY
 		_hurry()
@@ -129,6 +136,7 @@ func _land() -> void:
 		return
 	var gone := piece
 	piece = null
+	_begun = null
 	ground.bite(gone.spot, gone.size)
 	hit.emit(gone, true)
 	_look = 0.0

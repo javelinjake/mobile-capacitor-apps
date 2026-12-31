@@ -14,6 +14,9 @@ const REACH := 0.55
 const SHARE := 0.5
 ## A tunnel's floor is cut this much below his boots, so the ripples in it don't lift him.
 const UNDERFOOT := 0.04
+## Room for his head and his boots gets cleared while it's still ahead of him, not once he's level with it. 0 is a hole
+## just his shape, 1 is one with a flat end.
+const FLAT := 0.85
 
 class Piece:
 	var spot: Vector2
@@ -67,6 +70,11 @@ static func skin(aim: Vector2, across: Vector2, off: float) -> float:
 	return most if most > -INF else 0.0
 
 
+## Where the end of the way he's clearing should be, `off` to the side of his middle, if he's right up against it.
+static func front(aim: Vector2, across: Vector2, off: float) -> float:
+	return lerpf(skin(aim, across, off), SPINE * absf(aim.y) + ROUND, FLAT)
+
+
 ## The middle of the way he's clearing, with his boots at `at`.
 func middle(at: Vector2, aim: Vector2) -> Vector2:
 	var here := at + Vector2(0, MIDDLE - UNDERFOOT * absf(aim.x))
@@ -104,9 +112,9 @@ func next(at: Vector2, aim: Vector2, size: float, side: float) -> Piece:
 	var middle_of := Vector2.ZERO
 	for n in lines:
 		var off := lerpf(wide, -wide, n / float(lines - 1))
-		var edge := skin(aim, across, off)
+		var edge := front(aim, across, off)
 		var line := from + across * off
-		var far := edge - 0.02
+		var far := skin(aim, across, off) - 0.02
 		while far < edge + REACH and far - edge < best:
 			if ground.at(line + aim * far) > 0.0:
 				break
@@ -170,7 +178,7 @@ func still(piece: Piece, at: Vector2, aim: Vector2) -> bool:
 	var side := off.dot(across)
 	if absf(side) > SPINE * absf(aim.x) + ROUND + 0.12:
 		return false
-	var ahead := off.dot(aim) - skin(aim, across, side)
+	var ahead := off.dot(aim) - front(aim, across, side)
 	return ahead > piece.ahead - 0.15 and ahead < REACH + piece.size
 
 
@@ -178,7 +186,7 @@ func still(piece: Piece, at: Vector2, aim: Vector2) -> bool:
 func gap(piece: Piece, at: Vector2, aim: Vector2) -> float:
 	var off := piece.spot - middle(at, aim)
 	var across := Vector2(-aim.y, aim.x)
-	return off.dot(aim) - skin(aim, across, off.dot(across))
+	return off.dot(aim) - front(aim, across, off.dot(across))
 
 
 ## How far off the way he's pointed a spot is, in radians, from the nearest bit of him. For the tests.
