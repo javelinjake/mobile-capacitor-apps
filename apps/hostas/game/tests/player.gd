@@ -98,16 +98,30 @@ func tap(spot: Vector2) -> void:
 	await wait(2)
 
 
-## Up the screen, this many points a second.
+## Up the screen, this many points a second, moving once a picture like a real one.
 func flick(from: Vector2, speed: float) -> void:
 	var at := on_screen(from)
 	touch(at, true)
 	await wait(2)
 	var began := Time.get_ticks_usec()
-	var start_at := at
-	for i in 8:
-		OS.delay_msec(10)
-		at = start_at + Vector2(0.0, -speed * (Time.get_ticks_usec() - began) / 1000000.0)
-		drag(at)
-	touch(at, false)
+	var gone := 0.0
+	while gone < 0.08:
+		OS.delay_msec(8)
+		await wait(1)
+		gone = (Time.get_ticks_usec() - began) / 1000000.0
+		drag(at + Vector2(0.0, -speed * gone))
+	touch(at + Vector2(0.0, -speed * gone), false)
+	await wait(2)
+
+
+## The same, but the phone stops for a moment in the middle and the whole thing arrives at once.
+func flick_in_a_stutter(from: Vector2, speed: float) -> void:
+	var at := on_screen(from)
+	touch(at, true)
+	await wait(2)
+	OS.delay_msec(150)
+	await wait(1)
+	for i in 5:
+		drag(at + Vector2(0.0, -speed * 0.15 * (i + 1) / 5.0))
+	touch(at + Vector2(0.0, -speed * 0.15), false)
 	await wait(2)

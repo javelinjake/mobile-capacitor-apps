@@ -414,7 +414,7 @@ The check has its own tests, which build throwaway workspaces and run the real s
 | `pnpm --filter <app> test:e2e` | The full Playwright suite on phone, iPhone and tablet. Local only |
 | `pnpm lighthouse <app>` | Mobile Lighthouse on a mock-data production build. Local only, before a release |
 
-Hostas's 81 tests run in Godot ([how](apps/hostas/README.md#tests)), not in `pnpm review` or CI, and aren't in the counts above.
+Hostas's 84 tests run in Godot ([how](apps/hostas/README.md#tests)), not in `pnpm review` or CI, and aren't in the counts above.
 
 ## Working with AI agents
 

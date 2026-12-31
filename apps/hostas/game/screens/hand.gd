@@ -16,6 +16,14 @@ var _start := Vector2.ZERO
 var _loop: MeshInstance3D
 ## Tapped, not dragged: it stays in the air until you tap somewhere else.
 var _waiting := false
+var _picture := -1
+var _time := 0.0
+## When your thumb landed. The trail's timed from here, because a place and a time kept together lose the
+## small part of a big number.
+var _began := 0.0
+## When the picture before this one was.
+var _last_time := 0.0
+var _last_gap := 0.0
 
 
 func _ready() -> void:
@@ -30,14 +38,19 @@ func _ready() -> void:
 	add_child(_loop)
 
 
+## The same all through one picture, because that's as well as anybody knows when your thumb moved.
 func _now() -> float:
-	return Time.get_ticks_usec() / 1000000.0
+	if Engine.get_process_frames() != _picture:
+		_picture = Engine.get_process_frames()
+		_time = Time.get_ticks_usec() / 1000000.0
+	return _time
 
 
 func press(spot: Vector2, point: Vector2) -> void:
 	_spot = spot
 	_start = point
-	_trail.assign([Vector3(_now(), point.x, point.y)])
+	_began = _now()
+	_trail.assign([Vector3(0.0, point.x, point.y)])
 	if held and _waiting:
 		if spot.distance_to(held.at) < 0.55:
 			drop()
@@ -60,7 +73,7 @@ func press(spot: Vector2, point: Vector2) -> void:
 
 func drag(spot: Vector2, point: Vector2) -> void:
 	_spot = spot
-	_trail.append(Vector3(_now(), point.x, point.y))
+	_trail.append(Vector3(_now() - _began, point.x, point.y))
 	if _trail.size() > 24:
 		_trail.pop_front()
 	# With tap to throw on, you can still drag one if that's what your thumb does.
@@ -71,7 +84,7 @@ func drag(spot: Vector2, point: Vector2) -> void:
 func let_go(spot: Vector2, point: Vector2) -> void:
 	if not held or _waiting:
 		return
-	var velocity := Flick.velocity(_trail, _now(), point) * _thumb()
+	var velocity := Flick.velocity(_trail, _now() - _began, point, maxf(_now() - _last_time, _last_gap)) * _thumb()
 	var speed := velocity.length()
 	if speed < Flick.PUT_DOWN:
 		_spot = spot
@@ -118,6 +131,8 @@ func empty() -> void:
 
 
 func _process(delta: float) -> void:
+	_last_gap = _now() - _last_time
+	_last_time = _now()
 	if held and main.night and held not in main.night.slugs:
 		held = null
 	_loop.visible = held != null

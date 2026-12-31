@@ -26,3 +26,19 @@ func test_holding_one_still_first_doesnt_slow_the_flick() -> void:
 func test_stopping_before_you_let_go_puts_it_down() -> void:
 	var trail: Array[Vector3] = [Vector3(0.0, 200.0, 600.0), Vector3(0.1, 200.0, 400.0)]
 	yes(Flick.velocity(trail, 0.6, Vector2(200.0, 400.0)).length() < Flick.PUT_DOWN, "it's put down")
+
+
+func test_a_stutter_doesnt_spoil_the_flick() -> void:
+	# The phone took a fifth of a second over one picture, and the whole flick happened behind it. Some phones
+	# say everywhere your thumb went and some only say where it got to.
+	for places: Array in [[585.0, 400.0, 315.0], [315.0]]:
+		var trail: Array[Vector3] = [Vector3(5.0, 200.0, 600.0)]
+		for y: float in places:
+			trail.append(Vector3(5.2, 200.0, y))
+		var speed := Flick.velocity(trail, 5.2, Vector2(200.0, 315.0), 0.2).length()
+		yes(speed > 1000.0 and speed < 2500.0, "%d points a second" % speed)
+
+
+func test_a_wobble_as_you_let_go_isnt_a_flick() -> void:
+	var trail: Array[Vector3] = [Vector3(0.0, 200.0, 600.0), Vector3(1.0, 200.0, 595.0)]
+	yes(Flick.velocity(trail, 1.0, Vector2(200.0, 595.0), 0.016).length() < Flick.PUT_DOWN, "it's put down")

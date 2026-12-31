@@ -61,6 +61,18 @@ func test_flicking_one_sends_it_over_the_fence() -> void:
 	await _player.stop()
 
 
+func test_a_stutter_in_the_middle_of_a_flick_still_flings_it() -> void:
+	var main := await _begin(2)
+	main.lights_out()
+	await _player.wait(60)
+	var slug := await _somebody(main)
+	await _player.flick_in_a_stutter(slug.at, 1900.0)
+	same(main.game.summer.tally.flung, 1, "flung")
+	same(main.game.summer.tally.greenhouses, 0, "greenhouses")
+	yes(main.game.summer.tally.furthest >= 15, "it only went %s" % main.game.summer.tally.furthest)
+	await _player.stop()
+
+
 func test_letting_go_slowly_puts_it_down() -> void:
 	var main := await _begin(2)
 	main.lights_out()
