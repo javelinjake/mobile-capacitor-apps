@@ -12,6 +12,18 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Proposed
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [You decide where he digs](changes/2026-12-31-you-decide.md) | proposed | large | A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see. |
+
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Deeper Than Dave playtest, 31 December 2026](playtests/2026-12-31.md) | 2026-12-31 | First playtest, on a phone. The style and Dave are liked; the digging picks its own spot, comes in lumps and is hard to see. |
+
 ## Reference
 
 | Document | Date | Summary |
