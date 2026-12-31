@@ -212,3 +212,25 @@ func test_androids_back_always_goes_somewhere_sensible() -> void:
 	main.show_title()
 	same(main._page.back(), false, "back on the front page should close it")
 	await _player.stop()
+
+
+## Everything that turned up in the night has to be gone by morning, or a long evening's play gets slower.
+func test_nothing_piles_up_from_night_to_night() -> void:
+	var main := await _begin(25)
+	var before := 0
+	for go in 4:
+		main.jump_to(25)
+		main.game.summer.place(&"beer", Vector2(-0.2, 3.2))
+		main.lights_out()
+		main.speed = 60
+		while main.night:
+			await _player.wait(1)
+		await _player.wait(200)
+		var now := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		# The first one makes a few things that are used again.
+		if go == 1:
+			before = now
+		elif go > 1:
+			yes(now <= before + 4, "%d things, and it was %d" % [now, before])
+	same(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), 0, "lost things")
+	await _player.stop()
