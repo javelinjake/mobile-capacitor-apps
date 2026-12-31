@@ -15,7 +15,7 @@ func start(size := Vector2i(390, 844)) -> void:
 	_tidy()
 	add_child(main)
 	main.settings.sound = false
-	await wait(4)
+	await _open()
 
 
 ## Closes it and opens it again, with whatever was kept.
@@ -28,6 +28,12 @@ func open_again() -> void:
 	main.garden_file = garden_file
 	main.settings_file = settings_file
 	add_child(main)
+	await _open()
+
+
+func _open() -> void:
+	while not main._page:
+		await get_tree().process_frame
 	await wait(4)
 
 

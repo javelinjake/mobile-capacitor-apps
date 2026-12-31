@@ -48,7 +48,7 @@ const ALL: Array[Dictionary] = [
 	},
 	{
 		"name": "Next door's", "from": 21, "ends": &"big",
-		"come": [26, 28, 31, 34, 29, 33, 35, 36, 38, 42],
+		"come": [24, 26, 29, 31, 27, 30, 32, 33, 35, 39],
 		"ways_in": [_BACK, _LEFT, _RIGHT, _FRONT],
 		"plants": [
 			{"name": "The prize one", "at": Vector2(-0.1, -1.0), "size": 1.2, "worth": 110, "taste": 1.35},

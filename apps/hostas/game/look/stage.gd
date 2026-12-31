@@ -89,6 +89,24 @@ func kit_changed(summer: Summer) -> void:
 		_kit[placed] = made
 
 
+## Something drawn in every way there is, for `Main` to show the phone before it's needed.
+func one_of_each() -> Node3D:
+	var all := Node3D.new()
+	var slug := Slug.new(&"snail", Vector2.ZERO)
+	for cars: bool in [false, true]:
+		all.add_child(Crawler.new(slug, cars, true))
+	for what: StringName in Things.ALL:
+		all.add_child(KitOut.new(what))
+	var words := Label3D.new()
+	words.text = "0123456789 m. Gone"
+	words.font = Ui.bold
+	all.add_child(words)
+	for sort in Bits.SORTS:
+		bits.throw(sort, Vector3.ZERO, 1)
+	garden.add_child(all)
+	return all
+
+
 func follow(night: Night, part: float, delta: float, paused: bool) -> void:
 	_clock += delta
 	for placed in _kit:

@@ -12,9 +12,11 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 | Nunito | `@fontsource/nunito` |
 | Work Sans | `@fontsource/work-sans` |
 
+Hostas isn't built with npm, so its fonts are in `apps/hostas/game/fonts/`, under the same licence: [Abril Fatface](https://github.com/google/fonts/tree/main/ofl/abrilfatface) by TypeTogether, and [Lato](https://github.com/google/fonts/tree/main/ofl/lato) by Łukasz Dziedzic.
+
 ## Art and sound
 
-The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. They are covered by [LICENSE](LICENSE).
+The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. Hostas's gardens, plants, slugs, pictures and sounds are made by the scripts in `apps/hostas/art/`. They are covered by [LICENSE](LICENSE).
 
 ## Data
 

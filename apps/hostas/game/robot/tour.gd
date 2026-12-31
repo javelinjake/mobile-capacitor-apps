@@ -38,6 +38,8 @@ func _shot(name: String) -> void:
 	await _frames(5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s_%s.png" % [out, name])
+	if facts.has("count"):
+		print("%s: %d things drawn, %d thousand triangles" % [name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 	RenderingServer.render_loop_enabled = false
 
 

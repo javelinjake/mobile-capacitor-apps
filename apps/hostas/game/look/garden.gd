@@ -23,6 +23,8 @@ var mood := Mood.EVENING
 var aim := Vector2.ZERO
 
 var plants: Array[Plant] = []
+## The torch's are the ones you notice, and a slow phone can do without these.
+var moon_shadows := true
 
 var _sun := DirectionalLight3D.new()
 var _torch := SpotLight3D.new()
@@ -142,6 +144,7 @@ func light(delta: float) -> void:
 			_light[name] = _light[name].lerp(Color(to[name]), near)
 		else:
 			_light[name] = lerp(_light[name], to[name], near)
+	_sun.shadow_enabled = moon_shadows or mood != Mood.NIGHT
 	_sun.light_color = _light.sun
 	_sun.light_energy = _light.strong
 	_sun.light_specular = _light.shine
