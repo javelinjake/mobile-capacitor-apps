@@ -1,6 +1,6 @@
 # Deeper Than Dave
 
-Dig a hole in your back garden that never has to end. Hold your thumb on the earth and a man in a bobble hat digs there. Fill the bucket with what you find, ride up, sell it or keep it, buy a better spade, go down again. Dave next door is always slightly deeper. For anyone who has ever been told to stop digging.
+Dig a hole in your back garden that never has to end. Point with the stick, hold Dig, and a man in a bobble hat digs that way, starting with a toothpick. Fill the bucket with what you find, ride up, sell it or keep it, buy something better to dig with, go down again. Dave next door is always slightly deeper. For anyone who has ever been told to stop digging.
 
 - Code: `apps/deeper-than-dave/` (`game` is the Godot project, `art` makes its models, pictures and sounds)
 - How to run, build and test it: [`apps/deeper-than-dave/README.md`](../../../apps/deeper-than-dave/README.md)
@@ -11,12 +11,6 @@ It's made with Godot, so the rules about React, Capacitor, DaisyUI and the share
 How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
-
-## Now
-
-| Change | Status | Size | Summary |
-| --- | --- | --- | --- |
-| [You decide where he digs](changes/2026-12-31-you-decide.md) | building | large | A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see. |
 
 ## Playtests
 
@@ -36,5 +30,6 @@ How the documents here work: [product documents](../README.md).
 | Change | Status | Date | Summary |
 | --- | --- | --- | --- |
 | [The first playtest build](archive/2026-12-31-first-playtest.md) | built | 2026-12-31 | The whole game from the first spadeful down, in Godot, with the finished look: garden, digging in two views, 60 finds, four upgrades, Dave, and places to break into. |
+| [You decide where he digs](archive/2026-12-31-you-decide.md) | built | 2026-12-31 | A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see. |
 
 <!-- /docs:index -->

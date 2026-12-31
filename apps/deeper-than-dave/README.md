@@ -6,9 +6,9 @@ Dig a hole in your back garden that never has to end, while Dave next door digs 
 game/     the Godot project
   main.gd   joins it all up: garden, ride, hole, screens and saves
   rules/    finds, prices, rooms, Dave, the noticeboard and saving. Plain sums, no pictures
-  ground/   the earth itself: the numbers for what's been dug, and turning them into something to look at
-  dig/      him getting about, where each spadeful goes, the rope and bucket, both views
-  man/      him and Dave: their parts and how they move
+  ground/   the earth itself: the numbers for what's been dug, and drawing it from them
+  dig/      him getting about, which bite comes out next, the rope and bucket, loose earth, worms
+  man/      him and Dave: their parts, how they move, and a swing for each kind of tool
   garden/   the back garden
   rooms/    how each place underground looks
   look/     the light, the clay look, and keeping it smooth
@@ -20,11 +20,13 @@ game/     the Godot project
 art/      the scripts that make the models, pictures and sounds
 ```
 
-How it feels in the hand is in `dig/feel.gd`. Every price and speed is in `rules/config.gd`.
+How it feels in the hand is in `dig/feel.gd`. What each tool does and costs is in `rules/tools.gd`, and every other price and speed is in `rules/config.gd`.
+
+On the phone: the stick's on the left (it comes up under your thumb), Dig's on the right, and Settings has left-handed and tap to dig.
 
 ## Run it
 
-Open `game/project.godot` in Godot 4.7.2 and press play. A mouse click counts as a thumb.
+Open `game/project.godot` in Godot 4.7.2 and press play. A mouse click counts as one thumb, so turn on "Tap to dig" in Settings to point and dig at once.
 
 ## Test it
 
@@ -43,7 +45,7 @@ After changing a price, or how he digs, let the robot play for a while. It print
 
 ```bash
 godot --headless --path . robot/play.tscn -- minutes=30 seed=7                                   # from the lawn
-godot --headless --path . robot/play.tscn -- minutes=30 deep=500 spade=20 bucket=18 lamp=16 winch=15
+godot --headless --path . robot/play.tscn -- minutes=30 deep=500 tool=24 bucket=18 lamp=16 winch=15
 ```
 
 To look at every screen, `robot/walk.tscn` plays the real game and takes pictures:
@@ -52,7 +54,7 @@ To look at every screen, `robot/walk.tscn` plays the real game and takes picture
 xvfb-run -a godot --path . --fixed-fps 30 robot/walk.tscn -- out=/tmp/walk [deep=38] [only=dig,shed]
 ```
 
-`robot/room_shot.tscn`, `man_shot`, `ground_shot` and `garden_shot` each take pictures of one thing.
+`robot/room_shot.tscn`, `man_shot`, `ground_shot`, `garden_shot` and `dig_shot` each take pictures of one thing. `dig_shot` digs any way you like with any tool, and `every=1` takes a swing one step at a time.
 
 ## Make the art again
 
@@ -61,6 +63,7 @@ The scripts need Python with `bpy` (Blender), `numpy`, `scipy`, `pillow` and, fo
 ```bash
 python earth.py                    # the ground
 python people.py                   # him and Dave
+python tools.py                    # what he digs with
 python finds.py [name ...]         # what's buried
 python rooms.py [name ...]         # the places underground
 python walls.py && python winches.py
@@ -74,6 +77,8 @@ The models land in `art/build/`. `robot/pack_models.gd` turns them into Godot's 
 ```bash
 cd ../game && godot --headless --path . -s robot/pack_models.gd
 ```
+
+The shelf's and the shed's little pictures are taken from the models, by `robot/find_pictures.tscn`.
 
 ## Build an APK
 

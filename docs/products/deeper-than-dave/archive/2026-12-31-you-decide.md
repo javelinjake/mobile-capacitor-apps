@@ -1,6 +1,6 @@
 # You decide where he digs
 
-Status: building
+Status: built
 Size: large
 Summary: A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see.
 
@@ -30,7 +30,7 @@ The [first playtest](../playtests/2026-12-31.md). Most of the notes come from on
 
 ### Tools
 
-Every one has its own model, picture in the shed, swing and sound. Speeds are against today's first spade, and are for the pacing robot to correct.
+Every one has its own model, picture in the shed, swing and sound. Speeds are against the first build's first spade. What each costs is in `rules/tools.gd`.
 
 | | Tool | Speed | How he uses it |
 | --- | --- | --- | --- |
@@ -54,10 +54,10 @@ A hole that's already been started carries on, with the finds and the money. The
 
 First person comes out, on the owner's say-so. The closer camera does its job, and there's one set of controls to learn.
 
-## Done when
+## How it came out
 
-- The measurements in the playtest, run again with the new controls: no swing lands more than 45 degrees from the way the stick points, none behind him, and every swing with one tool in one kind of ground takes about the same.
-- The robot plays with the stick and the button, never gets stuck, and gets its first upgrade within about a minute.
-- Pictures of a whole swing for every kind of tool, digging down, along and up, show the tool in his hands and in front of him.
-- Digging still takes well under a frame, and 500 m down costs the same as the top.
-- It's been played on the phone. How the stick and the button feel, the buzz, and the speed on that phone can't be checked anywhere else.
+- **Aim.** The playtest's measurements again, in [its notes](../playtests/2026-12-31.md#measured-again). Two things aren't what the plan asked for. Going along he digs a tunnel as tall as he is, so what comes out by his head and his boots is more than 45 degrees from his chest. And pointed up at a slant, 3 bites in 71 are still level with him, at his boots.
+- **Pace.** The robot buys the teaspoon after 40 seconds and never gets stuck, from the lawn or starting at 100 m and 500 m.
+- **Swings.** Looked at a step at a time for every kind of tool, down, along, up and at a slant: the tool's in his hands and in front of him.
+- **Speed.** Digging takes under 0.1 ms in a middling frame and about 1 ms in the worst, the same at 500 m as at the top. The save is 229 KB there.
+- **Still to do:** play it on the phone. How the stick and the button feel, the buzz, and the speed on that phone can't be checked anywhere else.
