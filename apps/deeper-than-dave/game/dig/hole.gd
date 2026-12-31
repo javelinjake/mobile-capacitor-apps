@@ -205,6 +205,9 @@ func _work(delta: float) -> void:
 		return
 	_resting = 0.0
 	_aim = {}
+	# If he's climbed up to get at something he stays up there to dig it.
+	var after := _round.middle() if _round else thumb
+	walker.grip = Feel.GRIP if after.y > walker.at.y + 0.2 else 0.0
 	if _round:
 		if not things.things.has(_round.it.slot):
 			_round = null
@@ -221,7 +224,7 @@ func _work(delta: float) -> void:
 	else:
 		_go_or_dig(thumb, delta)
 	if _aim.is_empty():
-		turn = minf(turn, 0.6)
+		turn = move_toward(turn, 0.6, delta * 2.0)
 		return
 	turn += delta / Feel.SPADEFUL
 	if turn >= 1.0:
@@ -412,7 +415,7 @@ func _stand(delta: float) -> void:
 	elif walker.how == Walker.How.FALL and walker.speed.y < -2.2:
 		Moves.fall(_pose, _time, side)
 		face = side * 0.3
-	elif walker.how == Walker.How.CLIMB:
+	elif walker.how == Walker.How.CLIMB and _aim.is_empty():
 		Moves.climb(_pose, walker.stride, side)
 		face = side * 0.55
 	elif walker.how == Walker.How.WALK and absf(walker.speed.x) > 0.25:
@@ -427,6 +430,8 @@ func _stand(delta: float) -> void:
 		face = side * lerpf(0.42, 1.12, clampf(absf(off.x) / maxf(off.length(), 0.1) * 1.3 - 0.2, 0.0, 1.0))
 		var local := Basis(Vector3.UP, -_yaw) * Vector3(off.x, off.y + Feel.CHEST, 0.12)
 		Moves.dig(_pose, turn, local, -side, spadefuls)
+		if walker.how == Walker.How.CLIMB:
+			Moves.brace(_pose, side)
 		quick = 34.0
 	elif _cheer > 0.0:
 		Moves.cheer(_pose, 0.9 - _cheer, -side)

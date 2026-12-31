@@ -26,12 +26,13 @@ The garden, seen from the lawn, is a picture rendered in Blender, with him, Dave
 2. If not, is there a way to it through what's dug (`dig/paths.gd`)? If so, go: walk, climb the wall, or drop.
 3. If there's no way, dig towards it, wide enough to stand in.
 4. If there's a way but something catches on him, take a bit off whatever it is.
+5. If he's climbed a wall to get there, he hangs on while he digs, and for three seconds after you let go.
 
 Holding a find makes him cut round it and leaves it alone. It comes free once 72% of the way round is clear. Digging through one that isn't being held breaks it after four knocks, and it's worth half.
 
 He isn't a physics body. `dig/walker.gd` moves him by reading the ground's own numbers in steps of a sixtieth of a second, however slowly the phone draws, so he can't fall through the floor.
 
-**The robot is the check.** It plays for hours in a minute and says `STUCK` when he can't get to something in 70 seconds. Every rule in step 4 came from one of those. Run it after touching any of these files.
+**The robot is the check.** It plays for hours in a minute and says `STUCK` when he can't get to something in 70 seconds. Steps 4 and 5 both came from that. Run it after touching any of these files.
 
 ## Things that move
 
@@ -49,9 +50,9 @@ How far a robot that never stops to think gets, starting from the lawn:
 
 | | Quick | In no hurry |
 | --- | --- | --- |
-| 10 m | about 3 min | about 4 min |
+| 10 m | about 3½ min | about 4½ min |
 | 50 m | about 18 min | about 23 min |
-| After 30 min | 95 m | 71 m |
+| After 30 min | 93 m | 65 m |
 
 A person will be slower than this. The plan was 39 minutes to 50 m. To slow it all down, turn `BITE` down.
 

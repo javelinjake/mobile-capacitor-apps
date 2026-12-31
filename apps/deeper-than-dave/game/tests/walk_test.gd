@@ -64,3 +64,25 @@ func test_poking_about_never_gets_him_stuck() -> void:
 		hole.update(1.0 / 30.0)
 	yes(from - hole.walker.at.y > 1.0, "dug %.2f m down out of it" % (from - hole.walker.at.y))
 	hole.queue_free()
+
+
+## Something in the wall, well above the bottom of the hole. He climbs up and stays there till it's his.
+func test_hangs_on_to_dig_up_a_wall() -> void:
+	var hole := hole_at(14.0)
+	var spot := Vector2(2.6, -8.0)
+	var lowest := 0.0
+	var got_up := false
+	for n in 30 * 40:
+		thumb(hole, spot)
+		hole._round = null
+		hole.update(1.0 / 30.0)
+		if hole.walker.at.y > -9.6:
+			got_up = true
+		if got_up:
+			lowest = minf(lowest, hole.walker.at.y)
+		if hole.ground.at(Vector3(spot.x, spot.y, Feel.LINE)) < 0.0:
+			break
+	yes(got_up, "never got up there")
+	yes(hole.ground.at(Vector3(spot.x, spot.y, Feel.LINE)) < 0.0, "never dug it")
+	yes(lowest > -11.0, "fell back to %.1f m" % lowest)
+	hole.queue_free()

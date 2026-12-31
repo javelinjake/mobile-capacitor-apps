@@ -25,3 +25,5 @@ const SPADE_WIDEST := 0.52
 const BACK := 0.50
 ## How far round a find has to be clear before it comes out.
 const FREE := 0.72
+## How long he hangs on up a wall after you've let go.
+const GRIP := 3.0

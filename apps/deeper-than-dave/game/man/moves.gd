@@ -104,6 +104,14 @@ static func climb(pose: Pose, step: float, side: float) -> void:
 
 
 ## One hand on the rope and one foot in the loop, being wound up.
+## Boots against the wall, for digging half way up one.
+static func brace(pose: Pose, side: float) -> void:
+	var up := 0 if side > 0 else 1
+	pose.feet[up] = Vector3(0.20 * side, 0.26, 0.10)
+	pose.feet[1 - up] = Vector3(-0.17 * side, 0.08, -0.06)
+	pose.toes = [0.5, 0.5]
+
+
 static func ride(pose: Pose, time: float, side: float) -> void:
 	var sway := _wave(time * 0.35)
 	pose.hip = Vector3(0, Pose.TALL + 0.02, 0)

@@ -21,6 +21,8 @@ var stride := 0.0
 var way := PackedVector2Array()
 ## The way he was going when he gave up on it.
 var tried := PackedVector2Array()
+## How much longer he'll hang on to the wall he's climbed, with nothing under him.
+var grip := 0.0
 
 var _fell_from := 0.0
 var _goal := Vector2.INF
@@ -125,6 +127,7 @@ func stop() -> void:
 
 func move(delta: float) -> void:
 	var left := minf(delta, 0.25)
+	grip -= delta
 	while left > 0.0:
 		_slice(minf(left, SLICE))
 		left -= SLICE
@@ -143,13 +146,18 @@ func _slice(delta: float) -> void:
 			at.y = move_toward(at.y, floor_, delta * 4.0)
 			_shove(delta)
 			return
+		if how == How.CLIMB and grip > 0.0:
+			speed = Vector2.ZERO
+			_fell_from = at.y
+			_shove(delta)
+			return
 		_drop(delta, floor_)
 		return
 	var next := way[0] - chest()
 	var up := next.y > 0.22 and next.y > absf(next.x) * 0.55
 	if absf(next.x) > 0.06:
 		side = signf(next.x)
-	if up or (how == How.CLIMB and next.y > 0.05):
+	if up or (how == How.CLIMB and (next.y > 0.05 or _along_wall(floor_))):
 		how = How.CLIMB
 		_fell_from = at.y
 		var pull := next.normalized() * Feel.CLIMB
@@ -178,6 +186,16 @@ func _slice(delta: float) -> void:
 		at.y = move_toward(at.y, under, delta * 5.0)
 	stride += absf(speed.x) * delta / 0.95
 	_count_feet(2.0)
+
+
+## Along the wall, or down it a bit, with nothing under him to walk on. Anything further down than that, he jumps.
+func _along_wall(floor_: float) -> bool:
+	if at.y - floor_ < 0.5:
+		return false
+	for spot in way:
+		if spot.y < chest().y - 1.6:
+			return false
+	return true
 
 
 func _count_feet(per: float) -> void:
