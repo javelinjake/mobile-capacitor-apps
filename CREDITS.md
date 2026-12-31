@@ -12,9 +12,11 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 | Nunito | `@fontsource/nunito` |
 | Work Sans | `@fontsource/work-sans` |
 
+Deeper Than Dave isn't built with npm, so its fonts are in `apps/deeper-than-dave/game/fonts/`, under the same licence: [Bowlby One](https://fonts.google.com/specimen/Bowlby+One) by Vernon Adams, and [Figtree](https://github.com/erikdkennedy/figtree) by Erik Kennedy.
+
 ## Art and sound
 
-The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. They are covered by [LICENSE](LICENSE).
+The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. Deeper Than Dave's models, pictures and sounds are made by the scripts in `apps/deeper-than-dave/art/`. They are covered by [LICENSE](LICENSE).
 
 ## Data
 
