@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Six products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, and an offline workout logger. They share the platform without depending on each other.
+Six products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, and an offline workout logger. They share the platform without depending on each other. A seventh, a game about slugs, is made in Godot because it's lit 3D that has to run well on an ordinary phone, and shares only the repository.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -37,10 +37,11 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of seven library programmes or answer a few questions to get one. Free weights, machines, holds, carries, cardio and supersets, with set and rest timers, warm-ups, plate guidance, a guide to every exercise, progress charts, records and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
 | **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup, and go on tour round 36 more houses for about three years of play. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
+| **Hostas** ([`apps/hostas`](apps/hostas)) | A game about flinging slugs over the fence before they eat your hostas. Thirty nights in three gardens, ten things to put out, a hedgehog, a village show, an open garden and a big show with a marquee. Or the slugs can be toy cars. Runs entirely on the device. | Not on the platform: a Godot game. Rules that never touch the screen and always play out the same, pretend gardeners who play whole summers to set the difficulty, leaves that keep every hole, and art and sound all made by scripts. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** The six products on the platform are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). Hostas has an Android playtest build. The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
@@ -166,6 +167,7 @@ Per-app detail is in [what each app actually uses](docs/mobile-architecture.md#w
 | Payload 3, Better Auth, Postgres | Backend per product | `@ld/backend` builds each api: accounts, owner-scoped collections, group data, idempotent actions, purchases, push, cron. Deployed to Vercel with Neon Postgres. |
 | Cloudflare Workers, Durable Objects | Realtime | Muddle Club's room server: one object per room, hibernating WebSockets, alarms. |
 | three.js, Rapier | 3D and physics | Brick Car's builder and driving simulation. |
+| Godot, NumPy | 3D, sound and the scripts that make both | Hostas, the one product outside the shared stack. |
 | Canvas 2D | Game rendering | Pixel Pitch's mini-games and replays, through `@ld/game` (fixed-step loop, atlases, recolouring, audio). |
 | RevenueCat, AdMob, Firebase Messaging | Store services | Purchases with a server-side ledger, rewarded ads with server-side verification, push. |
 | PostHog, Sentry | Telemetry | Consent-gated: SDKs load only after a yes, with a typed event map checked at compile time. |
@@ -411,6 +413,8 @@ The check has its own tests, which build throwaway workspaces and run the real s
 | `pnpm --filter <app> test:e2e:smoke` | The `@smoke` journeys on the Android phone profile: what CI runs |
 | `pnpm --filter <app> test:e2e` | The full Playwright suite on phone, iPhone and tablet. Local only |
 | `pnpm lighthouse <app>` | Mobile Lighthouse on a mock-data production build. Local only, before a release |
+
+Hostas's 84 tests run in Godot ([how](apps/hostas/README.md#tests)), not in `pnpm review` or CI, and aren't in the counts above.
 
 ## Working with AI agents
 
