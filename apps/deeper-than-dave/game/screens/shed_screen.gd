@@ -6,7 +6,6 @@ signal bought(what: String)
 signal down
 
 const NAMES := {
-	"spade": ["Sharper spade", "Better spade", "Brass spade", "Very good spade"],
 	"bucket": ["Bigger bucket", "Bucket with a stripe", "Brass bucket", "Purple bucket"],
 	"lamp": ["Brighter lamp", "Silver lamp", "Copper lamp", "Very bright lamp"],
 	"winch": ["Faster winch", "Winch and an oil can", "Winch with a motor", "Winch off a ship"],
@@ -32,7 +31,7 @@ func _ready() -> void:
 
 
 func fill() -> void:
-	for what: String in ["spade", "bucket", "lamp", "winch"]:
+	for what: String in ["tool", "bucket", "lamp", "winch"]:
 		list.add_child(_card(what))
 	list.add_child(_board())
 
@@ -40,8 +39,8 @@ func fill() -> void:
 func _says(what: String) -> String:
 	var level: int = game.levels[what]
 	match what:
-		"spade":
-			return "Digs a fifth faster"
+		"tool":
+			return "Digs %s, a %s at a time" % [_faster(Tools.speed(level + 1) / Tools.speed(level)), ["bit", "bit", "forkful", "ladleful", "trowelful", "forkful", "spadeful", "lump", "shovelful", "lump"][mini(level + 1, 9)]]
 		"bucket":
 			return "Holds %d, not %d" % [Config.bucket_holds(level + 1), Config.bucket_holds(level)]
 		"lamp":
@@ -51,16 +50,22 @@ func _says(what: String) -> String:
 	return "Up in %.1f secs, not %.1f" % [next, Config.ride_time(level, deep)]
 
 
+static func _faster(times: float) -> String:
+	if times >= 1.45:
+		return "half as fast again"
+	return "a third faster" if times >= 1.3 else "a fifth faster"
+
+
 func _card(what: String) -> Control:
 	var card := Style.panel(Style.CARD, 20, 12, 10)
 	var inside := Style.row(10)
 	card.add_child(inside)
-	inside.add_child(ToolPicture.of(what, Config.look(int(game.levels[what]) + 1)))
+	var next := int(game.levels[what]) + 1
+	inside.add_child(ToolPicture.of(what, Tools.look(next) if what == "tool" else Config.look(next)))
 	var text := Style.column(0)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var names: Array = NAMES[what]
-	text.add_child(Style.title(names[mini(Config.look(int(game.levels[what]) + 1), names.size() - 1)], 16, Style.WHITE, true))
+	text.add_child(Style.title(Tools.title(next) if what == "tool" else NAMES[what][Config.look(next)], 16, Style.WHITE, true))
 	text.add_child(Style.words(_says(what), 15, Style.CREAM))
 	inside.add_child(text)
 	var can := game.can_buy(what)

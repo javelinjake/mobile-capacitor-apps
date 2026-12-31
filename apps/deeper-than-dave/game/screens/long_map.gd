@@ -69,7 +69,7 @@ func work(most := 5000) -> void:
 		if y > -game.deepest - 4.0:
 			for n in CELLS:
 				var x := ((n + 0.5) / CELLS * 2.0 - 1.0) * REACH
-				var in_ := ground.at(Vector3(x, y, Feel.LINE)) if y < -0.35 or absf(x) < 0.85 else 1.0
+				var in_ := ground.at(Vector2(x, y)) if y < -0.35 or absf(x) < 0.85 else 1.0
 				_dug.set_pixel(n, _row, Color.from_hsv(0, 0, clampf(0.5 - in_ * 1.6, 0.0, 1.0)))
 		_row += 1
 	_stuff.set_shader_parameter("dug", ImageTexture.create_from_image(_dug))

@@ -2,6 +2,9 @@ class_name Garden
 ## Where everything's buried. The same garden always has the same things in the same places, so all that's ever saved
 ## is which of them have gone.
 
+## Two things just under the grass, the same in every garden, so there's something to sell in the first minute.
+const UNDER_GRASS: Array = [[1_000_000, "marbles", 0.80, 0.42], [1_000_001, "toy_car", -0.95, 0.80]]
+
 static var _firsts := {}
 static var _firsts_from := -1
 
@@ -130,9 +133,22 @@ static func _owed(from: int, n: int) -> String:
 	return _firsts.get(n, "")
 
 
+static func _under_grass(row: Array) -> Buried:
+	var made := Buried.new()
+	made.slot = row[0]
+	made.id = row[1]
+	made.deep = row[3]
+	made.spot = Vector2(row[2], -made.deep)
+	made.turn = 0.2
+	return made
+
+
 ## Everything buried between two depths.
 static func between(from: int, top: float, bottom: float) -> Array[Buried]:
 	var found: Array[Buried] = []
+	for row: Array in UNDER_GRASS:
+		if row[3] >= top and row[3] <= bottom:
+			found.append(_under_grass(row))
 	for n in range(slot_at(maxf(top, 0.0)) - 1, slot_at(maxf(bottom, 0.0)) + 1):
 		var one := buried(from, n)
 		if one and one.deep >= top and one.deep <= bottom:

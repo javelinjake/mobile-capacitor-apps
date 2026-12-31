@@ -13,8 +13,6 @@ var ground: Ground
 var _turf: Array[MeshInstance3D] = []
 var _picture := MeshInstance3D.new()
 var _looked := -1
-## The same garden stood round him on all sides, for when he looks out of the top through his own eyes.
-var _round: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -27,15 +25,6 @@ func _ready() -> void:
 	_picture.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_picture)
 	_picture.add_child(_underneath())
-	for n in 4:
-		var side := MeshInstance3D.new()
-		side.mesh = _picture.mesh
-		side.material_override = stuff
-		side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		side.rotation.y = n * PI * 0.5
-		side.position = Vector3(0, 0, -5.4 if n % 2 == 0 else -6.4).rotated(Vector3.UP, side.rotation.y)
-		add_child(side)
-		_round.append(side)
 	for n in PATCHES:
 		var patch := Lamplight.shape("turf%d" % (n * 7 % 4))
 		patch.position = Vector3((n - PATCHES * 0.5 + 0.5) * TURF, Ground.LAWN, Ground.FACE)
@@ -81,18 +70,11 @@ func _sheet() -> ArrayMesh:
 
 
 ## `deep` is how far down the camera is. The turf goes wherever the ground under it has gone.
-func watch(deep: float, eyes: bool) -> void:
-	visible = deep < 9.0
-	_picture.visible = not eyes
-	for side in _round:
-		side.visible = eyes
-	if eyes:
-		for patch in _turf:
-			patch.visible = false
-		_looked = -1
-	if not visible or eyes or _looked == ground.changes:
+func watch(deep: float) -> void:
+	visible = deep < 7.0
+	if not visible or _looked == ground.changes:
 		return
 	_looked = ground.changes
 	for patch in _turf:
-		var x := patch.position.x
-		patch.visible = ground.at(Vector3(x - 0.10, Ground.LAWN - 0.10, -0.3)) > 0.0 and ground.at(Vector3(x + 0.10, Ground.LAWN - 0.10, -0.3)) > 0.0
+		var spot := Vector2(patch.position.x, Ground.LAWN - 0.10)
+		patch.visible = ground.at(spot - Vector2(0.10, 0)) > 0.0 and ground.at(spot + Vector2(0.10, 0)) > 0.0

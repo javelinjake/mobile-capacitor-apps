@@ -18,7 +18,6 @@ var quality := Quality.new()
 var layer := CanvasLayer.new()
 var wipe := Wipe.new()
 var guide: Guide
-var thumb := Thumb.new(settings)
 var hearing := Hearing.new(sounds)
 var pages := Pages.new(settings, sounds, haptics)
 
@@ -62,7 +61,6 @@ func open(kept: Dictionary) -> void:
 	hole.visible = false
 	add_child(hole)
 	move_child(hole, 1)
-	thumb.hole = hole
 	if kept.has("ground"):
 		hole.ground.from_save(kept.ground)
 		hole.rope.line = kept.rope
@@ -88,16 +86,14 @@ func _connect_hole() -> void:
 	hole.deeper.connect(_on_deeper)
 	hole.at_top.connect(_on_top)
 	hole.at_bottom.connect(_on_bottom)
-	hole.bit.connect(func(kind: int, _spot: Vector3) -> void:
-		sounds.dig(kind)
-		haptics.dig(kind)
-		if hole.spadefuls % 3 == 0:
-			sounds.play("patter", -17.0, randf_range(0.9, 1.1)))
+	hole.bit.connect(func(kind: int, _spot: Vector3, gone: bool) -> void:
+		sounds.dig(kind, Tools.look(game.levels.tool), gone)
+		haptics.dig(kind, Tools.look(game.levels.tool), gone))
+	hole.knocked.connect(func(_it: Garden.Buried) -> void: sounds.play("tin", -16.0, randf_range(1.1, 1.3)))
 	hole.stepped.connect(func(_kind: int) -> void: sounds.play("step", -19.0, randf_range(0.92, 1.08)))
 	hole.landed.connect(func(drop: float) -> void:
 		sounds.play("land", clampf(-17.0 + drop * 2.0, -17.0, -6.0))
 		haptics.land(drop))
-	hole.things.showed.connect(func(it: Garden.Buried) -> void: guide.saw(it.id))
 
 
 static func _now() -> int:
@@ -108,8 +104,8 @@ func _wear_settings() -> void:
 	quality.show_numbers(settings.on.numbers)
 	if hole:
 		hole.view.shaking = settings.on.shake
-		if not settings.on.eyes and hole.view.eyes:
-			_set_eyes(false)
+	if _dig_screen:
+		_dig_screen.controls.tap = settings.on.tap
 
 
 func save() -> void:
@@ -261,12 +257,13 @@ func _go_down() -> void:
 	_dig_screen = DigScreen.new()
 	_dress(_dig_screen)
 	_dig_screen.game = game
-	_dig_screen.can_see = settings.on.eyes
 	_dig_screen.up.connect(_ride_up)
 	_dig_screen.skip.connect(func() -> void: hole.ride.skip())
-	_dig_screen.eyes.connect(func() -> void: _set_eyes(not hole.view.eyes))
 	_dig_screen.whole.connect(_open_whole)
 	_dig_screen.listen.connect(_set_listening)
+	_dig_screen.controls.digging = hole.digging
+	_dig_screen.controls.tool_ = game.levels.tool
+	_dig_screen.controls.tap = settings.on.tap
 	_put_on(_dig_screen)
 	_dig_screen.riding(true)
 	hole.start_ride(false)
@@ -288,7 +285,6 @@ func _ride_up() -> void:
 	if at != At.HOLE or _busy or _room or hole.busy:
 		return
 	_let_go()
-	_set_eyes(false)
 	_set_listening(false)
 	at = At.UP
 	sounds.play("tap", -14.0)
@@ -318,11 +314,7 @@ func _on_found(it: Game.Found, spot: Vector3) -> void:
 	var fresh := not game.found.has(it.id) and not game.told.has(it.id)
 	game.told[it.id] = 1
 	haptics.loose()
-	if it.broken:
-		sounds.play("broke", -7.0)
-		_dig_screen.float_up("Oh well", _on_screen(spot), Style.CREAM, 18)
-	else:
-		sounds.play("first" if fresh else "loose", -8.0)
+	sounds.play("first" if fresh else "loose", -8.0)
 	if fresh:
 		_dig_screen.tell(Catalogue.title(it.id), Catalogue.line(it.id), it.id)
 	else:
@@ -332,7 +324,7 @@ func _on_found(it: Game.Found, spot: Vector3) -> void:
 
 
 func _on_screen(spot: Vector3) -> Vector2:
-	if hole.view.eyes or hole.view.is_position_behind(spot):
+	if hole.view.is_position_behind(spot):
 		return get_viewport().get_visible_rect().size * Vector2(0.5, 0.4)
 	return hole.view.unproject_position(spot + Vector3(0, 0.4, 0))
 
@@ -340,7 +332,7 @@ func _on_screen(spot: Vector3) -> Vector2:
 func _on_full() -> void:
 	sounds.play("full", -9.0)
 	haptics.tap()
-	_dig_screen.hint("Bucket's full. It'll stay in the wall till you're back.", 3.0)
+	_dig_screen.hint("Bucket's full. He'll leave it on the floor till you're back.", 3.0)
 
 
 func _on_deeper(metres: float) -> void:
@@ -353,7 +345,6 @@ func _on_deeper(metres: float) -> void:
 
 func _on_room(place: Rooms.Place) -> void:
 	_let_go()
-	_set_eyes(false)
 	_set_listening(false)
 	hole.busy = true
 	hole.view.shake(0.22)
@@ -392,16 +383,6 @@ func _answer(yes: bool, place: Rooms.Place) -> void:
 			_dig_screen.tell(says, "", "", 2.6)
 
 
-func _set_eyes(on: bool) -> void:
-	if hole.view.eyes == on:
-		return
-	hole.set_eyes(on)
-	if _dig_screen:
-		_dig_screen.seeing(on)
-		if on:
-			_dig_screen.hint("Drag to look about. Hold still to dig.", 4.0)
-
-
 func _set_listening(on: bool) -> void:
 	if hole.listening == on:
 		return
@@ -430,7 +411,6 @@ func _process(delta: float) -> void:
 			_garden_screen.bubble.point_at(garden.over(garden.dave))
 		return
 	if not pages.page:
-		thumb.hold(delta)
 		hole.update(delta)
 	if _dig_screen:
 		_dig_screen.update(delta, game.room_left() == 0)
@@ -450,10 +430,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		hole.ride.skip()
 	if at != At.HOLE or pages.page or _room or _busy:
 		return
-	if event is InputEventScreenTouch and event.pressed:
+	if event is InputEventScreenTouch and event.pressed and event.index == 0:
 		_set_listening(false)
-	thumb.handle(event)
+	if _dig_screen:
+		_dig_screen.controls.handle(event)
 
 
 func _let_go() -> void:
-	thumb.let_go()
+	if _dig_screen:
+		_dig_screen.controls.let_go()
+	hole.release()

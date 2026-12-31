@@ -59,7 +59,7 @@ func _ready() -> void:
 		_hands.append(_add("hand", turned))
 		_boots.append(_add("welly", turned))
 	_hands[1].scale.x = -1.0
-	set_spade(0)
+	set_tool("spade1" if who == "dave" else "tool0")
 	if who == "man":
 		set_lamp(0)
 	set_pose()
@@ -84,10 +84,11 @@ func _limb(what: String) -> ShaderMaterial:
 	return stuff
 
 
-func set_spade(level: int) -> void:
+## The tool he's holding: the name of its model.
+func set_tool(what: String) -> void:
 	if spade:
 		spade.queue_free()
-	spade = _add("spade%d" % level, turned, "")
+	spade = _add(what, turned, "")
 
 
 func set_lamp(level: int) -> void:
@@ -116,7 +117,7 @@ func set_pose(delta := 0.0) -> void:
 		var side := 1.0 - n * 2.0
 		var mirror := Vector3(side, 1, 1)
 		var shoulder := pose.hip + hang * (SHOULDER * mirror)
-		var hold := pose.spade * Vector3(0, pose.holds[n], 0)
+		var hold := pose.spade * Vector3(pose.spans[n], pose.holds[n], 0)
 		var hand := pose.hands[n].lerp(hold, pose.grip[n])
 		var reach := hand - shoulder
 		if reach.length() > ARM:
@@ -138,7 +139,9 @@ func set_pose(delta := 0.0) -> void:
 func _hand_basis(n: int, side: float, arm: Vector3) -> Basis:
 	var free := Basis.looking_at(-arm.normalized() + Vector3(0, 0, 0.001), Vector3(0.05, 0.2, 1.0).normalized()) * Basis(Vector3.RIGHT, PI / 2)
 	var shaft := pose.spade.basis.y
-	var x := shaft * (1.0 if pose.holds[n] < 0.9 else 0.0) + pose.spade.basis.x * (0.0 if pose.holds[n] < 0.9 else 1.0)
+	# Round the shaft, or round the bar across the end of it.
+	var bar := pose.holds[n] > 0.9 or absf(pose.spans[n]) > 0.05
+	var x := pose.spade.basis.x if bar else shaft
 	var z := arm - x * arm.dot(x)
 	var on := Basis(x.normalized(), z.normalized().cross(x.normalized()), z.normalized())
 	var made := Basis(free.get_rotation_quaternion().slerp(on.get_rotation_quaternion(), pose.grip[n]))

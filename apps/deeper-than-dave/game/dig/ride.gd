@@ -1,15 +1,12 @@
 class_name Ride
 extends RefCounted
-## Up the rope and back down it. Quick rides go past the real hole; long ones speed through a plain bit of shaft in
-## the middle, while the ground at the other end is got ready.
+## Up the rope and back down it, past everything he's dug.
 
-const RUSH := 11.0
 const TOP := 1.2
 
 var hole: Hole
 var on := false
 var up := true
-var fast := false
 
 var _from := 0.0
 var _to := 0.0
@@ -21,7 +18,6 @@ var _speed := 0.0
 func start(going_up: bool) -> void:
 	up = going_up
 	on = true
-	fast = false
 	_gone = 0.0
 	_from = hole.walker.at.y
 	_to = TOP if up else -hole.game.deep
@@ -48,27 +44,9 @@ func move(delta: float) -> void:
 	_speed = absf(y - walker.at.y) / maxf(delta, 0.001)
 	walker.at = Vector2(hole.rope.smooth_x(y + Feel.CHEST), y)
 	walker.speed = Vector2.ZERO
-	_see_to_ground(y)
 	hole.view.shake(0.004 + minf(_speed, 30.0) * 0.0005)
 	if t >= 1.0:
 		_finish()
-
-
-func _see_to_ground(y: float) -> void:
-	var ground := hole.ground
-	var total := absf(_to - _from)
-	var there := absf(_to - y)
-	var was := fast
-	fast = total > 40.0 and _speed > RUSH and there > 8.0 and absf(y - _from) > 5.0
-	if fast:
-		hole.walker.at.x = move_toward(hole.walker.at.x, 0.0, 1.0)
-		ground.focus = -_to if up else -_to
-	else:
-		ground.focus = -y
-	ground.shown = -y
-	ground.rushing = fast
-	if was and not fast:
-		ground.settle()
 
 
 ## Off gently, quick in the middle, and in gently.
@@ -85,8 +63,6 @@ static func _ease(t: float) -> float:
 
 func _finish() -> void:
 	on = false
-	fast = false
-	hole.ground.rushing = false
 	hole.walker.place(hole.walker.at)
 	if up:
 		hole.at_top.emit()

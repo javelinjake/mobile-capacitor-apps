@@ -1,17 +1,16 @@
 class_name Config
 ## Every number in the game that anybody might want to change. How it feels in the hand is in dig/feel.gd.
 
-## What each upgrade costs to start with, and how fast that grows. After the tenth it grows more gently, or there'd
+## What each upgrade costs to start with (the tools are in rules/tools.gd), and how fast that grows. After the tenth it grows more gently, or there'd
 ## be hours between them.
 const PRICES := {
-	"spade": [8.0, 1.60], "bucket": [14.0, 1.70], "lamp": [25.0, 1.70], "winch": [30.0, 1.72],
+	"bucket": [14.0, 1.70], "lamp": [25.0, 1.70], "winch": [30.0, 1.72],
 }
 const GENTLE_AFTER := 10
 const GENTLE := 1.34
 ## Each looks different after this many.
 const NEW_LOOK := 5
 
-const SPADE_FASTER := 1.2
 const BUCKET_START := 2
 const BUCKET_MORE := 2
 const LAMP_MORE := 1.10
@@ -32,15 +31,11 @@ const RIDE_LEAST := 3.2
 const RIDE_START := 4.0
 const RIDE_MOST := 18.0
 
-## How far down one spadeful in the middle of his hole gets him, at the top, and how the ground gets harder.
-const BITE := 0.135
+## How much ground a tool with a speed of 1 gets through in a second, in square metres of the cut face, at the top. And
+## how the ground gets harder.
+const RATE := 0.20
 const HARDER_EVERY := 13.0
 const HARDER_CURVE := 0.94
-## Straight down is the slow way, since that's the score. Going along to get something is quicker.
-const DOWN := 0.18
-const ALONG := 2.0
-const BITE_LEAST := 0.012
-const BITE_MOST := 0.30
 
 ## How hard each kind of ground is, in the order of Layers.Kind.
 const TOUGH: Array[float] = [0.80, 0.95, 0.82, 1.05, 1.10, 0.92, 1.18, 1.00, 0.95, 0.90, 1.10, 1.30, 1.25, 1.20]
@@ -59,7 +54,10 @@ const GAP_DEEP_AT := 220.0
 const SHOWING := 0.62
 
 
+## What the next one costs, from this level.
 static func price(what: String, level: int) -> int:
+	if what == "tool":
+		return Tools.price(level + 1)
 	var start: float = PRICES[what][0]
 	var grows: float = PRICES[what][1]
 	var steep := mini(level, GENTLE_AFTER)
@@ -78,10 +76,14 @@ static func hard(deep: float) -> float:
 	return 1.0 + pow(maxf(deep, 0.0) / HARDER_EVERY, HARDER_CURVE)
 
 
-## How far in one spadeful goes, in metres. `down` is 1 for straight down and 0 or less for along or up.
-static func bite(spade: int, deep: float, kind: int, down := 0.0) -> float:
-	var way := lerpf(ALONG, DOWN, smoothstep(0.45, 0.85, down))
-	return clampf(BITE * way * pow(SPADE_FASTER, spade) / (hard(deep) * TOUGH[kind]), BITE_LEAST, BITE_MOST)
+## How much of the digging one swing does.
+static func power(tool: int) -> float:
+	return RATE * Tools.speed(tool) * Tools.period(tool)
+
+
+## How much digging a piece of ground takes.
+static func needs(earth: float, deep: float, kind: int) -> float:
+	return earth * hard(deep) * TOUGH[kind]
 
 
 ## How long the rope takes, in seconds.

@@ -19,9 +19,10 @@ func buzz(long: int, strong: float) -> void:
 	Input.vibrate_handheld(long, strong)
 
 
-## Harder ground, harder buzz.
-func dig(kind: int) -> void:
-	buzz(12, clampf(0.22 + (Config.TOUGH[kind] - 0.8) * 0.7, 0.2, 0.6))
+## Harder ground and bigger tools buzz more, and a piece coming out more than a hit.
+func dig(kind: int, look: int, gone: bool) -> void:
+	var strong := 0.10 + 0.025 * look + (Config.TOUGH[kind] - 0.8) * 0.4
+	buzz(16 if gone else 8, clampf(strong + (0.18 if gone else 0.0), 0.1, 0.65))
 
 
 func loose() -> void:

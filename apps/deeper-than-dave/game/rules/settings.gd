@@ -8,9 +8,8 @@ const SWITCHES: Array = [
 	["sound", "Sound", "", true],
 	["buzz", "Buzzing", "The phone, not Dave.", true],
 	["shake", "Camera shake", "", true],
-	["eyes", "Seeing through his eyes", "Turn it off if it makes you queasy.", true],
-	["tap", "Tap to dig", "Tap once to start and again to stop, instead of holding.", false],
-	["left", "Left-handed", "Puts the buttons on the other side.", false],
+	["tap", "Tap to dig", "Tap Dig once to start and again to stop, so one thumb's enough.", false],
+	["left", "Left-handed", "Swaps the stick and the Dig button.", false],
 	["numbers", "Frame rate", "For playtests.", false],
 ]
 

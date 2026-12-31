@@ -4,21 +4,16 @@ extends Screen
 
 signal up
 signal listen(on: bool)
-signal eyes
 signal whole
 signal skip
 
-const NEXT_TO := 82.0
-
 var game: Game
-var can_see := true
+var controls := Controls.new()
 
 var _card := DepthCard.new()
 var _whole := Chunky.round("long")
-var _eye := Chunky.round("eye")
-var _buttons := Style.row(10)
-var _up := Chunky.make("Ride up", "Bucket's empty", Style.YELLOW, 64, 21)
-var _listen := Chunky.make("Listen", "for Dave", Style.DARK, 64, 18)
+var _up := Chunky.make("Ride up", "0 of 2", Style.DARK, 60, 16)
+var _listen := Chunky.make("Listen", "for Dave", Style.DARK, 56, 15)
 var _skip := Chunky.make("Skip", "", Style.DARK, 52, 18)
 var _hint := Style.panel(Color(Style.DARK, 0.92), 16, 16, 9)
 var _hint_words := Style.words("", 17, Style.WHITE, 700)
@@ -31,28 +26,34 @@ var _heard := false
 
 
 func _ready() -> void:
+	controls.inset = inset
+	controls.left_handed = left_handed
+	controls.others = [_up, _listen, _whole]
+	add_child(controls)
 	pin(_card, Style.EDGE, 20 + inset.x, 0, false, left_handed)
 	pin(_whole, Style.EDGE, 20 + inset.x, 52, false, not left_handed)
-	pin(_eye, Style.EDGE, NEXT_TO + inset.x, 52, false, not left_handed)
-	_eye.visible = can_see
-	_up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_listen.custom_minimum_size.x = 116
-	for each: Chunky in ([_listen, _up] if left_handed else [_up, _listen]):
-		_buttons.add_child(each)
-	foot(_buttons, 24 + inset.y)
+	pin(_listen, Style.EDGE, 84 + inset.x, 88, false, not left_handed)
+	_up.anchor_left = 0.5
+	_up.anchor_right = 0.5
+	_up.anchor_top = 1.0
+	_up.anchor_bottom = 1.0
+	_up.offset_left = -48
+	_up.offset_right = 48
+	_up.offset_top = -92 - inset.y
+	_up.offset_bottom = -32 - inset.y
+	add_child(_up)
 	_skip.custom_minimum_size.x = 116
 	pin(_skip, Style.EDGE, 24 + inset.y, 116, true, not left_handed)
 	_hint_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_child(_hint_words)
-	foot(_hint, 102 + inset.y, 40)
+	foot(_hint, 182 + inset.y, 40)
 	_hint.modulate.a = 0.0
 	_news.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_news.offset_left = Style.EDGE
-	_news.offset_right = -Style.EDGE - 62
+	_news.offset_right = -Style.EDGE - 94
 	_news.offset_top = 104 + inset.x
 	add_child(_news)
 	_up.pressed.connect(func() -> void: up.emit())
-	_eye.pressed.connect(func() -> void: eyes.emit())
 	_whole.pressed.connect(func() -> void: whole.emit())
 	_skip.pressed.connect(func() -> void: skip.emit())
 	_listen.pressed.connect(func() -> void:
@@ -61,14 +62,9 @@ func _ready() -> void:
 
 
 func riding(on: bool) -> void:
-	_buttons.visible = not on
-	_whole.visible = not on
-	_eye.visible = not on and can_see
+	for each: Control in [controls, _up, _listen, _whole]:
+		each.visible = not on
 	_skip.visible = on
-
-
-func seeing(on: bool) -> void:
-	_eye.paint(Style.YELLOW if on else Style.DARK)
 
 
 func hearing(on: bool) -> void:
@@ -131,14 +127,13 @@ func float_up(words: String, at: Vector2, colour := Style.WHITE, big := 20) -> v
 
 func update(delta: float, full: bool) -> void:
 	_card.show_depths(game.deep, game.dave.deep)
-	var many := game.bucket.size()
-	if full:
-		_up.say("Ride up", "Bucket's full")
-	else:
-		_up.say("Ride up", "Bucket's empty" if many == 0 else "Bucket's %d of %d full" % [many, game.holds()])
+	_up.say("Ride up", "Full" if full else "%d of %d" % [game.bucket.size(), game.holds()])
+	_up.paint(Style.YELLOW if full else Style.DARK)
+	_up.main.add_theme_color_override("font_color", Style.DARK if full else Style.WHITE)
+	_up.small.add_theme_color_override("font_color", Style.DARK if full else Style.CREAM)
 	_throb = _throb + delta if full else 0.0
 	_up.pivot_offset = _up.size * 0.5
-	_up.scale = Vector2.ONE * (1.0 + 0.022 * maxf(sin(_throb * 5.0), 0.0))
+	_up.scale = Vector2.ONE * (1.0 + 0.035 * maxf(sin(_throb * 5.0), 0.0))
 	_hint_left -= delta
 	if _hint_left <= 0.0:
 		_hint_now = ""

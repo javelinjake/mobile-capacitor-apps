@@ -3,7 +3,8 @@ extends RefCounted
 ## Everything that's true about somebody's garden, and what they can do about it. No screens, no clock of its own:
 ## the time is always handed in.
 
-## A find on its way up: what it is, how deep it was, and whether the spade went through it.
+## A find on its way up: what it is, how deep it was, and whether the spade went through it (which
+## it can't any more, but some old buckets have one in).
 class Found:
 	var id: String
 	var deep: float
@@ -16,8 +17,10 @@ class Found:
 
 var seed_ := 1
 var money := 0
-var levels := {"spade": 0, "bucket": 0, "lamp": 0, "winch": 0}
+var levels := {"tool": 0, "bucket": 0, "lamp": 0, "winch": 0}
 var bucket: Array[Found] = []
+## Dug out when the bucket was full, and left lying about: [what, how deep it was, x, y].
+var dropped: Array = []
 ## Slots in the ground that are empty now.
 var taken := {}
 ## How many of each thing he's ever found, and which are on the shelf.
@@ -51,6 +54,13 @@ func room_left() -> int:
 func take(slot: int, id: String, from: float, spoilt := false) -> Found:
 	var made := Found.new(id, from, spoilt)
 	taken[slot] = 1
+	bucket.append(made)
+	return made
+
+
+## Off the floor, when there's room again.
+func pick_up(id: String, from: float) -> Found:
+	var made := Found.new(id, from)
 	bucket.append(made)
 	return made
 
@@ -157,7 +167,7 @@ func to_save() -> Dictionary:
 	for it in bucket:
 		in_bucket.append([it.id, it.deep, it.broken])
 	return {
-		"version": 1, "seed": seed_, "money": money, "levels": levels.duplicate(), "bucket": in_bucket,
+		"version": 2, "seed": seed_, "money": money, "levels": levels.duplicate(), "bucket": in_bucket, "dropped": dropped.duplicate(true),
 		"taken": PackedInt32Array(taken.keys()), "found": found.duplicate(), "shelf": shelf.duplicate(), "deepest": deepest,
 		"deep": deep, "dave": dave.to_save(), "notice": notice, "notice_until": notice_until, "rooms": rooms.duplicate(),
 		"trips": trips, "played": played, "last_seen": last_seen, "told": told.duplicate(),
@@ -169,8 +179,12 @@ static func from_save(kept: Dictionary) -> Game:
 	made.money = int(kept.get("money", 0))
 	for what: String in made.levels:
 		made.levels[what] = int((kept.get("levels", {}) as Dictionary).get(what, 0))
+	# There was only a spade to begin with. He gets the tool that's nearest to what his had got to.
+	if int(kept.get("version", 1)) < 2:
+		made.levels.tool = Tools.from_old(int((kept.get("levels", {}) as Dictionary).get("spade", 0)))
 	for each: Array in kept.get("bucket", []):
 		made.bucket.append(Found.new(each[0], each[1], each[2]))
+	made.dropped = kept.get("dropped", [])
 	for slot: int in kept.get("taken", PackedInt32Array()):
 		made.taken[slot] = 1
 	made.found = kept.get("found", {})

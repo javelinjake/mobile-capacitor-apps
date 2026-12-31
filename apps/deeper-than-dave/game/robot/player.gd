@@ -16,20 +16,15 @@ var slow := 1.0
 var spent := {"dig": 0.0, "ride": 0.0, "top": 0.0}
 ## [seconds, how deep, what happened]
 var events: Array = []
-var _tries := {}
+var _left := {}
 var _kinds := {}
-var _was := 0.0
-var _was_at := 0.0
+var _steps := 0
 
 
 ## Stand him `deep` metres down with these upgrades.
 func begin(seed_: int, deep := 0.0, levels := {}) -> void:
 	add_child(hole)
-	var y := 0.0
-	while y > -deep:
-		hole.ground.bite(Vector3(0, y, Feel.LINE), 0.58, PackedVector4Array(), Feel.BACK)
-		hole.rope.came(Vector2(0, y))
-		y -= 0.25
+	Thumbs.shaft(hole, deep)
 	game = Game.new(seed_)
 	game.deepest = deep
 	game.deep = deep
@@ -55,38 +50,13 @@ func play(minutes: float) -> void:
 
 
 func _trip(finish: float) -> void:
-	var steps := 0
-	_was_at = clock
+	_left.clear()
 	while game.room_left() > 0 and clock < finish:
-		var best: BuriedThings.Thing = null
-		for thing: BuriedThings.Thing in hole.things.things.values():
-			if thing.showing and (not best or thing.middle().distance_to(hole.walker.chest()) < best.middle().distance_to(hole.walker.chest())):
-				best = thing
-		var slot := best.it.slot if best else -1
-		var to := best.middle() if best else hole.walker.at + Vector2(-hole.walker.at.x * 0.1, -2.2)
-		_tries[slot] = int(_tries.get(slot, 0)) + 1 if best else 0
-		# Straight down should always get somewhere.
-		if absf(hole.walker.at.y - _was) > 0.5 or best:
-			_was = hole.walker.at.y
-			_was_at = clock
-		if clock - _was_at > 45.0:
-			_was_at = clock
-			_note("STUCK going down at %s" % hole.walker.at)
-		if _tries[slot] == 7:
-			_note("STUCK on the %s at %s, stood at %s" % [best.it.id, to, hole.walker.at])
-		for n in 300 if best else 20:
-			if best and not hole.things.things.has(slot):
-				break
-			hole.holding = true
-			hole.thumb = to
-			hole._round = best
-			hole.update(STEP)
-			hole.rooms.move(STEP)
-			clock += STEP * slow
-			spent.dig += STEP * slow
-			steps += 1
-			if steps % 20 == 0:
-				await get_tree().process_frame
+		var best := Thumbs.nearest(hole, _left)
+		if best:
+			await _fetch(best)
+		else:
+			await _down()
 		var kind := Layers.kind_at(hole.walker.at.x, -hole.walker.at.y)
 		if not _kinds.has(kind):
 			_kinds[kind] = true
@@ -108,9 +78,46 @@ func _trip(finish: float) -> void:
 			game.keep(it)
 	game.sell_all(0)
 	hole.fill_pail()
+	hole.loose.open(game)
 
 
-## The cheapest thing, as people do.
+## Go for one find. If it's not his in a while he leaves it, as people do, and it's written down as stuck.
+func _fetch(thing: BuriedThings.Thing) -> void:
+	var slot := thing.it.slot
+	var began := clock
+	while hole.things.things.has(slot) and game.room_left() > 0:
+		Thumbs.go_for(hole, thing.middle())
+		await _step()
+		if clock - began > 90.0 * slow:
+			_left[slot] = true
+			_note("STUCK on the %s at %s, stood at %s" % [thing.it.id, thing.middle(), hole.walker.at])
+			return
+
+
+## Down for a bit, keeping near the middle.
+func _down() -> void:
+	var from := hole.walker.at.y
+	var began := clock
+	while from - hole.walker.at.y < 0.35:
+		Thumbs.go_for(hole, hole.walker.at + Vector2(-hole.walker.at.x * 0.12, -2.2))
+		await _step()
+		if Thumbs.nearest(hole, _left) and clock - began > 2.0:
+			return
+		if clock - began > 90.0 * slow:
+			_note("STUCK going down at %s" % hole.walker.at)
+			return
+
+
+func _step() -> void:
+	hole.update(STEP)
+	clock += STEP * slow
+	spent.dig += STEP * slow
+	_steps += 1
+	if _steps % 20 == 0:
+		await get_tree().process_frame
+
+
+## A better tool if it's not a lot dearer than the rest, and otherwise whatever's cheapest.
 func _shop() -> Array[String]:
 	var names: Array[String] = []
 	while true:
@@ -118,7 +125,10 @@ func _shop() -> Array[String]:
 		for what: String in game.levels:
 			if best == "" or game.price(what) < game.price(best):
 				best = what
+		if game.price("tool") < game.price(best) * 2.2:
+			best = "tool"
 		if not game.buy(best):
 			break
-		names.append(best)
+		names.append(best if best != "tool" else Tools.title(game.levels.tool))
+	hole.wear()
 	return names

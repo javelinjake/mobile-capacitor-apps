@@ -27,7 +27,6 @@ var _daves := Pose.new()
 var _hail := 0.0
 var _cheer := 0.0
 var _dave_turn := 0.0
-var _dave_count := 0
 var _find_in := 0.0
 var _find_id := ""
 var _leaving := []
@@ -93,7 +92,7 @@ func _hanging_rope() -> MeshInstance3D:
 
 
 func open(game: Game) -> void:
-	man.set_spade(Config.look(game.levels.spade))
+	man.set_tool("tool%d" % Tools.look(game.levels.tool))
 	man.set_lamp(Config.look(game.levels.lamp))
 	pail.set_level(Config.look(game.levels.bucket))
 	fill(game)
@@ -160,9 +159,8 @@ func _dave_digs(delta: float) -> void:
 		_dave_turn += delta / 0.55
 		if _dave_turn >= 1.0:
 			_dave_turn -= 1.0
-			_dave_count += 1
 			clods.throw(DAVES + Vector3(-0.35, 0.35, 0.3), Vector3(-1, 0.4, 0.2), Color("#8a5a3a"), 3, 1.0)
-		Moves.dig(_daves, _dave_turn, Vector3(0.0, 0.02, 0.62), 1.0, _dave_count)
+		Swings.pose(_daves, 6, Tools.Swing.DIG, _dave_turn, Vector2(-0.42, 0.02), Vector2(-0.35, -0.93), dave.turned.rotation.y, -1.0, _time)
 		dave.turned.rotation.y = lerp_angle(dave.turned.rotation.y, -0.75, 1.0 - exp(-delta * 6.0))
 		quick = 26.0
 	else:

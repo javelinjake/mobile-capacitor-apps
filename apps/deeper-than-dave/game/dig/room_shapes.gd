@@ -6,17 +6,21 @@ extends Node3D
 signal opened(place: Rooms.Place)
 
 const LOOK := 11.0
-## The middle of the room, front to back, and how deep it goes.
-const FRONT := -0.95
-const DEEP := 0.98
 
 var ground: Ground
+var clods: Clods
+var stuff: EarthStuff
 var game: Game
 var dave: Body
 var _shapes := {}
 var _glows := {}
 var _time := 0.0
 var _daves := Pose.new()
+var _caving: Rooms.Place
+var _from := Vector2.ZERO
+var _gone := 0.0
+var _told := 0
+var _rooms := -1
 
 
 func watch(deep: float) -> void:
@@ -29,6 +33,7 @@ func watch(deep: float) -> void:
 			_put_out(place.key)
 		elif not _glows.has(place.key):
 			_glows[place.key] = _glow(place)
+	_tell_shader(near)
 	for key: String in _shapes.keys():
 		if not near.has(key):
 			(_shapes[key] as Node3D).queue_free()
@@ -36,6 +41,22 @@ func watch(deep: float) -> void:
 	for key: String in _glows.keys():
 		if not near.has(key):
 			_put_out(key)
+
+
+## Rooms go further back than tunnels, so the ground has to know where they are.
+func _tell_shader(near: Dictionary) -> void:
+	if near.hash() == _told and game.rooms.size() == _rooms:
+		return
+	_told = near.hash()
+	_rooms = game.rooms.size()
+	var boxes: Array[Vector4] = []
+	for key: String in _shapes:
+		var place: Rooms.Place = (_shapes[key] as Node3D).get_meta("place")
+		if near.has(key):
+			boxes.append(Vector4(place.middle.x, place.middle.y, place.half.x, place.half.y))
+	while boxes.size() < 2:
+		boxes.append(Vector4(0, 1000, 0.1, 0.1))
+	stuff.set_shader_parameter("rooms", boxes.slice(0, 2))
 
 
 func _put_out(key: String) -> void:
@@ -50,8 +71,34 @@ func knock(spot: Vector2, wide: float) -> void:
 		if game.rooms.has(place.key) or not place.holds(spot, wide * 0.6 - 0.05):
 			continue
 		game.rooms[place.key] = 1
-		ground.hollow(Vector3(place.middle.x, place.middle.y, FRONT), Vector3(place.half.x, place.half.y, DEEP), 0.30)
+		ground.hollow(place.middle, place.half)
+		_caving = place
+		_from = spot
+		_gone = wide
 		opened.emit(place)
+
+
+## The wall falls in from where he broke through, over a second or two. The ground's all gone already; this is what
+## the shader still draws of it.
+func _cave_in(delta: float) -> void:
+	if not _caving:
+		return
+	_gone += delta * (1.2 + _gone * 1.1)
+	var far := (_from - _caving.middle).abs() + _caving.half
+	if _gone > far.length() + 0.3:
+		_caving = null
+		stuff.set_shader_parameter("cave", Vector4(0, 0, 0, 0))
+		return
+	stuff.set_shader_parameter("cave", Vector4(_from.x, _from.y, _gone, 1.0))
+	stuff.set_shader_parameter("cave_room", Vector4(_caving.middle.x, _caving.middle.y, _caving.half.x, _caving.half.y))
+	# Lumps off the edge as it goes.
+	for n in 2:
+		var spot := _from + Vector2.from_angle(randf() * TAU) * _gone
+		if _caving.holds(spot, -0.1):
+			var colour := Layers.colour_at(spot.x, -spot.y)
+			clods.throw(Vector3(spot.x, spot.y, 0.0), Vector3(0, 1, -0.4), colour, 3, 1.5, 0.3)
+			if randf() < 0.4:
+				clods.puff(Vector3(spot.x, spot.y, 0.0), colour, 1.3)
 
 
 func _build(place: Rooms.Place) -> Node3D:
@@ -84,7 +131,7 @@ func _build(place: Rooms.Place) -> Node3D:
 			dave.position = Vector3(0.38, -place.half.y + 0.06, -0.75)
 			dave.name = "dave"
 			made.add_child(dave)
-			dave.set_spade(1)
+			dave.set_tool("spade1")
 	return made
 
 
@@ -128,6 +175,7 @@ func _glow(place: Rooms.Place) -> MeshInstance3D:
 ## The train pulls in, the cloud rains and Dave has his tea.
 func move(delta: float) -> void:
 	_time += delta
+	_cave_in(delta)
 	for key: String in _shapes:
 		var room: Node3D = _shapes[key]
 		var place: Rooms.Place = room.get_meta("place")

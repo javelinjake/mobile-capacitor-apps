@@ -1,6 +1,6 @@
 extends Node
 ## Has the robot play for a while and prints what happened when.
-## godot --headless --path . robot/play.tscn -- minutes=20 [seed=3] [slow=1.4] [deep=100 spade=8 bucket=6 lamp=5 winch=5]
+## godot --headless --path . robot/play.tscn -- minutes=20 [seed=3] [slow=1.4] [deep=100 tool=8 bucket=6 lamp=5 winch=5]
 
 
 func _ready() -> void:
@@ -11,7 +11,7 @@ func _ready() -> void:
 	add_child(player)
 	player.slow = said.get("slow", 1.0)
 	player.begin(int(said.get("seed", 7)), said.get("deep", 0.0), {
-		"spade": said.get("spade", 0), "bucket": said.get("bucket", 0), "lamp": said.get("lamp", 0), "winch": said.get("winch", 0),
+		"tool": said.get("tool", 0), "bucket": said.get("bucket", 0), "lamp": said.get("lamp", 0), "winch": said.get("winch", 0),
 	})
 	await player.play(said.get("minutes", 10.0))
 	var line := ""

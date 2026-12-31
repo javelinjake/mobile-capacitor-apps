@@ -70,9 +70,47 @@ func test_ground_and_rope_come_back() -> void:
 	add_child(again)
 	again.from_save(kept.ground)
 	for n in 300:
-		var spot := Vector3(sin(n * 1.7) * 1.4, -n * 0.03, Feel.LINE)
+		var spot := Vector2(sin(n * 1.7) * 1.4, -n * 0.03)
 		near(again.at(spot), hole.ground.at(spot), 0.012, "the ground at %s" % spot)
 	same(kept.rope.size(), hole.rope.line.size(), "the rope")
 	keeper.forget()
 	again.queue_free()
+	hole.queue_free()
+
+
+## A real hole, dug with the first playtest build and saved by it. Everything in it's still there in this one.
+func test_opens_a_hole_from_the_first_build() -> void:
+	var file := FileAccess.open("res://tests/first_build_hole.dat", FileAccess.READ)
+	var long := file.get_32()
+	var kept: Dictionary = bytes_to_var(file.get_buffer(file.get_length() - 4).decompress(long, FileAccess.COMPRESSION_ZSTD))
+	var ground := Ground.new()
+	add_child(ground)
+	ground.from_save(kept.ground)
+	var wrong := 0
+	for each: Array in kept.like:
+		var spot := Vector2(each[0], each[1])
+		# Right on an edge it can go either way.
+		if absf(ground.at(spot)) > 0.08 and (ground.at(spot) > 0.0) != bool(each[2]):
+			wrong += 1
+	yes(wrong < kept.like.size() / 100, "%d of %d places are wrong" % [wrong, kept.like.size()])
+	var game := Game.from_save(kept.game)
+	same(game.money, 41, "the money")
+	near(game.deepest, 16.9, 0.1, "how deep")
+	yes(not game.levels.has("spade"), "no spade any more")
+	same(Tools.title(game.levels.tool), "Spade", "the tool nearest to what he had")
+	same(int(game.levels.bucket), 3, "the bucket")
+	yes(game.found.size() > 0, "what he's found")
+	ground.queue_free()
+	# And it plays.
+	var hole := Hole.new()
+	add_child(hole)
+	hole.ground.from_save(kept.ground)
+	hole.rope.line = kept.rope
+	hole.open(game)
+	var from := hole.walker.at.y
+	near(from, (kept.at as Vector2).y, 0.8, "stood where he was")
+	for n in 30 * 10:
+		Thumbs.point(hole, Vector2(0, -1))
+		hole.update(1.0 / 30.0)
+	yes(hole.walker.at.y < from - 0.4, "dug from %.2f to %.2f" % [from, hole.walker.at.y])
 	hole.queue_free()

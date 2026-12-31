@@ -26,7 +26,9 @@ func _ready() -> void:
 		finds.append(["find_" + row[0]])
 	await _sheet(finds, 10, 176, "find_pictures")
 	var tools := []
-	for what: String in ["spade", "bucket", "headlamp", "winch"]:
+	for n in Tools.LOOKS:
+		tools.append(["tool%d" % n])
+	for what: String in ["bucket", "headlamp", "winch"]:
 		for n in 4:
 			tools.append([what + str(n)] + (["bucket_handle"] if what == "bucket" else []))
 	await _sheet(tools, 4, 200, "tool_pictures")
@@ -48,8 +50,9 @@ func _sheet(what: Array, across: int, big: int, called: String) -> void:
 				shape.position.y = 0.262
 				shape.rotation.x = 0.9
 			box = shape.mesh.get_aabb() if not box.has_volume() else box.merge(shape.transform * shape.mesh.get_aabb())
-		var spade: bool = (what[n][0] as String).begins_with("spade")
-		_holder.rotation = Vector3(0.22, 0.38 if box.size.x < box.size.z * 3.0 else 0.2, 0.75 if spade else 0.0)
+		# Tools go across the corner, business end down.
+		var spade: bool = (what[n][0] as String).begins_with("tool")
+		_holder.rotation = Vector3(0.22, 0.38 if box.size.x < box.size.z * 3.0 else 0.2, 0.75 if spade and box.size.y > box.size.x * 1.6 else 0.35 if spade else 0.0)
 		var held := _holder.transform * box
 		var most := maxf(maxf(held.size.x, held.size.y), 0.01) * (0.86 if spade else 1.0)
 		if (what[n][0] as String).begins_with("headlamp"):

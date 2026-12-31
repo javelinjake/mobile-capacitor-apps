@@ -5,7 +5,7 @@ extends Check
 func _played(seed_: int, minutes: float, deep := 0.0, level := 0) -> Player:
 	var player := Player.new()
 	add_child(player)
-	player.begin(seed_, deep, {"spade": level + 2 if level else 0, "bucket": level, "lamp": level, "winch": level})
+	player.begin(seed_, deep, {"tool": level + 6 if level else 0, "bucket": level, "lamp": level, "winch": level})
 	await player.play(minutes)
 	for each: Array in player.events:
 		yes(not (each[2] as String).begins_with("STUCK"), each[2])
@@ -28,7 +28,7 @@ func test_first_quarter_of_an_hour() -> void:
 		if (each[2] as String).begins_with("bought"):
 			bought = minf(bought, each[0])
 	print("        first upgrade after %d s, and %.0f m in 15 minutes" % [bought, player.game.deepest])
-	yes(bought < 300.0, "first upgrade after %d s" % bought)
+	yes(bought < 100.0, "first upgrade after %d s" % bought)
 	yes(player.game.deepest > 12.0, "only %.1f m" % player.game.deepest)
 	yes(_longest_wait(player) < 300.0, "%d s with nothing new" % _longest_wait(player))
 

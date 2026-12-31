@@ -1,9 +1,6 @@
 class_name Moves
 ## Everything they can do, worked out rather than recorded: each fills in a pose from where they are in the move.
 
-const LONG := 0.978
-
-
 static func _wave(t: float) -> float:
 	return sin(t * TAU)
 
@@ -50,43 +47,7 @@ static func walk(pose: Pose, step: float, fast: float, side: float) -> void:
 	pose.mouth = 0
 
 
-## `turn` goes from 0, when the spade's all the way in, round to 1, when it's in again. `aim` is where he's digging.
-static func dig(pose: Pose, turn: float, aim: Vector3, side: float, count: int) -> void:
-	var chest := Vector3(0, 0.80, 0.05)
-	var way := (aim - chest)
-	var far := way.length()
-	way = way / maxf(far, 0.01)
-	var level := clampf(1.0 - absf(way.y), 0.0, 1.0)
-	# In, prise it loose, throw it out, wind up, in.
-	var prise := smoothstep(0.02, 0.24, turn) * (1.0 - smoothstep(0.42, 0.72, turn))
-	var out := smoothstep(0.16, 0.50, turn) * (1.0 - smoothstep(0.86, 1.0, turn) * smoothstep(0.86, 1.0, turn))
-	var toss := smoothstep(0.24, 0.46, turn) * (1.0 - smoothstep(0.50, 0.78, turn))
-	var tip := chest + way * (clampf(far, 0.55, 1.30) + 0.05 - out * 0.38) + Vector3(side * 0.05, toss * 0.20, 0)
-	var home := Vector3(side * lerpf(0.10, 0.31, level), 0.98 + way.y * 0.25, 0.16 - level * 0.20)
-	var shaft := (home - tip).normalized()
-	var face := (Vector3.UP * (level + 0.15) + Vector3.BACK * (1.0 - level) * (1.0 if way.y < 0.0 else -0.4))
-	face = (face - shaft * face.dot(shaft)).normalized()
-	var across := shaft.cross(face)
-	var hold := Basis(across, shaft, face)
-	hold = Basis(across, -prise * 0.55 * (1.0 if way.y < 0.3 else -0.5)) * hold
-	pose.spade = Transform3D(hold.orthonormalized(), tip)
-	pose.grip = [1.0, 1.0]
-	# The hand nearer us goes low on the shaft, so you can see it.
-	pose.holds[0] = 0.44 if side > 0 else 0.97
-	pose.holds[1] = 0.97 if side > 0 else 0.44
-	var push := 1.0 - smoothstep(0.0, 0.35, turn) + smoothstep(0.86, 1.0, turn)
-	var down := clampf(-way.y, 0.0, 1.0)
-	pose.hip = Vector3(0, Pose.TALL - 0.07 - push * 0.07 * (0.4 + down) + toss * 0.05, -0.04 + push * 0.06)
-	pose.lean = Vector3(0.16 + down * 0.26 + push * 0.20 - toss * 0.26 - maxf(way.y, 0.0) * 0.45, -side * (0.12 - toss * 0.5), side * toss * 0.10)
-	pose.head = Vector3(0.10 + down * 0.30 - maxf(way.y, 0.0) * 0.6 - toss * 0.15, side * toss * 0.2, 0)
-	pose.feet = [Vector3(0.15, 0, 0.09 * side), Vector3(-0.15, 0, -0.09 * side)]
-	pose.toes = [0.0, 0.0]
-	pose.squash = push * 0.05 - toss * 0.03
-	pose.eyes = -0.75 * push if count % 3 == 0 else -0.25 * push
-	pose.mouth = 2
-
-
-## Hand over hand up the rope, feet on the wall.
+## Hand over hand up the wall, or up the rope if it's by him.
 static func climb(pose: Pose, step: float, side: float) -> void:
 	pose.hip = Vector3(0, Pose.TALL + 0.03 * absf(_wave(step)), 0)
 	pose.lean = Vector3(-0.06, _wave(step) * 0.14, _wave(step) * 0.06)
@@ -103,7 +64,6 @@ static func climb(pose: Pose, step: float, side: float) -> void:
 	pose.mouth = 2
 
 
-## One hand on the rope and one foot in the loop, being wound up.
 ## Boots against the wall, for digging half way up one.
 static func brace(pose: Pose, side: float) -> void:
 	var up := 0 if side > 0 else 1
@@ -112,6 +72,7 @@ static func brace(pose: Pose, side: float) -> void:
 	pose.toes = [0.5, 0.5]
 
 
+## One hand on the rope and one foot in the loop, being wound up.
 static func ride(pose: Pose, time: float, side: float) -> void:
 	var sway := _wave(time * 0.35)
 	pose.hip = Vector3(0, Pose.TALL + 0.02, 0)

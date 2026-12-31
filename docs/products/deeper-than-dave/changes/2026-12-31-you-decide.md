@@ -1,6 +1,6 @@
 # You decide where he digs
 
-Status: proposed
+Status: building
 Size: large
 Summary: A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see.
 
@@ -25,7 +25,7 @@ The [first playtest](../playtests/2026-12-31.md). Most of the notes come from on
 | --- | --- | --- |
 | Can't see what you're digging | Nothing marks it, and he's stood in front of it (`dig/hole.gd:442`) | The piece the next swing takes is outlined, and cracks as he works on it. Dug space is a good bit darker than solid ground, with a crisp edge. The camera comes in, so he is about a third bigger. |
 | The animation's off | The top hand is put behind his back when he digs along (`man/moves.gd:65`), so the handle goes through him. A swing is 0.3 seconds, and digging down swaps sides every swing (`dig/spadework.gd:88`) | New swings with the tool in front of him the whole time: wind up, hit, prise, throw. The earth goes at the moment it's hit. He only turns round when you point the other way. Each kind of tool has its own: poke, scoop, dig, overhead, drill. |
-| First person's hard to follow | A camera on his hat, in a slice too thin to look round in (`dig/view.gd:8`, `dig/hole.gd:174`) | To be decided, below. |
+| First person's hard to follow | A camera on his hat, in a slice too thin to look round in (`dig/view.gd:8`, `dig/hole.gd:174`) | It comes out: the eye button, his hands, looking about and its setting. |
 | Push the graphics further | The ground is kept on a 20 cm grid, so dug walls are smooth and smeary (`ground/block.gd:6`) | A finer grid if the phone can take it, spade marks and stones in the walls, loose earth that heaps up by his feet, roots and worms, a warmer pool of lamplight, and better dust. The garden, the man and Dave keep their look. |
 
 ### Tools
@@ -50,12 +50,9 @@ A better tool takes a bigger bite as well as a quicker one. There's something to
 
 A hole that's already been started carries on, with the finds and the money. The spade becomes the tool nearest to it in speed. To start from the toothpick, use "Start a new hole" in Settings.
 
-## To be decided
+## Decided
 
-What happens to first person:
-
-1. **Take it out (recommended).** The closer camera does its job, and there's one set of controls to learn.
-2. Build it again: the stick walks, a drag looks, the next piece is outlined, and a small side view sits in the corner. It would still be a thin slice with a wall close on both sides.
+First person comes out, on the owner's say-so. The closer camera does its job, and there's one set of controls to learn.
 
 ## Done when
 

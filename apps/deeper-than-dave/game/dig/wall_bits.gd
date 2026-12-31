@@ -11,7 +11,7 @@ var _shapes := {}
 var _next := 0.0
 
 
-func watch(deep: float, _from: Vector2, _reach: float) -> void:
+func watch(deep: float) -> void:
 	if absf(deep - _next) < 1.0 and not _shapes.is_empty():
 		return
 	_next = deep
@@ -39,7 +39,7 @@ func watch(deep: float, _from: Vector2, _reach: float) -> void:
 
 func _dug(bit: Scenery.Bit) -> bool:
 	for x: float in [-0.7, 0.0, 0.7]:
-		if ground.at(Vector3(bit.spot.x + x * bit.half.x, bit.spot.y, Feel.LINE)) < 0.02:
+		if ground.at(bit.spot + Vector2(x * bit.half.x, 0)) < 0.0:
 			return true
 	return false
 

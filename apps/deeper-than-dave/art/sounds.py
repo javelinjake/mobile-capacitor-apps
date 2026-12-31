@@ -107,6 +107,42 @@ def dig_glass(n):
     return mix(0.85, *out)
 
 
+def poke(n):
+    """A toothpick, going into a garden."""
+    return mix(0.12, (0, 0.5, band(noise(0.03), 1800, 7000) * fall(0.03, 150, 0.0006)), (0, 0.4, tone(rng.uniform(900, 1100), 0.05, quick=70, attack=0.0008, bend=-0.2)), (0.02, 0.3, grit(0.09, 5, 1800, 6000)))
+
+
+def tink(n):
+    """Cutlery."""
+    p = rng.uniform(2300, 2700)
+    ring = tone(p, 0.30, ((1, 1), (2.71, 0.45, 1.5), (5.1, 0.2, 2.5)), 20, 0.0006)
+    return mix(0.34, (0, 0.35, ring), (0, 0.6, band(noise(0.04), 1200, 6500) * fall(0.04, 90, 0.0006)), (0.02, 0.4, grit(0.16, 10, 1300, 5000)))
+
+
+def scrape(n):
+    """A blade going in."""
+    x = t(0.17)
+    slide = band(noise(0.17), 900, 5200) * np.sin(np.pi * np.minimum(x / 0.13, 1)) ** 0.8 * np.exp(-x * 9)
+    return mix(0.36, (0, 0.8, slide), (0, 0.14, tone(rng.uniform(1150, 1350), 0.22, ((1, 1), (2.4, 0.4, 1.6)), 22, 0.002)), (0, 0.6, tone(120, 0.10, quick=42, bend=0.5)), (0.05, 0.4, grit(0.25, 16, 900, 4000)))
+
+
+def clang(n):
+    """The pick."""
+    p = rng.uniform(1350, 1500)
+    ring = tone(p, 0.5, ((1, 1), (1.47, 0.6, 1.2), (2.56, 0.4, 1.8), (4.1, 0.25, 2.6)), 13, 0.0006)
+    return mix(0.6, (0, 0.30, ring), (0, 0.8, band(noise(0.05), 800, 6500) * fall(0.05, 80, 0.0005)), (0, 0.8, tone(105, 0.14, quick=32, bend=0.7)), (0.04, 0.5, grit(0.35, 20, 900, 4500)))
+
+
+def rattle(n):
+    """One bite of the road drill: three quick knocks and the motor under them."""
+    parts = []
+    for k in range(3):
+        parts.append((k * 0.052, 0.8 - 0.08 * k, band(noise(0.045), 350, 3600) * fall(0.045, 75, 0.001)))
+        parts.append((k * 0.052, 0.8, tone(rng.uniform(92, 104), 0.06, ((1, 1), (2.1, 0.4, 1.5)), 48, 0.001, 0.4)))
+        parts.append((k * 0.052, 0.12, tone(rng.uniform(1500, 1700), 0.07, ((1, 1), (2.3, 0.4, 1.4)), 45, 0.0006)))
+    return mix(0.28, *parts, (0.02, 0.35, grit(0.22, 14, 900, 3800)))
+
+
 def patter(n):
     return grit(0.7, 34, 500, 2600, 40, 1.4) * 0.8
 
@@ -327,7 +363,7 @@ def spade_far(n):
     return band(room(dig_soft(n), 0.5, 0.4, 700), high=650) * 1.6
 
 
-MANY = {"dig_soft": (dig_soft, 5), "dig_sand": (dig_sand, 5), "dig_hard": (dig_hard, 5), "dig_wet": (dig_wet, 5), "dig_glass": (dig_glass, 5), "patter": (patter, 3), "step": (step, 4), "effort": (effort, 3), "morning": (morning, 3), "coin": (coin, 4), "tin": (tin, 3), "spade_far": (spade_far, 3)}
+MANY = {"dig_soft": (dig_soft, 5), "dig_sand": (dig_sand, 5), "dig_hard": (dig_hard, 5), "dig_wet": (dig_wet, 5), "dig_glass": (dig_glass, 5), "patter": (patter, 3), "step": (step, 4), "effort": (effort, 3), "morning": (morning, 3), "coin": (coin, 4), "tin": (tin, 3), "spade_far": (spade_far, 3), "poke": (poke, 3), "tink": (tink, 3), "scrape": (scrape, 3), "clang": (clang, 3), "rattle": (rattle, 4)}
 ONCE = {f.__name__: f for f in (land, oof, till, loose, first, broke, full, tap, buy, deeper, through, bell, train, wipe)}
 LOOPS = {f.__name__: f for f in (garden, underground, winch, humming)}
 

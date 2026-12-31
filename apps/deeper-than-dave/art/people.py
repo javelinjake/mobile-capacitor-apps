@@ -109,9 +109,9 @@ def welly(colour, sole, band):
     plate(bottom, 0.040, sole, 0.4, bevel=0.012).turn(90, 0, 0).move(0, 0.020, 0)
 
 
-def spade(level):
-    """Stands on its point at nought, with the handle straight up y. Better ones look better."""
-    blade, shaft, grip = [("#cfd6da", "#c98a4c", "#c98a4c"), ("#dfe5e8", "#b5713a", "#c7372f"), ("#f2c84b", "#8a5230", "#2f6fb5"), ("#8fe3e6", "#5d3c2a", "#7a4fb0")][level]
+def spade():
+    """Dave's. Stands on its point at nought, with the handle straight up y. (The man's tools are in tools.py.)"""
+    blade, shaft, grip = "#dfe5e8", "#b5713a", "#c7372f"
     outline = [(-0.100, 0.255), (-0.106, 0.12), (-0.088, 0.045), (-0.045, 0.008), (0, -0.004), (0.045, 0.008), (0.088, 0.045), (0.106, 0.12), (0.100, 0.255), (0.05, 0.272), (-0.05, 0.272)]
     made = plate(outline, 0.016, blade, 0.9, METAL, 0.005, 2)
     # Dish it a little.
@@ -193,8 +193,8 @@ def main():
     part("dave_hand", hand, "#eeb08c")
     part("man_welly", welly, "#2f9e4a", "#1d5f31", "#57c06d")
     part("dave_welly", welly, "#3a3f4a", "#23262d", "#c94f3f")
+    part("spade1", spade)
     for level in range(4):
-        part(f"spade{level}", spade, level)
         part(f"bucket{level}", bucket, level)
         part(f"headlamp{level}", headlamp, level)
     part("bucket_handle", handle)

@@ -3,13 +3,20 @@ extends Node
 ## Every sound. Nothing with more than one recording plays the same one twice running.
 
 const VOICES := 20
-const MANY := {"dig_soft": 5, "dig_sand": 5, "dig_hard": 5, "dig_wet": 5, "dig_glass": 5, "patter": 3, "step": 4, "effort": 3, "morning": 3, "coin": 4, "tin": 3, "spade_far": 3}
+const MANY := {"dig_soft": 5, "dig_sand": 5, "dig_hard": 5, "dig_wet": 5, "dig_glass": 5, "patter": 3, "step": 4, "effort": 3, "morning": 3, "coin": 4, "tin": 3, "spade_far": 3, "poke": 3, "tink": 3, "scrape": 3, "clang": 3, "rattle": 4}
 const ONCE: Array[String] = ["land", "oof", "till", "loose", "first", "broke", "full", "tap", "buy", "deeper", "through", "bell", "train", "wipe"]
 const LOOPS: Array[String] = ["garden", "underground", "winch", "humming"]
 ## What digging in each kind of ground sounds like, in the order of Layers.Kind.
 const GROUND: Array[String] = [
 	"dig_soft", "dig_wet", "dig_sand", "dig_hard", "dig_sand", "dig_wet", "dig_hard", "dig_soft", "dig_wet", "dig_hard",
 	"dig_sand", "dig_hard", "dig_glass", "dig_hard",
+]
+
+## What each tool sounds like landing, how loud, and how high.
+const TOOLS: Array = [
+	["poke", -13.0, 1.25], ["tink", -17.0, 1.25], ["tink", -16.0, 1.0], ["tink", -15.0, 0.72], ["scrape", -14.0, 1.2],
+	["scrape", -12.0, 1.0], ["scrape", -11.0, 0.85], ["clang", -12.0, 1.0], ["scrape", -10.0, 0.7],
+	["rattle", -12.0, 1.0], ["rattle", -11.5, 1.12], ["rattle", -11.0, 0.88],
 ]
 
 var settings: Settings
@@ -64,8 +71,15 @@ func play(what: String, loud := -8.0, pitch := 1.0) -> void:
 	voice.play()
 
 
-func dig(kind: int) -> void:
-	play(GROUND[kind], -9.0, randf_range(0.93, 1.07))
+## A tool landing: the tool itself, and more of the ground when a piece comes out.
+func dig(kind: int, look: int, gone: bool) -> void:
+	var tool_: Array = TOOLS[look]
+	var hard := Config.TOUGH[kind] > 1.08
+	play(tool_[0], float(tool_[1]) + (2.0 if hard else 0.0), randf_range(0.94, 1.06) * float(tool_[2]))
+	if gone:
+		play(GROUND[kind], lerpf(-15.0, -7.0, minf(look / 8.0, 1.0)), randf_range(0.93, 1.07) * lerpf(1.5, 0.95, minf(look / 7.0, 1.0)))
+		if randf() < 0.4:
+			play("patter", -18.0, randf_range(0.9, 1.1))
 
 
 ## The same sound, `step` notes up a cheerful scale.

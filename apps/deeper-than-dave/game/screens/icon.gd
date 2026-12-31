@@ -2,7 +2,7 @@ class_name Icon
 extends Control
 ## The few drawings on the round buttons, all with the same thick line.
 
-var what := "eye"
+var what := "long"
 var colour := Style.WHITE
 
 
@@ -15,13 +15,6 @@ func _draw() -> void:
 			for way: float in [-1.0, 1.0]:
 				_line([c + Vector2(-6.5, way * 6.5) * s, c + Vector2(0, way * 13.0) * s, c + Vector2(6.5, way * 6.5) * s], wide)
 			_line([c + Vector2(0, -11) * s, c + Vector2(0, 11) * s], wide)
-		"eye":
-			var lid := PackedVector2Array()
-			for n in 25:
-				var a := TAU * n / 24.0
-				lid.append(c + Vector2(cos(a) * 14.0, sin(a) * 8.6 * (1.0 - 0.25 * absf(cos(a)))) * s)
-			draw_polyline(lid, colour, wide, true)
-			draw_circle(c, 4.6 * s, colour, true, -1, true)
 		"back":
 			_line([c + Vector2(4.5, -9.5) * s, c + Vector2(-5, 0) * s, c + Vector2(4.5, 9.5) * s], wide * 1.15)
 		"cross":

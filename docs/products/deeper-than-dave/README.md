@@ -12,11 +12,11 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
-## Proposed
+## Now
 
 | Change | Status | Size | Summary |
 | --- | --- | --- | --- |
-| [You decide where he digs](changes/2026-12-31-you-decide.md) | proposed | large | A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see. |
+| [You decide where he digs](changes/2026-12-31-you-decide.md) | building | large | A joystick and a Dig button, every swing where you point and the same size, a toothpick to start with, and a hole that's easier to see. |
 
 ## Playtests
 

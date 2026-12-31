@@ -25,22 +25,10 @@ func near(found: float, wanted: float, within: float, what: String) -> void:
 func hole_at(deep: float, seed_ := 7) -> Hole:
 	var hole := Hole.new()
 	add_child(hole)
-	var y := 0.0
-	while y > -deep:
-		hole.ground.bite(Vector3(0, y, Feel.LINE), 0.58, PackedVector4Array(), Feel.BACK)
-		hole.rope.came(Vector2(0, y))
-		y -= 0.25
+	Thumbs.shaft(hole, deep)
 	var game := Game.new(seed_)
 	game.deepest = deep
 	game.deep = deep
 	hole.open(game)
 	return hole
 
-
-## Where on the screen a spot in the ground is, for a thumb.
-func thumb(hole: Hole, spot: Vector2) -> void:
-	if not hole.holding:
-		hole.turn = maxf(hole.turn, 0.6)
-	hole.holding = true
-	hole.thumb = spot
-	hole._round = hole.things.near(spot)

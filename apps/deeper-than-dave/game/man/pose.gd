@@ -11,10 +11,11 @@ var head := Vector3.ZERO
 var feet: Array[Vector3] = [Vector3(0.10, 0, 0.02), Vector3(-0.10, 0, 0.02)]
 var toes: Array[float] = [0.0, 0.0]
 var hands: Array[Vector3] = [Vector3(0.30, 0.52, 0.06), Vector3(-0.30, 0.52, 0.06)]
-## 1 when that hand's on the spade.
+## 1 when that hand's on the tool. (It's called a spade in here whatever it is. He'd call it one too.)
 var grip: Array[float] = [0.0, 0.0]
-## Where on the spade each hand goes, from the point up.
+## Where on the tool each hand goes, from the point up, and how far to the side.
 var holds: Array[float] = [0.50, 0.975]
+var spans: Array[float] = [0.0, 0.0]
 var spade := Transform3D(Basis(), Vector3(-0.42, 0.0, 0.16))
 var squash := 0.0
 ## -1 shut tight, 0 as usual, 1 wide open.
@@ -36,6 +37,7 @@ func copy(from: Pose) -> void:
 		hands[n] = from.hands[n]
 		grip[n] = from.grip[n]
 		holds[n] = from.holds[n]
+		spans[n] = from.spans[n]
 
 
 ## Move a bit of the way towards another.
@@ -53,3 +55,4 @@ func ease(to: Pose, much: float) -> void:
 		hands[n] = hands[n].lerp(to.hands[n], much)
 		grip[n] = lerpf(grip[n], to.grip[n], much)
 		holds[n] = lerpf(holds[n], to.holds[n], much)
+		spans[n] = lerpf(spans[n], to.spans[n], much)

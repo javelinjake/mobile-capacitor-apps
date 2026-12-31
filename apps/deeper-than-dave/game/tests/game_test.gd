@@ -41,14 +41,14 @@ func _dig_one() -> void:
 	for go in 60:
 		if main.game.bucket.size() > 0:
 			return
-		var best: BuriedThings.Thing = null
-		for thing: BuriedThings.Thing in hole.things.things.values():
-			if thing.showing and (not best or thing.middle().distance_to(hole.walker.chest()) < best.middle().distance_to(hole.walker.chest())):
-				best = thing
+		var best := Thumbs.nearest(hole)
 		for n in 60:
 			if best and not hole.things.things.has(best.it.slot):
 				break
-			thumb(hole, best.middle() if best else hole.walker.at + Vector2(0, -2.0))
+			if best:
+				Thumbs.go_for(hole, best.middle())
+			else:
+				Thumbs.point(hole, Vector2(0, -1))
 			hole.update(TICK)
 	hole.release()
 
@@ -79,7 +79,7 @@ func test_one_trip_and_back_again() -> void:
 	await _start()
 	same(main.game.money, money, "the money's still there")
 	near(main.game.deepest, deep, 0.01, "and the hole")
-	yes(not main.hole.ground.blocks.is_empty(), "and the ground")
+	yes(not main.hole.ground.untouched(), "and the ground")
 	await _finish()
 
 

@@ -1,7 +1,7 @@
 class_name BuriedThings
 extends Node3D
 ## The finds in the wall around him. Each keeps out of sight until his lamp gets near, then shows half out of the
-## face, and comes loose once he's cleared round it.
+## face, and comes loose once he's dug half of what's round it. Hitting one only knocks it.
 
 signal showed(it: Garden.Buried)
 
@@ -13,7 +13,6 @@ class Thing:
 	var size: float
 	var out := 0.0
 	var showing := false
-	var knocks := 0
 	var wobble := 0.0
 
 	func middle() -> Vector2:
@@ -23,8 +22,6 @@ class Thing:
 var ground: Ground
 var game: Game
 var things := {}
-## Seen through his eyes, they're in the wall of the hole and not in the cut.
-var in_eyes := false
 
 var _look := 0.0
 
@@ -58,7 +55,7 @@ func watch(from: Vector2, reach: float, delta: float) -> void:
 func _put(thing: Thing) -> void:
 	var out := thing.out * thing.out * (3.0 - 2.0 * thing.out)
 	var deep := minf(thing.size, 0.30)
-	thing.shape.position = Vector3(thing.it.spot.x, thing.it.spot.y, Feel.LINE if in_eyes else Ground.FACE - deep * 1.5 + out * deep * 1.62)
+	thing.shape.position = Vector3(thing.it.spot.x, thing.it.spot.y, Ground.FACE - deep * 1.5 + out * deep * 1.62)
 	thing.shape.rotation = Vector3(0.10, 0.22, thing.it.turn + sin(thing.wobble * 26.0) * thing.wobble * 0.16)
 
 
@@ -74,7 +71,7 @@ func _restock(deep: float) -> void:
 		if Rooms.in_the_way(it.spot, Catalogue.size(it.id)):
 			continue
 		# If he'd already dug here before the lamp was good enough, he'd have had it by now.
-		if ground.at(Vector3(it.spot.x, it.spot.y, Feel.LINE)) < 0.05:
+		if ground.at(it.spot) < 0.0:
 			game.taken[it.slot] = 1
 			continue
 		var thing := Thing.new()
@@ -99,23 +96,28 @@ func near(spot: Vector2, slack := 0.16) -> Thing:
 	return best
 
 
-## Whether this bit of ground is only there because a find's holding on to it.
-func guards(spot: Vector2) -> bool:
-	for slot: int in things:
-		var thing: Thing = things[slot]
-		if thing.middle().distance_to(spot) < thing.size * 0.80 + 0.32:
-			return true
-	return false
+## How much of the ground round it has gone.
+func clear_round(thing: Thing) -> float:
+	var gone := 0
+	for n in 16:
+		if ground.at(thing.it.spot + Vector2.from_angle(n * TAU / 16.0) * thing.size * 0.95) < 0.0:
+			gone += 1
+	return gone / 16.0
 
 
-## The ground round each stays put until it's meant to go.
-func keep(from: Vector2) -> PackedVector4Array:
-	var kept := PackedVector4Array()
+## A piece came out here, or was hit. Returns the ones that have come loose.
+func knock(spot: Vector2, size: float) -> Array[Thing]:
+	var loose: Array[Thing] = []
 	for slot: int in things:
 		var thing: Thing = things[slot]
-		if thing.middle().distance_to(from) < 2.2:
-			kept.append(Vector4(thing.it.spot.x, thing.it.spot.y, Feel.LINE, thing.size * 0.80))
-	return kept
+		var far := thing.middle().distance_to(spot) - size
+		if far > thing.size + 0.1:
+			continue
+		if thing.showing:
+			thing.wobble = maxf(thing.wobble, 0.6)
+		if clear_round(thing) >= Feel.FREE or ground.at(thing.it.spot) < 0.0:
+			loose.append(thing)
+	return loose
 
 
 func take(thing: Thing) -> MeshInstance3D:

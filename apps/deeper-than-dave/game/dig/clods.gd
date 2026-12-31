@@ -62,12 +62,12 @@ func _paint(colour: Color) -> ShaderMaterial:
 
 
 ## Earth off the spade: it comes back towards him and out of the hole.
-func throw(spot: Vector3, way: Vector3, colour: Color, count: int, hard := 1.0) -> void:
+func throw(spot: Vector3, way: Vector3, colour: Color, count: int, hard := 1.0, spread := 0.16) -> void:
 	var paint := _paint(colour)
 	for n in (count / 2 if few else count):
 		var shape := _shapes[_next]
 		shape.material_override = paint
-		shape.position = spot + Vector3(randf_range(-0.16, 0.16), randf_range(-0.12, 0.12), randf_range(0.0, 0.25))
+		shape.position = spot + Vector3(randf_range(-spread, spread), randf_range(-spread, spread) * 0.8, randf_range(0.0, 0.25))
 		shape.rotation = Vector3(randf(), randf(), randf()) * TAU
 		_sizes[_next] = randf_range(0.022, 0.072) * hard
 		shape.scale = Vector3.ONE * _sizes[_next]
@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 		_ways[n].y -= 12.5 * delta
 		var next := shape.position + _ways[n] * delta
 		# Bounce off the floor of the hole.
-		if ground and _ways[n].y < 0.0 and ground.at(Vector3(next.x, next.y, Feel.LINE)) > 0.0:
+		if ground and _ways[n].y < 0.0 and ground.at(Vector2(next.x, next.y)) > 0.0:
 			if absf(_ways[n].y) > 1.2:
 				_ways[n] = Vector3(_ways[n].x * 0.5, -_ways[n].y * 0.28, _ways[n].z * 0.4)
 			else:
