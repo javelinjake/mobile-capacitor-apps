@@ -116,7 +116,7 @@ def slugs():
     big = join([body.copy(), stalks("#5e1f0a", size=0.95)])
     little = join([body.copy(), stalks("#a88560", size=1.15)])
     # The one underground has a daft little shell on its tail.
-    cap = lathe([(0.0, 0.032), (0.018, 0.028), (0.034, 0.012), (0.038, 0.0)], "#e8c98c", 14)
+    cap = lathe([(0.038, 0.0), (0.034, 0.012), (0.018, 0.028), (0.0, 0.032)], "#e8c98c", 14)
     cap.move(0, 0.056, 0.262, turn(24, 0, 0), (1, 1, 1.35))
     cap.uv2 = np.tile([0.1, 1.0], (len(cap.at), 1))
     pale = join([body.copy(), stalks("#c2a57c", size=0.7), cap])

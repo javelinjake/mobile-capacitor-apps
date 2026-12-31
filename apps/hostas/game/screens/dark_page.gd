@@ -3,6 +3,7 @@ extends Page
 ## The night. Everything on it's round the edges, because the middle's where the slugs are.
 
 const NEWS_FOR := 3.0
+const PAD := 16.0
 
 var _count: Label
 var _time: ProgressBar
@@ -55,22 +56,25 @@ func _build_news() -> void:
 	_news = Ui.label(stack, "", 17, Ui.WHITE, Ui.bold, HORIZONTAL_ALIGNMENT_CENTER)
 	_news_box.modulate.a = 0.0
 	_news_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Ui.pin(_news_box, 0, NAN, 0, 110)
+	_news_box.anchor_left = 0.5
+	_news_box.anchor_right = 0.5
 
 
 func tell(line: String, long := NEWS_FOR) -> void:
-	_news.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_news.text = line
-	var whole := _news.get_minimum_size().x + 34.0
+	var font := _news.get_theme_font("font")
+	var letters := _news.get_theme_font_size("font_size")
+	var whole := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x + 4.0
 	# If it won't go on one line, two about the same length.
-	var wide := whole if whole <= size.x - 24.0 else minf(whole * 0.5 + 50.0, size.x - 24.0)
-	_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_news_box.reset_size()
-	_news_box.anchor_left = 0.5
-	_news_box.anchor_right = 0.5
-	_news_box.offset_left = -wide * 0.5
-	_news_box.offset_right = wide * 0.5
-	_news_box.offset_top = _news_box.offset_bottom - _news_box.get_combined_minimum_size().y
+	var room := main.room_size().x - 24.0 - PAD * 2.0
+	var wide := whole if whole <= room else minf(whole * 0.5 + 46.0, room)
+	var high := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, wide, letters).y + 4.0
+	_news.text = line
+	_news.custom_minimum_size = Vector2(wide, high)
+	_news_box.offset_left = -wide * 0.5 - PAD
+	_news_box.offset_right = wide * 0.5 + PAD
+	_news_box.offset_top = _news_box.offset_bottom - high - PAD
 	_news_left = long
 
 

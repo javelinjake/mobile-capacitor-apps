@@ -4,7 +4,7 @@ extends Node
 ## Add `-- rules` or `-- save` for just some files, and `part=1/3` to share the tests between three copies
 ## running side by side.
 
-const FILES := ["rules", "things", "creatures", "beds", "flick", "save", "shop", "words"]
+const FILES := ["rules", "things", "creatures", "beds", "flick", "save", "shop", "words", "play", "screens"]
 
 
 func _ready() -> void:

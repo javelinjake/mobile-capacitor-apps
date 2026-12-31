@@ -11,6 +11,7 @@ var sounds: Sounds
 var _cars := false
 var _kit: Dictionary[Placed, KitOut] = {}
 var _clock := 0.0
+var _show: Node3D
 
 
 func _ready() -> void:
@@ -34,8 +35,32 @@ func dress_up(cars: bool, ringed: bool) -> void:
 		garden.leave_tyre_marks(cars)
 
 
+## The hall, or the marquee, or the garden with people in it.
+func to_the_show(summer: Summer, rank: Judge.Rank) -> void:
+	leave_the_show()
+	var ends: StringName = Beds.ALL[summer.bed()].ends
+	if ends == &"open":
+		_show = Visitors.new(Judge.heads(Judge.whole_bed(summer)), summer.luck)
+	else:
+		_show = ShowTable.new(Judge.best_three(summer), rank, ends == &"big", summer.luck)
+		garden.eye.at_table = true
+	garden.add_child(_show)
+
+
+func has_visitors() -> bool:
+	return _show is Visitors
+
+
+func leave_the_show() -> void:
+	if _show:
+		_show.queue_free()
+		_show = null
+	garden.eye.at_table = false
+
+
 ## Makes the garden look like the summer says. With no summer, it's the first of May.
 func set_out(summer: Summer) -> void:
+	leave_the_show()
 	var shown := summer if summer else Summer.new()
 	garden.dress(shown.bed())
 	garden.leave_tyre_marks(_cars)

@@ -2,7 +2,7 @@ class_name Garden
 extends Node3D
 ## The bed and everything round it, and the light. It draws whatever the summer says is there.
 
-enum Mood { EVENING, NIGHT, DAY }
+enum Mood { EVENING, NIGHT, DAY, INDOORS }
 
 ## The sun or moon: its colour, how strong, and which way it's coming from. Then the light from everywhere
 ## else, and the torch.
@@ -11,6 +11,8 @@ const MOODS: Dictionary[Mood, Dictionary] = {
 	# The moon's over the fence, low enough to catch the slime.
 	Mood.NIGHT: {"sun": "8fb0ff", "strong": 0.26, "shine": 0.30, "turn": Vector3(-63, 168, 0), "sky": "5a78d0", "fill": 0.34, "torch": 4.0, "dark": 1.0},
 	Mood.DAY: {"sun": "fff1dc", "strong": 0.80, "shine": 0.5, "turn": Vector3(-54, -38, 0), "sky": "c4d4ee", "fill": 0.60, "torch": 0.0, "dark": 0.0},
+	# The hall and the marquee. The light comes over your shoulder.
+	Mood.INDOORS: {"sun": "fff0d8", "strong": 0.46, "shine": 0.4, "turn": Vector3(-38, 38, 0), "sky": "e6e2da", "fill": 0.46, "torch": 0.0, "dark": 0.0},
 }
 const SURFACES: Dictionary[String, float] = {"grass": 0.7, "wood": 0.8, "brick": 0.9, "slab": 0.8}
 

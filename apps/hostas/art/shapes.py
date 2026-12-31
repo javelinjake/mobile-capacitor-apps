@@ -191,12 +191,12 @@ def tube(path, radii, colour="#ffffff", around=8):
 
 
 def lathe(profile, colour="#ffffff", around=24):
-    """Turns an outline of (radius, height) round, like a pot."""
+    """Turns an outline of (radius, height) round, like a pot. Go up the outside and it's the right way out."""
     profile = np.asarray(profile, float)
 
     def place(u, v):
         i = np.round(u * (len(profile) - 1)).astype(int)
-        a = v * TAU
+        a = -v * TAU
         return profile[i, 0] * np.cos(a), profile[i, 1], profile[i, 0] * np.sin(a)
 
     return grid(place, len(profile) - 1, around, colour)

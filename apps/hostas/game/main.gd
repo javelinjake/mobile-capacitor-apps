@@ -8,6 +8,10 @@ const DAWN := 1.1
 ## A slow phone catches up a bit at a time, or not at all.
 const MOST_STEPS := 8
 
+## Where it's all kept. Tests keep theirs somewhere else.
+var settings_file := Settings.PLACE
+var garden_file := Shelf.GARDEN
+
 var settings := Settings.new()
 var game := Game.new()
 var shop := Shop.new()
@@ -34,8 +38,8 @@ var _dawning := -1.0
 
 
 func _ready() -> void:
-	settings.open(Shelf.fetch(Settings.PLACE))
-	game = Game.from_save(Shelf.fetch(Shelf.GARDEN))
+	settings.open(Shelf.fetch(settings_file))
+	game = Game.from_save(Shelf.fetch(garden_file))
 	Buzz.on = settings.buzz
 	sounds = Sounds.new(settings)
 	add_child(sounds)
@@ -99,7 +103,6 @@ func _open(page: Page) -> void:
 	page.main = self
 	_page = page
 	_room.add_child(page)
-	page.size = _room.size
 
 
 ## Puts one up on top, to come back from.
@@ -151,7 +154,7 @@ func show_settings() -> void:
 
 func settings_changed() -> void:
 	Buzz.on = settings.buzz
-	Shelf.keep(Settings.PLACE, settings.to_save())
+	Shelf.keep(settings_file, settings.to_save())
 	stage.dress_up(settings.toy_cars, settings.outlines)
 	stage.kit_changed(game.summer)
 
@@ -160,7 +163,7 @@ func settings_changed() -> void:
 
 
 func save() -> void:
-	Shelf.keep(Shelf.GARDEN, game.to_save())
+	Shelf.keep(garden_file, game.to_save())
 
 
 func start_again() -> void:
@@ -233,7 +236,7 @@ func unpause() -> void:
 func leave_night() -> void:
 	_end_night()
 	# It's as it was when you turned the lights out.
-	game = Game.from_save(Shelf.fetch(Shelf.GARDEN))
+	game = Game.from_save(Shelf.fetch(garden_file))
 	show_title()
 
 
@@ -282,6 +285,9 @@ func _to_show() -> void:
 		better = heads > game.most_heads and game.most_heads > 0
 		game.most_heads = maxi(game.most_heads, heads)
 	save()
+	stage.to_the_show(summer, rank)
+	if garden.eye.at_table:
+		garden.mood = Garden.Mood.INDOORS
 	sounds.play("prize" if rank >= Judge.Rank.THIRD else "clap", -6.0)
 	if rank >= Judge.Rank.THIRD:
 		sounds.play("clap", -12.0)

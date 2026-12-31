@@ -5,12 +5,15 @@ extends Camera3D
 
 const PITCH := 66.0
 const PITCH_BACK := 60.0
+const PITCH_TABLE := 24.0
 const HIGHEST := 60.0
 
 ## The bit of the screen to fit the bed in, in points.
 var window := Rect2(0, 90, 390, 660)
 ## From 0, straight on, to 1, leaning back for the evening.
 var lean := 0.0
+## Looking at the table at the show, not the bed.
+var at_table := false
 
 var _at := Vector3.ZERO
 var _placed := false
@@ -28,12 +31,26 @@ func settle(delta: float) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	if screen.x < 1.0 or window.size.x < 1.0 or window.size.y < 1.0:
 		return
+	if at_table:
+		_look_at_table(screen)
+		return
 	var pitch := deg_to_rad(lerpf(PITCH, PITCH_BACK, lean))
 	var wanted := _stand(screen, pitch)
 	_at = wanted if delta <= 0.0 or not _placed else _at.lerp(wanted, 1.0 - exp(-delta * 6.0))
 	_placed = true
 	rotation = Vector3(-pitch, 0.0, 0.0)
 	position = _at
+
+
+## Square on and a bit above, with the table in the middle of the window.
+func _look_at_table(screen: Vector2) -> void:
+	var tall := tan(deg_to_rad(fov) * 0.5)
+	var away := maxf(ShowTable.WIDE * 0.5 / (tall * window.size.x / screen.y), ShowTable.TALL * 0.5 / (tall * window.size.y / screen.y))
+	var pitch := deg_to_rad(PITCH_TABLE)
+	var middle := 1.0 - 2.0 * window.get_center().y / screen.y
+	position = ShowTable.MIDDLE + Vector3(0.0, sin(pitch), cos(pitch)) * away
+	rotation = Vector3(-pitch - atan(middle * tall), 0.0, 0.0)
+	_placed = false
 
 
 ## Where to stand so the bed's corners just fit the window.
