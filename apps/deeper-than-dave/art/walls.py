@@ -105,7 +105,25 @@ def spiral():
         tube(spots, radii, "#e9d8b4", 0.45, sides=10, steps=1).turn(0, 0, lean).move(x, y, 0)
 
 
-WALLS = {"ribs": ribs, "dinosaur": dinosaur, "roots": roots, "water_pipe": water_pipe, "pots": pots, "moles": moles, "spiral": spiral}
+def worm():
+    """A metre long, hanging down, for look/limb.gdshader to bend. Its thickness is true but its length isn't, so
+    anything round is squashed flat to suit the 32 cm it's drawn at."""
+    long_ = 0.32
+    rings = 22
+    line = [(0.0, -1.030), (0.015, -1.026), (0.0255, -1.013), (0.0300, -0.985)]
+    for n in range(rings):
+        low = -0.95 + n * 0.98 / rings
+        line += [(0.0258, low), (0.0300, low + 0.5 * 0.98 / rings)]
+    lathe(line + [(0.0258, 0.04)], "#d8695f", 0.35, steps=16, smooth=0, sharp=80)
+    lathe([(0.0268, -0.74), (0.0335, -0.725), (0.0345, -0.67), (0.0335, -0.615), (0.0268, -0.60)], "#eb9a8a", 0.45, steps=16, smooth=0, sharp=80)
+    # A pair on each side of its head, so there's always one pair looking at you.
+    for side in (-1, 1):
+        for front in (-1, 1):
+            ball((0.0105, 0.0105 / long_, 0.0105), "#fffaf0", 0.9, steps=12).move(side * 0.0140, -0.960, front * 0.0240)
+            ball((0.0056, 0.0056 / long_, 0.0056), "#1d1512", 0.9, steps=10).move(side * 0.0140, -0.966, front * 0.0330)
+
+
+WALLS = {"ribs": ribs, "dinosaur": dinosaur, "roots": roots, "water_pipe": water_pipe, "pots": pots, "moles": moles, "spiral": spiral, "worm": worm}
 
 
 def main():
@@ -114,7 +132,7 @@ def main():
             continue
         fresh()
         make()
-        print(name, pack("wall_" + name, 0.25, dark=0.7))
+        print(name, pack("worm") if name == "worm" else pack("wall_" + name, 0.25, dark=0.7))
 
 
 if __name__ == "__main__":

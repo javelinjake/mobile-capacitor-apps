@@ -31,6 +31,8 @@ var rooms := RoomShapes.new()
 var ride := Ride.new()
 var above := Above.new()
 var walls := WallBits.new()
+var worms := Worms.new()
+var air := MeshInstance3D.new()
 var sun := DirectionalLight3D.new()
 
 var listening := false
@@ -43,13 +45,14 @@ var _full_said := 0.0
 var _held := 0.0
 var _lead := Vector2.ZERO
 var _lamp_way := Vector2(1, 0)
+var _air := ShaderMaterial.new()
 
 
 func _ready() -> void:
 	ground.stuff = Lamplight.add(stuff)
-	for each: Node in [ground, things, loose, clods, rope, pail, man, rooms, walls, above, view, sun]:
+	for each: Node in [ground, things, loose, clods, rope, pail, man, rooms, walls, worms, air, above, view, sun]:
 		add_child(each)
-	for each: Object in [things, loose, clods, walker, digging, rooms, above, walls, digging.pieces]:
+	for each: Object in [things, loose, clods, walker, digging, rooms, above, walls, worms, digging.pieces]:
 		each.set("ground", ground)
 	digging.walker = walker
 	digging.hit.connect(_on_hit)
@@ -58,6 +61,12 @@ func _ready() -> void:
 	walls.clods = clods
 	rooms.clods = clods
 	rooms.stuff = stuff
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(6.4, 6.4)
+	air.mesh = sheet
+	air.material_override = _air
+	air.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_air.shader = preload("res://look/air.gdshader")
 	loose.landed.connect(func(_it: Game.Found) -> void:
 		fill_pail()
 		pail.knock(1.6))
@@ -85,6 +94,7 @@ func open(with: Game) -> void:
 	things.forget()
 	digging.forget()
 	loose.open(game)
+	clods.clear()
 	wear()
 	fill_pail()
 	var y := -maxf(game.deep, 0.0) + Feel.CHEST
@@ -177,6 +187,7 @@ func _on_hit(piece: Pieces.Piece, gone: bool) -> void:
 	walls.knock(piece.spot, piece.size if gone else 0.02)
 	if gone:
 		rooms.knock(piece.spot, piece.size)
+		worms.maybe(walker.at, kind)
 
 
 ## It's come loose: into the bucket, or onto the floor if there's no room.
@@ -262,6 +273,13 @@ func _light(delta: float) -> void:
 	stuff.look(-view.position.y, 0.0)
 	_lamp_way = _lamp_way.slerp(digging.aim, 1.0 - exp(-delta * 7.0)).normalized() if _lamp_way.dot(digging.aim) > -0.99 else digging.aim
 	stuff.set_shader_parameter("lamp_way", _lamp_way)
+	var lamp := man.lamp_spot()
+	air.position = Vector3(lamp.x, lamp.y, -0.22)
+	air.visible = day < 0.9
+	_air.set_shader_parameter("from", Vector2(lamp.x, lamp.y))
+	_air.set_shader_parameter("way", _lamp_way)
+	_air.set_shader_parameter("reach", game.lamp_reach() + 0.8)
+	_air.set_shader_parameter("strong", 1.0 - day)
 	stuff.set_shader_parameter("him_at", walker.at)
 	stuff.set_shader_parameter("pail_at", Vector2(pail.position.x, pail.position.y - 0.35))
 	var piece := digging.piece

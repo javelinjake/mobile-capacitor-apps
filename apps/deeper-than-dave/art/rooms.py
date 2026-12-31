@@ -110,12 +110,12 @@ def railway():
         box(0.20, 0.09, 1.02, "#8a5a34", 0.2, WOOD, 0.015).move(x, f + 0.075, -0.78)
     for z in (-1.12, -0.44):
         box(18.4, 0.095, 0.065, "#b8c3ca", 0.85, METAL, 0.012).move(0, f + 0.165, z)
-    # Where you are.
-    for x in (-5.6, 0.0, 5.6):
+    # Where you are, in between the ribs so you can read it.
+    for x in (-5.25, -1.05, 5.25):
         box(1.30, 0.42, 0.05, "#2d4374", 0.7, bevel=0.03).move(x, f + 1.66, BACK + 0.05)
         box(1.22, 0.34, 0.05, "#ffffff", 0.7, bevel=0.02).move(x, f + 1.66, BACK + 0.06)
         words("DIGGERS REST", 0.115, 0.02, "#2d4374").move(x, f + 1.66, BACK + 0.095)
-    for x, a, b, tone in ((-2.9, "MIND THE", "HOLE", "#f2c84b"), (2.75, "TEA", "2d", "#f3a0a8")):
+    for x, a, b, tone in ((-3.15, "MIND THE", "HOLE", "#f2c84b"), (3.15, "TEA", "2d", "#f3a0a8")):
         box(0.72, 1.0, 0.04, "#6a4630", 0.4, bevel=0.02).move(x, f + 1.55, BACK + 0.05)
         box(0.64, 0.92, 0.04, tone, 0.4).move(x, f + 1.55, BACK + 0.06)
         words(a, 0.10, 0.02, "#1f1510").move(x, f + 1.80, BACK + 0.085)

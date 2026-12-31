@@ -129,6 +129,8 @@ void fragment() {
 	// Each band starts its tile somewhere else, so stones don't line up.
 	vec2 slide = vec2(band_top[band] * 0.37, band_top[band] * 0.13);
 	vec2 flat_at = vec2(at.x, metres_down - at.y) / TILE + slide;
+	vec2 across_x = dFdx(flat_at);
+	vec2 across_y = dFdy(flat_at);
 	vec3 grit = texture(earth_shape, vec3(flat_at * 1.9, 15.0)).xyz;
 
 	// The edge follows the lumps in the ground a little, so it looks cut and not drawn.
@@ -201,8 +203,9 @@ void fragment() {
 		vec2 front = vec2(where.x, metres_down - where.y) / TILE + shift;
 		vec2 on_side = vec2(where.z, metres_down - where.y) / TILE + shift;
 		vec2 on_top = where.xz / TILE + shift;
-		vec3 dirt = texture(earth, vec3(front, kind), 1.0).rgb * share.z + texture(earth, vec3(on_side, kind), 1.0).rgb * share.x + texture(earth, vec3(on_top, kind), 1.0).rgb * share.y;
-		vec3 dent = texture(earth_shape, vec3(front * 1.25, 15.0)).xyz * share.z + texture(earth_shape, vec3(on_side * 1.25, 15.0)).xyz * share.x + texture(earth_shape, vec3(on_top * 1.25, 15.0)).xyz * share.y;
+		// How big a dot of the screen is here can't be left to the phone: it jumps where the back meets a wall.
+		vec3 dirt = textureGrad(earth, vec3(front, kind), across_x, across_y).rgb * share.z + textureGrad(earth, vec3(on_side, kind), across_x, across_y).rgb * share.x + textureGrad(earth, vec3(on_top, kind), across_x, across_y).rgb * share.y;
+		vec3 dent = textureGrad(earth_shape, vec3(front, 15.0), across_x, across_y).xyz * share.z + textureGrad(earth_shape, vec3(on_side, 15.0), across_x, across_y).xyz * share.x + textureGrad(earth_shape, vec3(on_top, 15.0), across_x, across_y).xyz * share.y;
 		vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), dug_way) + vec3(0.0001, 0.0, 0.0));
 		dug_way = normalize(dug_way + (across * (dent.x * 2.0 - 1.0) + cross(dug_way, across) * (dent.y * 2.0 - 1.0)) * 0.9);
 
@@ -218,7 +221,7 @@ void fragment() {
 		open = mix(dark, 1.0, face);
 		where = mix(where, at, face);
 	}
-	paint *= band_tint[band];
+	paint = calm(paint * band_tint[band], 0.15);
 
 	// A thin dark line where two kinds meet, with a paler one under it.
 	paint *= mix(0.74, 1.0, smoothstep(0.0, 0.05, min(above, below)));
@@ -237,24 +240,29 @@ void fragment() {
 	vec3 glow = clay_light(way, to_lamp / far, LAMP, paint, reach * mix(1.15, 0.34, face) * (1.0 - 0.42 * dot(paint, vec3(0.33))));
 
 	open *= shaded(where);
-	vec3 made = paint * open * (light + glow);
+	vec3 dimmed = gloom(far, lamp_reach, daylight);
+	vec3 made = paint * open * (light + glow) * dimmed;
 
 	// What the next swing goes at: lit up, with a line round it, cracking as it gives.
 	if (piece.w >= 0.0) {
 		float off = max(length(at.xy - piece.xy) - piece.z, -edge);
-		if (off < 0.06) {
+		if (off < 0.08) {
+			// A pale line with a dark one round it, so it shows on any kind of ground.
 			float held = 1.0 - smoothstep(-dot_size, dot_size, off);
-			float line = 1.0 - smoothstep(0.012, 0.012 + dot_size * 2.0, abs(off));
+			float line = 1.0 - smoothstep(0.013, 0.013 + dot_size * 2.0, abs(off));
+			float ring = 1.0 - smoothstep(0.012, 0.012 + dot_size * 2.0, abs(off - 0.027));
 			float crack = piece.w > 0.02 ? 1.0 - smoothstep(0.02 + 0.10 * piece.w, 0.05 + 0.14 * piece.w, cracks(at.xy)) : 0.0;
 			crack *= smoothstep(piece.z * (1.2 - 1.2 * piece.w), 0.0, length(at.xy - piece.xy) - piece.z * piece.w * 1.1);
-			made *= 1.0 + 0.22 * held;
+			made *= 1.0 + 0.16 * held;
 			open *= 1.0 - 0.75 * crack * held;
 			made *= 1.0 - 0.75 * crack * held;
-			made = mix(made, vec3(1.0, 0.93, 0.70), line * 0.85 * face);
+			made *= 1.0 - 0.72 * ring * face;
+			made = mix(made, vec3(1.0, 0.95, 0.72), line * 0.95 * face);
+			open *= 1.0 - max(line, ring * 0.72) * face;
 		}
 	}
 
-	ALBEDO = paint * open;
+	ALBEDO = paint * open * dimmed;
 	EMISSION = made;
 	NORMAL = normalize((VIEW_MATRIX * vec4(way, 0.0)).xyz);
 	ROUGHNESS = 1.0;

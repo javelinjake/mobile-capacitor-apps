@@ -16,7 +16,7 @@ varying vec3 out_way;
 
 void fragment() {
 	vec3 way = normalize(out_way);
-	vec3 paint = COLOR.rgb * tint.rgb;
+	vec3 paint = calm(COLOR.rgb * tint.rgb, 0.12);
 	float gloss = COLOR.a;
 	float open = UV2.x;
 	int kind = int(UV2.y + 0.5);
@@ -49,16 +49,19 @@ void fragment() {
 	float window = smoothstep(0.80 - gloss * 0.06, 0.97, dot(mirror, normalize(vec3(-0.45, 0.72, 0.62))));
 	vec3 shine = vec3(1.0, 0.98, 0.94) * window * gloss * gloss * 0.55;
 	if (kind == 3) {
-		float bands = 0.5 + 0.5 * sin(mirror.y * 5.0 + mirror.x * 2.0);
-		paint *= mix(0.62, 1.25, bands);
+		// Bright metal is mostly what it's reflecting: pale sky over dark ground.
+		float bands = 0.5 + 0.5 * sin(mirror.y * 4.0 + mirror.x * 2.5 + 0.6);
+		paint *= mix(0.42, 0.98, bands * bands * (3.0 - 2.0 * bands));
 		shine += sky * fresnel * 0.4;
+		glow *= 0.45;
 	}
 	float shut = mix(1.0, 0.35 + 0.65 * smoothstep(-0.12, 0.10, spot.z), contact);
 	open *= shut;
+	vec3 dimmed = gloom(far, lamp_reach, daylight);
 	vec3 rim = sky * fresnel * (0.10 + 0.22 * gloss) * open * max(way.y * 0.5 + 0.7, 0.0);
 
-	ALBEDO = paint * open * bright;
-	EMISSION = (paint * open * (light + glow) + shine * open + rim) * bright;
+	ALBEDO = paint * open * bright * dimmed;
+	EMISSION = (paint * open * (light + glow) + shine * open + rim) * bright * dimmed;
 	if (kind == 4) {
 		ALBEDO = vec3(0.0);
 		EMISSION = paint * 1.05;

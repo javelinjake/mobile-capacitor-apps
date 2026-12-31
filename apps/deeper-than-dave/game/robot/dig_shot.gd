@@ -1,6 +1,6 @@
 extends Node3D
 ## Digs by itself for a while with the stick held one way, then takes pictures.
-## godot --path . robot/dig_shot.tscn -- deep=0 for=20 aim=0,-1 tool=6 shots=3 out=/tmp/dig.png [every=1]
+## godot --path . robot/dig_shot.tscn -- deep=0 for=20 aim=0,-1 tool=6 shots=3 out=/tmp/dig.png [every=1] [close=1] [worm=1]
 
 var hole := Hole.new()
 var said := {"for": "20", "aim": "0,-1", "tool": "0", "shots": "1", "out": "/tmp/dig.png"}
@@ -13,6 +13,7 @@ func _ready() -> void:
 	add_child(hole)
 	hole.view.current = true
 	hole.view.shaking = false
+	hole.view.close = float(said.get("close", "0"))
 	if said.has("deep"):
 		_straight_down(float(said.deep))
 	game.levels.tool = int(said.tool)
@@ -20,6 +21,11 @@ func _ready() -> void:
 	hole.open(game)
 	hole.rooms.opened.connect(func(place: Rooms.Place) -> void: print("into the ", place.id))
 	hole.found.connect(func(it: Game.Found, _spot: Vector3) -> void: print("found ", it.id, " at ", snappedf(it.deep, 0.1)))
+	if said.has("worm"):
+		hole.digging.hit.connect(func(_piece: Pieces.Piece, gone: bool) -> void:
+			if gone and not hole.worms.out():
+				hole.worms.maybe(hole.walker.at, Layers.Kind.CLAY, true)
+				print("a worm at ", hole.worms._root))
 	hole.said.connect(func(what: String) -> void: print("says ", what))
 	hole.full.connect(func() -> void: print("full"))
 	var steps := int(float(said.for) * 30.0)
@@ -32,6 +38,7 @@ func _ready() -> void:
 		hole.update(1.0 / 30.0)
 		hole.clods._process(1.0 / 30.0)
 		hole.pail._process(1.0 / 30.0)
+		hole.worms._process(1.0 / 30.0)
 		if n % 150 == 0:
 			print("t ", n / 30, " deep ", snappedf(game.deepest, 0.01), " at ", hole.walker.at.snappedf(0.01), " how ", hole.walker.how, " pieces ", hole.pieces_out)
 		var left := steps - 1 - n
@@ -39,7 +46,7 @@ func _ready() -> void:
 		if shot:
 			hole.ground.show_now()
 			RenderingServer.render_loop_enabled = true
-			for turn in 3:
+			for turn in 2:
 				await RenderingServer.frame_post_draw
 			var at := shots - left / close if close > 0 else (n + 1) / maxi(steps / shots, 1)
 			var out: String = said.out

@@ -2,6 +2,7 @@
 
 python earth.py            writes game/art/earth.webp and game/art/earth_shape.webp
 python earth.py look.png   also a sheet to look at
+python earth.py cuts       only the marks the tools leave
 
 Every tile is four metres across and joins up with itself on all sides. Each is made as a height first; the light,
 the dark corners and most of the colour follow from that, so a stone looks like it's sitting in the ground.
@@ -245,9 +246,23 @@ KINDS = [topsoil, clay, sand, chalk, redstone, blueclay, slate, marl, brownclay,
 
 
 def scoops():
-    """The marks a spade leaves: shallow hollows side by side, each taller than it's wide, on lumpy ground."""
-    _, _, mid = cells(200, 120, 0.62, 0.03)
-    return blur(np.minimum(mid, 0.1) ** 2 * 11 + noise(203, 5) * 0.16, 3.0)
+    """The marks a tool leaves: cuts on top of cuts, each one hollow, taller than it's wide, and scratched on the way
+    down, with a sharp ridge where one meets the next."""
+    rng = np.random.default_rng(200)
+    ground = noise(203, 5) * 0.10
+    low = ground + 0.02
+    for _ in range(420):
+        x, y = rng.random(2)
+        wide, tall, deep = rng.uniform(0.026, 0.044), rng.uniform(0.045, 0.080), rng.uniform(0.030, 0.050)
+        turn = rng.normal(0, 0.30)
+        off_x, off_y = (xx - x + 0.5) % 1 - 0.5, (yy - y + 0.5) % 1 - 0.5
+        across, along = off_x * np.cos(turn) + off_y * np.sin(turn), off_y * np.cos(turn) - off_x * np.sin(turn)
+        # Goes in square at the top and comes out gently at the bottom.
+        inside = 1 - np.abs(across / wide) ** 2.4 - np.abs(along / tall) ** np.where(along < 0, 5.0, 2.0)
+        scratch = np.sin(across * 900 + rng.random() * 9) * 0.0011 + np.sin(across * 390 + rng.random() * 9) * 0.0016
+        cut = ground[int(y * SIZE) % SIZE, int(x * SIZE) % SIZE] + 0.03 - deep * inside + across * rng.normal(0, 0.30) + scratch
+        low = np.where((inside > 0) & (cut < low), cut, low)
+    return low + (noise(205, 60) - 0.5) * 0.010
 
 
 def shape_of(high):
@@ -273,6 +288,12 @@ def draw(n):
     return n, Image.fromarray((painted * 255).round().astype(np.uint8)), shape_picture(way, open_)
 
 
+def cuts():
+    sheet = Image.open(ART / "earth_shape.webp").convert("RGB")
+    sheet.paste(shape_picture(*shape_of(scoops())), (3 * SIZE // 2, 3 * SIZE // 2))
+    sheet.save(ART / "earth_shape.webp", quality=94, method=4)
+
+
 def main():
     colours, shapes = Image.new("RGB", (SIZE * 4, SIZE * 4)), Image.new("RGB", (SIZE * 2, SIZE * 2))
     with multiprocessing.Pool(4) as pool:
@@ -295,4 +316,4 @@ def shape_picture(way, open_):
 
 
 if __name__ == "__main__":
-    main()
+    cuts() if sys.argv[1:] == ["cuts"] else main()
