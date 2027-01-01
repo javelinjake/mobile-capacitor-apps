@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://cpl5268srj3t7"
+path.bptc="res://.godot/imported/earth.webp-9302b9a97469677bf90c0b40ced8202d.bptc.ctexarray"
+path.astc="res://.godot/imported/earth.webp-9302b9a97469677bf90c0b40ced8202d.astc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://art/earth.webp"
+dest_files=["res://.godot/imported/earth.webp-9302b9a97469677bf90c0b40ced8202d.bptc.ctexarray", "res://.godot/imported/earth.webp-9302b9a97469677bf90c0b40ced8202d.astc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=true
+compress/lossy_quality=0.9
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=4
+slices/vertical=4

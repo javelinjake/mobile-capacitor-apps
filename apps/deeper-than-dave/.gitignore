@@ -1,0 +1,7 @@
+# Godot works these out again from the files beside them.
+.godot/
+*.translation
+# What Blender and Python leave behind in art/.
+art/build/
+__pycache__/
+*.blend1
