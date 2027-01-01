@@ -12,10 +12,17 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Proposed
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [One way, one place](changes/2027-01-01-one-way-one-place.md) | proposed | large | Hold the stick and every swing lands in the same place in front of him, and a rebuilt man whose tool is never behind him. |
+
 ## Playtests
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Deeper Than Dave playtest, 1 January 2027](playtests/2027-01-01.md) | 2027-01-01 | Second playtest, on a phone. Better, and the fixed view is liked; he still digs in odd places with the stick held, and the fork and parts of him go behind him. |
 | [Deeper Than Dave playtest, 31 December 2026](playtests/2026-12-31.md) | 2026-12-31 | First playtest, on a phone. The style and Dave are liked; the digging picks its own spot, comes in lumps and is hard to see. |
 
 ## Reference
