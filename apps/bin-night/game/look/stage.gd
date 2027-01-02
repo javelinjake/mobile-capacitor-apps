@@ -6,6 +6,10 @@ extends Node3D
 ## Something's happened that the sounds, the buzz and the words might want to know about.
 signal heard(what: StringName, how: float)
 
+## How far his nose and his tail come from the middle of him.
+const NOSE := 0.74
+const TAIL := 0.86
+
 var garden: Garden
 var night: Night
 var yard: Yard
@@ -27,6 +31,7 @@ var _place: Node3D
 var _was := Vector2.ZERO
 var _now := Vector2.ZERO
 var _deep := 0.0
+var _shuffle := 0.0
 var _ripple := 0
 var _ripples := PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
 var _rain_in := 0.0
@@ -97,6 +102,7 @@ func begin(at: Night) -> void:
 	_was = Vector2(at.x, at.y)
 	_now = _was
 	_deep = at.back
+	_shuffle = 0.0
 	people.begin(at)
 	for one: Node in [fox, loot]:
 		if is_instance_valid(one):
@@ -224,7 +230,8 @@ func _draw_fox(part: float, delta: float, held: bool) -> void:
 		_gone += delta
 		at.y = maxf(_floor_under(at), at.y + night.vy * _gone * 0.5 - 9.0 * _gone * _gone)
 	_deep = lerpf(_deep, _how_deep(), 1.0 - exp(-delta * 13.0))
-	fox.position = Vector3(at.x, at.y - loot.sunk(night), -_deep)
+	_shuffle = lerpf(_shuffle, _room_for_his_nose(at), 1.0 - exp(-delta * 16.0))
+	fox.position = Vector3(at.x + _shuffle, at.y - loot.sunk(night), -_deep)
 	fox.going = Vector2(night.vx, night.vy) if not held else Vector2.ZERO
 	if night.over == Night.Over.AWAY:
 		fox.going = Vector2(4.1, 5.0 - _gone * 11.0)
@@ -312,6 +319,30 @@ func _trouble() -> float:
 	if night.seen_by == Night.By.DOG:
 		return lerpf(night.x, people.dogs[0].position.x, 0.5) if people.dogs.size() == 1 else night.x
 	return night.x
+
+
+## The rules stop him by his shoulders, and his nose sticks out a good bit further. So up against something he
+## stands back from it, and a little way out from anything behind his tail.
+func _room_for_his_nose(at: Vector2) -> float:
+	if night.climb >= 0.0 or _deep > 0.6 or night.over == Night.Over.AWAY:
+		return 0.0
+	var way := float(night.facing)
+	var ahead := INF
+	var behind := INF
+	for i in garden.solid_high.size():
+		if garden.solid_high[i] < at.y + Moves.KERB:
+			continue
+		var right := garden.solid_from[i] - at.x
+		var left := at.x - garden.solid_to[i]
+		if right > 0.0 or left > 0.0:
+			var gap := maxf(right, left)
+			if (right > 0.0) == (way > 0.0):
+				ahead = minf(ahead, gap)
+			else:
+				behind = minf(behind, gap)
+	if ahead < NOSE:
+		return -way * (NOSE - ahead)
+	return way * minf(clampf(TAIL - behind, 0.0, 0.24), ahead - NOSE)
 
 
 ## Up on something a way back, he's further off. He starts going back while he's still in the air.

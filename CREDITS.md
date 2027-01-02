@@ -12,9 +12,11 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 | Nunito | `@fontsource/nunito` |
 | Work Sans | `@fontsource/work-sans` |
 
+Bin Night isn't built with npm, so its fonts are in `apps/bin-night/game/fonts/`, under the same licence: [Bungee](https://github.com/djrrb/Bungee) and [Karla](https://github.com/googlefonts/karla).
+
 ## Art and sound
 
-The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. They are covered by [LICENSE](LICENSE).
+The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. Bin Night's gardens, houses, animals, people, pictures and sounds are made by the scripts in `apps/bin-night/art/`. They are covered by [LICENSE](LICENSE).
 
 ## Data
 
