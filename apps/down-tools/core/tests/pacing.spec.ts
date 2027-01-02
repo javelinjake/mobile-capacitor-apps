@@ -40,10 +40,10 @@ describe('pacing', () => {
   })
 
   it('never pays less for the same digging further down', () => {
-    for (const site of SITES) {
+    for (const [index, site] of SITES.entries()) {
       let last = 0
       for (let course = 0; course < coursesThrough(BALANCE, site); course++) {
-        const price = priceNow({ ...digWith(), site: site.id, course }, BALANCE)
+        const price = priceNow({ ...digWith(), site: index, course }, BALANCE)
         expect(price, `${site.id}, course ${course}`).toBeGreaterThan(last)
         last = price
       }
