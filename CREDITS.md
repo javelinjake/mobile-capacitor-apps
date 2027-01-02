@@ -14,7 +14,7 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 
 ## Art and sound
 
-The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. They are covered by [LICENSE](LICENSE).
+The Pixel Pitch pixel art, sprite sheets and sound effects (`apps/pixel-pitch/art/source/` and the files built from it under `apps/pixel-pitch/app/src/assets/`) were made for this project. So were the Down Tools models, soil and pictures: the scripts in `apps/down-tools/art` make them. The logos, icons and store images of every app are drawn in code by each app's `brand/build.ts`. They are covered by [LICENSE](LICENSE).
 
 ## Data
 

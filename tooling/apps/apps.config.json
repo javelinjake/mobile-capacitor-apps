@@ -182,6 +182,20 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "down-tools",
+      "packageName": "@ld/app-down-tools",
+      "path": "apps/down-tools/app",
+      "core": {
+        "packageName": "@ld/down-tools-core",
+        "path": "apps/down-tools/core"
+      },
+      "web": "playtest",
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
     }
   ]
 }

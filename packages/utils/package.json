@@ -17,6 +17,7 @@
     "./money/format-money": "./src/money/format-money.ts",
     "./number/clamp": "./src/number/clamp.ts",
     "./number/round-to": "./src/number/round-to.ts",
+    "./number/format-large": "./src/number/format-large.ts",
     "./number/format-number": "./src/number/format-number.ts",
     "./object/omit-empty": "./src/object/omit-empty.ts",
     "./object/rollback-owned": "./src/object/rollback-owned.ts",
