@@ -1,0 +1,272 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-800.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+@source "../../../../../packages/game/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Roadworks: workwear navy, hi-vis yellow for the one thing to press and hi-vis orange for hurrying, in the lettering of
+ * a road sign. Soft corners and thick edges, like the toys in the hole. One palette, so no light/dark switch. The scene's
+ * own colours are in src/lib/scene/palette.ts.
+ *
+ * Contrast: cream #FFF6E3 on navy #16203A, #1F2C4E and #2B3B66 passes 4.5:1, and so do navy on the yellow, the orange and
+ * the sky blue, and base-content/70 on base-100 and base-200.
+ */
+@plugin "daisyui/theme" {
+  name: "roadworks";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #16203A;
+  --color-base-200: #1F2C4E;
+  --color-base-300: #2B3B66;
+  --color-base-content: #FFF6E3;
+  --color-primary: #FFCF1F;
+  --color-primary-content: #16203A;
+  --color-secondary: #7FD6FF;
+  --color-secondary-content: #16203A;
+  --color-accent: #FF8A2B;
+  --color-accent-content: #16203A;
+  --color-neutral: #0F172B;
+  --color-neutral-content: #FFF6E3;
+  --color-info: #7FD6FF;
+  --color-info-content: #16203A;
+  --color-success: #8BE06A;
+  --color-success-content: #16203A;
+  --color-warning: #FF8A2B;
+  --color-warning-content: #16203A;
+  --color-error: #FF9A8C;
+  --color-error-content: #16203A;
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  /* The yellow and the orange in shade: the bottom edge of a button, the dark stripe of the tape. */
+  --color-primary-edge: #C78F00;
+  --color-accent-edge: #C95A08;
+  --color-tape: #0F172B;
+}
+
+[data-theme="roadworks"] {
+  --ld-display-style: normal;
+  --ld-display-weight: 800;
+  --ld-display-transform: none;
+  --ld-label-font: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ld-slant: 0rem;
+  --ld-tab-marker: 3px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--color-base-content);
+    background-color: var(--color-base-100);
+  }
+
+  /* Every control gets the same outline when reached by keyboard. */
+  :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Numbers that change in place never shift their neighbours. */
+  .dt-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Words drawn over the scene, readable on chalk and on coal. */
+  .dt-over {
+    text-shadow: 0 2px 0 var(--color-neutral), 0 0 10px var(--color-neutral), 0 0 3px var(--color-neutral);
+  }
+
+  /* Behind the figures at the top, so they read over a bright sky and pale rock. */
+  .dt-sky {
+    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--color-neutral) 72%, transparent), color-mix(in oklab, var(--color-neutral) 48%, transparent) 55%, transparent);
+  }
+
+  /* A chunky button with an edge to press down. */
+  .dt-key {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+    border-radius: var(--radius-field);
+    box-shadow: inset 0 -4px 0 var(--color-primary-edge);
+  }
+  .dt-key-off {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-base-300);
+    color: var(--color-base-content);
+    border-radius: var(--radius-field);
+  }
+
+  /* What has not been found yet: only its shape. */
+  .dt-hidden {
+    filter: brightness(0);
+    opacity: 0.45;
+  }
+
+  /* Hazard tape: what fills as everybody hurries up. */
+  .dt-tape {
+    background-color: var(--color-accent);
+    background-image: repeating-linear-gradient(-45deg, transparent 0 11px, color-mix(in oklab, var(--color-tape) 82%, transparent) 11px 22px);
+    background-size: 31.1px 100%;
+  }
+  .dt-tape[data-gear="1"], .dt-tape[data-gear="2"] {
+    animation: dt-tape 0.9s linear infinite;
+  }
+  .dt-tape[data-gear="3"] {
+    background-color: var(--color-primary);
+    animation: dt-tape 0.35s linear infinite;
+  }
+  .dt-fill {
+    transition: width 250ms linear;
+  }
+
+  /* Money rising from a tap, a bucket or a find. Moved by src/lib/floaters.ts. */
+  .dt-floater {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-weight: 800;
+    font-size: 1.375rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-base-content);
+    text-shadow: 0 2px 0 var(--color-neutral), 0 0 6px var(--color-neutral);
+    will-change: transform, opacity;
+  }
+  .dt-floater[data-kind="lump"] {
+    font-size: 2.25rem;
+    color: var(--color-primary);
+  }
+  .dt-floater[data-kind="bucket"] {
+    font-size: 1.5rem;
+    color: var(--color-success);
+  }
+  .dt-floater[data-kind="bonus"] {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+  }
+
+  /* Something newly within reach. */
+  .dt-new {
+    animation: ld-pop 350ms ease-out;
+  }
+
+  /* A press on something not affordable yet. */
+  .dt-refused {
+    animation: dt-shake 260ms ease-out;
+  }
+
+  /* What has just happened, over the hole: in, a while, and out. */
+  .dt-news {
+    animation: dt-news var(--dt-news-ms, 3000ms) ease-out forwards;
+  }
+
+  /* Where to tap, until the first few taps. */
+  .dt-here {
+    animation: dt-here 1.1s ease-out infinite;
+  }
+
+  /* The edges of the hole while everybody is flat out. */
+  .dt-flat-out {
+    box-shadow: inset 0 0 44px 4px color-mix(in oklab, var(--color-accent) 65%, transparent);
+    animation: ld-fade-in 180ms ease-out;
+  }
+
+  .dt-bubble {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: var(--color-base-content);
+    color: var(--color-base-100);
+    border-radius: 0.9rem;
+    padding: 0.3rem 0.65rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .dt-bubble::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 6px);
+    bottom: -7px;
+    border: solid transparent;
+    border-width: 8px 6px 0;
+    border-top-color: var(--color-base-content);
+  }
+}
+
+@keyframes dt-tape {
+  from { background-position-x: 0; }
+  to { background-position-x: 31.1px; }
+}
+
+@keyframes dt-shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes dt-news {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.92); }
+  7% { opacity: 1; transform: translateY(0) scale(1.03); }
+  11%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes dt-here {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+/* Still, not gone: these show their resting state. */
+.reduce-effects :is(.dt-new, .dt-refused, .dt-here, .dt-flat-out, .dt-tape) {
+  animation: none;
+}
+.reduce-effects .dt-news {
+  animation-name: dt-hold;
+}
+@keyframes dt-hold {
+  0%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 800;
+  font-size: 2rem;
+  color: var(--color-primary);
+}
