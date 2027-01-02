@@ -4,3 +4,5 @@
 # Python and Blender leftovers from art/.
 __pycache__/
 *.blend1
+# Godot's Android project, unpacked from its export templates (see "An APK" in README.md).
+game/android/

@@ -61,6 +61,8 @@ cd apps/bin-night/game
 godot --headless --path . --export-debug "Android" ../../../playtest/bin-night-playtest.apk
 ```
 
+The first time, add `--install-android-build-template` before `--export-debug`. That unpacks Godot's Android project into `game/android`, which isn't committed. It needs Java 17 or later and the Android SDK, both set in Godot's editor settings, and it downloads a fair bit. It's built with Gradle and not the quick way, because the quick way opens on a white page, and because a shop plugin will need it.
+
 Put `version/code` up by one in `export_presets.cfg` first. It's signed with your computer's debug key, so one made on another computer won't install over it. The bottom of Settings has things for testing: every garden open, the frame rate, and a pretend shop.
 
 ## Not done yet
