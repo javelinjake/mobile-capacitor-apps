@@ -230,7 +230,7 @@ func _draw_fox(part: float, delta: float, held: bool) -> void:
 		_gone += delta
 		at.y = maxf(_floor_under(at), at.y + night.vy * _gone * 0.5 - 9.0 * _gone * _gone)
 	_deep = lerpf(_deep, _how_deep(), 1.0 - exp(-delta * 13.0))
-	_shuffle = lerpf(_shuffle, _room_for_his_nose(at), 1.0 - exp(-delta * 16.0))
+	_shuffle = lerpf(_shuffle, _room_for_his_nose(at), 1.0 - exp(-delta * 20.0))
 	fox.position = Vector3(at.x + _shuffle, at.y - loot.sunk(night), -_deep)
 	fox.going = Vector2(night.vx, night.vy) if not held else Vector2.ZERO
 	if night.over == Night.Over.AWAY:
@@ -342,7 +342,7 @@ func _room_for_his_nose(at: Vector2) -> float:
 				behind = minf(behind, gap)
 	if ahead < NOSE:
 		return -way * (NOSE - ahead)
-	return way * minf(clampf(TAIL - behind, 0.0, 0.24), ahead - NOSE)
+	return way * minf(clampf(TAIL - behind, 0.0, 0.5), ahead - NOSE)
 
 
 ## Up on something a way back, he's further off. He starts going back while he's still in the air.
