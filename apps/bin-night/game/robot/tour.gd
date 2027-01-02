@@ -24,12 +24,16 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## Everything keeps still for it, or he'd carry on with nothing pressed.
 func _shot(name: String) -> void:
+	var going := main._going
+	main._going = false
 	RenderingServer.render_loop_enabled = true
 	await wait(5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s_%s.png" % [out, name])
 	RenderingServer.render_loop_enabled = false
+	main._going = going
 
 
 ## Some way down the street, with most of it done.

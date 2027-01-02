@@ -9,7 +9,7 @@ const LAND: Dictionary[StringName, float] = {
 	&"playhouse": 16.0, &"planter": 4.0, &"skip": 26.0, &"pallet": 8.0, &"mixer": 24.0, &"bath": 20.0,
 	&"car": 24.0, &"table": 12.0, &"speaker": 10.0, &"birdtable": 8.0, &"tub": 12.0, &"gazebo": 6.0, &"barbecue": 24.0,
 	&"sofa": 3.0, &"pergola": 12.0, &"coop": 18.0, &"bale": 4.0, &"parasol": 7.0, &"rock": 5.0, &"logs": 7.0,
-	&"bridge": 14.0, &"statue": 6.0,
+	&"bridge": 14.0,
 }
 const STEP: Dictionary[StringName, float] = {
 	&"grass": 0.5, &"path": 1.1, &"gravel": 6.5, &"water": 9.0, &"deck": 5.0, &"puddle": 12.0, &"cans": 9.0,
@@ -17,7 +17,7 @@ const STEP: Dictionary[StringName, float] = {
 	&"roof": 3.0, &"stone": 1.0, &"plank": 5.0, &"step": 1.1, &"greenhouse": 5.0, &"playhouse": 4.0,
 	&"planter": 0.8, &"skip": 5.0, &"pallet": 1.5, &"mixer": 5.0, &"bath": 5.0, &"car": 5.0, &"table": 2.0,
 	&"speaker": 2.0, &"birdtable": 2.0, &"tub": 2.5, &"gazebo": 1.5, &"barbecue": 5.0, &"sofa": 0.5, &"pergola": 3.0,
-	&"coop": 4.0, &"bale": 0.5, &"parasol": 1.5, &"rock": 1.0, &"logs": 1.5, &"bridge": 4.0, &"statue": 1.0,
+	&"coop": 4.0, &"bale": 0.5, &"parasol": 1.5, &"rock": 1.0, &"logs": 1.5, &"bridge": 4.0,
 }
 const CAT := 42.0
 ## Louder than the bins.

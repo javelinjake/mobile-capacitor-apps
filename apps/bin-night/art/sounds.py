@@ -77,7 +77,7 @@ def lid():
     put(whole, 1.3 * plastic(0), 0.0)
     for at, much in [(0.0, 1.0), (0.17, 0.75), (0.30, 0.5), (0.39, 0.32), (0.45, 0.2)]:
         put(whole, much * (rings(0.5, [(148, 1.0), (263, 0.8), (431, 0.5), (905, 0.35), (1720, 0.2)], 12) + 0.5 * band(noise(0.5), 500, 5000) * fall(time(0.5), 32)), at)
-    return room(whole, 0.7, 0.28)
+    return room(np.tanh(whole * 0.8), 0.7, 0.28)
 
 
 def creak():
@@ -125,13 +125,14 @@ def brick():
 
 
 def click():
-    """A relay in a box on a wall, and then the light."""
+    """A relay in a box on a wall, and then the light. Only the bins are louder."""
     whole = np.zeros(int(0.5 * 32000))
-    for at, much in [(0.0, 1.0), (0.022, 0.6)]:
-        put(whole, much * (rings(0.1, [(1450, 1.0), (2900, 0.7), (4700, 0.5)], 90) + band(noise(0.1), 1500, 9000) * fall(time(0.1), 190)), at)
+    for at, much in [(0.0, 1.0), (0.030, 0.8)]:
+        put(whole, much * (rings(0.16, [(1450, 1.0), (2900, 0.6), (4700, 0.4)], 46) + band(noise(0.16), 1200, 9000) * fall(time(0.16), 90)), at)
+        put(whole, much * 1.1 * glide(time(0.14), 420, 150, 40) * fall(time(0.14), 30), at)
     t = time(0.45)
-    put(whole, 0.16 * np.sin(2 * np.pi * 100 * t) * fall(t, 5, 0.05) + 0.10 * np.sin(2 * np.pi * 3520 * t) * fall(t, 9), 0.03)
-    return room(whole, 0.5, 0.25)
+    put(whole, 0.20 * np.sin(2 * np.pi * 100 * t) * fall(t, 5, 0.05) + 0.10 * np.sin(2 * np.pi * 3520 * t) * fall(t, 9), 0.03)
+    return room(np.tanh(whole * 1.6), 0.5, 0.25)
 
 
 def tap():
@@ -303,7 +304,7 @@ if __name__ == "__main__":
     for kind in (plastic, tin, glass, cloth, splash):
         keep(kind.__name__, kind(0), 0.75)
     for kind in (boing, lid, creak, bone, shoe, leap, push, brick, click, tap, stamp, cat, hen, stir, snore, pigeons, away, seen):
-        keep(kind.__name__, kind(), 0.85 if kind in (lid, brick, hen) else 0.65)
+        keep(kind.__name__, kind(), 0.85 if kind in (lid, brick, hen) else 0.8 if kind is click else 0.65)
     keep("oi_low", oi(False), 0.85)
     keep("oi_high", oi(True), 0.85)
     keep("bark", bark(), 0.85)

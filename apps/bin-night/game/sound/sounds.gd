@@ -4,13 +4,13 @@ extends Node
 
 const VOICES := 14
 const MANY: Array[String] = ["paw", "grass", "gravel", "wood"]
-const ONES: Array[String] = ["plastic", "tin", "glass", "cloth", "splash", "boing", "lid", "creak", "bone", "shoe", "leap", "push", "brick", "click", "tap", "stamp", "cat", "hen", "stir", "pigeons", "away", "seen", "oi_low", "oi_high", "bark", "woof"]
+const ONES: Array[String] = ["plastic", "tin", "glass", "cloth", "splash", "boing", "lid", "creak", "bone", "shoe", "leap", "push", "brick", "click", "tap", "stamp", "cat", "hen", "stir", "snore", "pigeons", "away", "seen", "oi_low", "oi_high", "bark", "woof"]
 const LOOPS: Dictionary[String, float] = {"night": -14.0, "rain": -15.0, "party": -11.0, "hum": -25.0}
 const SILENT := -60.0
 ## What each thing sounds like underfoot.
 const UNDERFOOT: Dictionary[StringName, String] = {
 	&"grass": "grass", &"planter": "grass", &"bale": "grass", &"sofa": "cloth", &"parasol": "cloth", &"gazebo": "cloth",
-	&"path": "paw", &"stone": "paw", &"step": "paw", &"rock": "paw", &"statue": "paw", &"roof": "paw",
+	&"path": "paw", &"stone": "paw", &"step": "paw", &"rock": "paw", &"roof": "paw",
 	&"gravel": "gravel", &"water": "splash", &"puddle": "splash", &"trampoline": "boing", &"greenhouse": "glass",
 	&"cans": "tin", &"skip": "tin", &"mixer": "tin", &"bath": "tin", &"car": "tin", &"barbecue": "tin", &"birdtable": "wood",
 	&"bin": "plastic", &"butt": "plastic", &"tub": "plastic", &"playhouse": "plastic", &"speaker": "plastic",
@@ -24,6 +24,7 @@ var around: Dictionary[String, bool] = {}
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
+var _breath := 0.0
 var _files: Dictionary[String, AudioStream] = {}
 var _loops: Dictionary[String, AudioStreamPlayer] = {}
 
@@ -87,29 +88,37 @@ func event(what: StringName, how: float, no: int) -> void:
 		&"lid":
 			play("lid", 0.0)
 		&"bone":
-			play("bone", -6.0)
+			play("bone", -7.0)
 		&"shoe":
-			play("shoe", -5.0)
+			play("shoe", -7.0)
 		&"push":
 			play("push", -8.0)
 		&"brick":
-			play("brick", 0.0)
+			play("brick", -2.0)
 		&"cat":
 			play("cat", -3.0)
 		&"hen":
-			play("hen", -2.0)
+			play("hen", -4.0)
 		&"click":
-			play("click", -1.0)
+			play("click", -2.0)
 		&"bark":
-			play("bark", -2.0)
+			play("bark", -5.0)
 		&"woof":
 			play("woof", -7.0, randf_range(0.94, 1.08))
 		&"stir":
-			play("stir", -4.0)
+			play("stir", -7.0)
 		&"pigeons":
 			play("pigeons", -2.0)
 		&"oi":
 			play("oi_low" if no in LOW else "oi_high", 0.0)
+
+
+## Somebody asleep in a deckchair, this far away. You hear her before you see her.
+func snoring(far: float, delta: float) -> void:
+	_breath -= delta
+	if _breath <= 0.0 and far < 9.0:
+		_breath = 3.6
+		play("snore", -6.0 - far * 2.2)
 
 
 func _process(delta: float) -> void:

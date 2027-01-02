@@ -5,6 +5,8 @@ extends Node
 
 ## A slow phone catches up a bit at a time, or not at all.
 const MOST_STEPS := 8
+## Near enough to a whole step. Without it a phone that draws in perfect time misses every so often by a hair.
+const CLOSE := 0.0005
 ## How long you watch him go, or get shouted at, before the sheet comes up.
 const AFTER_AWAY := 1.25
 const AFTER_OI := 1.45
@@ -312,7 +314,7 @@ func _process(delta: float) -> void:
 		if _ending < 0.0:
 			_going = false
 			go(AwayPage.new() if night.over == Night.Over.AWAY else OiPage.new())
-	stage.draw(_left_over / Night.STEP, delta, not _going and _ending < 0.0)
+	stage.draw(maxf(0.0, _left_over / Night.STEP), delta, not _going and _ending < 0.0)
 	sounds.around["hum"] = night != null and _going and Watch.any_lit(night)
 
 
@@ -339,7 +341,7 @@ func _run(delta: float) -> void:
 		return
 	_left_over += delta
 	var steps := 0
-	while _left_over >= Night.STEP and steps < MOST_STEPS and night.over == Night.Over.NOT_YET:
+	while _left_over >= Night.STEP - CLOSE and steps < MOST_STEPS and night.over == Night.Over.NOT_YET:
 		stage.before_step()
 		night.step(page.pads.go(), page.pads.sneak(), page.pads.take_jump())
 		stage.stepped()
@@ -348,6 +350,8 @@ func _run(delta: float) -> void:
 	if steps == MOST_STEPS:
 		_left_over = 0.0
 	_nearly(delta)
+	if not is_nan(night.garden.chair) and night.stirred <= 0.0:
+		sounds.snoring(absf(night.garden.chair - night.x), delta)
 	if night.over != Night.Over.NOT_YET:
 		_finished(page)
 
