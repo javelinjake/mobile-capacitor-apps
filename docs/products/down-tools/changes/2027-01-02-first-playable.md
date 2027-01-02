@@ -30,7 +30,7 @@ What the playtests of Deeper Than Dave said, and what this does about each:
 | What tapping is for | It digs where you touch, and fills a bar that makes everybody faster, up to three times. Never needed, always worth it |
 | How money is made | One way: muck goes up in the bucket and sells. Everything else makes that bigger |
 | What starting again keeps | The shelf of finds and the know-how. It is offered from about 60 metres down, and never forced |
-| Length | About ten days for a keen player to come out of the other side, then the Moon |
+| Length | About eleven days for a keen player to come out of the other side, then the Moon |
 | Money, adverts, accounts | None |
 
 ## Done when

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BALANCE, coursesThrough, knowHowFor, settle, SITES } from '../src'
+import { BALANCE, coursesThrough, knowHowFor, priceNow, settle, SITES } from '../src'
 import { digWith, HOUR, MINUTE, play, startAgain } from './helpers'
 
 describe('pacing', () => {
@@ -37,6 +37,17 @@ describe('pacing', () => {
     const morning = settle(evening, BALANCE, 8 * HOUR, 'away')
     expect(morning.earned).toBeGreaterThan(evening.earned)
     expect(morning.state.course).toBeLessThan(play(evening, 2 * HOUR, 3).course)
+  })
+
+  it('never pays less for the same digging further down', () => {
+    for (const site of SITES) {
+      let last = 0
+      for (let course = 0; course < coursesThrough(BALANCE, site); course++) {
+        const price = priceNow({ ...digWith(), site: site.id, course }, BALANCE)
+        expect(price, `${site.id}, course ${course}`).toBeGreaterThan(last)
+        last = price
+      }
+    }
   })
 
   it('is a long way to the other side', () => {

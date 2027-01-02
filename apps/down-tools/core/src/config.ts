@@ -44,7 +44,7 @@ export interface Balance {
     /** Digging needed for the first course, and how many times harder each one is than the last. */
     work: number
     harder: number
-    /** What the first course sells for, and how many times more each one does. */
+    /** What the first course sells for, and how many times more each one does. Never less than `harder`, or digging down would pay worse. */
     pay: number
     richer: number
     /** How much of both growths wears off further down, so the last stretch is a race and not a wall. */
@@ -112,7 +112,7 @@ export interface Balance {
 /** Every number in the game. Tuned with `pnpm --filter @ld/down-tools-core pacing`. */
 export const BALANCE: Balance = {
   version: 1,
-  course: { pieces: 24, work: 60, harder: 1.12, pay: 9, richer: 1.105, easing: 1.4e-5, metres: 0.25, longer: 1.02 },
+  course: { pieces: 24, work: 60, harder: 1.1255, pay: 9, richer: 1.126, easing: 1.4e-5, metres: 0.25, longer: 1.02 },
   tool: { swings: 1.25, levels: 10, better: 3, price: 6, dearer: 1.4 },
   bucket: { levels: 10, better: 2, price: 150, dearer: 1.75, cap: 200 },
   grease: { step: 0.01, price: 900, dearer: 4.2, cap: 20 },

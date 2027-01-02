@@ -9,8 +9,9 @@ time. Every number is in `core/src/config.ts` and nowhere else. The app asks `co
 
 - The hole goes down in layers ("courses"). Each is 24 pieces. The first are about 25 cm thick and every one is a little
   thicker than the last, so 699 of them reach 12,742 km. The Moon is 634 layers of harder ground.
-- Breaking a piece takes work, and sells for money. Both grow with depth. What sells is the same work whoever does it, so
-  there is one number to make bigger: how fast everybody digs.
+- Breaking a piece takes work, and sells for money. Both grow with depth, and the money a touch faster, so the same crew
+  never earns less for being further down. What sells is the same work whoever does it, so there is one number to make
+  bigger: how fast everybody digs.
 - He always digs, and so does everybody hired. `settle(state, balance, ms, 'here' | 'away')` digs any stretch of time in
   one go, layer by layer, and says what turned up.
 
@@ -51,12 +52,13 @@ the nights, so a real player is a little quicker.
 | --- | --- |
 | 20 seconds | The mole |
 | 1 minute | The sausage dogs |
-| 6 minutes | 33 metres down, into the Underground |
-| 25 minutes | 150 metres. Fills it in for the first time |
-| 1 hour | 2.1 km, third hole |
-| Day 1 | The deepest hole ever dug (12,262 m), all ten hired |
-| Day 5 | The middle of the Earth |
-| Day 10 | Out of the other side, on the twelfth hole |
+| 4 minutes | 33 metres down, into the Underground |
+| 17 minutes | 320 metres, eight of the crew hired |
+| 30 minutes | 770 metres. Fills it in for the first time |
+| 41 minutes | The deepest hole ever dug (12,262 m), in the second hole, with all ten hired |
+| 51 minutes | 55 km. Fills that one in too |
+| Day 4 | The middle of the Earth |
+| Day 11 | Out of the other side, on the eleventh hole |
 | After | The Moon, which takes a good deal longer |
 
 `core/tests/pacing.spec.ts` plays the opening and fails if it ever stalls.
